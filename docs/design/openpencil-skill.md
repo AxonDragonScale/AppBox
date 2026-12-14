@@ -89,30 +89,34 @@ cannot reach the MCP tools inspects and reports — the human or a Zed agent mak
   ones (`activate_document`, `close_file`, `get_settings`, `list_documents`, `new_document`,
   `open_file`, `redo`, `save_file`, `undo`, `update_settings`, `get_codegen_prompt`) live behind
   `openpencil documents`, `settings`, `undo` / `redo` and `selection`.
-- **Never judge text geometry headless** — see
-  [Fonts](#fonts-must-resolve-or-the-design-lies).
+- **Text geometry is trustworthy when the faces resolve** — see
+  [Fonts](#fonts-must-resolve-or-the-design-lies). Since 0.18 the headless host measures with the
+  installed `Roboto` / `Roboto Mono` faces, so headless `export -s 1` PNGs are a valid review path.
 
 ## Fonts must resolve or the design lies
 
 A design authored in `Roboto` / `Roboto Mono` is metric-fictional until those families are installed
-on the machine: OpenPencil substitutes silently, and its headless host exposes **zero** fonts.
+on the machine: OpenPencil substitutes silently. Since 0.18 the headless host loads local system
+fonts too, so once the families are installed, headless and app geometry agree (see the 2026-12-14
+learnings).
 
 ```sh
 brew install --cask font-roboto font-roboto-mono   # then quit and reopen the app
 ```
 
-- Faithful check (app mode, read-only, cheap): `openpencil tool call get_font_status` →
-  `{"faithful": true, "faces": [{"family":"Roboto","status":"available","source":"local"}]}`.
+- Headless check (0.18): `openpencil fonts <file>` reports each face as `status: available`,
+  `source: local` and ends with `Faithful: yes`; a face it cannot resolve is the one that will be
+  substituted. It still walks only the current page and still returns `{}` in app mode, so for the
+  live document use `openpencil tool call get_font_status` (`{"faithful": true, …}`).
   `list_available_fonts` lists what the app can actually use.
-- Do **not** trust `openpencil fonts <file>` for the live document: it walks only the current page,
-  ignores `--page`, reports `unresolved` without naming the substitute, and in app mode returns `{}`.
 - Measured cost of a substitution (same string, stored vs headless): `Devinator` 32/700 138×38 →
   173×45; `Devinator` 22/600 95×26 → 119×31; `Developer options` 16/600 130×19 → 164×23;
   `Developer options & ADB` 12/400 133×14 → 166×17. A flat **+25 %**: unresolved families are laid out
   with a monospace fallback while the rasteriser draws plausible glyphs, so exports look right and
   every box is wrong.
-- Consequence: export, lint, tokens, colour and structure analysis are safe headless; **wrapping,
-  overflow and row/tile fit are not**. Author and judge them in the app.
+- Consequence: with the fonts installed, headless export, lint, tokens, geometry and wrapping are
+  all trustworthy. The +25 % substitution still applies whenever a family is missing — check
+  `openpencil fonts <file>` first, and never author a design in a family the machine does not have.
 
 ## Documents and ids
 
@@ -310,7 +314,7 @@ XPath via `query_nodes` beats scanning trees:
 | `node_resize` fails with `width: Invalid key` | Both dimensions are required | Pass `width` **and** `height` |
 | No way to change a font size | `set_font` takes `family` only, `set_text_properties` accepts `id` and nothing else, `batch_update` has no fontSize | Delete the text node and `render` a replacement: `<Text size={12} font="Roboto" weight={500}>…</Text>` |
 | A footer card will not stay at the bottom | the spacer was a fixed-height frame | Insert `<Frame name="Spacer" grow={1} h={0} />` **before** the card in the column |
-| Headless PNG shows text overflowing a card the app renders cleanly | the rasteriser re-measures text with substituted fonts but does not re-solve the layout | Review screens with MCP `export_image` (inline PNG) or the running app; headless export is only a round-trip check |
+| Headless PNG shows text overflowing a card the app renders cleanly | the rasteriser re-measures text with substituted fonts but does not re-solve the layout — only when a face is missing (0.16, see [Fonts](#fonts-must-resolve-or-the-design-lies)) | Install the family; do not chase it with layout changes |
 | `pages` reports 0 nodes after the first page | Known bug | Use `info` or `query` |
 | Headless `render` rejects `page_id` | Schema differs from MCP | Pass `parent_id=<page id>`; response ids are not the persisted ids — re-derive with `query` |
 | `batch_update` fails with "Expected operations" | It wants a JSON **string** for `operations` | Pass the array as a string |
@@ -914,6 +918,57 @@ the same change as the work it learns from.**
   `list_documents` just returned it. Re-read `list_documents` at the start of every batch and keep the
   batch small; `open_document` also times out at 20 s while the tab still appears, and a napping app
   drops tabs until `open -a OpenPencil` and a reopen.
+
+- **2026-12-14** — **supersedes the 2026-11-07 headless-font entry.** In 0.18 the headless host loads
+  the machine's installed fonts: `openpencil fonts <file>` reported `[Roboto] Light` and `Regular` as
+  `status: available`, `source: local`, `Faithful: yes`, and a 16 px Roboto line measured 342×21 with
+  no +25 % substitution. Headless `eval`, `tool call render -w` and `export -s 1` are therefore a valid
+  authoring and review loop for a 412-wide screen with no app running — no App Nap, no 20 s RPC
+  timeout. The substitution cost still applies to any family that is not installed.
+- **2026-12-14** — building a **new** `.fig` headless: there is no create-document command. Import a
+  one-line seed HTML (`openpencil import seed.html -o respire.fig`), then
+  `openpencil eval <file> -w -c '…remove children, rename page…'`, then
+  `openpencil tool call create_page <file> --args '{"name":"Components"}' -w`. Page ids survived
+  every later headless call.
+- **2026-12-14** — `designVar()` argument order is **(collection, variable)**:
+  `bg={designVar("Light","Surface")}` binds; the reversed order fails with "Unknown variable Light in
+  Surface". `figma.variables` **is** available in headless `eval` — `createVariableCollection`,
+  `createVariable(name, collection, "COLOR")`, `setValueForMode(collection.defaultModeId, {r,g,b,a})` —
+  so seed both themes there in one pass; the 2026-11-10 "`figma.variables` is undefined" note holds
+  for app-mode `eval` only. Editing a bound variable's value repaints every fill bound to it.
+- **2026-12-14** — headless `tool call <name> <file> --args-file … -w` and `eval <file> -w` both write
+  back to the input file — no `-o other.fig` plus `mv`. `<Component name="Family/Prop=Value">` inline
+  roots render headless and `combine_as_variants` works there too.
+- **2026-12-14** — `<Icon name="material-symbols:chevron-right" size={24} />` and
+  `<Vector d="M9 6 L15 12 L9 18" stroke=… strokeWidth={2} />` both render headless in 0.18 with no
+  `fetch_icons` call (supersedes the 2026-11-10 "`<Vector>` is not supported" note).
+- **2026-12-14** — `lint`'s `color-contrast` rule is strict at 4.5: an Accent token landing on exactly
+  4.50:1, and any muted ink under 4.5 on the ground, are reported as errors. Aim for ≥ 4.8 when picking
+  a token — the Respire light palette moved `InkMuted` to `#616F6C` and `Breath` to `#2A7362` for that
+  reason (0 errors, 0 overlaps after).
+- **2026-12-14** — a diagram or wireframe drawn inside one plain frame trips `analyze_overlaps` with
+  `sibling-overlap` for every label sitting on a band. Nest the label inside the band it labels; the
+  report then returns 0 and the drawing is unchanged.
+- **2026-12-14** — headless `render` with `replace_id` still applies the `x`/`y` arguments: passing
+  `0,0` along with the replace moved a re-rendered screen frame to the page origin, on top of
+  another screen, because the swapped node inherited the args' position rather than its old one.
+  Omit `x`/`y` when replacing, or set them again right after and read `root.x`/`root.y` back.
+- **2026-12-14** — a screen palette whose ground is close to the editor canvas (Respire's `#F4F6F2`
+  on white) disappears into it. A 1 px **inside** stroke on the screen frame, bound to `Ink` at
+  ~18 % opacity, gives every artboard edge without touching the palette — the contrast rule only
+  looks at text, so lint stays at 0.
+- **2026-12-14** — `render(replace_id=…)` builds a **fresh** node, so anything added outside JSX is
+  lost on the swap: screen frames came back without the artboard stroke and had to be re-stroked.
+  Re-run that pass after any replace, and check `root.strokes.length`.
+- **2026-12-14** — a variant set has `layoutMode: NONE`, so resizing its variants does not reflow it:
+  `resize()` each variant, set the second one's `y` by hand (`i * (size + gap)`), then
+  `set.resizeWithoutConstraints(w, totalHeight)` — the set's own size never follows its children.
+  Growing one specimen also shifts every row below it; re-check the column's y values and grow the
+  page's `Ground` sheet to match.
+- **2026-12-14** — with a full-bleed `Ground` sheet behind a page, `analyze_overlaps --page Components`
+  reports one `sibling-overlap` per layer on the page (`Ground overlaps …`) and truncates the list at
+  100. It is the backdrop, not a defect; check real overflow with a short `eval` that walks
+  `absoluteBoundingBox` against the parent's box instead.
 
 ## Related
 

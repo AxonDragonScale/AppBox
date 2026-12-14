@@ -46,6 +46,7 @@ include(":apps:topty")
 include(":apps:npinner")
 include(":apps:qrqanvas")
 include(":apps:devinator")
+include(":apps:respire")
 include(":apps:limitless:limitlessComposeApp")
 include(":apps:limitless:limitlessAndroid")
 

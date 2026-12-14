@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="respire_icon_background">#DCEDE7</color>
+    <color name="respire_icon_breath">#2A7362</color>
+    <color name="respire_splash_background">#F4F6F2</color>
+</resources>

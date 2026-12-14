@@ -80,6 +80,7 @@ subsystem.
 | [apps/npinner/context](./apps/npinner/context.md) | `:apps:npinner` — persistent notification pinning, scheduling |
 | [apps/npinner/notification-system](./apps/npinner/notification-system.md) | Notification lifecycle, receivers, workers, reboot survival |
 | [apps/qrqanvas/context](./apps/qrqanvas/context.md) | `:apps:qrqanvas` — stylized QR generator, CameraX + ML Kit scanner |
+| [apps/respire/context](./apps/respire/context.md) | `:apps:respire` — desk-bound maintenance habits: hydration, eye breaks, breathing, desk body, wind-down; scaffold |
 | [apps/topty/context](./apps/topty/context.md) | `:apps:topty` — TOTP/HOTP 2FA authenticator |
 | [apps/topty/security](./apps/topty/security.md) | PBKDF2, AES-256-GCM, biometrics, key storage, re-encryption |
 | [apps/topty/backup-restore](./apps/topty/backup-restore.md) | Backup formats (Topty/Aegis/URI), import/export flows |
@@ -122,6 +123,8 @@ fold anything durable into the matching doc above, and remove the row.
 | Doc | Work in flight |
 |---|---|
 | [apps/jest/ui-revamp-plan](./apps/jest/ui-revamp-plan.md) | Responsive redesign, three layout tiers |
+| [apps/respire/spec](./apps/respire/spec.md) | Respire app — behavioural spec, pre-code |
+| [apps/respire/ui](./apps/respire/ui.md) | Respire app — visual direction, components, screens |
 | [apps/verso/spec](./apps/verso/spec.md) | Verso reader app — behavioural spec, pre-code |
 | [apps/verso/ui](./apps/verso/ui.md) | Verso reader app — tokens, components, and every screen's contents, states and copy |
 | [libraries/bitops/plan](./libraries/bitops/plan.md) | `KmpBitSet` API — module exists but is not implemented |
