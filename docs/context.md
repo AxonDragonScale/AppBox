@@ -87,7 +87,6 @@ subsystem.
 | [apps/wallmatic/context](./apps/wallmatic/context.md) | `:apps:wallmatic` — scheduled wallpaper rotation, albums |
 | [apps/wallmatic/ui](./apps/wallmatic/ui.md) | Wallmatic wallpaper-library design: paper/ink/indigo tokens, component library, Home/Lock model, the two-mode wallpaper viewer/editor, 21 screens |
 | [apps/wallmatic/background-services](./apps/wallmatic/background-services.md) | Update cycle, Doze/reboot survival, tiles, receivers |
-| [apps/verso/context](./apps/verso/context.md) | `:apps:verso` — reader app: scaffold, tokens, what exists and what doesn't |
 
 ### Core modules
 
@@ -125,8 +124,6 @@ fold anything durable into the matching doc above, and remove the row.
 | [apps/jest/ui-revamp-plan](./apps/jest/ui-revamp-plan.md) | Responsive redesign, three layout tiers |
 | [apps/respire/spec](./apps/respire/spec.md) | Respire app — behavioural spec, pre-code |
 | [apps/respire/ui](./apps/respire/ui.md) | Respire app — visual direction, components, screens |
-| [apps/verso/spec](./apps/verso/spec.md) | Verso reader app — behavioural spec, pre-code |
-| [apps/verso/ui](./apps/verso/ui.md) | Verso reader app — tokens, components, and every screen's contents, states and copy |
 | [libraries/bitops/plan](./libraries/bitops/plan.md) | `KmpBitSet` API — module exists but is not implemented |
 | [libraries/kotp/plan](./libraries/kotp/plan.md) | Extracting OTP generation out of Topty — module not created |
 | [migration/kmp-single-app-migration-playbook](./migration/kmp-single-app-migration-playbook.md) | Repeatable Android → KMP playbook, live until every app is migrated |

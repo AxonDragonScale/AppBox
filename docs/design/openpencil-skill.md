@@ -814,7 +814,7 @@ the same change as the work it learns from.**
 - **2026-11-16** — `wrap` is accepted on a `flex="row"` frame but only honours the main-axis `gap`:
   the wrapped row sets counter-axis spacing to 0, so the two rows touch instead of forming a grid.
   Stack explicit `flex="col"` rows with `gap` for a specimen grid rather than relying on `wrap`.
-- **2026-11-16** — `export_image` failed document-wide on a brand-new document (`apps/verso/verso.fig`)
+- **2026-11-16** — `export_image` failed document-wide on a brand-new document (the Verso design file, since deleted)
   with `No visible nodes to export` — for every node, inline and with a path, and **after**
   `activate_document` succeeded with both the tab id and the page id, while `export_svg`,
   `node_bounds`, `analyze_overlaps` and `lint` all read the same 539 nodes. **Resolved 2026-11-16** —
