@@ -27,11 +27,12 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -269,7 +270,7 @@ private fun AdvancedConfiguration(
             onExpandedChange = { typeMenuExpanded = !typeMenuExpanded },
         ) {
             TextInput(
-                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                 value = uiState.token.protocol.name,
                 onValueChange = { },
                 readOnly = true,
@@ -281,7 +282,7 @@ private fun AdvancedConfiguration(
             ExposedDropdownMenu(
                 expanded = typeMenuExpanded,
                 onDismissRequest = { typeMenuExpanded = false },
-                matchTextFieldWidth = true,
+                matchAnchorWidth = true,
             ) {
                 Protocol.entries.forEach {
                     DropdownMenuItem(
@@ -302,7 +303,7 @@ private fun AdvancedConfiguration(
             onExpandedChange = { hashMenuExpanded = !hashMenuExpanded },
         ) {
             TextInput(
-                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                 value = uiState.token.hashAlgo.name,
                 onValueChange = { },
                 readOnly = true,
@@ -314,7 +315,7 @@ private fun AdvancedConfiguration(
             ExposedDropdownMenu(
                 expanded = hashMenuExpanded,
                 onDismissRequest = { hashMenuExpanded = false },
-                matchTextFieldWidth = true,
+                matchAnchorWidth = true,
             ) {
                 HashAlgo.entries.forEach {
                     DropdownMenuItem(

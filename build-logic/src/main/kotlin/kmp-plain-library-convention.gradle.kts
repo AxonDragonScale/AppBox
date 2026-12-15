@@ -7,7 +7,9 @@ kotlin {
     // The Android-KMP plugin is single-variant: no buildTypes/proguardFiles here.
     // Modules still set their own `namespace` inside `kotlin { android { } }`.
     android {
-        compileSdk { version = release(37) }
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
         minSdk = 31
 
         compilerOptions {

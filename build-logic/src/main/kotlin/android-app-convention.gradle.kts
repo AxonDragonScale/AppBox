@@ -15,7 +15,9 @@ fun catalogModule(alias: String): String =
     libsCatalog.findLibrary(alias).get().get().let { "${it.module}:${it.versionConstraint.requiredVersion}" }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 31

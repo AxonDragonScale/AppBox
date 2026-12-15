@@ -20,7 +20,7 @@ Applied to Android application modules (including the thin shells of Compose Mul
 - Android Application plugin — AGP 9 has built-in Kotlin support, so `org.jetbrains.kotlin.android` is not applied
 - Kotlin Compose compiler plugin
 - Signing configuration (shared keystore from `keystore/`)
-- Common SDK versions: `minSdk = 31`, `targetSdk = 37`, `compileSdk = 37`
+- Common SDK versions: `minSdk = 31`, `targetSdk = 37`, `compileSdk 37.2` (`release(37) { minorApiLevel = 2 }` — Compose UI 1.13 needs 37.1 or later)
 - `compileOptions` targeting JVM 21
 - BuildConfig generation enabled
 - Compose features enabled
