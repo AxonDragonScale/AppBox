@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.model.FullFolder
 import com.axondragonscale.wallmatic.ui.Route
@@ -38,6 +37,7 @@ import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 import com.axondragonscale.wallmatic.ui.wallpaper.WallpaperActionsOverlay
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
  * Created by Ronak Harkhani on 17/09/24
@@ -46,9 +46,11 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun Folder(
     modifier: Modifier = Modifier,
-    navController: NavHostController,
+    folderId: Int,
+    onBack: () -> Unit,
+    onNavigate: (Route) -> Unit,
 ) {
-    val vm: FolderVM = koinViewModel()
+    val vm: FolderVM = koinViewModel { parametersOf(folderId) }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
 
     var wallpaperActionsTarget by remember { mutableStateOf<Wallpaper?>(null) }
@@ -56,11 +58,11 @@ fun Folder(
     Folder(
         modifier = modifier,
         uiState = uiState,
-        onBack = { navController.popBackStack() },
+        onBack = onBack,
         onEvent = { event ->
             when (event) {
                 is FolderUiEvent.NavigateToWallpaper ->
-                    navController.navigate(Route.Wallpaper(event.wallpaperId))
+                    onNavigate(Route.Wallpaper(event.wallpaperId))
                 is FolderUiEvent.ShowWallpaperActions ->
                     wallpaperActionsTarget = event.wallpaper
 
@@ -78,7 +80,7 @@ fun Folder(
             },
             onAdjust = { onAdjustTarget ->
                 wallpaperActionsTarget = null
-                navController.navigate(Route.Wallpaper(onAdjustTarget.id, edit = true))
+                onNavigate(Route.Wallpaper(onAdjustTarget.id, edit = true))
             },
             onBlacklist = {
                 wallpaperActionsTarget = null

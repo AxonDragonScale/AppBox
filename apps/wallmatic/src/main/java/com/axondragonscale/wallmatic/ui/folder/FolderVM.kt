@@ -1,12 +1,10 @@
 package com.axondragonscale.wallmatic.ui.folder
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.axondragonscale.wallmatic.background.UpdateCoordinator
 import com.axondragonscale.wallmatic.repository.PreferencesRepository
 import com.axondragonscale.wallmatic.repository.WallmaticRepository
-import com.axondragonscale.wallmatic.ui.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,13 +14,12 @@ import kotlinx.coroutines.launch
  * Created by Ronak Harkhani on 17/09/24
  */
 class FolderVM(
-    private val savedStateHandle: SavedStateHandle,
+    private val folderId: Int,
     private val repository: WallmaticRepository,
     private val preferencesRepository: PreferencesRepository,
     private val updateCoordinator: UpdateCoordinator,
 ) : ViewModel() {
 
-    private val folderId: Int = savedStateHandle.get<Int>(Route.Args.FOLDER_ID)!!
     val uiState = MutableStateFlow(FolderUiState())
 
     init {

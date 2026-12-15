@@ -5,14 +5,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.axondragonscale.respire.ui.component.RespireTabBar
 import com.axondragonscale.respire.ui.component.Tab
 import com.axondragonscale.respire.ui.history.HistoryScreen
@@ -25,13 +22,11 @@ import com.axondragonscale.respire.ui.today.TodayScreen
  */
 @Composable
 fun RespireApp(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val destination = backStackEntry?.destination
+    val backStack = rememberNavBackStack(Route.Today)
 
-    val selected = when {
-        destination?.hasRoute<Route.History>() == true -> Tab.History
-        destination?.hasRoute<Route.Settings>() == true -> Tab.Settings
+    val selected = when (backStack.lastOrNull()) {
+        Route.History -> Tab.History
+        Route.Settings -> Tab.Settings
         else -> Tab.Today
     }
 
@@ -43,28 +38,28 @@ fun RespireApp(modifier: Modifier = Modifier) {
             RespireTabBar(
                 selected = selected,
                 onSelect = { tab ->
-                    val route = when (tab) {
+                    val route: NavKey = when (tab) {
                         Tab.Today -> Route.Today
                         Tab.History -> Route.History
                         Tab.Settings -> Route.Settings
                     }
-                    navController.navigate(route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    if (backStack.lastOrNull() != route) {
+                        backStack.clear()
+                        backStack.add(route)
                     }
                 },
             )
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = Route.Today,
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.padding(padding),
-        ) {
-            composable<Route.Today> { TodayScreen() }
-            composable<Route.History> { HistoryScreen() }
-            composable<Route.Settings> { SettingsScreen() }
-        }
+            entryProvider = entryProvider {
+                entry<Route.Today> { TodayScreen() }
+                entry<Route.History> { HistoryScreen() }
+                entry<Route.Settings> { SettingsScreen() }
+            },
+        )
     }
 }

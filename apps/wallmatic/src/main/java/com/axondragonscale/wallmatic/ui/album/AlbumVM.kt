@@ -1,6 +1,5 @@
 package com.axondragonscale.wallmatic.ui.album
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.axondragonscale.wallmatic.background.UpdateCoordinator
@@ -8,7 +7,6 @@ import com.axondragonscale.wallmatic.core.AlbumEditor
 import com.axondragonscale.wallmatic.repository.ConfigRepository
 import com.axondragonscale.wallmatic.repository.PreferencesRepository
 import com.axondragonscale.wallmatic.repository.WallmaticRepository
-import com.axondragonscale.wallmatic.ui.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,7 +16,7 @@ import kotlinx.coroutines.launch
  * Created by Ronak Harkhani on 23/06/24
  */
 internal class AlbumVM(
-    private val savedStateHandle: SavedStateHandle,
+    private val albumId: Int,
     private val repository: WallmaticRepository,
     private val configRepository: ConfigRepository,
     private val preferencesRepository: PreferencesRepository,
@@ -26,7 +24,6 @@ internal class AlbumVM(
     private val updateCoordinator: UpdateCoordinator,
 ) : ViewModel() {
 
-    private val albumId: Int = savedStateHandle.get<Int>(Route.Args.ALBUM_ID)!!
     val uiState = MutableStateFlow(AlbumUiState())
 
     init {

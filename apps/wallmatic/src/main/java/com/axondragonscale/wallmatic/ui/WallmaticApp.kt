@@ -1,14 +1,16 @@
 package com.axondragonscale.wallmatic.ui
 
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.axondragonscale.wallmatic.devtools.WallmaticDevTools
 import com.axondragonscale.wallmatic.ui.album.Album
 import com.axondragonscale.wallmatic.ui.bottombar.Tab
@@ -22,41 +24,65 @@ import com.axondragonscale.wallmatic.ui.wallpaper.Wallpaper
 
 @Composable
 fun WallmaticApp(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
+    val backStack = rememberNavBackStack(Route.Dashboard())
 
-    NavHost(
+    // TODO: Support deep links
+
+    NavDisplay(
+        backStack = backStack,
         modifier = modifier.background(MaterialTheme.colorScheme.background),
-        navController = navController,
-        startDestination = Route.Dashboard(),
-        enterTransition = { slideIntoContainer(SlideDirection.Left) },
-        exitTransition = { slideOutOfContainer(SlideDirection.Left) },
-        popEnterTransition = { slideIntoContainer(SlideDirection.Right) },
-        popExitTransition = { slideOutOfContainer(SlideDirection.Right) }
-    ) {
-        // TODO: Support deep links
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        transitionSpec = {
+            slideIntoContainer(SlideDirection.Left) togetherWith
+                slideOutOfContainer(SlideDirection.Left)
+        },
+        popTransitionSpec = {
+            slideIntoContainer(SlideDirection.Right) togetherWith
+                slideOutOfContainer(SlideDirection.Right)
+        },
+        predictivePopTransitionSpec = {
+            slideIntoContainer(SlideDirection.Right) togetherWith
+                slideOutOfContainer(SlideDirection.Right)
+        },
+        entryProvider = entryProvider {
+            entry<Route.Dashboard> { key ->
+                Dashboard(
+                    tab = Tab.entries.firstOrNull { it.name == key.tab } ?: Tab.Home,
+                    onNavigate = { backStack.add(it) },
+                )
+            }
 
-        composable<Route.Dashboard> { backStackEntry ->
-            val dashboard: Route.Dashboard = backStackEntry.toRoute()
-            Dashboard(
-                navController = navController,
-                tab = Tab.entries.firstOrNull { it.name == dashboard.tab } ?: Tab.Home,
-            )
-        }
+            entry<Route.Album> { key ->
+                Album(
+                    albumId = key.albumId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigate = { backStack.add(it) },
+                )
+            }
 
-        composable<Route.Album> {
-            Album(navController = navController)
-        }
+            entry<Route.Folder> { key ->
+                Folder(
+                    folderId = key.folderId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigate = { backStack.add(it) },
+                )
+            }
 
-        composable<Route.Folder> {
-            Folder(navController = navController)
-        }
+            entry<Route.Wallpaper> { key ->
+                Wallpaper(
+                    wallpaperId = key.wallpaperId,
+                    edit = key.edit,
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
 
-        composable<Route.Wallpaper> {
-            Wallpaper(navController = navController)
-        }
-
-        composable<Route.DevTools> {
-            WallmaticDevTools()
-        }
-    }
+            entry<Route.DevTools> {
+                WallmaticDevTools()
+            }
+        },
+    )
 }

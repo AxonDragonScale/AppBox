@@ -35,7 +35,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.model.FullAlbum
 import com.axondragonscale.wallmatic.model.FullFolder
@@ -56,6 +55,7 @@ import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 import com.axondragonscale.wallmatic.ui.wallpaper.WallpaperActionsOverlay
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
  * Created by Ronak Harkhani on 23/06/24
@@ -64,9 +64,11 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun Album(
     modifier: Modifier = Modifier,
-    navController: NavHostController,
+    albumId: Int,
+    onBack: () -> Unit,
+    onNavigate: (Route) -> Unit,
 ) {
-    val vm: AlbumVM = koinViewModel()
+    val vm: AlbumVM = koinViewModel { parametersOf(albumId) }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
 
     var folderActionsTarget by remember { mutableStateOf<FullFolder?>(null) }
@@ -84,15 +86,15 @@ fun Album(
     Album(
         modifier = modifier,
         uiState = uiState,
-        onBack = { navController.popBackStack() },
+        onBack = onBack,
         onPickFolder = { folderPickerLauncher.launch(null) },
         onPickImages = { imagePickerLauncher.launch(arrayOf("image/*")) },
         onEvent = { event ->
             when (event) {
                 is AlbumUiEvent.NavigateToFolder ->
-                    navController.navigate(Route.Folder(event.folderId))
+                    onNavigate(Route.Folder(event.folderId))
                 is AlbumUiEvent.NavigateToWallpaper ->
-                    navController.navigate(Route.Wallpaper(event.wallpaperId))
+                    onNavigate(Route.Wallpaper(event.wallpaperId))
                 is AlbumUiEvent.ShowFolderActions ->
                     folderActionsTarget = event.folder
                 is AlbumUiEvent.ShowWallpaperActions ->
@@ -128,7 +130,7 @@ fun Album(
             },
             onAdjust = { onAdjustTarget ->
                 wallpaperActionsTarget = null
-                navController.navigate(Route.Wallpaper(onAdjustTarget.id, edit = true))
+                onNavigate(Route.Wallpaper(onAdjustTarget.id, edit = true))
             },
             onBlacklist = {
                 wallpaperActionsTarget = null

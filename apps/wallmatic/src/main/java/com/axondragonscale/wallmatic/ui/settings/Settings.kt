@@ -34,7 +34,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.commons.UIMode
 import com.axondragonscale.wallmatic.BuildConfig
 import com.axondragonscale.wallmatic.R
@@ -61,7 +60,7 @@ private val GridSizes = listOf(2, 3, 4)
 @Composable
 fun Settings(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onNavigate: (Route) -> Unit,
 ) {
     val vm: SettingsVM = koinViewModel()
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -71,7 +70,7 @@ fun Settings(
         onEvent = { event ->
             when (event) {
                 is SettingsUiEvent.NavigateToDevTools ->
-                    navController.navigate(Route.DevTools)
+                    onNavigate(Route.DevTools)
 
                 else -> vm.onEvent(event)
             }

@@ -18,13 +18,16 @@ person skips, logged with a tap and never scored.
 
 - **Package**: `com.axondragonscale.respire`
 - **Module path**: `:apps:respire`
-- **Platform**: Android only, `minSdk 31` / `compileSdk 37` from the app convention plugin
+- **Platform**: Android only, `minSdk 31` / `compileSdk 37.2` from the app convention plugin
 - **Network**: none. The manifest carries no `INTERNET` permission and nothing here will need it.
 
 ## What exists
 
 - **Shell**: `RespireActivity` (edge-to-edge, splash), `RespireApplication` with an empty Koin graph,
   type-safe routes in `Route` (Today, History, Settings), and a three-segment `RespireTabBar`.
+- **Navigation**: Navigation 3 — `rememberNavBackStack` plus `NavDisplay`, with `Route` keys
+  implementing `NavKey`. Respire and Wallmatic are on it; the rest of the repo is still on
+  Navigation Compose 2 and the coding-conventions rule still says so.
 - **Theme**: the palette (`ground`, `surface`, `ink`, `inkMuted`, `rule`, `breath`, `breathSoft`), the
   type scale (display, timer, title, body, bodyStrong, label, micro) and the spacing and radius
   tokens from the UI doc. Soft shapes: cards 20, inner 12, buttons 16, pills by `PillShape`.
@@ -50,8 +53,8 @@ com.axondragonscale.respire/
 ├── RespireApplication.kt     # Koin startup
 ├── di/RespireModule.kt       # The app's single Koin module (empty until the data layer lands)
 └── ui/
-    ├── RespireApp.kt         # Scaffold + NavHost + tab bar
-    ├── Route.kt              # @Serializable destinations
+    ├── RespireApp.kt         # Scaffold + NavDisplay + tab bar
+    ├── Route.kt              # @Serializable NavKey destinations
     ├── component/            # RespireTabBar
     ├── today/                # Placeholder
     ├── history/              # Placeholder

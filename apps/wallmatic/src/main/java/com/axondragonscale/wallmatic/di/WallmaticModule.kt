@@ -23,6 +23,7 @@ import com.axondragonscale.wallmatic.ui.wallpaper.WallpaperVM
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -47,8 +48,32 @@ val WallmaticModule = module {
 
     viewModelOf(::SettingsVM)
     viewModelOf(::HomeVM)
-    viewModelOf(::WallpaperVM)
-    viewModelOf(::FolderVM)
     viewModelOf(::LibraryVM)
-    viewModelOf(::AlbumVM)
+
+    viewModel { params ->
+        WallpaperVM(
+            wallpaperId = params.get(),
+            edit = params.get(),
+            repository = get(),
+            updateCoordinator = get(),
+        )
+    }
+    viewModel { params ->
+        FolderVM(
+            folderId = params.get(),
+            repository = get(),
+            preferencesRepository = get(),
+            updateCoordinator = get(),
+        )
+    }
+    viewModel { params ->
+        AlbumVM(
+            albumId = params.get(),
+            repository = get(),
+            configRepository = get(),
+            preferencesRepository = get(),
+            albumEditor = get(),
+            updateCoordinator = get(),
+        )
+    }
 }

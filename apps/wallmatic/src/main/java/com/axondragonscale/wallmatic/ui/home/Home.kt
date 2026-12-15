@@ -33,7 +33,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.model.FullAlbum
 import com.axondragonscale.wallmatic.model.FullFolder
@@ -73,7 +72,7 @@ import kotlin.time.Instant
 @Composable
 fun Home(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onNavigate: (Route) -> Unit,
     onNavigateToLibrary: () -> Unit,
 ) {
     val vm: HomeVM = koinViewModel()
@@ -101,7 +100,7 @@ fun Home(
                 HomeUiEvent.CustomIntervalClick -> showCustomInterval = true
 
                 is HomeUiEvent.NavigateToWallpaper ->
-                    navController.navigate(Route.Wallpaper(event.wallpaperId))
+                    onNavigate(Route.Wallpaper(event.wallpaperId))
 
                 else -> vm.onEvent(event)
             }

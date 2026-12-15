@@ -20,7 +20,7 @@ Wallmatic automatically cycles through user-created albums of wallpapers on a sc
 ## Architecture
 
 - **UI**: Jetpack Compose with Material3
-- **Navigation**: Jetpack Navigation Compose (type-safe routes with `@Serializable`)
+- **Navigation**: Navigation 3 (`rememberNavBackStack` + `NavDisplay`, with `@Serializable` `Route` keys implementing `NavKey`)
 - **DI**: Koin (`WallmaticApplication` initializes `WallmaticModule`)
 - **State Management**: ViewModel + StateFlow
 - **Persistence**: normalised Room database; Proto DataStore for the cycle config; Preferences DataStore for appearance and grid size
@@ -73,8 +73,8 @@ com.axondragonscale.wallmatic/
 │   ├── PreferencesRepository.kt      # Preferences DataStore (core:datastore): uiMode, dynamicTheme, gridSize
 │   └── WallmaticRepository.kt        # Data layer operations
 ├── ui/
-│   ├── Route.kt                      # Navigation routes (type-safe)
-│   ├── WallmaticApp.kt               # Root composable with NavHost
+│   ├── Route.kt                      # Navigation keys (sealed Route : NavKey)
+│   ├── WallmaticApp.kt               # Root composable with NavDisplay
 │   ├── album/                        # Album detail screen
 │   ├── bottombar/                    # Tab definitions
 │   ├── component/                    # Paper/ink component kit (see ui.md)
@@ -96,13 +96,22 @@ com.axondragonscale.wallmatic/
 ## Navigation Routes
 
 ```kotlin
-object Route {
-    @Serializable data class Dashboard(val tab: String = Tab.Home.name)
-    @Serializable data class Album(val albumId: Int)
-    @Serializable data class Folder(val folderId: Int)
-    @Serializable data class Wallpaper(val wallpaperId: Int, val edit: Boolean = false)
+sealed interface Route : NavKey {
+    @Serializable data class Dashboard(val tab: String = Tab.Home.name) : Route
+    @Serializable data class Album(val albumId: Int) : Route
+    @Serializable data class Folder(val folderId: Int) : Route
+    @Serializable data class Wallpaper(val wallpaperId: Int, val edit: Boolean = false) : Route
+    @Serializable data object DevTools : Route
 }
 ```
+
+`WallmaticApp` holds one `rememberNavBackStack(Route.Dashboard())` and renders `NavDisplay` with
+`entryProvider`, the `SaveableStateHolder` and `ViewModelStore` entry decorators, and the slide
+left/right transitions. Screens take `onNavigate: (Route) -> Unit` and `onBack: () -> Unit`
+callbacks instead of a `NavController`; the entry passes each route's arguments to the screen, and
+the screen fetches its ViewModel with `koinViewModel { parametersOf(...) }` from the Koin
+`viewModel { ... }` binding. Route arguments are explicit ViewModel constructor parameters — there
+is no `SavedStateHandle` key lookup.
 
 ### Main Screens
 
@@ -381,7 +390,7 @@ For full details on scheduling, workers, tiles, and the update lifecycle, see [B
 ## Dependencies
 
 - **Local Modules**: `:core:common`, `:core:ui`, `:core:devtools` (debug builds only), `:core:datastore`, `:core:room`
-- **AndroidX**: Compose BOM + Material3, Navigation Compose, Room, Proto + Preferences DataStore, DocumentFile, WorkManager
+- **AndroidX**: Compose BOM + Material3, Navigation 3 (runtime, ui, lifecycle-viewmodel-navigation3), Room, Proto + Preferences DataStore, DocumentFile, WorkManager
 - **Koin**: DI (with `koin-androidx-workmanager` for worker injection)
 - **Coil**: Image loading
 - **kotlinx**: serialization, coroutines

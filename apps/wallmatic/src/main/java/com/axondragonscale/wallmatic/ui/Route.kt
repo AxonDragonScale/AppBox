@@ -1,33 +1,27 @@
 package com.axondragonscale.wallmatic.ui
 
+import androidx.navigation3.runtime.NavKey
 import com.axondragonscale.wallmatic.ui.bottombar.Tab
 import kotlinx.serialization.Serializable
 
 /**
  * Created by Ronak Harkhani on 23/06/24
  */
-object Route {
-
-    object Args {
-        const val ALBUM_ID = "albumId"
-        const val FOLDER_ID = "folderId"
-        const val WALLPAPER_ID = "wallpaperId"
-        const val EDIT = "edit"
-    }
+sealed interface Route : NavKey {
 
     @Serializable
-    data class Dashboard(val tab: String = Tab.Home.name)
+    data class Dashboard(val tab: String = Tab.Home.name) : Route
 
     @Serializable
-    data class Album(val albumId: Int)
+    data class Album(val albumId: Int) : Route
 
     @Serializable
-    data class Folder(val folderId: Int)
+    data class Folder(val folderId: Int) : Route
 
     @Serializable
-    data class Wallpaper(val wallpaperId: Int, val edit: Boolean = false)
+    data class Wallpaper(val wallpaperId: Int, val edit: Boolean = false) : Route
 
     @Serializable
-    data object DevTools
+    data object DevTools : Route
 
 }

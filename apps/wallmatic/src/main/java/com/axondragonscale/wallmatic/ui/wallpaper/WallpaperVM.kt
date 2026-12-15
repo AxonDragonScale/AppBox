@@ -1,6 +1,5 @@
 package com.axondragonscale.wallmatic.ui.wallpaper
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.axondragonscale.wallmatic.background.UpdateCoordinator
@@ -8,7 +7,6 @@ import com.axondragonscale.wallmatic.core.MAX_CROP_ZOOM
 import com.axondragonscale.wallmatic.core.MIN_CROP_ZOOM
 import com.axondragonscale.wallmatic.model.WallpaperCrop
 import com.axondragonscale.wallmatic.repository.WallmaticRepository
-import com.axondragonscale.wallmatic.ui.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -18,17 +16,13 @@ import kotlinx.coroutines.launch
  * Created by Ronak Harkhani on 11/07/24
  */
 class WallpaperVM(
+    private val wallpaperId: Int,
+    edit: Boolean,
     private val repository: WallmaticRepository,
     private val updateCoordinator: UpdateCoordinator,
-    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val wallpaperId = savedStateHandle.get<Int>(Route.Args.WALLPAPER_ID)!!
-    private val initialMode = if (savedStateHandle.get<Boolean>(Route.Args.EDIT) == true) {
-        WallpaperMode.Edit
-    } else {
-        WallpaperMode.View
-    }
+    private val initialMode = if (edit) WallpaperMode.Edit else WallpaperMode.View
 
     val uiState = MutableStateFlow(WallpaperUiState(mode = initialMode))
 

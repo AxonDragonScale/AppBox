@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
+import com.axondragonscale.wallmatic.ui.Route
 import com.axondragonscale.wallmatic.ui.bottombar.Tab
 import com.axondragonscale.wallmatic.ui.component.Masthead
 import com.axondragonscale.wallmatic.ui.component.WallmaticTabBar
@@ -32,8 +32,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun Dashboard(
     modifier: Modifier = Modifier,
-    navController: NavController,
     tab: Tab,
+    onNavigate: (Route) -> Unit,
 ) {
     val pagerState = rememberPagerState(
         initialPage = tab.ordinal,
@@ -59,18 +59,18 @@ fun Dashboard(
         ) { position ->
             when (Tab.entries[position]) {
                 Tab.Home -> Home(
-                    navController = navController,
+                    onNavigate = onNavigate,
                     onNavigateToLibrary = {
                         createAlbumRequest = true
                         scope.launch { pagerState.animateScrollToPage(Tab.Library.ordinal) }
                     },
                 )
                 Tab.Library -> Library(
-                    navController = navController,
+                    onNavigate = onNavigate,
                     openCreateAlbumDialog = createAlbumRequest,
                     onOpenCreateAlbumDialogHandled = { createAlbumRequest = false },
                 )
-                Tab.Settings -> Settings(navController = navController)
+                Tab.Settings -> Settings(onNavigate = onNavigate)
             }
         }
 

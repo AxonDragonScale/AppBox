@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.commons.collectWithLifecycle
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.model.FullAlbum
@@ -50,7 +49,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun Library(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onNavigate: (Route) -> Unit,
     openCreateAlbumDialog: Boolean = false,
     onOpenCreateAlbumDialogHandled: () -> Unit = {},
 ) {
@@ -80,7 +79,7 @@ fun Library(
     vm.uiEffect.collectWithLifecycle { uiEffect ->
         when (uiEffect) {
             is LibraryUiEffect.NavigateToAlbum ->
-                navController.navigate(route = Route.Album(uiEffect.albumId))
+                onNavigate(Route.Album(uiEffect.albumId))
         }
     }
 
@@ -96,7 +95,7 @@ fun Library(
                     albumActionsDialog = it.album.id
 
                 is LibraryUiEvent.NavigateToAlbum ->
-                    navController.navigate(route = Route.Album(it.albumId))
+                    onNavigate(Route.Album(it.albumId))
 
                 else -> vm.onEvent(it)
             }

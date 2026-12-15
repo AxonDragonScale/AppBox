@@ -59,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.axondragonscale.wallmatic.core.MAX_CROP_ZOOM
 import com.axondragonscale.wallmatic.core.MIN_CROP_ZOOM
@@ -76,6 +75,7 @@ import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
@@ -88,16 +88,18 @@ import kotlin.math.roundToInt
 @Composable
 fun Wallpaper(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    wallpaperId: Int,
+    edit: Boolean,
+    onBack: () -> Unit,
 ) {
-    val vm: WallpaperVM = koinViewModel()
+    val vm: WallpaperVM = koinViewModel { parametersOf(wallpaperId, edit) }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
 
     val back: () -> Unit = {
         if (uiState.mode == WallpaperMode.Edit) {
             vm.onEvent(WallpaperUiEvent.Back)
         } else {
-            navController.popBackStack()
+            onBack()
         }
     }
 
