@@ -178,6 +178,16 @@ fun <T1, T2, T3, T4, T5, T6, T7, R> combine(...): Flow<R>
 `collectWithLifecycle` is **not** here — it is a Compose helper and lives in `:core:ui`
 (`LifecycleFlowExt.kt`).
 
+### Enums — `EnumExt.kt`
+
+```kotlin
+// Reads an enum by name; null for anything unknown instead of throwing
+inline fun <reified E : Enum<E>> enumOrNull(name: String?): E?
+```
+
+Storage layers decode enum columns through this, so a constant removed in a later version falls
+back instead of crashing the app on open.
+
 ### AppInfo — `AppInfo.kt` (+ platform actuals)
 
 ```kotlin

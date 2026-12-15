@@ -28,6 +28,28 @@ Module rules: each app is self-contained with its own `Application` class. Pure 
 (`:core:android`, `:core:datastore`, `:core:room`, `:core:network`, `:core:devtools`). Apps depend on
 core modules, never on each other.
 
+### DI modules
+
+- **One Koin module per Gradle module.** Every binding that module owns goes in that one module —
+  do not split by layer, feature or type (`DatabaseModule`, `RepositoryModule`, `PlaybackModule`).
+- A second module needs a concrete reason and the user's agreement first: for example, bindings that
+  must only exist in a dev build type, or a module whose graph is genuinely independent and loaded
+  separately. Ask before adding one.
+- Keep the single module readable with grouped `singleOf`/`viewModelOf` blocks and a comment per
+  group, rather than with more modules.
+
+### Persistence
+
+- **One DAO per aggregate**, in a `dao` package — books, positions, bookmarks, shelves, tags and
+  stats each get their own interface. Not one DAO for the whole app.
+- **Repositories implement their DAO by delegation**: `class BookRepository(dao: BookDao, …) :
+  BookDao by dao`. Do not re-declare a query the DAO already answers.
+- A repository only adds what a DAO cannot do: file work, defaults and timestamps, rules spanning
+  more than one table, and the app-level names (`delete`, `createShelf`, `clear`).
+- No DAO appears above a repository. ViewModels and screens see the repository only.
+- Converters that any app could reuse — instant, date, time, lists — live in `:core:room`. Enum
+  decoding uses `enumOrNull` from `:core:common`.
+
 ---
 
 ## Jetpack Compose
