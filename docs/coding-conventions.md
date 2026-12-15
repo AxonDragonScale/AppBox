@@ -47,8 +47,9 @@ core modules, never on each other.
 - A repository only adds what a DAO cannot do: file work, defaults and timestamps, rules spanning
   more than one table, and the app-level names (`delete`, `createShelf`, `clear`).
 - No DAO appears above a repository. ViewModels and screens see the repository only.
-- Converters that any app could reuse — instant, date, time, lists — live in `:core:room`. Enum
-  decoding uses `enumOrNull` from `:core:common`.
+- Converters that any app could reuse — instant, date, time, lists — live in `:core:room`. Room
+  maps enum columns by name itself, so an enum needs no converter; a name decoded by hand goes
+  through `enumOrNull` from `:core:common`.
 
 ---
 

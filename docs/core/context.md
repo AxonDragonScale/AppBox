@@ -179,10 +179,15 @@ themeMode.set(UIMode.DARK)
 
 val deadline = store.nullablePref(longPreferencesKey("deadline"))
 val user = store.serializedPref("user", UserSettings())
+
+user.update { it.copy(theme = "dark") }   // read-modify-write in one atomic edit
 ```
 
 Reads never throw at the caller; failed reads/decodes fall back to the default and are logged.
 `CancellationException` still propagates.
+
+`update { }` on every wrapper runs the transform inside a single DataStore `edit`, so concurrent
+edits cannot overwrite each other; an app never needs its own lock around a preference.
 
 > The Android actual of `dataStorePreferencesPath` resolves `Context` through Koin, so apps still
 > call `androidContext(...)` in `startKoin`. Keeping that lookup is a candidate for a follow-up.
@@ -203,6 +208,9 @@ val db = createDatabase<MyDatabase>("my.db")
 ```
 
 Android resolves `Context` through Koin; JVM/iOS use `BundledSQLiteDriver`.
+
+Enum columns need no converter: Room stores an enum by its name and decodes it with a generated
+`when` that throws on an unknown name.
 
 ## Network — `:core:network`
 

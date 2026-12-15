@@ -1,7 +1,7 @@
 ---
 title: "Respire — health habits app"
 status: in-progress
-summary: "Android app for desk-bound maintenance habits — hydration, 20-20-20 eye breaks, breathing, desk-body resets and a wind-down. Scaffold only: module, shell, tokens, three empty destinations."
+summary: "Android app for desk-bound maintenance habits — hydration, 20-20-20 eye breaks, breathing, desk-body resets and a wind-down. Shell, theme and local storage; the screens are placeholders."
 read_when: "Working in apps/respire, or checking what exists before building a practice."
 ---
 
@@ -36,14 +36,17 @@ person skips, logged with a tap and never scored.
   break, breathing, desk routine, wind-down, pause sheet, history, settings.
 - **Screens**: Today, History and Settings are honest placeholders — each says plainly that nothing
   has been recorded yet. No fake data, no sample day.
+- **Storage**: `RespireDatabase` (Room v1, schema exported to `apps/respire/schemas/`) holding
+  `water_log` and `practice_log`; `WaterRepository` and `PracticeRepository` over their DAOs;
+  `RespirePrefsRepository` over one serialized `RespireSettings` in a Preferences DataStore.
 - **Icon**: the ring from the design's 512 master as an adaptive foreground on a `breathSoft` ground,
   with matching splash colours in both themes.
 
 ## Not built yet
 
-The data layer (Room schema, repositories, Preferences DataStore for settings), reminder
-scheduling and the notification / exact-alarm permissions, hydration logging, the 20-20-20 session,
-breathing sessions and the technique library, desk routines, the wind-down flow, history, settings.
+Reminder scheduling and the notification / exact-alarm permissions, hydration logging, the 20-20-20
+session, breathing sessions and the technique library, desk routines, the wind-down flow, history,
+settings.
 
 ## Structure
 
@@ -51,7 +54,10 @@ breathing sessions and the technique library, desk routines, the wind-down flow,
 com.axondragonscale.respire/
 ├── RespireActivity.kt        # Edge-to-edge entry point
 ├── RespireApplication.kt     # Koin startup
-├── di/RespireModule.kt       # The app's single Koin module (empty until the data layer lands)
+├── di/RespireModule.kt       # The app's single Koin module
+├── database/                 # RespireDatabase, entities, DAOs
+├── model/                    # Practice kinds and outcomes, Schedule, RespireSettings
+├── repository/               # WaterRepository, PracticeRepository, RespirePrefsRepository
 └── ui/
     ├── RespireApp.kt         # Scaffold + NavDisplay + tab bar
     ├── Route.kt              # @Serializable NavKey destinations

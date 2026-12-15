@@ -55,6 +55,11 @@ class Pref<T>(
     suspend fun get(): T = flow.first()
 
     suspend fun set(value: T) = dataStore.editQuietly { it[key] = value }
+
+    /** Applies [transform] to the stored value inside one atomic edit. */
+    suspend fun update(transform: (T) -> T) = dataStore.editQuietly { prefs ->
+        prefs[key] = transform(prefs[key] ?: default)
+    }
 }
 
 /**
@@ -71,6 +76,13 @@ class EnumPref<E : Enum<E>>(
     suspend fun get(): E = flow.first()
 
     suspend fun set(value: E) = dataStore.editQuietly { it[key] = value.name }
+
+    /** Applies [transform] to the stored value inside one atomic edit. */
+    suspend fun update(transform: (E) -> E) = dataStore.editQuietly { prefs ->
+        val current = prefs[key]?.let { raw -> this@EnumPref.catching { valueOf(raw) }.getOrElse { default } }
+            ?: default
+        prefs[key] = transform(current).name
+    }
 }
 
 /**
@@ -89,6 +101,13 @@ class SerializedPref<T>(
     suspend fun get(): T = flow.first()
 
     suspend fun set(value: T) = dataStore.editQuietly { it[key] = serializer(value) }
+
+    /** Applies [transform] to the stored value inside one atomic edit. */
+    suspend fun update(transform: (T) -> T) = dataStore.editQuietly { prefs ->
+        val current = prefs[key]?.let { raw -> this@SerializedPref.catching { deserializer(raw) }.getOrElse { default } }
+            ?: default
+        prefs[key] = serializer(transform(current))
+    }
 }
 
 /**
@@ -105,6 +124,12 @@ class NullablePref<T>(
 
     suspend fun set(value: T?) = dataStore.editQuietly { prefs ->
         if (value == null) prefs.remove(key) else prefs[key] = value
+    }
+
+    /** Applies [transform] to the stored value inside one atomic edit; a null answer removes the key. */
+    suspend fun update(transform: (T?) -> T?) = dataStore.editQuietly { prefs ->
+        val next = transform(prefs[key])
+        if (next == null) prefs.remove(key) else prefs[key] = next
     }
 }
 

@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlin.jvm.JvmName
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeFormat
@@ -109,6 +110,12 @@ val LocalDate.startOfWeek: LocalDate
 /** The Sunday of the week containing this date. */
 val LocalDate.endOfWeek: LocalDate
     get() = startOfWeek.plus(6, DateTimeUnit.DAY)
+
+/** The instant this local day starts in [tz]: midnight, or the first valid time after a DST gap. */
+fun LocalDate.startOfDay(tz: TimeZone = TIMEZONE): Instant = atStartOfDayIn(tz)
+
+/** The instant the next local day starts in [tz]; a day is the half-open range [startOfDay, endOfDay). */
+fun LocalDate.endOfDay(tz: TimeZone = TIMEZONE): Instant = plus(1, DateTimeUnit.DAY).startOfDay(tz)
 
 /** The first day of the month containing this date. */
 val LocalDate.startOfMonth: LocalDate

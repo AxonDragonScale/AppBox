@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.app.convention)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -13,8 +15,14 @@ android {
     }
 }
 
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
     implementation(projects.core.common)
+    implementation(projects.core.datastore)
+    implementation(projects.core.room)
     implementation(projects.core.ui)
 
     implementation(libs.androidx.core.ktx)
@@ -33,7 +41,16 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.bundles.koin)
 
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // DataStore
+    implementation(libs.datastore.prefs)
+
     // Kotlin
     implementation(libs.bundles.coroutines)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.datetime)
 }

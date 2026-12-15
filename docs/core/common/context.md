@@ -159,7 +159,8 @@ module.
 ### DateTime — `DateTimeExt.kt`
 
 `kotlinx.datetime` extensions used by the apps: `today()`, `startOfWeek`, `endOfWeek`,
-`startOfMonth`, `endOfMonth`, `formatShort()`, `formatMonthYear()`, `daysInMonth()`,
+`startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth`, `formatShort()`, `formatMonthYear()`,
+`daysInMonth()`,
 `daysBetween()`, `formatAmPm()`, `now()`, `toEpochMillis()`, `formatDateTime()`, `formatTime()`,
 `Long.toLocalDateTime()` (epoch millis in the device's zone), plus `Month.abbreviated/displayName`,
 `DayOfWeek.abbreviated/letter` and `hourLabel()`.
@@ -185,8 +186,9 @@ fun <T1, T2, T3, T4, T5, T6, T7, R> combine(...): Flow<R>
 inline fun <reified E : Enum<E>> enumOrNull(name: String?): E?
 ```
 
-Storage layers decode enum columns through this, so a constant removed in a later version falls
-back instead of crashing the app on open.
+Where a stored enum name is decoded by hand — a preference, a parsed string — it goes through
+this, so a constant removed in a later version falls back instead of crashing the app. Room
+columns need no such handling: Room decodes enums natively.
 
 ### AppInfo — `AppInfo.kt` (+ platform actuals)
 
