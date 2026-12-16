@@ -3,7 +3,7 @@ package com.axondragonscale.respire.model
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 
-private const val MINUTES_PER_DAY = 24 * 60
+internal const val MINUTES_PER_DAY = 24 * 60
 private const val SEAM_MINUTES = 18 * 60
 
 /** The days a window can select, Monday first. */
@@ -11,10 +11,20 @@ private const val SEAM_MINUTES = 18 * 60
 enum class Weekday {
     MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY;
 
+    /** The day before this one, so a window past midnight knows whose morning it covers. */
+    val previous: Weekday get() = entries[(ordinal + entries.size - 1) % entries.size]
+
     companion object {
         val WEEKDAYS: Set<Weekday> = setOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)
         val ALL: Set<Weekday> = entries.toSet()
     }
+}
+
+/** Which window the clock is in. Nothing runs outside all three, which reads as off. */
+enum class Mode(val label: String) {
+    Work("Work"),
+    Evening("Evening"),
+    Quiet("Quiet hours"),
 }
 
 /**
@@ -28,6 +38,25 @@ data class DayWindow(
     val days: Set<Weekday>,
 ) {
     val isEmpty: Boolean get() = days.isEmpty()
+
+    /** How long the window runs for; a window past midnight is longer than its two times suggest. */
+    val lengthMinutes: Int get() = start.minutesUntil(end)
+
+    /**
+     * Whether the window is running at [time] on [weekday]. A window past midnight also covers the
+     * morning after each of its days, never the morning of its own day.
+     */
+    fun contains(weekday: Weekday, time: LocalTime): Boolean {
+        if (isEmpty) return false
+        val at = time.minutesOfDay()
+        val from = start.minutesOfDay()
+        val to = end.minutesOfDay()
+        return if (from < to) {
+            weekday in days && at >= from && at < to
+        } else {
+            (weekday in days && at >= from) || (weekday.previous in days && at < to)
+        }
+    }
 }
 
 /**
@@ -53,8 +82,7 @@ data class DayHours(
      */
     fun toSchedule(): Schedule {
         val startMinute = start.minutesOfDay()
-        val length = (end.minutesOfDay() - startMinute).mod(MINUTES_PER_DAY)
-            .let { if (it == 0) MINUTES_PER_DAY else it }
+        val length = start.minutesUntil(end)
         val seam = (SEAM_MINUTES - startMinute).mod(MINUTES_PER_DAY)
         val workEnd = start.shiftMinutes(minOf(seam, length))
 
@@ -78,11 +106,24 @@ data class Schedule(
     val evening: DayWindow,
     val quietHours: DayWindow,
     val windDown: LocalTime,
-)
+) {
 
-private fun LocalTime.minutesOfDay(): Int = hour * 60 + minute
+    /** The mode at this local weekday and time; quiet hours win over the other two. */
+    fun modeAt(weekday: Weekday, time: LocalTime): Mode? = when {
+        quietHours.contains(weekday, time) -> Mode.Quiet
+        work.contains(weekday, time) -> Mode.Work
+        evening.contains(weekday, time) -> Mode.Evening
+        else -> null
+    }
+}
 
-private fun LocalTime.shiftMinutes(minutes: Int): LocalTime {
+internal fun LocalTime.minutesOfDay(): Int = hour * 60 + minute
+
+/** Minutes from this time to [end], counting a full day when they are the same time. */
+internal fun LocalTime.minutesUntil(end: LocalTime): Int =
+    (end.minutesOfDay() - minutesOfDay()).mod(MINUTES_PER_DAY).let { if (it == 0) MINUTES_PER_DAY else it }
+
+internal fun LocalTime.shiftMinutes(minutes: Int): LocalTime {
     val total = (minutesOfDay() + minutes).mod(MINUTES_PER_DAY)
     return LocalTime(total / 60, total % 60)
 }
