@@ -1,7 +1,13 @@
 package com.axondragonscale.commons
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
  * Created by Ronak Harkhani on 25/01/25
@@ -70,3 +76,14 @@ data class Tuple6<T1, T2, T3, T4, T5, T6>(
     val t5: T5,
     val t6: T6
 )
+
+/**
+ * The wall clock, emitted now and then on every minute boundary in [tz].
+ */
+fun minuteClock(tz: TimeZone = TIMEZONE): Flow<LocalDateTime> = flow {
+    while (true) {
+        val now = Clock.System.now().toLocalDateTime(tz)
+        emit(now)
+        delay(60_000L - now.second * 1000L - now.nanosecond / 1_000_000L)
+    }
+}

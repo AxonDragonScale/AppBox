@@ -82,6 +82,7 @@ serif; the calm comes from space, not from a bookish face.
 | Title — medium weight | Section heads, practice names, sheet titles |
 | Body | Instructions and reminder copy |
 | Label — small caps | Eyebrows, button labels, day headings |
+| Micro — 12, medium for state words | Card counts and meta, banner body, permission state, the mode pill |
 | Timer — large, light, tabular | The 20-second eye-break countdown and the session's remaining time |
 
 - The breathing guide carries the rhythm; the phase name sits under it and a timer is not the

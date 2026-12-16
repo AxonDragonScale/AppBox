@@ -12,16 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.respire.permission.ReminderPermission
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
-
-/** The state word, a hair heavier than the reason under it. */
-private val StatusStyle = RespireTextStyles.micro.copy(fontWeight = FontWeight.Medium)
 
 /** One permission as a need, shared by onboarding and the permissions sheet. */
 @Composable
@@ -51,7 +47,7 @@ fun PermissionRow(
             )
             Text(
                 text = status,
-                style = StatusStyle,
+                style = RespireTextStyles.microStrong,
                 color = if (on) colors.breath else colors.inkMuted,
             )
         }

@@ -174,6 +174,9 @@ suspend fun <T> Flow<T>.collect() = this.collect {}
 // 6- and 7-flow combine overloads (the stdlib stops at 5)
 fun <T1, T2, T3, T4, T5, T6, R> combine(...): Flow<R>
 fun <T1, T2, T3, T4, T5, T6, T7, R> combine(...): Flow<R>
+
+// The local wall clock, emitted now and on every minute boundary
+fun minuteClock(tz: TimeZone = TIMEZONE): Flow<LocalDateTime>
 ```
 
 `collectWithLifecycle` is **not** here — it is a Compose helper and lives in `:core:ui`

@@ -62,6 +62,8 @@ object RespireTextStyles {
         fontSize = 12.sp,
         lineHeight = 16.sp,
     )
+
+    val microStrong = micro.copy(fontWeight = FontWeight.Medium)
 }
 
 val RespireTypography = Typography(
