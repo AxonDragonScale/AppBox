@@ -969,6 +969,100 @@ the same change as the work it learns from.**
   reports one `sibling-overlap` per layer on the page (`Ground overlaps …`) and truncates the list at
   100. It is the backdrop, not a defect; check real overflow with a short `eval` that walks
   `absoluteBoundingBox` against the parent's box instead.
+- **2026-12-15** — a whole screen authored headless chains cleanly: write the JSX to a file, build
+  `{"jsx", "parent_id", "x", "y"}`, run `openpencil tool call render <in.fig> --args "$(cat a.json)" -o <out.fig>`
+  per screen (the CLI has no `--args-file`). The `defineVars("Light", { … })` block can be repeated in
+  every screen's JSX: it **reuses** the existing Light collection by name (14 variables before and
+  after, no duplicates). `strokes` + `bind` on the screen frame, `letterSpacing`, `grow`, `flex`,
+  `items`, `justify` all round-trip through headless `render` with no warnings.
+- **2026-12-15** — headless `openpencil variables <file>` printed nothing on `respire.fig` although
+  both collections existed; read them via `eval` instead. `figma.variables.getLocalVariables()` works
+  with no argument; passing a collection id failed schema validation on `resolvedType`.
+- **2026-12-15** — headless `analyze_overlaps` inspects the **first page** unless `page_id` is passed
+  inside `--args` (it is not in the tool's published schema, but a headless `tool call` accepts it).
+  Without it the Screens page reported "214 nodes analysed, 0 overlaps". On a page with a
+  Scrim/Overlay sheet, `sibling-overlap` floods with every layer the overlay covers — ask for
+  `"category":"parent-overflow"` there instead.
+- **2026-12-15** — Delta's terminal scratch dir rotates mid-session, so an intermediate `.fig` left
+  there disappeared along with its JSX; keep the working copy, JSX and exports under the app's
+  git-ignored `build/` (`apps/<app>/build/figwork/`) and copy over the real file only once `lint` and
+  the `export` review pass. `read_file` cannot see `build/` in a Delta worktree — copy the PNGs to the
+  scratch dir to look at them.
+- **2026-12-15** — a TEXT component property has **one default for the whole set**: after
+  `set.addComponentProperty("Label","TEXT","Continue")` and binding each variant's text, every
+  variant's master reads "Continue" once the file round-trips (Figma behaves the same), so the
+  specimen sheet stops showing per-variant sample copy. Instances carry the real text — set every
+  bound property on every instance (`<Instance of="Button" Variant="Style=Quiet" Label="Back" />`).
+- **2026-12-15** — two variant-set shapes live in one file and only one takes `Variant=`: sets from
+  earlier sessions carry a single property named `Variant` whose options are full child names
+  (`Variant="State=Idle"`), while sets rendered in this session carry per-axis properties with bare
+  values (`Action="Turn on"`, `State="Off"`, `Active="Today"`). `<Instance of="Button" Style="Primary">`
+  warns `Unsupported prop "Style"`. Read `set.componentPropertyDefinitions` before writing an
+  instance.
+- **2026-12-15** — adding a variant later with `render(parent_id=<set>, jsx=<Component name="State=Started"
+  x={0} y={232} …>)` puts the child in the set at that spot but does **not** extend the set's `Variant`
+  options, nor resize the set: `editComponentProperty(key, { variantOptions: [...] })` is silently
+  ignored, and `figma.combineAsVariants` rewrites the property into per-axis form and renames the set
+  after its first child — avoid it. Address the new variant by component name (`of="State=Started"`),
+  keep those names unique document-wide (two sets both had `State=Empty`; one became `State=Pending`),
+  and resize the set with `resizeWithoutConstraints` — the specimen frame reflows to fit.
+- **2026-12-15** — one **Theme** collection with Light/Dark modes: `defineVars("Theme", light,
+  { mode: "Light" })` + `defineMode(theme, "Dark", dark)` in a render adds the Dark mode to an
+  existing collection, `collection.renameMode(defaultModeId, "Light")` renames the default, and
+  `collection.remove()` deletes a stale collection. A frame rendered with `mode={dark}` resolves its
+  own and **nested instances'** fills through that mode — the dark Today screen is the same
+  instance composition as the light one. Per-node pins persist via
+  `node.setExplicitVariableModeForCollection(collectionId, modeId)`;
+  `clearExplicitVariableModeForCollection` did not survive a save (setting the Light mode id worked).
+- **2026-12-15** — `node.setBoundVariable` rejects paint fields (`fills/0/color` fails schema
+  validation); rebind a paint with `figma.variables.setBoundVariableForPaint(paint, "color", variable)`
+  and assign the result back to `fills`/`strokes`. `editComponentProperty(key, { name: "Status" })`
+  does rename a TEXT property — needed when its name collides with a variant axis (`State` on
+  `PermissionRow`).
+- **2026-12-15** — `Instance` and `Text` children of an **auto-layout** frame must not carry `x`/`y`:
+  the renderer places them absolutely at 0,0 and the parent overlaps them (a sheet title sat on top of
+  its own handle). Pass `x`/`y` only for children of plain frames; a helper that always emits
+  `x={0} y={0}` is the trap.
+- **2026-12-15** — JSX `Section` renders as a real SECTION node with section-relative children; its
+  label sits in the top padding (64 is comfortable). The whole flow board builds headless in `eval`:
+  `sec.appendChild(frame); frame.x = 40 + i * 452; frame.y = 64; sec.resize(w, h)`. Fill sections with
+  the `Ground` token — a `Rule` fill drops the Components page's muted specimen text to 4.19:1 and
+  `lint` reports 27 `color-contrast` errors; `Ground` keeps it at 0.
+- **2026-12-16** — once screens live inside sections, a lookup by name must be
+  `page.findAll(n=>n.type==="FRAME" && n.name===…)`: `page.children.find(n=>n.name===…)` finds only
+  the eight sections and reports every screen as "not found".
+- **2026-12-16** — a literal newline in JSX text collapses to a space; a hard break has to be an
+  expression: `<Text>{"Nothing is scored. Nothing leaves the phone.\nNo account."}</Text>`.
+- **2026-12-16** — `replace_id` keeps the replaced node's **layout sizing**: a frame that was HUG
+  stayed HUG (20 wide) after its JSX said `w={40}`, while a fresh render of the same JSX gave
+  FIXED 40×40. After a `replace_id` re-render, check sizes in `eval` and force
+  `node.layoutSizingHorizontal = "FIXED"; node.resize(40, 40)`. Lint's touch-target rule fires on a
+  20 dp control — put the ring inside a 40 dp hit frame with `justify="start"` to keep it flush
+  left.
+- **2026-12-16** — re-rendering a whole `Specimen · X` frame through `replace_id` recreates the
+  `ComponentSet` inside it, but the screen instances keep resolving (they resolve by component
+  name and still report `mainComponent.name`); only the TEXT property bindings are lost, so re-run
+  the `addComponentProperty` + `componentPropertyReferences` pass. Binding the same name twice makes
+  `<Instance Label="…">` fail with `Component property name Label is ambiguous; use one of the IDs` —
+  that error means a specimen was rendered and bound twice, not that the screen is wrong.
+- **2026-12-16** — adding a master to an already sectioned Components page: render a
+  `Specimen · X` frame (a `Label` frame + a `Variants` frame holding the `ComponentSet`) into the
+  owning section at the next free `y`, then grow that section with
+  `sec.resize(sec.width, spec.y + spec.height + 32)`. The section keeps its page position, so no
+  other board moves.
+- **2026-12-16** — an icon is a JSX element, not an instance:
+  `<Icon name="material-symbols:chevron-right" size={20} color={theme.InkMuted} />` renders a
+  `chevron-right` FRAME holding one VECTOR whose fill is bound to that variable, so it follows the
+  Dark mode (the older `SettingsRow` chevron hard-codes `#616F6C`). Use it for a one-off mark; only
+  make a master when two screens share it.
+- **2026-12-16** — when a master loses its last user, delete its `Specimen · X` frame and its
+  `ComponentSet` and shrink the owning section back by hand (`sec.resize`), because a section
+  never shrinks on its own. Then check the instance count in `eval` by `mainComponent.name`: the
+  regex `/Selected=/` also matches `SegmentedChoice`'s `Selected=First` variants.
+- **2026-12-16** — a master that is used at two widths (a 348 row in a card, a 340 row in a sheet)
+  needs `layoutSizingHorizontal = "FILL"` set in `eval` on the auto-layout row **and** on the text
+  that must wrap, after rendering the master at its widest width — rendering at `w={380}` alone
+  leaves the row fixed, and a narrower instance then clips instead of reflowing.
 
 ## Related
 
