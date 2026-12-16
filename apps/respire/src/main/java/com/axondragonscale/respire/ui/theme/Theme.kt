@@ -44,36 +44,38 @@ fun RespireTheme(
     }
 }
 
-private fun RespireColors.toColorScheme() = if (isLight) {
-    lightColorScheme().copy(
-        primary = breath,
-        onPrimary = ground,
-        secondary = breath,
-        onSecondary = ground,
-        background = ground,
-        onBackground = ink,
-        surface = surface,
-        onSurface = ink,
-        surfaceVariant = ground,
-        onSurfaceVariant = inkMuted,
-        outline = rule,
-        outlineVariant = rule,
-        scrim = ink,
-    )
-} else {
-    darkColorScheme().copy(
-        primary = breath,
-        onPrimary = ground,
-        secondary = breath,
-        onSecondary = ground,
-        background = ground,
-        onBackground = ink,
-        surface = surface,
-        onSurface = ink,
-        surfaceVariant = ground,
-        onSurfaceVariant = inkMuted,
-        outline = rule,
-        outlineVariant = rule,
-        scrim = ink,
-    )
-}
+/**
+ * Every Material slot a stock dialog or picker can reach is pinned to the app's own palette, so no
+ * default Material container or tint introduces a second colour beside Breath.
+ */
+private fun RespireColors.toColorScheme() = (if (isLight) lightColorScheme() else darkColorScheme()).copy(
+    primary = breath,
+    onPrimary = ground,
+    primaryContainer = breathSoft,
+    onPrimaryContainer = ink,
+    secondary = breath,
+    onSecondary = ground,
+    secondaryContainer = breathSoft,
+    onSecondaryContainer = ink,
+    tertiary = inkMuted,
+    onTertiary = ground,
+    tertiaryContainer = breathSoft,
+    onTertiaryContainer = ink,
+    background = ground,
+    onBackground = ink,
+    surface = surface,
+    onSurface = ink,
+    surfaceVariant = ground,
+    onSurfaceVariant = inkMuted,
+    surfaceTint = surface,
+    surfaceContainerLowest = surface,
+    surfaceContainerLow = surface,
+    surfaceContainer = surface,
+    surfaceContainerHigh = surface,
+    surfaceContainerHighest = ground,
+    inverseSurface = ink,
+    inverseOnSurface = ground,
+    outline = rule,
+    outlineVariant = rule,
+    scrim = ink,
+)

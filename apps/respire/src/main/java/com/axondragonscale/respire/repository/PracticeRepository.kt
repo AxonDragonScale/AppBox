@@ -17,7 +17,6 @@ class PracticeRepository(
     private val dao: PracticeDao,
 ) : PracticeDao by dao {
 
-    /** The records of the local day containing [date], newest first. */
     fun observeDay(date: LocalDate, tz: TimeZone = TIMEZONE): Flow<List<PracticeLog>> =
         dao.observeBetween(date.startOfDay(tz), date.endOfDay(tz))
 

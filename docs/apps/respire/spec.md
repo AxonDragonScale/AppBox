@@ -202,6 +202,54 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 - Crucially: the wind-down is **not** a curfew. It may state the evening's intended light and screen
   behaviour, but the app never locks the phone, blocks an app, or complains when you ignore it.
 
+## Onboarding and permissions
+
+- First run is three full-screen steps and two result states, and none of them is required to use
+  the app. Each step asks one thing and has a quiet way out in the top-right corner — `Skip` on
+  the first two, `Not now` on the permissions step; either one ends onboarding at once, leaving
+  anything unanswered at its default (a `Skip` on the hours step keeps 09:00–22:00). Headings are
+  one word (`Hours`, `Permissions`, `Ready`); the welcome screen opens with the wordmark instead.
+  1. **The offer** — the app's own breathing guide, and two promises: nothing is scored, nothing
+     leaves the phone. **Continue**.
+  2. **Your hours** — the one thing the app cannot guess: when the day runs. Both ends are picked
+     directly — **Day starts**, **Day ends**, default 09:00–22:00, each opening the time picker.
+     Everything else follows from them: reminders run from day start to day end, quiet hours from
+     the day's end until an hour before it starts, and wind-down 30 minutes before the end. The
+     step states that result in one line, and **Continue** writes the day to settings.
+  3. **Permissions** — both permissions are asked for **up front**, each explained in the app's
+     own words: its name, its state, and one line of what it does and what is lost without it.
+     **Notifications** — "Reminders arrive as notifications. Without it, none appear." — and
+     **Alarms and reminders** — "Fires on time; without it, a few minutes late." The card carries
+     state only; the one primary button names the single action it takes. **Allow notifications**
+     asks for the notification permission; once that is granted the same step comes back as
+     **Permissions · notifications on** with **Allow alarms and reminders**, which opens the
+     system's Alarms & reminders screen. When both are granted the step is **Ready** with
+     **Start**. A refusal leaves the same card showing the real states; once the system stops
+     showing the notification dialog, **Allow notifications** opens the app's notification settings
+     instead. **Not now** ends onboarding at any point, and the home screen's banner carries the
+     reason afterwards. Onboarding is never shown again.
+- **One window for the week.** Onboarding asks for one day window and applies it every day. The
+  schedule model is three windows — Work, Evening, Quiet hours — each with its own start, end and
+  days (Work is Mon–Fri by default), so a different week on Saturday and Sunday is not something
+  onboarding can promise; a per-weekday timetable is deferred past v1.
+- In Settings terms the picked day fills the windows around the fixed 18:00 seam between work and
+  evening: work runs from day start to 18:00 on weekdays, the evening window from 18:00 to day
+  end every day (a day ending before 18:00 leaves no evening window), quiet hours from day end
+  until an hour before day start, and wind-down 30 minutes before day end. A day whose end is at or
+  before its start runs past midnight; a window left with no time in it gets no days and does not
+  run, and a day of exactly 24 hours has no quiet hours. The default 09:00–22:00 therefore gives
+  Work `Mon–Fri 09:00–18:00`, Evening `Every day 18:00–22:00`, Quiet hours `Every day 22:00–08:00`,
+  Wind-down `21:30` — the same defaults Settings shows.
+- After onboarding the same names, states and reasons live in a permissions sheet, reachable from
+  Settings and from the home screen's banner; its primary button asks for whichever permission is
+  still missing.
+- While reminders cannot be delivered, the home screen carries one banner under the mode pill that
+  names the reason and the fix:
+  - notifications off — "Reminders can't appear yet" / "Notifications are off." with **Turn on**;
+  - Do Not Disturb on — "Do Not Disturb is on" / "Reminders stay silent until it ends." with
+    **Open settings**.
+- A banner states the reason and one action. It is never red and never a count of missed reminders.
+
 ## Reminders and delivery
 
 - Reminders need notifications. Without the notification permission granted, schedules still compute
@@ -262,6 +310,13 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 | Reboot or app update | Every practice re-arms from stored state |
 | Exact-alarm access revoked | Inexact delivery from the next reminder; Settings states the fallback |
 | Do Not Disturb on | The system suppresses delivery; home shows that it is on rather than claiming failure |
+| Notifications off | The banner on home names it; schedules still compute and Settings shows the same row |
+| Onboarding finished with nothing granted | The app opens to Today with the banner; both permissions stay one tap away |
+| Both permissions granted in onboarding | The step is **Ready** with **Start**; Today opens with no banner |
+| One permission granted in onboarding | The same card shows that row `On` and the button names the missing permission only |
+| Notification permission refused twice in onboarding | **Allow notifications** opens the app's notification settings instead of a dialog the system will never show again |
+| Day times changed | Settings shows the matching work, evening, quiet and wind-down windows; the line under the two times moves with them |
+| Day end at or before day start | The day runs past midnight; a day of exactly 24 hours has no quiet hours |
 | Breathing interrupted by a call | Session pauses; resume or stop is offered for five minutes |
 | Breathing session left running with the screen off | Haptic pacing continues; the session still ends on time |
 | Session ended early | Elapsed time is recorded and kept |
@@ -290,5 +345,7 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 - Alternate-nostril and humming breathing — both need spoken cues to be worth doing.
 - Voice-guided sessions and recorded audio.
 - Per-practice notification sounds and custom reminder wording.
+- Different hours per day of the week — the schedule is a window with a days set, not a
+  per-weekday timetable, so Saturday and Sunday cannot carry their own times yet.
 - A tablet or foldable layout beyond scaling.
 - iOS and desktop builds.

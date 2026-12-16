@@ -14,10 +14,28 @@ system every surface shares, then what each screen holds. Exact sizes, spacing a
 the build; this is the direction, not the pixel list.
 
 Design source: [`apps/respire/respire.fig`](../../../apps/respire/respire.fig) — three pages,
-Foundations (cover, colour, typography, shape/spacing/layout, app icon), Components (14 masters)
-and Screens (9: Today light and dark, eye break, breathing, desk routine, wind-down, pause sheet,
-history, settings). When the design and the app disagree, the `.fig` is fixed first, then this doc,
-then the code.
+Foundations (cover, colour, typography, shape/spacing/layout, app icon), Components (18 masters
+in four sections) and Screens (16 screens in eight flow sections). When the design and the app
+disagree, the `.fig` is fixed first, then this doc, then the code.
+
+## Variables and components
+
+- **One variable collection, `Theme`, with a `Light` and a `Dark` mode.** Seven tokens: `Ground`,
+  `Surface`, `Ink`, `InkMuted`, `Rule`, `Breath`, `BreathSoft`. Every colour in every screen,
+  component and section is bound to them; the dark screen is the same composition with its frame
+  pinned to the Dark mode, so changing a token changes both themes at once. Stock Material
+  surfaces — the time picker is the first — take the same palette, never a default Material
+  container colour.
+- **Screens are composed from instances** — buttons, banners, permission rows, cards, settings rows,
+  history days, the nav bar, sheets' controls. Editing a master updates every screen that uses it.
+  Only layout wrappers, bespoke copy blocks and one-off marks (onboarding dots, the principles
+  card, the hours table, the wind-down steps, sheet chrome) stay as plain frames.
+- **Text that differs per instance is a component TEXT property** — `Label`, `Title`, `Count`,
+  `Meta`, `Date`, `Detail`, `Total`, `Goal`, `Status`, `Body`, `Text`. A property has one default,
+  so a set's variant masters show that default; instances carry the real copy.
+- **Pages are sectioned.** Screens: `01 · Onboarding`, `02 · Today` (all six states), then
+  `03 · Eye break` … `08 · Settings` one flow each. Components: `01 · Actions`, `02 · Cards &
+  rows`, `03 · Guides & chrome`, `04 · Feedback`.
 
 ## The idea
 
@@ -87,20 +105,85 @@ The kit is deliberately small. A component exists because two screens share it.
 
 | Component | What it is |
 |---|---|
-| `PracticeCard` | The unit of Today: practice name, one line of state, a progress mark, and the primary action |
+| `PracticeCard` | The unit of Today: practice name, one line of state, a progress mark. Variants by how full the bar is — `State=Idle` (half), `Done` (full), `Started` (a sixth), `Rising` (two fifths), `Pending` (empty); text properties `Title`, `Count`, `Meta` |
+| `HydrationCard` | Today's water card: total against goal, the fill, and the `QuickAdd` row; properties `Total`, `Goal` |
 | `PaceBar` | Thin fill showing today against goal or against what is due — hydration, breaks, resets. The same mark on `PracticeCard` and History |
 | `QuickAdd` | A row of rounded amount buttons for water, plus a custom entry |
-| `ModePill` | The header's mode and next-reminder line — the app is never silent about what it is doing |
-| `BreathGuide` | One circle that grows and shrinks with the phase; the only continuous motion in the app |
+| `ModePill` | The header's mode and next-reminder line — the app is never silent about what it is doing. Property `Text` |
+| `NavBar` | The three-tab bar; variants `Active=Today`, `History`, `Settings` |
+| `BreathGuide` | One circle that grows and shrinks with the phase; the only continuous motion in the app. Variants `Phase=Inhale` (core 200), `Exhale` (120), `Still` (128) |
 | `SessionFrame` | The full-screen session surface: practice name, phase label, remaining time, guide, stop |
 | `RoutineStep` | A desk routine step — instruction, step dots, next; the same tick that paces breathing |
 | `WindDownFlow` | A sequence card with its steps and where you are in them |
-| `HistoryDay` | One day: how much and how many, one row per practice, blank when nothing was recorded |
-| `SettingsRow`, `Switch`, `SegmentedChoice` | The standard settings vocabulary |
+| `HistoryDay` | One day: how much and how many. Variants `State=Recorded` and `State=Empty`; properties `Date`, `Detail` |
+| `SettingsRow`, `Switch`, `SegmentedChoice` | The standard settings vocabulary. `SettingsRow` variants by trailing `Chevron`/`Value`/`SwitchOn`/`SwitchOff`, properties `Label` and `Value` |
+| `Banner` | One reason and one fix on Today: title, one-line body, 40 dp text action. Variants by action — `Action=Turn on` for a permission, `Action=Open settings` for a system state; properties `Title`, `Body` |
+| `PermissionRow` | One permission as a need: its name, its state on the right, and one line of why it is asked for. Variants `State=Off` / `State=On` (the state word InkMuted when off, Breath when on); properties `Label`, `Status`, `Reason`. Shared by onboarding and the permissions sheet |
 | `Sheet` | Rounded top corners, one title, one job |
 | `EmptyState` | One line and one action. No illustration |
 
 ## Screens
+
+### Onboarding
+
+Three full-screen steps and two result states outside the tab shell, on the same frame as every
+other screen: heading top-left where the wordmark sits elsewhere, dots centred above one primary
+button, and the way out in the top-right corner — `Skip` on the first two steps, `Not now` on the
+permissions step. Each step asks one thing; nothing is required to finish.
+
+- **The heading is the header.** Step 1's heading is the wordmark `Respire` (Display, 34 Light),
+  exactly as Today, History and Settings open; the other steps put a one-word heading in that same
+  slot — `Hours`, `Permissions`, `Ready`. No eyebrow, no subtitle stack, no note under a card: if
+  a line does not change what someone does on the screen, it is not there.
+- **One object floats per step**, centred in the band between the heading and the dots — the
+  `BreathGuide` on step 1, a card on the rest. Everything else is space.
+- **The primary button names its action.** It never says "continue" for a decision it is not
+  making: `Allow notifications`, then `Allow alarms and reminders`, then `Start`.
+
+1. **Welcome** — wordmark `Respire`, `Skip` at top-right. Under it one Title line, "Small things,
+   remembered.", and one muted promise line, "Nothing is scored. Nothing leaves the phone." Then
+   the `BreathGuide` (`Phase=Still`, the still mark rather than the heavy inhale disc) floating
+   between that block and the dots. Button **Continue**.
+2. **Hours** — heading `Hours`, `Skip` at top-right. A card holding the two times the day runs
+   between: **Day starts** `09:00` and **Day ends** `22:00`, each a 34 Light time with a chevron,
+   split by a 1 px rule and tappable to open the 24-hour time picker. A rule separates the card's
+   footer, which states what the two times mean: "Quiet from 22:00 to 08:00 · wind-down 21:30" —
+   quiet from the day's end until an hour before it starts, wind-down 30 minutes before the end;
+   a day that leaves no quiet hours says so instead ("No quiet hours · wind-down 08:30"). Button
+   **Continue**.
+3. **Permissions** — heading `Permissions`, `Not now` at top-right. A card of the two
+   `PermissionRow`s, each a name, its state, and one line of why:
+   - Notifications — `Off` — "Reminders arrive as notifications. Without it, none appear."
+   - Alarms and reminders — `Not granted` — "Fires on time; without it, a few minutes late."
+
+   No per-row buttons: the card is the state, the button is the action. Button **Allow
+   notifications** asks for exactly the permission it names, and the next tap asks for the next
+   one.
+4. **Permissions · notifications on** — after the system dialog is allowed: the same card, one
+   step on — Notifications `On` (state word in Breath), the other row untouched — and the button
+   becomes **Allow alarms and reminders**, which opens Android's Alarms & reminders screen.
+5. **Ready** — both rows `On` and `Granted`: heading `Ready`, the same card in the same place, no
+   exit, and **Start**. A refusal leaves the step on the same card with the real states showing;
+   **Not now** ends onboarding at any point, and the banner on Today carries the reason from then
+   on.
+
+Copy carries no exclamation and no "just"; nothing on these screens is a streak, a score or a
+count of what was missed.
+
+### Permissions handling
+
+- **Banner** on Today, between the `ModePill` and the hydration card, while reminders cannot be
+delivered. `Turn on` opens the app's notification setting; `Open settings` opens the system screen
+in question.
+  - Notifications off: `Reminders can't appear yet` / `Notifications are off.`
+  - Do Not Disturb on: `Do Not Disturb is on` / `Reminders stay silent until it ends.`
+- **Permissions sheet** — a bottom sheet over Today, reached from the banner and from Settings.
+  Title `Permissions`, the two `PermissionRow`s with the same names, states and reasons, a primary
+  **Allow notifications** for whichever permission is missing, and a quiet **Done**. Same rule as
+  onboarding: no per-row buttons; one action asks for one permission.
+- The rows and their copy are the same in onboarding and the sheet; Settings keeps the one-line
+  state per permission. The home screen's banner is the only place the reason appears unprompted.
+  Onboarding asks both up front; the sheet stays the place to fix them afterwards.
 
 ### Today
 
@@ -199,8 +282,9 @@ Where each differs, it differs in the slot, never the frame:
 |---|---|
 | Quiet hours | Today says so plainly; pending practices are greyed and tick off the next morning |
 | Paused | One banner naming when it ends, and the way to resume |
-| Notifications off | A banner on Today with a link to the system notification screen |
-| Exact alarms not granted | Stated once in Settings in plain words; the app keeps working, inexactly |
-| Do Not Disturb on | Shown as the reason reminders are silent — the app's own state is not blamed |
+| Notifications off | The `Banner` on Today with **Turn on**; the same row in the permissions sheet and Settings |
+| Exact alarms not granted | The permission row and Settings say it in plain words — "Reminders may arrive a few minutes late"; the app keeps working, inexactly |
+| Do Not Disturb on | The `Banner` names it as the reason reminders are silent — the app's own state is not blamed |
 | Permission just granted | The banner disappears on return; there is no "you're all set" celebration |
+| Both permissions granted in onboarding | The step returns as **Reminders are set.** with both rows `On`; Today opens with no banner |
 | Nothing recorded yet | Empty states say what will appear here and offer the one action to start |

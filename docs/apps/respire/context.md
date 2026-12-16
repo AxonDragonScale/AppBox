@@ -1,7 +1,7 @@
 ---
 title: "Respire — health habits app"
 status: in-progress
-summary: "Android app for desk-bound maintenance habits — hydration, 20-20-20 eye breaks, breathing, desk-body resets and a wind-down. Shell, theme and local storage; the screens are placeholders."
+summary: "Android app for desk-bound maintenance habits — hydration, 20-20-20 eye breaks, breathing, desk-body resets and a wind-down. Shell, theme, local storage and first-run onboarding; Today, History and Settings are placeholders."
 read_when: "Working in apps/respire, or checking what exists before building a practice."
 ---
 
@@ -23,29 +23,44 @@ person skips, logged with a tap and never scored.
 
 ## What exists
 
-- **Shell**: `RespireActivity` (edge-to-edge, splash), `RespireApplication` with an empty Koin graph,
+- **Shell**: `RespireActivity` (edge-to-edge, splash), `RespireApplication` starting the Koin graph,
   type-safe routes in `Route` (Today, History, Settings), and a three-segment `RespireTabBar`.
+- **Onboarding**: `OnboardingScreen` + `OnboardingVM` — three full-screen steps (welcome, hours,
+  permissions) plus the notifications-on and ready states, on first run only. `RespireAppVM` reads
+  the stored `onboardingDone` pref and opens the shell once it is set. The hours step writes
+  `DayHours.toSchedule()` — the single derivation of work, evening, quiet hours and wind-down; the
+  permissions step asks for the missing `ReminderPermission`, re-reading both grants on every
+  resume.
 - **Navigation**: Navigation 3 — `rememberNavBackStack` plus `NavDisplay`, with `Route` keys
   implementing `NavKey`. Respire and Wallmatic are on it; the rest of the repo is still on
   Navigation Compose 2 and the coding-conventions rule still says so.
 - **Theme**: the palette (`ground`, `surface`, `ink`, `inkMuted`, `rule`, `breath`, `breathSoft`), the
   type scale (display, timer, title, body, bodyStrong, label, micro) and the spacing and radius
-  tokens from the UI doc. Soft shapes: cards 20, inner 12, buttons 16, pills by `PillShape`.
+  tokens from the UI doc. Soft shapes: cards 20, inner 12, buttons 16, pills by `PillShape`. Every
+  Material colour slot a stock dialog reaches is pinned to the same palette.
 - **Design board**: `apps/respire/respire.fig` — Foundations (cover, colour, typography,
-  shape/spacing/layout, app icon), 14 component masters, and 9 screens: Today light and dark, eye
-  break, breathing, desk routine, wind-down, pause sheet, history, settings.
-- **Screens**: Today, History and Settings are honest placeholders — each says plainly that nothing
-  has been recorded yet. No fake data, no sample day.
+  shape/spacing/layout, app icon), 18 component masters in four sections (including `Banner`,
+  `PermissionRow`, `HydrationCard` and `NavBar`), and 17 screens in eight flow sections:
+  Onboarding (5: offer, hours, permissions, notifications on, ready), Today (6 states), then Eye break, Breathing, Desk routine, Wind-down, History and
+  Settings. One `Theme` variable collection with Light and Dark modes drives every colour; screens
+  are built from component instances.
+- **Screens**: onboarded once, Today, History and Settings are honest placeholders — each says
+  plainly that nothing has been recorded yet. No fake data, no sample day.
 - **Storage**: `RespireDatabase` (Room v1, schema exported to `apps/respire/schemas/`) holding
   `water_log` and `practice_log`; `WaterRepository` and `PracticeRepository` over their DAOs;
-  `RespirePrefsRepository` over one serialized `RespireSettings` in a Preferences DataStore.
+  `RespirePrefsRepository` over one serialized `RespireSettings` in a Preferences DataStore, plus
+  the `onboardingDone` and `notificationsAsked` prefs beside it.
+- **Permissions**: the manifest declares `POST_NOTIFICATIONS` and `SCHEDULE_EXACT_ALARM`.
+  `ReminderPermission` carries each grant's copy and ask label, `ReminderPermissions` reads its
+  state from the system, and `rememberReminderPermissionAsk` opens the one surface that can grant
+  it — so onboarding can ask up front.
 - **Icon**: the ring from the design's 512 master as an adaptive foreground on a `breathSoft` ground,
   with matching splash colours in both themes.
 
 ## Not built yet
 
-Reminder scheduling and the notification / exact-alarm permissions, hydration logging, the 20-20-20
-session, breathing sessions and the technique library, desk routines, the wind-down flow, history,
+Reminder scheduling, hydration logging, the 20-20-20 session, breathing sessions and the technique
+library, desk routines, the wind-down flow, the permissions sheet and Today banner, history,
 settings.
 
 ## Structure
@@ -56,12 +71,15 @@ com.axondragonscale.respire/
 ├── RespireApplication.kt     # Koin startup
 ├── di/RespireModule.kt       # The app's single Koin module
 ├── database/                 # RespireDatabase, entities, DAOs
-├── model/                    # Practice kinds and outcomes, Schedule, RespireSettings
+├── model/                    # Practice kinds and outcomes, DayHours → Schedule, RespireSettings
+├── permission/               # ReminderPermission, ReminderPermissions, rememberReminderPermissionAsk
 ├── repository/               # WaterRepository, PracticeRepository, RespirePrefsRepository
 └── ui/
-    ├── RespireApp.kt         # Scaffold + NavDisplay + tab bar
+    ├── RespireApp.kt         # Onboarding gate + Scaffold/NavDisplay shell
+    ├── RespireAppVM.kt       # Reads the onboardingDone pref
     ├── Route.kt              # @Serializable NavKey destinations
-    ├── component/            # RespireTabBar
+    ├── onboarding/           # OnboardingScreen, OnboardingVM, UiState, UiEvent
+    ├── component/            # RespireTabBar, PrimaryButton, BreathGuide, PermissionRow
     ├── today/                # Placeholder
     ├── history/              # Placeholder
     ├── settings/             # Placeholder

@@ -1,10 +1,14 @@
 package com.axondragonscale.respire.di
 
 import com.axondragonscale.respire.database.RespireDatabase
+import com.axondragonscale.respire.permission.ReminderPermissions
 import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespirePrefsRepository
 import com.axondragonscale.respire.repository.WaterRepository
+import com.axondragonscale.respire.ui.RespireAppVM
+import com.axondragonscale.respire.ui.onboarding.OnboardingVM
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 /**
@@ -22,4 +26,11 @@ val RespireModule = module {
     singleOf(::WaterRepository)
     singleOf(::PracticeRepository)
     singleOf(::RespirePrefsRepository)
+
+    // Permissions
+    singleOf(::ReminderPermissions)
+
+    // ViewModels
+    viewModelOf(::RespireAppVM)
+    viewModelOf(::OnboardingVM)
 }

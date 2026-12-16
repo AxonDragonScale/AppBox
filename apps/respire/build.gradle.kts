@@ -20,6 +20,7 @@ room {
 }
 
 dependencies {
+    implementation(projects.core.android)
     implementation(projects.core.common)
     implementation(projects.core.datastore)
     implementation(projects.core.room)
@@ -28,6 +29,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.bundles.lifecycle.compose)
     implementation(libs.androidx.splashscreen)
 
     // Compose

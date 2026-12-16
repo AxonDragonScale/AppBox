@@ -15,11 +15,10 @@ class WaterRepository(
     private val dao: WaterDao,
 ) : WaterDao by dao {
 
-    /** Logs a drink now and answers the row id, so the last one can be undone. */
+    /** Answers the row id so the last log can be undone. */
     suspend fun log(amountMl: Int, at: Instant = Clock.System.now()): Long =
         dao.insert(WaterLog(at = at, amountMl = amountMl))
 
-    /** Every log of the local day containing [date], newest first. */
     fun observeDay(date: LocalDate, tz: TimeZone = TIMEZONE): Flow<List<WaterLog>> =
         dao.observeBetween(date.startOfDay(tz), date.endOfDay(tz))
 }

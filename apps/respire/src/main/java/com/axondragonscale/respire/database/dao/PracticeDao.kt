@@ -16,7 +16,6 @@ interface PracticeDao {
     @Query("SELECT * FROM practice_log ORDER BY at DESC")
     fun observeAll(): Flow<List<PracticeLog>>
 
-    /** Rows in the half-open range `[start, end)`, newest first. */
     @Query("SELECT * FROM practice_log WHERE at >= :start AND at < :end ORDER BY at DESC")
     fun observeBetween(start: Instant, end: Instant): Flow<List<PracticeLog>>
 

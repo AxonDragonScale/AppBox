@@ -26,15 +26,12 @@ enum class Tab(val label: String) {
     Settings("SETTINGS"),
 }
 
-/**
- * Three segments on a Surface ground: a hairline top rule and a Breath rule on the active one —
- * the one place outside a session where the accent appears.
- */
+/** The tab bar — the one place outside a session where the accent appears. */
 @Composable
 fun RespireTabBar(
+    modifier: Modifier = Modifier,
     selected: Tab,
     onSelect: (Tab) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.respire
 

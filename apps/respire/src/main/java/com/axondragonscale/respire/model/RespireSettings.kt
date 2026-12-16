@@ -12,10 +12,7 @@ data class RespireSettings(
 
     // region Schedule
 
-    val work: DayWindow = DayWindow(LocalTime(9, 0), LocalTime(18, 0), Weekday.WEEKDAYS),
-    val evening: DayWindow = DayWindow(LocalTime(18, 0), LocalTime(22, 0), Weekday.ALL),
-    val quietHours: DayWindow = DayWindow(LocalTime(22, 0), LocalTime(8, 0), Weekday.ALL),
-    val windDown: LocalTime = LocalTime(21, 30),
+    val schedule: Schedule = DayHours.Default.toSchedule(),
 
     // endregion
 
