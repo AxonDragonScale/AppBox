@@ -161,9 +161,9 @@ module.
 `kotlinx.datetime` extensions used by the apps: `today()`, `startOfWeek`, `endOfWeek`,
 `startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth`, `formatShort()`, `formatMonthYear()`,
 `daysInMonth()`,
-`daysBetween()`, `formatAmPm()`, `now()`, `toEpochMillis()`, `formatDateTime()`, `formatTime()`,
-`Long.toLocalDateTime()` (epoch millis in the device's zone), plus `Month.abbreviated/displayName`,
-`DayOfWeek.abbreviated/letter` and `hourLabel()`.
+`daysBetween()`, `formatAmPm()`, `formatHourMinute()`, `now()`, `toEpochMillis()`, `formatDateTime()`,
+`formatTime()`, `Long.toLocalDateTime()` (epoch millis in the device's zone), plus
+`Month.abbreviated/displayName`, `DayOfWeek.abbreviated/letter` and `hourLabel()`.
 
 ### Flow — `FlowExt.kt`
 

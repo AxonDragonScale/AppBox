@@ -175,6 +175,15 @@ fun LocalTime.formatAmPm(): String {
     return "$h:$m $amPm"
 }
 
+/**
+ * Formats a [LocalTime] as 24-hour "09:00" or "22:00".
+ */
+fun LocalTime.formatHourMinute(): String {
+    val h = hour.toString().padStart(2, '0')
+    val m = minute.toString().padStart(2, '0')
+    return "$h:$m"
+}
+
 // endregion
 
 // region LocalDateTime Extensions
@@ -228,14 +237,7 @@ fun Long.toLocalDateTime(tz: TimeZone = TIMEZONE): LocalDateTime =
 
 // region Formats
 
-val LocalDateTime.Formats.ISO_WITH_MILLIS get() = ISO_DATE_TIME_WITH_MILLIS
-private val ISO_DATE_TIME_WITH_MILLIS = LocalDateTime.Format {
-    date(LocalDate.Formats.ISO)
-    char(' ')
-    time(LocalTime.Formats.ISO_WITH_MILLIS)
-}
-
-val LocalTime.Formats.ISO_WITH_MILLIS get() = ISO_TIME_WITH_MILLIS
+// The time format is declared first: the date-time one embeds it, and static init runs in order.
 private val ISO_TIME_WITH_MILLIS = LocalTime.Format {
     hour()
     char(':')
@@ -245,5 +247,15 @@ private val ISO_TIME_WITH_MILLIS = LocalTime.Format {
     char('.')
     secondFraction(1, 9)
 }
+
+private val ISO_DATE_TIME_WITH_MILLIS = LocalDateTime.Format {
+    date(LocalDate.Formats.ISO)
+    char(' ')
+    time(ISO_TIME_WITH_MILLIS)
+}
+
+val LocalTime.Formats.ISO_WITH_MILLIS get() = ISO_TIME_WITH_MILLIS
+
+val LocalDateTime.Formats.ISO_WITH_MILLIS get() = ISO_DATE_TIME_WITH_MILLIS
 
 // endregion
