@@ -1,0 +1,26 @@
+{
+  "name": "Cardy",
+  "baseAppearance": "dark",
+  "color": {
+    "space": "sRGB",
+    "depth": "RGBA8",
+    "encoding": "hex"
+  },
+  "canvasColor": { "file": "tokens/colors.elyx", "token": "palette.canvas" },
+  "defaults": {
+    "text": {
+      "font": {
+        "family": "Inter",
+        "style": "Regular"
+      },
+      "fontSize": 14,
+      "fontWeight": 400
+    }
+  },
+  "assets": {
+    "include": ["icons"]
+  },
+  "files": {
+    "include": ["."]
+  }
+}

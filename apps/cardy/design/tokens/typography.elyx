@@ -1,0 +1,34 @@
+// Type scale, mirroring the Material roles in `ui/theme/Type.kt`.
+// The whole design uses Inter; the app renders the platform fonts.
+file {}
+
+export fontSize = tokens {
+  labelSmall: 11,
+  labelMedium: 12,
+  bodySmall: 12,
+  bodyMedium: 14,
+  labelLarge: 14,
+  titleMedium: 16,
+  bodyLarge: 16,
+  titleLarge: 20,
+  headlineMedium: 24,
+  displayLarge: 32
+}
+
+export lineHeight = tokens {
+  tight: 1.25,
+  snug: 1.35,
+  regular: 1.45,
+  relaxed: 1.5
+}
+
+export letterSpacing = tokens {
+  wide: 0.04
+}
+
+export fontStyle = tokens {
+  regular: "Regular",
+  medium: "Medium",
+  semiBold: "SemiBold",
+  bold: "Bold"
+}

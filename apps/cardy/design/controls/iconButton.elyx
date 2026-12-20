@@ -1,0 +1,23 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "icons/credit-card.svg" as defaultGlyph
+
+// 48px touch target around a 24px tinted glyph. Instances override `glyph`
+// contents (and fill) to pick an icon; the tint defaults to onSurface.
+export iconButton = frame {
+  doc: "Icon-only button used in the top bar and Home bottom bar. Override `glyph` with an icon asset and tint.",
+  left: 0px,
+  top: 0px,
+  width: 48px,
+  height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: radius.radius.full,
+  children: glyph,
+
+  glyph = asset {
+    width: 24px,
+    height: 24px,
+    fill: colors.surface.onSurface,
+    contents: defaultGlyph
+  }
+}

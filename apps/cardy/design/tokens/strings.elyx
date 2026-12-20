@@ -1,0 +1,97 @@
+// User-facing copy, taken from Cardy's screens. Components and screens
+// reference it so wording changes land in one place.
+file {}
+
+export actions = tokens {
+  cancel: "Cancel",
+  delete: "Delete",
+  clearAll: "Clear All",
+  save: "Save"
+}
+
+export home = tokens {
+  tapTitle: "Tap your card",
+  tapBody: "Hold your card against the back of your phone",
+  readingTitle: "Reading card...",
+  readingBody: "Hold steady",
+  nfcDisabledTitle: "NFC is Disabled",
+  nfcDisabledBody: "NFC is required to read payment cards. Enable it in your device settings to get started.",
+  nfcUnsupportedTitle: "NFC Not Available",
+  nfcUnsupportedBody: "This device does not support NFC. A device with NFC capability is required to read payment cards.",
+  openNfcSettings: "Open NFC Settings"
+}
+
+export networks = tokens {
+  visa: "Visa",
+  mastercard: "Mastercard",
+  maestro: "Maestro",
+  rupay: "Rupay",
+  amex: "American Express",
+  discover: "Discover",
+  jcb: "JCB",
+  unionpay: "UnionPay",
+  unknown: "Unknown"
+}
+
+export payment = tokens {
+  validThru: "VALID THRU",
+  emptyPan: "•••• •••• •••• ••••",
+  emptyExpiry: "--/--"
+}
+
+export detail = tokens {
+  title: "Card Details",
+  basicInfo: "Basic Info",
+  applicationData: "Application Data",
+  rawTlvData: "Raw TLV Data",
+  flat: "Flat",
+  tree: "Tree",
+  pan: "PAN",
+  expiry: "Expiry",
+  network: "Network",
+  aid: "AID",
+  label: "Label",
+  priority: "Priority",
+  cvmList: "CVM List",
+  aip: "AIP",
+  effectiveDate: "Effective Date",
+  expiryDate: "Expiry Date",
+  notAvailable: "Not available",
+  saveToVault: "Save to Vault",
+  editLabel: "Edit Label",
+  deleteCard: "Delete Card"
+}
+
+export vault = tokens {
+  title: "Vault",
+  lockedTitle: "Vault Locked",
+  lockedBody: "Authenticate to view saved cards",
+  emptyTitle: "No saved cards",
+  emptyBody: "Tap a card to read it, then save it here"
+}
+
+export settings = tokens {
+  title: "Settings",
+  nfcSection: "NFC",
+  dataSection: "Data",
+  aboutSection: "About",
+  nfcStatus: "NFC Status",
+  nfcNotAvailable: "NFC Not Available",
+  nfcEnabledSubtitle: "Enabled and ready",
+  nfcDisabledSubtitle: "Tap to open NFC settings",
+  nfcUnsupportedSubtitle: "This device does not have NFC hardware",
+  clearAll: "Clear All Saved Cards",
+  clearAllSubtitle: "Permanently delete all cards from vault",
+  aboutTitle: "Cardy",
+  version: "Version 1.0.0"
+}
+
+export dialogs = tokens {
+  deleteTitle: "Delete Card",
+  deleteMessage: "Are you sure you want to permanently delete this card?",
+  deleteSavedMessage: "Are you sure you want to delete \"Visa - 4111\"?",
+  clearTitle: "Clear All Cards",
+  clearMessage: "This will permanently delete all saved cards from the vault. This cannot be undone.",
+  editLabelTitle: "Edit Label",
+  cardLabel: "Card Label"
+}

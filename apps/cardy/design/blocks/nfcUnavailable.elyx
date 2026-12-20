@@ -1,0 +1,97 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "controls/actionButton.elyx" as ActionButton
+import "icons/nfc-off.svg" as nfcOffIcon
+
+// Home's fallback when tapping cannot work: a 120px errorContainer disc with
+// the nfc-off glyph, title, explanatory copy and (when NFC exists but is off)
+// the Open NFC Settings action.
+@variants(nfcUnavailableUnsupported)
+export nfcUnavailable = frame {
+  doc: "NFC disabled fallback: error disc, title, body and the Open NFC Settings button.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .center,
+      item-gap: spacing.gap.xxxlarge
+    }
+  },
+  children: [badge, textBlock, openSettingsButton],
+
+  badge = frame {
+    width: 120px,
+    height: 120px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.action.errorContainer,
+    corner-radius: radius.radius.full,
+    children: glyph,
+
+    glyph = asset {
+      width: 56px,
+      height: 56px,
+      fill: colors.action.onErrorContainer,
+      contents: nfcOffIcon
+    }
+  }
+
+  textBlock = frame {
+    width: 329px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.small
+      }
+    },
+    children: [title, body],
+
+    title = text {
+      width: 329px,
+      fill: colors.surface.onSurface,
+      contents: strings.home.nfcDisabledTitle,
+      font-size: typography.fontSize.headlineMedium,
+      font-style: typography.fontStyle.semiBold,
+      line-height: typography.lineHeight.snug,
+      align: .center
+    }
+
+    body = text {
+      width: 329px,
+      fill: colors.surface.onSurfaceVariant,
+      contents: strings.home.nfcDisabledBody,
+      font-size: typography.fontSize.bodyMedium,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.regular,
+      align: .center
+    }
+  }
+
+  openSettingsButton = frame : ActionButton.actionButton {}
+}
+
+export nfcUnavailableUnsupported = frame : nfcUnavailable {
+  doc: "NFC not supported fallback: same disc and layout, hardware-unsupported copy, no settings button.",
+  top: 420px,
+
+  openSettingsButton {
+    display: .none
+  }
+
+  textBlock {
+    title {
+      contents: strings.home.nfcUnsupportedTitle
+    }
+
+    body {
+      contents: strings.home.nfcUnsupportedBody
+    }
+  }
+}

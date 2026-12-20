@@ -1,0 +1,87 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typography
+import "controls/iconButton.elyx" as IconButton
+import "icons/arrow-back.svg" as backIcon
+import "icons/save.svg" as saveIcon
+import "icons/edit.svg" as editIcon
+import "icons/delete.svg" as deleteIcon
+
+// Top app bar shared by Detail, Vault and Settings: 48px back button, 20px
+// title, and a right-aligned actions slot. The variants fill that slot for
+// Detail's fresh read (Save) and saved card (Edit label + Delete).
+@variants(appBarWithSave, appBarWithEditDelete)
+export appBar = frame {
+  doc: "Back-and-title top bar. Instances override the title copy; pick a variant for top-bar actions.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: 80px,
+  children: [backButton, title, actions],
+
+  backButton = frame : IconButton.iconButton {
+    left: 8px,
+    top: 24px,
+
+    glyph {
+      contents: backIcon
+    }
+  }
+
+  title = text {
+    left: 56px,
+    top: 38px,
+    fill: colors.surface.onSurface,
+    contents: "Title",
+    font-size: typography.fontSize.titleLarge,
+    font-style: typography.fontStyle.semiBold,
+    line-height: typography.lineHeight.snug
+  }
+
+  actions = frame {
+    top: 24px,
+    right: 8px,
+    width: .auto,
+    height: 48px,
+    layout: {stack: {align-items: .center}}
+  }
+}
+
+export appBarWithSave = frame : appBar {
+  doc: "Fresh-read top bar: single Save to Vault action on the right.",
+  top: 160px,
+
+  actions {
+    overrides: [insert(saveAction, after = .nil)]
+  }
+
+  saveAction = frame : IconButton.iconButton {
+    glyph {
+      contents: saveIcon
+    }
+  }
+}
+
+export appBarWithEditDelete = frame : appBar {
+  doc: "Saved-card top bar: Edit label then Delete (error red) on the right.",
+  top: 320px,
+
+  actions {
+    overrides: [
+      insert(editAction, after = .nil),
+      insert(deleteAction, after = editAction)
+    ]
+  }
+
+  editAction = frame : IconButton.iconButton {
+    glyph {
+      contents: editIcon
+    }
+  }
+
+  deleteAction = frame : IconButton.iconButton {
+    glyph {
+      fill[0].color: colors.action.error,
+      contents: deleteIcon
+    }
+  }
+}

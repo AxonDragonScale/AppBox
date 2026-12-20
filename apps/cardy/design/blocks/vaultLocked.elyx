@@ -1,0 +1,61 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "icons/lock.svg" as lockIcon
+
+// Vault's locked state: shown until biometric (or device credential) auth
+// succeeds. The biometric prompt itself is a system sheet, so it is not drawn.
+export vaultLocked = frame {
+  doc: "Vault locked placeholder: 64px lock glyph, title and 'Authenticate to view saved cards' body. The system biometric prompt sits on top in the app.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .center,
+      item-gap: spacing.gap.large
+    }
+  },
+  children: [badge, textBlock],
+
+  badge = asset {
+    width: 64px,
+    height: 64px,
+    fill: colors.surface.onSurfaceVariant,
+    contents: lockIcon
+  }
+
+  textBlock = frame {
+    width: 393px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.small
+      }
+    },
+    children: [title, body],
+
+    title = text {
+      fill: colors.surface.onSurface,
+      contents: strings.vault.lockedTitle,
+      font-size: typography.fontSize.headlineMedium,
+      font-style: typography.fontStyle.semiBold,
+      line-height: typography.lineHeight.snug,
+      align: .center
+    }
+
+    body = text {
+      fill: colors.surface.onSurfaceVariant,
+      contents: strings.vault.lockedBody,
+      font-size: typography.fontSize.bodyMedium,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.regular,
+      align: .center
+    }
+  }
+}

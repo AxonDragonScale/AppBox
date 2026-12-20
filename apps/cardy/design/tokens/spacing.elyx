@@ -1,0 +1,23 @@
+// Spacing tokens. Values are plain numbers used where a px length is expected.
+file {}
+
+export gap = tokens {
+  xxsmall: 2,
+  xsmall: 4,
+  small: 8,
+  medium: 12,
+  large: 16,
+  xlarge: 20,
+  xxlarge: 24,
+  xxxlarge: 32,
+  huge: 48
+}
+
+export padding = tokens {
+  xsmall: 4,
+  small: 8,
+  medium: 12,
+  large: 16,
+  xlarge: 20,
+  xxlarge: 24
+}

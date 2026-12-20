@@ -1,0 +1,60 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "icons/credit-card.svg" as creditCardIcon
+
+// Vault's empty state, shown after biometric auth when no cards are saved.
+export vaultEmpty = frame {
+  doc: "Vault empty placeholder: half-opacity credit card glyph, title and the prompt to save a first card.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .center,
+      item-gap: spacing.gap.large
+    }
+  },
+  children: [badge, textBlock],
+
+  badge = asset {
+    width: 64px,
+    height: 64px,
+    fill: opacity(colors.surface.onSurfaceVariant, 50%),
+    contents: creditCardIcon
+  }
+
+  textBlock = frame {
+    width: 393px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.small
+      }
+    },
+    children: [title, body],
+
+    title = text {
+      fill: colors.surface.onSurface,
+      contents: strings.vault.emptyTitle,
+      font-size: typography.fontSize.titleLarge,
+      font-style: typography.fontStyle.semiBold,
+      line-height: typography.lineHeight.snug,
+      align: .center
+    }
+
+    body = text {
+      fill: colors.surface.onSurfaceVariant,
+      contents: strings.vault.emptyBody,
+      font-size: typography.fontSize.bodyMedium,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.regular,
+      align: .center
+    }
+  }
+}

@@ -1,0 +1,89 @@
+// Cardy's colour tokens, mirroring `ui/theme/Color.kt`.
+// The app ships one custom dark palette with network-derived accents and no
+// Material You theming, so the project is designed dark-first with no light
+// appearance.
+file {}
+
+// Raw colours. Canvas sits a step darker than the app background so screen
+// frames read against the board.
+export palette = tokens {
+  canvas: #060608,
+  black: .black,
+  white: .white,
+  visaBlue: #1a1f71,
+  visaBlueEnd: #2a3080,
+  mastercardRed: #eb001b,
+  mastercardOrange: #f79e1b,
+  rupayTeal: #097a6a,
+  rupayTealEnd: #0ca88a,
+  amexBlue: #006fcf,
+  amexBlueEnd: #0099ff,
+  discoverOrange: #ff6000,
+  discoverOrangeEnd: #ff8c33,
+  jcbRed: #cc0000,
+  jcbRedEnd: #ff3333,
+  unionPayNavy: #1f4e8c,
+  unionPayNavyEnd: #003366,
+  unknownGray: #6b6b7b,
+  unknownGrayEnd: #4a4a5a,
+  chipClassicStart: #e9cf7a,
+  chipClassicEnd: #c89b3c,
+  chipGridStart: #f0d98a,
+  chipGridEnd: #d2aa4f,
+  chipDiamondStart: #e2c067,
+  chipDiamondEnd: #b98932,
+  chipGroove: #7a642d
+}
+
+export surface = tokens {
+  background: #0d0d0f,
+  surface: #1a1a1f,
+  variant: #252530,
+  onSurface: #e8e8ed,
+  onSurfaceVariant: #9898a3
+}
+
+export action = tokens {
+  primary: #8b9cf7,
+  onPrimary: #1a1a2e,
+  primaryContainer: #2a2d4a,
+  secondary: #a0e7e5,
+  onSecondary: #0d2625,
+  error: #ff6b6b,
+  onError: #1a0d0d,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6
+}
+
+// Payment card gradients: start colour on the top-left, end on the bottom-right.
+export network = tokens {
+  visaStart: palette.visaBlue,
+  visaEnd: palette.visaBlueEnd,
+  mastercardStart: palette.mastercardRed,
+  mastercardEnd: palette.mastercardOrange,
+  maestroStart: palette.mastercardRed,
+  maestroEnd: palette.mastercardOrange,
+  rupayStart: palette.rupayTeal,
+  rupayEnd: palette.rupayTealEnd,
+  amexStart: palette.amexBlue,
+  amexEnd: palette.amexBlueEnd,
+  discoverStart: palette.discoverOrange,
+  discoverEnd: palette.discoverOrangeEnd,
+  jcbStart: palette.jcbRed,
+  jcbEnd: palette.jcbRedEnd,
+  unionpayStart: palette.unionPayNavy,
+  unionpayEnd: palette.unionPayNavyEnd,
+  unknownStart: palette.unknownGray,
+  unknownEnd: palette.unknownGrayEnd
+}
+
+// EMV chip gold, one pair per chip artwork.
+export chip = tokens {
+  classicStart: palette.chipClassicStart,
+  classicEnd: palette.chipClassicEnd,
+  gridStart: palette.chipGridStart,
+  gridEnd: palette.chipGridEnd,
+  diamondStart: palette.chipDiamondStart,
+  diamondEnd: palette.chipDiamondEnd,
+  groove: palette.chipGroove
+}

@@ -1,0 +1,93 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "icons/credit-card.svg" as creditCardIcon
+
+// The Home NFC prompt: concentric pulse rings behind a 100px primaryContainer
+// disc with a credit-card glyph. The static art shows three rings at 8%, 12%
+// and 16% primary; in the running app the 160px rings scale from 0.8× to 1.8×
+// and fade to zero every 2s, staggered 500ms apart.
+@variants(tapPromptReading)
+export tapPrompt = frame {
+  doc: "Idle tap prompt. Rings are the pulse animation's mid-frame; the app animates scale and opacity.",
+  left: 0px,
+  top: 0px,
+  width: 200px,
+  height: 200px,
+  children: [ringOuter, ringMid, ringInner, readingRing, disc],
+
+  ringOuter = frame {
+    left: 0px,
+    top: 0px,
+    width: 200px,
+    height: 200px,
+    fill: opacity(colors.action.primary, 8%),
+    corner-radius: radius.radius.full
+  }
+
+  ringMid = frame {
+    left: 18px,
+    top: 18px,
+    width: 164px,
+    height: 164px,
+    fill: opacity(colors.action.primary, 12%),
+    corner-radius: radius.radius.full
+  }
+
+  ringInner = frame {
+    left: 34px,
+    top: 34px,
+    width: 132px,
+    height: 132px,
+    fill: opacity(colors.action.primary, 16%),
+    corner-radius: radius.radius.full
+  }
+
+  readingRing = frame {
+    left: 30px,
+    top: 30px,
+    width: 140px,
+    height: 140px,
+    display: .none,
+    border: {color: colors.action.primary, width: 5px},
+    corner-radius: radius.radius.full
+  }
+
+  disc = frame {
+    left: 50px,
+    top: 50px,
+    width: 100px,
+    height: 100px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.action.primaryContainer,
+    corner-radius: radius.radius.full,
+    children: glyph,
+
+    glyph = asset {
+      width: 48px,
+      height: 48px,
+      fill: colors.action.primary,
+      contents: creditCardIcon
+    }
+  }
+}
+
+export tapPromptReading = frame : tapPrompt {
+  doc: "Reading state: the pulse rings are replaced by a 140px, 5px-stroke progress ring around the same disc.",
+  top: 248px,
+
+  ringOuter {
+    display: .none
+  }
+
+  ringMid {
+    display: .none
+  }
+
+  ringInner {
+    display: .none
+  }
+
+  readingRing {
+    display: .visible
+  }
+}

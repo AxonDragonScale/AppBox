@@ -1,0 +1,158 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "blocks/homeBottomBar.elyx" as HomeBottomBar
+import "blocks/tapPrompt.elyx" as TapPrompt
+import "blocks/nfcUnavailable.elyx" as NfcUnavailable
+import "screens/detail.elyx" as Detail
+import "screens/vault.elyx" as Vault
+import "screens/settings.elyx" as Settings
+
+// Home route states, all 393×852 phone frames. The base screen is the idle tap
+// state; variants swap the prompt for the reading ring or the NFC fallback.
+// Navigation connections live on this screen: the prompt leads to a fresh
+// Detail read, the bottom-bar actions to Vault and Settings.
+@variants(homeReading, homeNfcDisabled, homeNfcUnsupported)
+export homeScreen = frame {
+  doc: "Idle Home: pulsing NFC tap prompt centred above the Vault and Settings bottom bar; the default route.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [promptArea, fallbackArea, bottomBar],
+
+  promptArea = frame {
+    width: 393px,
+    height: 772px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.gap.xxxlarge
+      }
+    },
+    children: [prompt, statusTexts],
+
+    prompt = frame : TapPrompt.tapPrompt {
+      connections[0].label: "Card tapped",
+      connections[0].target: Detail.detailFresh
+    }
+
+    statusTexts = frame {
+      width: 393px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: spacing.gap.small
+        }
+      },
+      children: [statusTitle, statusBody],
+
+      statusTitle = text {
+        fill: colors.surface.onSurface,
+        contents: strings.home.tapTitle,
+        font-size: typography.fontSize.headlineMedium,
+        font-style: typography.fontStyle.semiBold,
+        line-height: typography.lineHeight.snug,
+        align: .center
+      }
+
+      statusBody = text {
+        width: 329px,
+        fill: colors.surface.onSurfaceVariant,
+        contents: strings.home.tapBody,
+        font-size: typography.fontSize.bodyMedium,
+        font-style: typography.fontStyle.regular,
+        line-height: typography.lineHeight.regular,
+        align: .center
+      }
+    }
+  }
+
+  fallbackArea = frame {
+    width: 393px,
+    height: 772px,
+    display: .none,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: fallback,
+
+    fallback = frame : NfcUnavailable.nfcUnavailable {}
+  }
+
+  bottomBar = frame : HomeBottomBar.homeBottomBar {
+    settingsAction {
+      connections[0].target: Settings.settingsScreen,
+      connections[0].label: "Settings"
+    }
+
+    vaultAction {
+      connections[0].target: Vault.vaultCards,
+      connections[0].label: "Vault"
+    }
+  }
+}
+
+export homeReading = frame : homeScreen {
+  doc: "Home while a card is being read: the prompt swaps to a 140px progress ring and the copy becomes Reading card... / Hold steady.",
+  left: 713px,
+  top: 0px,
+
+  promptArea {
+    statusTexts {
+      statusBody {
+        contents: strings.home.readingBody
+      }
+
+      statusTitle {
+        contents: strings.home.readingTitle
+      }
+    }
+
+    @with-variant(TapPrompt.tapPromptReading)
+    prompt {}
+  }
+}
+
+export homeNfcDisabled = frame : homeScreen {
+  doc: "Home when NFC is switched off: the prompt and copy give way to the NFC fallback with its Open NFC Settings button.",
+  left: 1426px,
+  top: 0px,
+
+  promptArea {
+    display: .none
+  }
+
+  fallbackArea {
+    display: .visible
+  }
+}
+
+export homeNfcUnsupported = frame : homeScreen {
+  doc: "Home on hardware without NFC: the fallback swaps to the not-available copy and hides the settings button.",
+  left: 2139px,
+  top: 0px,
+
+  fallbackArea {
+    display: .visible,
+
+    @with-variant(NfcUnavailable.nfcUnavailableUnsupported)
+    fallback {}
+  }
+
+  promptArea {
+    display: .none
+  }
+}

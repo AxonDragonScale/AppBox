@@ -1,0 +1,57 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "icons/chip-classic.svg" as classicGrooves
+import "icons/chip-grid.svg" as gridGrooves
+import "icons/chip-diamond.svg" as diamondGrooves
+
+// Gold EMV contact chip. The three artwork variants match the three chip
+// drawings in PaymentCard.kt; payment card variants pick one with
+// @with-variant(...).
+@variants(chipGrid, chipDiamond)
+export emvChip = frame {
+  doc: "Classic EMV chip artwork: a gold gradient plate with the groove overlay tinted on top.",
+  left: 0px,
+  top: 0px,
+  width: 46px,
+  height: 35px,
+  fill: {
+    linear-gradient: {
+      angle: 135deg,
+      stops: [
+        stop(0%, colors.chip.classicStart),
+        stop(100%, colors.chip.classicEnd)
+      ]
+    }
+  },
+  corner-radius: radius.radius.xsmall,
+  children: grooves,
+
+  grooves = asset {
+    width: 46px,
+    height: 35px,
+    fill: colors.chip.groove,
+    contents: classicGrooves
+  }
+}
+
+export chipGrid = frame : emvChip {
+  left: 0px,
+  top: 83px,
+  fill[0].linear-gradient.stops[0].color: colors.chip.gridStart,
+  fill[0].linear-gradient.stops[1].color: colors.chip.gridEnd,
+
+  grooves {
+    contents: gridGrooves
+  }
+}
+
+export chipDiamond = frame : emvChip {
+  left: 0px,
+  top: 166px,
+  fill[0].linear-gradient.stops[0].color: colors.chip.diamondStart,
+  fill[0].linear-gradient.stops[1].color: colors.chip.diamondEnd,
+
+  grooves {
+    contents: diamondGrooves
+  }
+}

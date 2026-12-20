@@ -1,0 +1,81 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "icons/expand-more.svg" as expandMoreIcon
+
+// InterpretableHexRow: a label, the raw tag value as spaced hex bytes and the
+// interpreter's one-line summary underneath. The chevron marks rows whose
+// interpretation expands into bit-level detail; hexRowStatic hides it for
+// summary-only tags such as the effective and expiry dates.
+@variants(hexRowStatic)
+export hexRow = frame {
+  doc: "Hex field row with an expandable interpretation summary. The summary uses the secondary teal accent.",
+  left: 0px,
+  top: 0px,
+  width: 345px,
+  height: .auto,
+  layout: {stack: {item-gap: spacing.gap.small}},
+  padding: [4px, 0px],
+  children: [label, body, chevron],
+
+  label = text {
+    width: 100px,
+    fill: colors.surface.onSurfaceVariant,
+    contents: "Tag",
+    font-size: typography.fontSize.bodyMedium,
+    font-style: typography.fontStyle.regular,
+    line-height: typography.lineHeight.regular
+  }
+
+  body = frame {
+    width: 213px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xxsmall}},
+    children: [hexValue, summary],
+
+    hexValue = text {
+      width: 213px,
+      fill: colors.surface.onSurface,
+      contents: "00 00",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.snug
+    }
+
+    summary = text {
+      width: 213px,
+      fill: colors.action.secondary,
+      contents: "Summary",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.medium,
+      line-height: typography.lineHeight.snug
+    }
+  }
+
+  chevron = asset {
+    width: 16px,
+    height: 16px,
+    fill: colors.surface.onSurfaceVariant,
+    contents: expandMoreIcon
+  }
+}
+
+export hexRowStatic = frame : hexRow {
+  top: 160px,
+
+  body {
+    width: 237px,
+
+    hexValue {
+      width: 237px
+    }
+
+    summary {
+      width: 237px
+    }
+  }
+
+  chevron {
+    display: .none
+  }
+}

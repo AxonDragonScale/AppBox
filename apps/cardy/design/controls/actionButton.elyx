@@ -1,0 +1,42 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "icons/settings.svg" as settingsIcon
+
+// Filled primary action with a leading icon: the "Open NFC Settings" button on
+// Home's NFC-disabled state.
+export actionButton = frame {
+  doc: "Primary filled action. 48px tall, 20px side padding, 12px corners, leading 20px icon.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 48px,
+  layout: {
+    stack: {
+      justify-content: .center,
+      align-items: .center,
+      item-gap: spacing.gap.small
+    }
+  },
+  fill: colors.action.primary,
+  corner-radius: radius.radius.medium,
+  padding: [0px, 20px],
+  children: [glyph, label],
+
+  glyph = asset {
+    width: 20px,
+    height: 20px,
+    fill: colors.action.onPrimary,
+    contents: settingsIcon
+  }
+
+  label = text {
+    fill: colors.action.onPrimary,
+    contents: strings.home.openNfcSettings,
+    font-size: typography.fontSize.labelLarge,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.regular
+  }
+}

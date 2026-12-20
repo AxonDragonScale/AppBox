@@ -1,0 +1,166 @@
+import "tokens/colors.elyx" as colors
+import "tokens/strings.elyx" as strings
+import "blocks/appBar.elyx" as AppBar
+import "blocks/dialog.elyx" as Dialog
+import "controls/settingsRow.elyx" as SettingsRow
+import "controls/sectionHeading.elyx" as SectionHeading
+import "controls/listDivider.elyx" as ListDivider
+import "icons/info.svg" as infoIcon
+
+// Settings route states, all 393×852 phone frames. The base screen is the
+// NFC-enabled state; two variants swap the NFC row's copy when NFC is off or
+// the hardware is missing, and the clear-all overlay shows its confirmation
+// dialog.
+@variants(settingsNfcDisabled, settingsNfcUnsupported)
+export settingsScreen = frame {
+  doc: "Settings with NFC enabled: status row, clear-all row and version under accent section headings.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [topBar, body],
+
+  topBar = frame : AppBar.appBar {
+    title {
+      contents: strings.settings.title
+    }
+  }
+
+  body = frame {
+    width: 393px,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    children: [
+      nfcHeading,
+      nfcRow,
+      nfcDivider,
+      dataHeading,
+      clearRow,
+      dataDivider,
+      aboutHeading,
+      aboutRow
+    ],
+
+    nfcHeading = frame : SectionHeading.sectionHeading {
+      label {
+        contents: strings.settings.nfcSection
+      }
+    }
+
+    nfcRow = frame : SettingsRow.settingsRow {}
+
+    nfcDivider = frame : ListDivider.listDivider {}
+
+    dataHeading = frame : SectionHeading.sectionHeading {
+      label {
+        contents: strings.settings.dataSection
+      }
+    }
+
+    clearRow = frame : SettingsRow.settingsRowDestructive {}
+
+    dataDivider = frame : ListDivider.listDivider {}
+
+    aboutHeading = frame : SectionHeading.sectionHeading {
+      label {
+        contents: strings.settings.aboutSection
+      }
+    }
+
+    aboutRow = frame : SettingsRow.settingsRow {
+      glyph {
+        contents: infoIcon
+      }
+
+      textBlock {
+        title {
+          contents: strings.settings.aboutTitle
+        }
+
+        subtitle {
+          contents: strings.settings.version
+        }
+      }
+    }
+  }
+}
+
+export settingsNfcDisabled = frame : settingsScreen {
+  doc: "Settings when NFC is supported but switched off: the NFC row's subtitle invites a tap that opens system NFC settings.",
+  left: 713px,
+  top: 0px,
+
+  body {
+    nfcRow {
+      textBlock {
+        subtitle {
+          contents: strings.settings.nfcDisabledSubtitle
+        }
+      }
+    }
+  }
+}
+
+export settingsNfcUnsupported = frame : settingsScreen {
+  doc: "Settings on a device without NFC hardware: the NFC row reads NFC Not Available and is not tappable.",
+  left: 1426px,
+  top: 0px,
+
+  body {
+    nfcRow {
+      textBlock {
+        title {
+          contents: strings.settings.nfcNotAvailable
+        }
+
+        subtitle {
+          contents: strings.settings.nfcUnsupportedSubtitle
+        }
+      }
+    }
+  }
+}
+
+export settingsClearAllDialog = frame {
+  doc: "Clear-all confirmation over Settings, opened by the destructive row. Clear All wipes the vault; it cannot be undone.",
+  left: 2139px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [backdrop, scrim, dialogSlot],
+
+  backdrop = frame : settingsScreen {
+    left: 0px,
+    top: 0px
+  }
+
+  scrim = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    fill: opacity(colors.palette.black, 60%)
+  }
+
+  dialogSlot = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: confirmDialog,
+
+    confirmDialog = frame : Dialog.clearAllCardsDialog {}
+  }
+}

@@ -1,0 +1,23 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typography
+
+// Settings section heading: 14px primary accent label, left aligned with 12px
+// vertical and 16px horizontal padding. Instances override the label copy.
+export sectionHeading = frame {
+  doc: "Detail-style list section heading in the primary accent. Override `label` contents per section.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  layout: {stack: {direction: .column}},
+  padding: [12px, 16px],
+  children: label,
+
+  label = text {
+    fill: colors.action.primary,
+    contents: "Section",
+    font-size: typography.fontSize.labelLarge,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.regular
+  }
+}

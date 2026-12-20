@@ -1,0 +1,37 @@
+import "screens/home.elyx" as Home
+import "screens/detail.elyx" as Detail
+import "screens/vault.elyx" as Vault
+import "screens/settings.elyx" as Settings
+
+// The four Cardy routes at a glance, wired with the navigation connections
+// declared in the screen files: tapping a card goes Home -> Detail fresh read,
+// the bottom bar opens Vault and Settings, and tapping a vault tile opens the
+// saved card Detail.
+file {
+  draw-connections: .true
+}
+
+home = frame : Home.homeScreen {
+  left: 0px,
+  top: 0px
+}
+
+detailFresh = frame : Detail.detailFresh {
+  left: 820px,
+  top: 0px
+}
+
+vaultCards = frame : Vault.vaultCards {
+  left: 0px,
+  top: 2050px
+}
+
+settingsScreen = frame : Settings.settingsScreen {
+  left: 820px,
+  top: 2050px
+}
+
+detailSavedCard = frame : Detail.detailSavedCard {
+  left: 0px,
+  top: 3300px
+}

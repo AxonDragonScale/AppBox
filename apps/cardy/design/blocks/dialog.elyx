@@ -1,0 +1,166 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "controls/textButton.elyx" as TextButton
+import "controls/textField.elyx" as TextField
+
+// Material-style confirmation dialog: 313px wide, 24px padding, title, body,
+// then right-aligned text actions. The base is a hidden scaffold; the four
+// variants are the real dialogs, each shown over its screen in the screen
+// files. Confirm labels are primary, except destructive confirms which use
+// the error red.
+@variants(
+  deleteCardDialog,
+  deleteSavedCardDialog,
+  clearAllCardsDialog,
+  editLabelDialog
+)
+export dialog = frame {
+  doc: "Hidden dialog scaffold: title, message and right-aligned Cancel/Confirm text actions over a surface card with a 60% black scrim behind it in use.",
+  left: 0px,
+  top: 0px,
+  width: 313px,
+  height: .auto,
+  display: .none,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.large}},
+  fill: colors.surface.surface,
+  border: colors.surface.variant,
+  corner-radius: radius.radius.large,
+  padding: 24px,
+  children: [title, message, actions],
+
+  title = text {
+    fill: colors.surface.onSurface,
+    contents: "Dialog Title",
+    font-size: typography.fontSize.titleLarge,
+    font-style: typography.fontStyle.semiBold,
+    line-height: typography.lineHeight.snug
+  }
+
+  message = text {
+    width: 265px,
+    fill: colors.surface.onSurfaceVariant,
+    contents: "Message",
+    font-size: typography.fontSize.bodyMedium,
+    font-style: typography.fontStyle.regular,
+    line-height: typography.lineHeight.regular
+  }
+
+  actions = frame {
+    width: 265px,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .end,
+        align-items: .center,
+        item-gap: spacing.gap.small
+      }
+    },
+    children: [cancelButton, confirmButton],
+
+    cancelButton = frame : TextButton.textButton {}
+
+    confirmButton = frame : TextButton.textButton {
+      label {
+        fill[0].color: colors.action.primary,
+        contents: "Confirm"
+      }
+    }
+  }
+}
+
+export deleteCardDialog = frame : dialog {
+  doc: "Confirm deleting a freshly read card from Detail: Cancel / Delete (error red).",
+  top: 0px,
+  display: .visible,
+
+  actions {
+    confirmButton {
+      label {
+        fill[0].color: colors.action.error,
+        contents: strings.actions.delete
+      }
+    }
+  }
+
+  message {
+    contents: strings.dialogs.deleteMessage
+  }
+
+  title {
+    contents: strings.dialogs.deleteTitle
+  }
+}
+
+export deleteSavedCardDialog = frame : dialog {
+  doc: "Confirm deleting a saved card from the Vault, naming the card in the message: Cancel / Delete (error red).",
+  top: 260px,
+  display: .visible,
+
+  actions {
+    confirmButton {
+      label {
+        fill[0].color: colors.action.error,
+        contents: strings.actions.delete
+      }
+    }
+  }
+
+  message {
+    contents: strings.dialogs.deleteSavedMessage
+  }
+
+  title {
+    contents: strings.dialogs.deleteTitle
+  }
+}
+
+export clearAllCardsDialog = frame : dialog {
+  doc: "Confirm clearing the whole Vault from Settings: Cancel / Clear All (error red).",
+  top: 520px,
+  display: .visible,
+
+  actions {
+    confirmButton {
+      label {
+        fill[0].color: colors.action.error,
+        contents: strings.actions.clearAll
+      }
+    }
+  }
+
+  message {
+    contents: strings.dialogs.clearMessage
+  }
+
+  title {
+    contents: strings.dialogs.clearTitle
+  }
+}
+
+export editLabelDialog = frame : dialog {
+  doc: "Rename a saved card: the message slot is hidden and a focused text field is inserted after the title: Cancel / Save.",
+  top: 800px,
+  display: .visible,
+  overrides: [insert(labelField, after = dialog.title)],
+
+  message {
+    display: .none
+  }
+
+  title {
+    contents: strings.dialogs.editLabelTitle
+  }
+
+  actions {
+    confirmButton {
+      label {
+        contents: strings.actions.save
+      }
+    }
+  }
+
+  labelField = frame : TextField.textField {}
+}

@@ -1,0 +1,29 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "controls/paymentCard.elyx" as PaymentCard
+
+// A saved card in the Vault list: the masked payment card with its label
+// underneath. `card` is declared on the neutral paymentCard base so a tile
+// instance can pick a network variant with @with-variant(...) card {}, and
+// override panValue for the masked PAN.
+export vaultCardTile = frame {
+  doc: "Vault list tile. Instances switch `card` to a network variant, set the masked PAN on panValue, and override the label copy.",
+  left: 0px,
+  top: 0px,
+  width: 361px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.small}},
+  children: [card, label],
+
+  card = frame : PaymentCard.paymentCard {}
+
+  label = text {
+    width: 361px,
+    fill: colors.surface.onSurface,
+    contents: "Card label",
+    font-size: typography.fontSize.titleMedium,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.relaxed
+  }
+}

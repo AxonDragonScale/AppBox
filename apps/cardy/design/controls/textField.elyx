@@ -1,0 +1,43 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+
+// Outlined text field in its focused state, shown inside the Edit Label dialog.
+// The label and outline use the primary accent while the field has focus.
+export textField = frame {
+  doc: "Focused outline text field: primary label and 1px primary outline around the current value.",
+  left: 0px,
+  top: 0px,
+  width: 265px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.small}},
+  children: [fieldLabel, field],
+
+  fieldLabel = text {
+    fill: colors.action.primary,
+    contents: strings.dialogs.cardLabel,
+    font-size: typography.fontSize.bodySmall,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.snug
+  }
+
+  field = frame {
+    width: 265px,
+    height: 56px,
+    layout: {stack: {align-items: .center}},
+    border: colors.action.primary,
+    corner-radius: radius.radius.medium,
+    padding: [0px, 16px],
+    children: value,
+
+    value = text {
+      fill: colors.surface.onSurface,
+      contents: "Mastercard - 4444",
+      font-size: typography.fontSize.bodyLarge,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.relaxed
+    }
+  }
+}

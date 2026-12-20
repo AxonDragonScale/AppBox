@@ -1,0 +1,37 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/typography.elyx" as typography
+
+// M3-style filter chip used for the application selector and the Raw TLV
+// Flat/Tree toggle. One base plus a selected variant.
+@variants(filterChipSelected)
+export filterChip = frame {
+  doc: "Unselected filter chip: outline only, muted label. Pick filterChipSelected for the active choice.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 32px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  border: colors.surface.variant,
+  corner-radius: radius.radius.small,
+  padding: [0px, 12px],
+  children: label,
+
+  label = text {
+    fill: colors.surface.onSurfaceVariant,
+    contents: "Label",
+    font-size: typography.fontSize.labelLarge,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.regular
+  }
+}
+
+export filterChipSelected = frame : filterChip {
+  top: 80px,
+  border[0].visible: .false,
+  fill[0].color: colors.action.primaryContainer,
+
+  label {
+    fill[0].color: colors.action.primary
+  }
+}

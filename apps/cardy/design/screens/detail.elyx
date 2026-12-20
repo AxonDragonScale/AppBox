@@ -1,0 +1,867 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "blocks/appBar.elyx" as AppBar
+import "blocks/dialog.elyx" as Dialog
+import "controls/paymentCard.elyx" as PaymentCard
+import "controls/collapsibleHeader.elyx" as CollapsibleHeader
+import "controls/filterChip.elyx" as FilterChip
+import "controls/dataRow.elyx" as DataRow
+import "controls/hexRow.elyx" as HexRow
+import "controls/tlvRow.elyx" as TlvRow
+
+// Detail route states. `detailScreen` is the hidden scaffold that carries the
+// shared layout and the Visa sample data; the three variants switch the card
+// and top-bar variants and override the data each state stores. The two
+// overlay frames dim a saved card behind its confirmation and rename dialogs.
+// Fresh and multi-app frames run the full scroll length (height: .auto): in the
+// app the top bar stays fixed and the content column scrolls under it.
+@variants(detailFresh, detailMultiApp, detailSavedCard)
+export detailScreen = frame {
+  doc: "Hidden Detail scaffold: shared layout and Visa sample data. Each state variant switches the card and top bar and overrides its own data.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  display: .none,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [topBar, content],
+
+  topBar = frame : AppBar.appBar {}
+
+  content = frame {
+    width: 393px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.small
+      }
+    },
+    padding: [16px, 16px, 24px],
+    children: [
+      card,
+      cardLabel,
+      appChips,
+      basicInfoHeader,
+      basicInfoBody,
+      appDataHeader,
+      appDataBody,
+      rawTlvHeader,
+      rawTlvBody
+    ],
+
+    card = frame : PaymentCard.paymentCard {}
+
+    cardLabel = text {
+      width: 361px,
+      fill: colors.surface.onSurface,
+      contents: "Visa - 4111",
+      font-size: typography.fontSize.titleMedium,
+      font-style: typography.fontStyle.medium,
+      line-height: typography.lineHeight.relaxed
+    }
+
+    appChips = frame {
+      width: 361px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.small}},
+      children: [chipDebit, chipCredit],
+
+      chipDebit = frame : FilterChip.filterChipSelected {
+        label {
+          contents: "VISA DEBIT"
+        }
+      }
+
+      chipCredit = frame : FilterChip.filterChip {
+        label {
+          contents: "VISA CREDIT"
+        }
+      }
+    }
+
+    basicInfoHeader = frame : CollapsibleHeader.collapsibleHeader {
+      title {
+        contents: strings.detail.basicInfo
+      }
+    }
+
+    basicInfoBody = frame {
+      width: 361px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      padding: 8px,
+      children: [panRow, expiryRow, networkRow],
+
+      panRow = frame : DataRow.dataRow {
+        label {
+          contents: strings.detail.pan
+        }
+
+        value {
+          contents: "4111111111111111"
+        }
+      }
+
+      expiryRow = frame : DataRow.dataRow {
+        label {
+          contents: strings.detail.expiry
+        }
+
+        value {
+          contents: "12/27"
+        }
+      }
+
+      networkRow = frame : DataRow.dataRow {
+        label {
+          contents: strings.detail.network
+        }
+
+        value {
+          contents: strings.networks.visa
+        }
+      }
+    }
+
+    appDataHeader = frame : CollapsibleHeader.collapsibleHeader {
+      title {
+        contents: strings.detail.applicationData
+      }
+    }
+
+    appDataBody = frame {
+      width: 361px,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      padding: 8px,
+      children: [
+        aidRow,
+        labelRow,
+        priorityRow,
+        cvmRow,
+        aipRow,
+        effectiveRow,
+        expiryDateRow
+      ],
+
+      aidRow = frame : DataRow.dataRow {
+        label {
+          contents: strings.detail.aid
+        }
+
+        value {
+          contents: "A0000000031010"
+        }
+      }
+
+      labelRow = frame : DataRow.dataRow {
+        label {
+          contents: strings.detail.label
+        }
+
+        value {
+          contents: "VISA DEBIT"
+        }
+      }
+
+      priorityRow = frame : HexRow.hexRow {
+        label {
+          contents: strings.detail.priority
+        }
+
+        body {
+          hexValue {
+            contents: "01"
+          }
+
+          summary {
+            contents: "Priority: 1"
+          }
+        }
+      }
+
+      cvmRow = frame : HexRow.hexRow {
+        label {
+          contents: strings.detail.cvmList
+        }
+
+        body {
+          hexValue {
+            contents: "00 00 00 00 00 00 00 00 42 03 44 03"
+          }
+
+          summary {
+            contents: "2 CVM rule(s)"
+          }
+        }
+      }
+
+      aipRow = frame : HexRow.hexRow {
+        label {
+          contents: strings.detail.aip
+        }
+
+        body {
+          hexValue {
+            contents: "19 00"
+          }
+
+          summary {
+            contents: "CDA"
+          }
+        }
+      }
+
+      effectiveRow = frame : HexRow.hexRowStatic {
+        label {
+          contents: strings.detail.effectiveDate
+        }
+
+        body {
+          hexValue {
+            contents: "20 01 01"
+          }
+
+          summary {
+            contents: "2020-01-01"
+          }
+        }
+      }
+
+      expiryDateRow = frame : HexRow.hexRowStatic {
+        label {
+          contents: strings.detail.expiryDate
+        }
+
+        body {
+          hexValue {
+            contents: "27 12 31"
+          }
+
+          summary {
+            contents: "2027-12-31"
+          }
+        }
+      }
+    }
+
+    rawTlvHeader = frame : CollapsibleHeader.collapsibleHeader {
+      title {
+        contents: strings.detail.rawTlvData
+      }
+    }
+
+    rawTlvBody = frame {
+      width: 361px,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.small}},
+      padding: 8px,
+      children: [tlvModeRow, tlvList],
+
+      tlvModeRow = frame {
+        width: 345px,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.small}},
+        children: [flatChip, treeChip],
+
+        flatChip = frame : FilterChip.filterChipSelected {
+          label {
+            contents: strings.detail.flat
+          }
+        }
+
+        treeChip = frame : FilterChip.filterChip {
+          label {
+            contents: strings.detail.tree
+          }
+        }
+      }
+
+      tlvList = frame {
+        width: 345px,
+        height: .auto,
+        layout: {stack: {direction: .column}},
+        children: [
+          tlvAid,
+          tlvLabel,
+          tlvPriority,
+          tlvExpiry,
+          tlvEffective,
+          tlvPan,
+          tlvSeq,
+          tlvAip,
+          tlvAfl,
+          tlvCvm
+        ],
+
+        tlvAid = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "AID"
+            }
+
+            valueHex {
+              contents: "A0 00 00 00 03 10 10"
+            }
+
+            summary {
+              contents: "Visa"
+            }
+          }
+
+          tagHex {
+            contents: "4F"
+          }
+        }
+
+        tlvLabel = frame : TlvRow.tlvRow {
+          body {
+            summary {
+              display: .none
+            }
+
+            tagName {
+              contents: "Application Label"
+            }
+
+            valueHex {
+              contents: "56 49 53 41 20 44 45 42 49 54"
+            }
+
+            asciiValue {
+              contents: "VISA DEBIT"
+            }
+          }
+
+          tagHex {
+            contents: "50"
+          }
+        }
+
+        tlvPriority = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "Application Priority Indicator"
+            }
+
+            valueHex {
+              contents: "01"
+            }
+
+            summary {
+              contents: "Priority: 1"
+            }
+          }
+
+          tagHex {
+            contents: "87"
+          }
+        }
+
+        tlvExpiry = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "Application Expiration Date"
+            }
+
+            valueHex {
+              contents: "27 12 31"
+            }
+
+            summary {
+              contents: "2027-12-31"
+            }
+          }
+
+          tagHex {
+            contents: "5F24"
+          }
+        }
+
+        tlvEffective = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "Application Effective Date"
+            }
+
+            valueHex {
+              contents: "20 01 01"
+            }
+
+            summary {
+              contents: "2020-01-01"
+            }
+          }
+
+          tagHex {
+            contents: "5F25"
+          }
+        }
+
+        tlvPan = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            summary {
+              display: .none
+            }
+
+            tagName {
+              contents: "Application PAN"
+            }
+
+            valueHex {
+              contents: "41 11 11 11 11 11 11 11"
+            }
+          }
+
+          tagHex {
+            contents: "5A"
+          }
+        }
+
+        tlvSeq = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            summary {
+              display: .none
+            }
+
+            tagName {
+              contents: "PAN Sequence Number"
+            }
+
+            valueHex {
+              contents: "01"
+            }
+          }
+
+          tagHex {
+            contents: "5F34"
+          }
+        }
+
+        tlvAip = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "AIP"
+            }
+
+            valueHex {
+              contents: "19 00"
+            }
+
+            summary {
+              contents: "CDA"
+            }
+          }
+
+          tagHex {
+            contents: "82"
+          }
+        }
+
+        tlvAfl = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "AFL"
+            }
+
+            valueHex {
+              contents: "08 01 01 00"
+            }
+
+            summary {
+              contents: "1 file(s) to read"
+            }
+          }
+
+          tagHex {
+            contents: "94"
+          }
+        }
+
+        tlvCvm = frame : TlvRow.tlvRow {
+          body {
+            asciiValue {
+              display: .none
+            }
+
+            tagName {
+              contents: "CVM List"
+            }
+
+            valueHex {
+              contents: "00 00 00 00 00 00 00 00 42 03 44 03"
+            }
+
+            summary {
+              contents: "2 CVM rule(s)"
+            }
+          }
+
+          tagHex {
+            contents: "8E"
+          }
+        }
+      }
+    }
+  }
+}
+
+export detailFresh = frame : detailScreen {
+  doc: "Fresh Visa read after a tap: full PAN and expiry with Save to Vault in the top bar. The column scrolls under the fixed bar.",
+  left: 0px,
+  top: 0px,
+  display: .visible,
+
+  content {
+    @with-variant(PaymentCard.visaCard)
+    card {
+      expiryValue {
+        contents: "12/27"
+      }
+
+      panValue {
+        contents: "4111 1111 1111 1111"
+      }
+    }
+  }
+
+  @with-variant(AppBar.appBarWithSave)
+  topBar {
+    title {
+      contents: strings.detail.title
+    }
+  }
+}
+
+export detailMultiApp = frame : detailScreen {
+  doc: "Dual-application read: the filter chips pick which AID the sections describe; the data shown is VISA DEBIT.",
+  left: 713px,
+  top: 0px,
+  display: .visible,
+
+  content {
+    appChips {
+      display: .visible
+    }
+
+    @with-variant(PaymentCard.visaCard)
+    card {
+      expiryValue {
+        contents: "12/27"
+      }
+
+      panValue {
+        contents: "4111 1111 1111 1111"
+      }
+    }
+  }
+
+  @with-variant(AppBar.appBarWithSave)
+  topBar {
+    title {
+      contents: strings.detail.title
+    }
+  }
+}
+
+export detailSavedCard = frame : detailScreen {
+  doc: "Saved Mastercard opened from the Vault: Edit label and Delete replace Save, and every section shows the stored Mastercard data.",
+  left: 1426px,
+  top: 0px,
+  display: .visible,
+
+  content {
+    rawTlvBody {
+      tlvList {
+        tlvAfl {
+          body {
+            valueHex {
+              contents: "08 01 02 00"
+            }
+          }
+        }
+
+        tlvAip {
+          body {
+            summary {
+              contents: "SDA, DDA"
+            }
+
+            valueHex {
+              contents: "7C 00"
+            }
+          }
+        }
+
+        tlvPan {
+          body {
+            valueHex {
+              contents: "55 00 00 00 00 00 44 44"
+            }
+          }
+        }
+
+        tlvExpiry {
+          body {
+            summary {
+              contents: "2026-03-31"
+            }
+
+            valueHex {
+              contents: "26 03 31"
+            }
+          }
+        }
+
+        tlvPriority {
+          body {
+            summary {
+              contents: "Priority: 2"
+            }
+
+            valueHex {
+              contents: "02"
+            }
+          }
+        }
+
+        tlvLabel {
+          body {
+            asciiValue {
+              contents: "MASTERCARD"
+            }
+
+            valueHex {
+              contents: "4D 41 53 54 45 52 43 41 52 44"
+            }
+          }
+        }
+
+        tlvAid {
+          body {
+            summary {
+              contents: "Mastercard"
+            }
+
+            valueHex {
+              contents: "A0 00 00 00 04 10 10"
+            }
+          }
+        }
+      }
+    }
+
+    appDataBody {
+      expiryDateRow {
+        body {
+          summary {
+            contents: "2026-03-31"
+          }
+
+          hexValue {
+            contents: "26 03 31"
+          }
+        }
+      }
+
+      aipRow {
+        body {
+          summary {
+            contents: "SDA, DDA"
+          }
+
+          hexValue {
+            contents: "7C 00"
+          }
+        }
+      }
+
+      priorityRow {
+        body {
+          summary {
+            contents: "Priority: 2"
+          }
+
+          hexValue {
+            contents: "02"
+          }
+        }
+      }
+
+      labelRow {
+        value {
+          contents: "MASTERCARD"
+        }
+      }
+
+      aidRow {
+        value {
+          contents: "A0000000041010"
+        }
+      }
+    }
+
+    basicInfoBody {
+      networkRow {
+        value {
+          contents: strings.networks.mastercard
+        }
+      }
+
+      expiryRow {
+        value {
+          contents: "03/26"
+        }
+      }
+
+      panRow {
+        value {
+          contents: "5500000000004444"
+        }
+      }
+    }
+
+    cardLabel {
+      contents: "Mastercard - 4444"
+    }
+
+    @with-variant(PaymentCard.mastercardCard)
+    card {
+      expiryValue {
+        contents: "03/26"
+      }
+
+      panValue {
+        contents: "5500 0000 0000 4444"
+      }
+    }
+  }
+
+  @with-variant(AppBar.appBarWithEditDelete)
+  topBar {
+    title {
+      contents: strings.detail.title
+    }
+  }
+}
+
+export detailDeleteDialog = frame {
+  doc: "Delete confirmation over a saved card's Detail, opened from the top-bar delete action.",
+  left: 2139px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [backdrop, scrim, dialogSlot],
+
+  backdrop = frame : detailSavedCard {
+    left: 0px,
+    top: 0px
+  }
+
+  scrim = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    fill: opacity(colors.palette.black, 60%)
+  }
+
+  dialogSlot = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: confirmDialog,
+
+    confirmDialog = frame : Dialog.deleteCardDialog {}
+  }
+}
+
+export detailEditLabelDialog = frame {
+  doc: "Edit Label dialog over a saved card's Detail: the current label is prefilled and focused; Save renames the stored card.",
+  left: 2852px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [backdrop, scrim, dialogSlot],
+
+  backdrop = frame : detailSavedCard {
+    left: 0px,
+    top: 0px
+  }
+
+  scrim = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    fill: opacity(colors.palette.black, 60%)
+  }
+
+  dialogSlot = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: labelDialog,
+
+    labelDialog = frame : Dialog.editLabelDialog {}
+  }
+}

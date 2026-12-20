@@ -1,0 +1,19 @@
+import "tokens/colors.elyx" as colors
+
+// Inset list divider: a 1px surface-variant line with 16px side insets in a
+// full-width row, used between Settings sections.
+export listDivider = frame {
+  doc: "1px inset list divider matching the 16px screen gutter.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  padding: [0px, 16px],
+  children: line,
+
+  line = frame {
+    width: 361px,
+    height: 1px,
+    fill: colors.surface.variant
+  }
+}

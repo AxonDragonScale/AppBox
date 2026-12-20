@@ -1,0 +1,73 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "icons/nfc.svg" as nfcIcon
+import "icons/delete.svg" as deleteIcon
+
+// Full-width Settings row: 24px leading icon, title, and small subtitle. The
+// destructive variant paints icon and title in the error colour and carries
+// the clear-all copy.
+@variants(settingsRowDestructive)
+export settingsRow = frame {
+  doc: "Settings list row. Override `glyph` contents and the title/subtitle copy per row; settingsRowDestructive styles the erase action.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: .auto,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.large}},
+  padding: [14px, 16px],
+  children: [glyph, textBlock],
+
+  glyph = asset {
+    width: 24px,
+    height: 24px,
+    fill: colors.surface.onSurfaceVariant,
+    contents: nfcIcon
+  }
+
+  textBlock = frame {
+    width: 321px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xxsmall}},
+    children: [title, subtitle],
+
+    title = text {
+      width: 321px,
+      fill: colors.surface.onSurface,
+      contents: strings.settings.nfcStatus,
+      font-size: typography.fontSize.bodyLarge,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.relaxed
+    }
+
+    subtitle = text {
+      width: 321px,
+      fill: colors.surface.onSurfaceVariant,
+      contents: strings.settings.nfcEnabledSubtitle,
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.snug
+    }
+  }
+}
+
+export settingsRowDestructive = frame : settingsRow {
+  top: 200px,
+
+  textBlock {
+    title {
+      fill[0].color: colors.action.error,
+      contents: strings.settings.clearAll
+    }
+
+    subtitle {
+      contents: strings.settings.clearAllSubtitle
+    }
+  }
+
+  glyph {
+    fill[0].color: colors.action.error,
+    contents: deleteIcon
+  }
+}

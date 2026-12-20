@@ -1,0 +1,10 @@
+// Corner radii. `full` rounds pill and circle shapes.
+file {}
+
+export radius = tokens {
+  xsmall: 5,
+  small: 8,
+  medium: 12,
+  large: 20,
+  full: 999
+}

@@ -188,6 +188,10 @@ mode on the current route, handing tags to `HomeVM::readTag`.
 
 UI sources live under `apps/cardy/src/main/java/com/axondragonscale/cardy/ui/`.
 
+The UI design is an Elyx project in `apps/cardy/design/` — tokens, icons, controls, blocks and one
+screen file per route state, with a flow overview. Open that folder in Elyx; conventions and checks
+are in `apps/cardy/design/AGENTS.md`.
+
 ### Home
 
 - Full-screen animated NFC tap prompt (pulsing rings) with `Tap your card` → `Reading card...` status text

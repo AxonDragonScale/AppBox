@@ -1,0 +1,27 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+
+// Borderless dialog action. The cancel button is the default; callers override
+// the label copy and its fill (primary for Save, error for destructive
+// confirms).
+export textButton = frame {
+  doc: "Text button for dialog actions. Override the label copy and fill for confirm buttons.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 40px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: radius.radius.small,
+  padding: [0px, 12px],
+  children: label,
+
+  label = text {
+    fill: colors.surface.onSurfaceVariant,
+    contents: strings.actions.cancel,
+    font-size: typography.fontSize.labelLarge,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.regular
+  }
+}

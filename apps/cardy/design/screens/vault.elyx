@@ -1,0 +1,192 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/strings.elyx" as strings
+import "blocks/appBar.elyx" as AppBar
+import "blocks/vaultLocked.elyx" as VaultLocked
+import "blocks/vaultEmpty.elyx" as VaultEmpty
+import "blocks/vaultCardTile.elyx" as VaultCardTile
+import "controls/paymentCard.elyx" as PaymentCard
+import "blocks/dialog.elyx" as Dialog
+import "screens/detail.elyx" as Detail
+
+// Vault route states, all 393×852 phone frames: locked, empty, the saved-card
+// list, and the long-press delete confirmation over that list. Every state is
+// built from the shared appBar, vault state blocks and vaultCardTile instances.
+export vaultLocked = frame {
+  doc: "Vault on entry: the biometric gate runs on open; until it succeeds the body shows the locked placeholder.",
+  left: 0px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [topBar, body],
+
+  topBar = frame : AppBar.appBar {
+    title {
+      contents: strings.vault.title
+    }
+  }
+
+  body = frame {
+    width: 393px,
+    height: 772px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: lockedBlock,
+
+    lockedBlock = frame : VaultLocked.vaultLocked {}
+  }
+}
+
+export vaultEmpty = frame {
+  doc: "Vault after authentication with nothing saved: the empty placeholder asks for a first card tap.",
+  left: 713px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [topBar, body],
+
+  topBar = frame : AppBar.appBar {
+    title {
+      contents: strings.vault.title
+    }
+  }
+
+  body = frame {
+    width: 393px,
+    height: 772px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: emptyBlock,
+
+    emptyBlock = frame : VaultEmpty.vaultEmpty {}
+  }
+}
+
+export vaultCards = frame {
+  doc: "Vault with two saved cards; tiles show only the unencrypted columns. Tap opens a card, long-press deletes.",
+  left: 1426px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [topBar, list],
+
+  topBar = frame : AppBar.appBar {
+    title {
+      contents: strings.vault.title
+    }
+  }
+
+  list = frame {
+    width: 393px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.large
+      }
+    },
+    padding: 16px,
+    children: [tileVisa, tileMastercard],
+
+    tileVisa = frame : VaultCardTile.vaultCardTile {
+      connections[0].label: "Open card",
+      connections[0].target: Detail.detailSavedCard,
+
+      label {
+        contents: "Visa - 4111"
+      }
+
+      @with-variant(PaymentCard.visaCard)
+      card {
+        expiryValue {
+          contents: "12/27"
+        }
+
+        panValue {
+          contents: "•••• •••• •••• 4111"
+        }
+      }
+    }
+
+    tileMastercard = frame : VaultCardTile.vaultCardTile {
+      connections[0].label: "Open card",
+      connections[0].target: Detail.detailSavedCard,
+
+      label {
+        contents: "Mastercard - 4444"
+      }
+
+      @with-variant(PaymentCard.mastercardCard)
+      card {
+        expiryValue {
+          contents: "03/26"
+        }
+
+        panValue {
+          contents: "•••• •••• •••• 4444"
+        }
+      }
+    }
+  }
+}
+
+export vaultDeleteDialog = frame {
+  doc: "Long-press delete confirmation over the vault list: the tiles are dimmed by a 60% scrim and the dialog names the card.",
+  left: 2139px,
+  top: 0px,
+  width: 393px,
+  height: 852px,
+  fill: colors.surface.background,
+  overflow: .clip,
+  children: [backdrop, scrim, dialogSlot],
+
+  backdrop = frame : vaultCards {
+    left: 0px,
+    top: 0px
+  }
+
+  scrim = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    fill: opacity(colors.palette.black, 60%)
+  }
+
+  dialogSlot = frame {
+    left: 0px,
+    top: 0px,
+    width: 393px,
+    height: 852px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center
+      }
+    },
+    children: confirmDialog,
+
+    confirmDialog = frame : Dialog.deleteSavedCardDialog {}
+  }
+}

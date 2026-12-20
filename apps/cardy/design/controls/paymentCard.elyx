@@ -1,0 +1,190 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as radius
+import "tokens/typography.elyx" as typography
+import "tokens/strings.elyx" as strings
+import "controls/emvChip.elyx" as EmvChip
+
+// The shared card visual (PaymentCard.kt): network name top-right, chip
+// top-left, PAN bottom-left, "VALID THRU" + expiry bottom-right. One variant
+// per network swaps the gradient, the name and the chip artwork. Screens pick a
+// variant with @with-variant on the card child; PAN and expiry text are
+// per-instance overrides.
+@variants(
+  visaCard,
+  mastercardCard,
+  maestroCard,
+  rupayCard,
+  amexCard,
+  discoverCard,
+  jcbCard,
+  unionpayCard
+)
+export paymentCard = frame {
+  doc: "Neutral fallback card used when the network is unknown. Choose a network variant instead.",
+  left: 0px,
+  top: 0px,
+  width: 361px,
+  height: 228px,
+  fill: {
+    linear-gradient: {
+      angle: 135deg,
+      stops: [
+        stop(0%, colors.network.unknownStart),
+        stop(100%, colors.network.unknownEnd)
+      ]
+    }
+  },
+  corner-radius: radius.radius.large,
+  overflow: .clip,
+  children: [chip, networkName, panValue, expiryLabel, expiryValue],
+
+  chip = frame : EmvChip.emvChip {
+    left: 22px,
+    top: 20px
+  }
+
+  networkName = text {
+    top: 24px,
+    right: 22px,
+    fill: opacity(colors.palette.white, 90%),
+    contents: strings.networks.unknown,
+    font-size: typography.fontSize.titleMedium,
+    font-style: typography.fontStyle.bold,
+    line-height: typography.lineHeight.relaxed
+  }
+
+  panValue = text {
+    left: 22px,
+    bottom: 20px,
+    fill: colors.palette.white,
+    contents: strings.payment.emptyPan,
+    font-size: typography.fontSize.titleLarge,
+    font-style: typography.fontStyle.semiBold,
+    line-height: typography.lineHeight.tight,
+    letter-spacing: typography.letterSpacing.wide
+  }
+
+  expiryLabel = text {
+    right: 22px,
+    bottom: 42px,
+    fill: opacity(colors.palette.white, 70%),
+    contents: strings.payment.validThru,
+    font-size: typography.fontSize.labelSmall,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.snug,
+    letter-spacing: typography.letterSpacing.wide
+  }
+
+  expiryValue = text {
+    right: 22px,
+    bottom: 20px,
+    fill: colors.palette.white,
+    contents: strings.payment.emptyExpiry,
+    font-size: typography.fontSize.bodyMedium,
+    font-style: typography.fontStyle.medium,
+    line-height: typography.lineHeight.regular
+  }
+}
+
+export visaCard = frame : paymentCard {
+  left: 441px,
+  top: 0px,
+  fill[0].linear-gradient.stops[0].color: colors.network.visaStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.visaEnd,
+
+  networkName {
+    contents: strings.networks.visa
+  }
+}
+
+export mastercardCard = frame : paymentCard {
+  left: 0px,
+  top: 304px,
+  fill[0].linear-gradient.stops[0].color: colors.network.mastercardStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.mastercardEnd,
+
+  networkName {
+    contents: strings.networks.mastercard
+  }
+
+  @with-variant(EmvChip.chipGrid)
+  chip {}
+}
+
+export maestroCard = frame : paymentCard {
+  left: 441px,
+  top: 304px,
+  fill[0].linear-gradient.stops[0].color: colors.network.maestroStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.maestroEnd,
+
+  networkName {
+    contents: strings.networks.maestro
+  }
+
+  @with-variant(EmvChip.chipGrid)
+  chip {}
+}
+
+export rupayCard = frame : paymentCard {
+  left: 0px,
+  top: 608px,
+  fill[0].linear-gradient.stops[0].color: colors.network.rupayStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.rupayEnd,
+
+  networkName {
+    contents: strings.networks.rupay
+  }
+
+  @with-variant(EmvChip.chipDiamond)
+  chip {}
+}
+
+export amexCard = frame : paymentCard {
+  left: 441px,
+  top: 608px,
+  fill[0].linear-gradient.stops[0].color: colors.network.amexStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.amexEnd,
+
+  networkName {
+    contents: strings.networks.amex
+  }
+}
+
+export discoverCard = frame : paymentCard {
+  left: 0px,
+  top: 912px,
+  fill[0].linear-gradient.stops[0].color: colors.network.discoverStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.discoverEnd,
+
+  networkName {
+    contents: strings.networks.discover
+  }
+
+  @with-variant(EmvChip.chipDiamond)
+  chip {}
+}
+
+export jcbCard = frame : paymentCard {
+  left: 441px,
+  top: 912px,
+  fill[0].linear-gradient.stops[0].color: colors.network.jcbStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.jcbEnd,
+
+  networkName {
+    contents: strings.networks.jcb
+  }
+
+  @with-variant(EmvChip.chipGrid)
+  chip {}
+}
+
+export unionpayCard = frame : paymentCard {
+  left: 0px,
+  top: 1216px,
+  fill[0].linear-gradient.stops[0].color: colors.network.unionpayStart,
+  fill[0].linear-gradient.stops[1].color: colors.network.unionpayEnd,
+
+  networkName {
+    contents: strings.networks.unionpay
+  }
+}

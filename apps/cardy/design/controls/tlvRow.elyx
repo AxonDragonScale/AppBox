@@ -1,0 +1,69 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+import "tokens/typography.elyx" as typography
+
+// One leaf of the Raw TLV list: tag hex in the accent colour, the human tag
+// name, the value bytes, and the optional ASCII and interpreted lines.
+// Instances hide the optional lines they do not need with display: .none.
+export tlvRow = frame {
+  doc: "Raw TLV leaf row. The tag hex column is 36px; value, ASCII and interpreted lines are optional slots.",
+  left: 0px,
+  top: 0px,
+  width: 345px,
+  height: .auto,
+  layout: {stack: {item-gap: spacing.gap.small}},
+  padding: [6px, 0px],
+  children: [tagHex, body],
+
+  tagHex = text {
+    width: 36px,
+    fill: colors.action.primary,
+    contents: "4F",
+    font-size: typography.fontSize.labelSmall,
+    font-style: typography.fontStyle.bold,
+    line-height: typography.lineHeight.snug
+  }
+
+  body = frame {
+    width: 301px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xxsmall}},
+    children: [tagName, valueHex, asciiValue, summary],
+
+    tagName = text {
+      width: 301px,
+      fill: colors.surface.onSurface,
+      contents: "AID",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.medium,
+      line-height: typography.lineHeight.snug
+    }
+
+    valueHex = text {
+      width: 301px,
+      fill: colors.surface.onSurfaceVariant,
+      contents: "A0 00 00 00 03 10 10",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.snug
+    }
+
+    asciiValue = text {
+      width: 301px,
+      fill: colors.action.secondary,
+      contents: "VISA DEBIT",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.regular,
+      line-height: typography.lineHeight.snug
+    }
+
+    summary = text {
+      width: 301px,
+      fill: colors.action.secondary,
+      contents: "Visa",
+      font-size: typography.fontSize.bodySmall,
+      font-style: typography.fontStyle.medium,
+      line-height: typography.lineHeight.snug
+    }
+  }
+}
