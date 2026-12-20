@@ -15,33 +15,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,11 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.axondragonscale.cardy.emv.CardNetwork
@@ -66,6 +58,10 @@ import com.axondragonscale.cardy.emv.interpreter.TagInterpretation
 import com.axondragonscale.cardy.model.CardReadResult
 import com.axondragonscale.cardy.model.EmvApplication
 import com.axondragonscale.cardy.model.ParsedTlvNode
+import com.axondragonscale.cardy.ui.common.CardyAppBar
+import com.axondragonscale.cardy.ui.common.CardyDialog
+import com.axondragonscale.cardy.ui.common.CardyFilterChip
+import com.axondragonscale.cardy.ui.common.CardyTextField
 import com.axondragonscale.cardy.ui.common.PaymentCard
 import com.axondragonscale.cardy.ui.theme.CardyTheme
 import org.koin.androidx.compose.koinViewModel
@@ -97,7 +93,6 @@ fun DetailScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailScreen(
     modifier: Modifier = Modifier,
@@ -108,209 +103,211 @@ private fun DetailScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text("Card Details") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        CardyAppBar(
+            title = "Card Details",
+            onBack = onBack,
+            actions = {
+                if (uiState.isFreshRead) {
+                    IconButton(
+                        onClick = { onEvent(DetailUiEvent.SaveToVault) },
+                        enabled = !uiState.isSaving,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Save,
+                            contentDescription = if (uiState.isSaving) "Saving to Vault" else "Save to Vault",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
-                },
-                actions = {
-                    if (uiState.isFreshRead) {
-                        IconButton(
-                            onClick = { onEvent(DetailUiEvent.SaveToVault) },
-                            enabled = !uiState.isSaving,
-                        ) {
-                            Icon(
-                                Icons.Default.Save,
-                                contentDescription = if (uiState.isSaving) "Saving to Vault" else "Save to Vault",
-                            )
-                        }
-                    } else if (uiState.isSavedCard) {
-                        IconButton(onClick = { showEditDialog = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit label")
-                        }
-                        IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "Delete",
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
+                } else if (uiState.isSavedCard) {
+                    IconButton(onClick = { showEditDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Edit label",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-    ) { innerPadding ->
-        if (!uiState.isLoaded) {
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete",
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+        )
+
+        val cardData = uiState.cardData
+        val selectedApp = uiState.selectedApp
+        if (!uiState.isLoaded || cardData == null || selectedApp == null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("No card data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!uiState.isLoaded) {
+                    Text("No card data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            return@Scaffold
-        }
-
-        val cardData = uiState.cardData ?: return@Scaffold
-        val selectedApp = uiState.selectedApp ?: return@Scaffold
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-        ) {
-            // Card Visual
-            PaymentCard(
-                network = uiState.network,
-                pan = cardData.primaryPan,
-                expiry = cardData.primaryExpiry,
-            )
-
-            if (uiState.label.isNotBlank()) {
-                Text(
-                    text = uiState.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp),
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PaymentCard(
+                    network = uiState.network,
+                    pan = cardData.primaryPan,
+                    expiry = cardData.primaryExpiry,
                 )
-            }
 
-            if (cardData.primaryPan == null && cardData.primaryExpiry == null) {
-                Text(
-                    text = "Card detected, but its issuer did not expose the card number or expiry over contactless. If this is a new card, complete a chip-and-PIN transaction first, then try again.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.errorContainer,
-                            RoundedCornerShape(12.dp),
-                        )
-                        .padding(16.dp),
-                )
-            }
+                if (uiState.label.isNotBlank()) {
+                    Text(
+                        text = uiState.label,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                if (cardData.primaryPan == null && cardData.primaryExpiry == null) {
+                    Text(
+                        text = "Card detected, but its issuer did not expose the card number or expiry over contactless. If this is a new card, complete a chip-and-PIN transaction first, then try again.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                MaterialTheme.colorScheme.errorContainer,
+                                RoundedCornerShape(12.dp),
+                            )
+                            .padding(16.dp),
+                    )
+                }
 
-            // Application selector (only shown when multiple apps present)
-            if (uiState.hasMultipleApps) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    cardData.applications.forEachIndexed { index, app ->
-                        FilterChip(
-                            selected = index == uiState.selectedAppIndex,
-                            onClick = { onEvent(DetailUiEvent.SelectApplication(index)) },
-                            label = { Text(app.label ?: app.network.displayName) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        )
+                if (uiState.hasMultipleApps) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        cardData.applications.forEachIndexed { index, app ->
+                            CardyFilterChip(
+                                label = app.label ?: app.network.displayName,
+                                selected = index == uiState.selectedAppIndex,
+                                onClick = { onEvent(DetailUiEvent.SelectApplication(index)) },
+                            )
+                        }
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+
+                CollapsibleSection(title = "Basic Info") {
+                    DataRow(label = "PAN", value = selectedApp.pan ?: "Not available")
+                    DataRow(label = "Expiry", value = selectedApp.expiry ?: "Not available")
+                    DataRow(label = "Network", value = selectedApp.network.displayName)
+                }
+
+                CollapsibleSection(title = "Application Data") {
+                    DataRow(label = "AID", value = selectedApp.aid)
+                    DataRow(label = "Label", value = selectedApp.label ?: "Not available")
+                    if (selectedApp.appPriorityIndicator != null) {
+                        InterpretableHexRow(label = "Priority", tag = EmvTag.APPLICATION_PRIORITY_INDICATOR, valueHex = selectedApp.appPriorityIndicator)
+                    }
+                    if (selectedApp.cvmList != null) {
+                        InterpretableHexRow(label = "CVM List", tag = EmvTag.CVM_LIST, valueHex = selectedApp.cvmList)
+                    }
+                    if (selectedApp.aip != null) {
+                        InterpretableHexRow(label = "AIP", tag = EmvTag.AIP, valueHex = selectedApp.aip)
+                    }
+                    if (selectedApp.appEffectiveDate != null) {
+                        InterpretableHexRow(label = "Effective Date", tag = EmvTag.APPLICATION_EFFECTIVE_DATE, valueHex = selectedApp.appEffectiveDate)
+                    }
+                    if (selectedApp.appExpiryDate != null) {
+                        InterpretableHexRow(label = "Expiry Date", tag = EmvTag.APPLICATION_EXPIRATION_DATE, valueHex = selectedApp.appExpiryDate)
+                    }
+                }
+
+                RawTlvSection(nodes = uiState.selectedTlvTree)
             }
-
-            // Section 1: Basic Info
-            CollapsibleSection(title = "Basic Info") {
-                DataRow(label = "PAN", value = selectedApp.pan ?: "Not available")
-                DataRow(label = "Expiry", value = selectedApp.expiry ?: "Not available")
-                DataRow(label = "Network", value = selectedApp.network.displayName)
-            }
-
-            // Section 2: Application Data
-            CollapsibleSection(title = "Application Data") {
-                DataRow(label = "AID", value = selectedApp.aid)
-                DataRow(label = "Label", value = selectedApp.label ?: "Not available")
-                if (selectedApp.appPriorityIndicator != null) {
-                    InterpretableHexRow(label = "Priority", tag = EmvTag.APPLICATION_PRIORITY_INDICATOR, valueHex = selectedApp.appPriorityIndicator)
-                }
-                if (selectedApp.cvmList != null) {
-                    InterpretableHexRow(label = "CVM List", tag = EmvTag.CVM_LIST, valueHex = selectedApp.cvmList)
-                }
-                if (selectedApp.aip != null) {
-                    InterpretableHexRow(label = "AIP", tag = EmvTag.AIP, valueHex = selectedApp.aip)
-                }
-                if (selectedApp.appEffectiveDate != null) {
-                    InterpretableHexRow(label = "Effective Date", tag = EmvTag.APPLICATION_EFFECTIVE_DATE, valueHex = selectedApp.appEffectiveDate)
-                }
-                if (selectedApp.appExpiryDate != null) {
-                    InterpretableHexRow(label = "Expiry Date", tag = EmvTag.APPLICATION_EXPIRATION_DATE, valueHex = selectedApp.appExpiryDate)
-                }
-            }
-
-            // Section 3: Raw TLV Data with tree/flat toggle
-            RawTlvSection(nodes = uiState.selectedTlvTree)
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
-    // Dialogs
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Card") },
-            text = { Text("Are you sure you want to permanently delete this card?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    onEvent(DetailUiEvent.DeleteCard)
-                }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
+        CardyDialog(
+            title = "Delete Card",
+            message = "Are you sure you want to permanently delete this card?",
+            confirmLabel = "Delete",
+            confirmColor = MaterialTheme.colorScheme.error,
+            onConfirm = {
+                showDeleteDialog = false
+                onEvent(DetailUiEvent.DeleteCard)
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
-            },
+            onDismiss = { showDeleteDialog = false },
         )
     }
 
     if (showEditDialog) {
-        var editedLabel by remember { mutableStateOf(uiState.label) }
-        AlertDialog(
-            onDismissRequest = { showEditDialog = false },
-            title = { Text("Edit Label") },
-            text = {
-                OutlinedTextField(
-                    value = editedLabel,
-                    onValueChange = { editedLabel = it },
-                    label = { Text("Card Label") },
-                    singleLine = true,
+        val labelState = rememberTextFieldState(uiState.label)
+        val focusRequester = remember { FocusRequester() }
+        CardyDialog(
+            title = "Edit Label",
+            confirmLabel = "Save",
+            onConfirm = {
+                showEditDialog = false
+                onEvent(DetailUiEvent.UpdateLabel(labelState.text.toString()))
+            },
+            onDismiss = { showEditDialog = false },
+            content = {
+                CardyTextField(
+                    state = labelState,
+                    label = "Card Label",
+                    focusRequester = focusRequester,
                 )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showEditDialog = false
-                    onEvent(DetailUiEvent.UpdateLabel(editedLabel))
-                }) {
-                    Text("Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEditDialog = false }) { Text("Cancel") }
+                LaunchedEffect(Unit) { focusRequester.requestFocus() }
             },
         )
     }
 }
 
 // region Collapsible Section
+
+@Composable
+private fun CollapsibleHeaderRow(
+    modifier: Modifier = Modifier,
+    title: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            contentDescription = if (expanded) "Collapse" else "Expand",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
 
 @Composable
 private fun CollapsibleSection(
@@ -321,32 +318,15 @@ private fun CollapsibleSection(
 ) {
     var expanded by remember { mutableStateOf(defaultExpanded) }
 
-    Column(modifier = modifier
-        .fillMaxWidth()
-        .padding(vertical = 4.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp),
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Collapse" else "Expand",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CollapsibleHeaderRow(
+            title = title,
+            expanded = expanded,
+            onClick = { expanded = !expanded },
+        )
 
         AnimatedVisibility(
             visible = expanded,
@@ -356,7 +336,7 @@ private fun CollapsibleSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(8.dp),
             ) {
                 content()
             }
@@ -387,9 +367,8 @@ private fun DataRow(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontFamily = FontFamily.Monospace,
-            ),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
@@ -431,15 +410,14 @@ private fun InterpretableHexRow(
                     text = valueHex.chunked(2).joinToString(" "),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontFamily = FontFamily.Monospace,
-                        lineHeight = 18.sp,
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (interpretation?.summary != null) {
                     Text(
-                        text = "\u2192 ${interpretation.summary}",
+                        text = interpretation.summary,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -475,32 +453,15 @@ private fun RawTlvSection(
     var expanded by remember { mutableStateOf(true) }
     var viewMode by remember { mutableIntStateOf(1) }
 
-    Column(modifier = modifier
-        .fillMaxWidth()
-        .padding(vertical = 4.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp),
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Raw TLV Data",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Collapse" else "Expand",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CollapsibleHeaderRow(
+            title = "Raw TLV Data",
+            expanded = expanded,
+            onClick = { expanded = !expanded },
+        )
 
         AnimatedVisibility(
             visible = expanded,
@@ -510,29 +471,22 @@ private fun RawTlvSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilterChip(
+                    CardyFilterChip(
+                        label = "Flat",
                         selected = viewMode == 1,
                         onClick = { viewMode = 1 },
-                        label = { Text("Flat") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        ),
                     )
-                    FilterChip(
+                    CardyFilterChip(
+                        label = "Tree",
                         selected = viewMode == 0,
                         onClick = { viewMode = 0 },
-                        label = { Text("Tree") },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        ),
                     )
                 }
 
@@ -616,7 +570,7 @@ private fun TlvNodeRow(
                     }
                     else Modifier
                 )
-                .padding(vertical = 4.dp),
+                .padding(vertical = 6.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Text(
@@ -626,6 +580,7 @@ private fun TlvNodeRow(
                     fontWeight = FontWeight.Bold,
                 ),
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.width(36.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -645,16 +600,16 @@ private fun TlvNodeRow(
                     )
                     if (node.valueAscii != null) {
                         Text(
-                            text = "\"${node.valueAscii}\"",
+                            text = node.valueAscii,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary,
                         )
                     }
                     if (node.interpretation?.summary != null) {
                         Text(
-                            text = "\u2192 ${node.interpretation.summary}",
+                            text = node.interpretation.summary,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.Medium,
                         )
                     }

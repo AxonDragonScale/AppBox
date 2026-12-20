@@ -39,8 +39,9 @@ import another screen only to name a connection target, as `home.elyx` and `vaul
   target; descend through one sub-block per layer (`content { card { panValue { … } } }`).
 - **Copy lives in `tokens/strings.elyx`** and mirrors the Compose screens. Keep both in sync when
   app wording changes.
-- **Typography is Inter throughout**, the project default font. PAN and hex values use Inter with
-  the `letterSpacing.wide` token; the app draws them with the platform monospace.
+- **Typography is Inter throughout**, the project default font; the app renders its platform font.
+  PAN uses `letterSpacing.wide` in both; hex byte rows are Inter here while the app draws them in
+  the platform monospace.
 - **Docs on the canvas:** each top-level screen state and each exported component base carries a
   short `doc:` saying which state or role it shows (five lines or fewer). Don't add heading text
   layers around a screen. Keep 320px between screens in a row so doc callouts stay clear, and

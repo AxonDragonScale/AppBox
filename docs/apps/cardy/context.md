@@ -101,7 +101,7 @@ com.axondragonscale.cardy/
 ├── repository/CardRepository.kt  # Encrypt-on-save, decrypt-on-read
 ├── ui/
 │   ├── Route.kt, CardyApp.kt     # Routes + NavHost
-│   ├── common/PaymentCard.kt     # Shared card visual
+│   ├── common/                   # Shared UI: PaymentCard, CardyAppBar, CardyDialog, CardyTextField, CardyFilterChip, CardyActionButton
 │   ├── home/                     # Tap prompt, live read result, recent reads
 │   ├── detail/                   # Full card detail + raw TLV tree
 │   ├── vault/                    # Saved cards grid (biometric-gated)
@@ -191,6 +191,12 @@ UI sources live under `apps/cardy/src/main/java/com/axondragonscale/cardy/ui/`.
 The UI design is an Elyx project in `apps/cardy/design/` — tokens, icons, controls, blocks and one
 screen file per route state, with a flow overview. Open that folder in Elyx; conventions and checks
 are in `apps/cardy/design/AGENTS.md`.
+
+`ui/common/` mirrors the design's components: `PaymentCard` (per-network gradients and chip art),
+`CardyAppBar` (56 dp bar with back, title and action slot), `CardyDialog` (313 dp confirmation dialog
+with Cancel and a primary or error confirm), `CardyTextField` (focused Edit Label field),
+`CardyFilterChip` (selected / outlined chip) and `CardyActionButton` (48 dp primary action with a
+leading icon). Screens keep 16 dp side gutters and 8 dp between content blocks.
 
 ### Home
 

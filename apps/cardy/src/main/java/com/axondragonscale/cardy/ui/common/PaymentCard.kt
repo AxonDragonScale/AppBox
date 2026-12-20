@@ -4,11 +4,13 @@ package com.axondragonscale.cardy.ui.common
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,21 +26,36 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.axondragonscale.cardy.emv.CardNetwork
 import com.axondragonscale.cardy.ui.theme.AmexBlue
+import com.axondragonscale.cardy.ui.theme.AmexBlueEnd
 import com.axondragonscale.cardy.ui.theme.CardyTheme
+import com.axondragonscale.cardy.ui.theme.ChipClassicEnd
+import com.axondragonscale.cardy.ui.theme.ChipClassicStart
+import com.axondragonscale.cardy.ui.theme.ChipDiamondEnd
+import com.axondragonscale.cardy.ui.theme.ChipDiamondStart
+import com.axondragonscale.cardy.ui.theme.ChipGridEnd
+import com.axondragonscale.cardy.ui.theme.ChipGridStart
+import com.axondragonscale.cardy.ui.theme.ChipGroove
 import com.axondragonscale.cardy.ui.theme.DiscoverOrange
+import com.axondragonscale.cardy.ui.theme.DiscoverOrangeEnd
 import com.axondragonscale.cardy.ui.theme.JcbRed
+import com.axondragonscale.cardy.ui.theme.JcbRedEnd
 import com.axondragonscale.cardy.ui.theme.MastercardOrange
 import com.axondragonscale.cardy.ui.theme.MastercardRed
 import com.axondragonscale.cardy.ui.theme.RupayTeal
+import com.axondragonscale.cardy.ui.theme.RupayTealEnd
+import com.axondragonscale.cardy.ui.theme.UnionPayNavy
+import com.axondragonscale.cardy.ui.theme.UnionPayNavyEnd
 import com.axondragonscale.cardy.ui.theme.UnknownGray
+import com.axondragonscale.cardy.ui.theme.UnknownGrayEnd
 import com.axondragonscale.cardy.ui.theme.VisaBlue
+import com.axondragonscale.cardy.ui.theme.VisaBlueEnd
 
 private const val PAYMENT_CARD_ASPECT_RATIO = 85.60f / 53.98f
 
@@ -51,75 +68,82 @@ fun PaymentCard(
     maskPan: Boolean = false,
 ) {
     val gradient = getNetworkGradient(network)
-    val chipVariant = ("${network.name}:${pan?.takeLast(4).orEmpty()}".hashCode() and Int.MAX_VALUE) % 3
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(PAYMENT_CARD_ASPECT_RATIO)
             .clip(RoundedCornerShape(20.dp))
             .background(brush = gradient)
             .padding(horizontal = 22.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        EmvChip(
-            variant = chipVariant,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 8.dp, top = 22.dp),
-        )
-
-        Text(
-            text = network.displayName,
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White.copy(alpha = 0.9f),
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                Text(
-                    text = formatPanForDisplay(pan, maskPan),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 20.sp,
-                        letterSpacing = 0.8.sp,
-                    ),
-                    color = Color.White,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
+            EmvChip(variant = chipVariantFor(network))
 
-                Column {
-                    Text(
-                        text = "VALID THRU",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.7f),
-                    )
-                    Text(
-                        text = expiry ?: "--/--",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                        ),
-                        color = Color.White,
-                    )
-                }
+            Text(
+                text = network.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(
+                text = formatPanForDisplay(pan, maskPan),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 25.sp,
+                    letterSpacing = 0.8.sp,
+                ),
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
+            )
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "VALID THRU",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.44.sp,
+                    ),
+                    color = Color.White.copy(alpha = 0.7f),
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = expiry ?: "--/--",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = Color.White,
+                )
             }
         }
     }
 }
 
+private fun chipVariantFor(network: CardNetwork): Int = when (network) {
+    CardNetwork.MASTERCARD, CardNetwork.MAESTRO, CardNetwork.JCB -> 1
+    CardNetwork.RUPAY, CardNetwork.DISCOVER -> 2
+    else -> 0
+}
+
 @Composable
 private fun EmvChip(
-    variant: Int,
     modifier: Modifier = Modifier,
+    variant: Int,
 ) {
     when (variant) {
         0 -> ClassicEmvChip(modifier)
@@ -131,7 +155,7 @@ private fun EmvChip(
 @Composable
 private fun ClassicEmvChip(modifier: Modifier = Modifier) {
     EmvChipCanvas(
-        colors = listOf(Color(0xFFE9CF7A), Color(0xFFC89B3C)),
+        colors = listOf(ChipClassicStart, ChipClassicEnd),
         modifier = modifier,
     ) { w, h ->
         moveTo(w / 2, 0f)
@@ -162,7 +186,7 @@ private fun ClassicEmvChip(modifier: Modifier = Modifier) {
 @Composable
 private fun GridEmvChip(modifier: Modifier = Modifier) {
     EmvChipCanvas(
-        colors = listOf(Color(0xFFF0D98A), Color(0xFFD2AA4F)),
+        colors = listOf(ChipGridStart, ChipGridEnd),
         modifier = modifier,
     ) { w, h ->
         moveTo(w / 2, 0f)
@@ -185,7 +209,7 @@ private fun GridEmvChip(modifier: Modifier = Modifier) {
 @Composable
 private fun DiamondEmvChip(modifier: Modifier = Modifier) {
     EmvChipCanvas(
-        colors = listOf(Color(0xFFE2C067), Color(0xFFB98932)),
+        colors = listOf(ChipDiamondStart, ChipDiamondEnd),
         modifier = modifier,
     ) { w, h ->
         moveTo(0f, h / 2)
@@ -228,22 +252,22 @@ private fun EmvChipCanvas(
         val path = Path().apply { grooves(width, height) }
         drawPath(
             path = path,
-            color = Color(0xFF7A642D),
+            color = ChipGroove,
             style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
     }
 }
 
 fun getNetworkGradient(network: CardNetwork): Brush = when (network) {
-    CardNetwork.VISA -> Brush.linearGradient(listOf(VisaBlue, Color(0xFF2A3080)))
+    CardNetwork.VISA -> Brush.linearGradient(listOf(VisaBlue, VisaBlueEnd))
     CardNetwork.MASTERCARD,
     CardNetwork.MAESTRO -> Brush.linearGradient(listOf(MastercardRed, MastercardOrange))
-    CardNetwork.RUPAY -> Brush.linearGradient(listOf(RupayTeal, Color(0xFF0CA88A)))
-    CardNetwork.AMEX -> Brush.linearGradient(listOf(AmexBlue, Color(0xFF0099FF)))
-    CardNetwork.DISCOVER -> Brush.linearGradient(listOf(DiscoverOrange, Color(0xFFFF8C33)))
-    CardNetwork.JCB -> Brush.linearGradient(listOf(JcbRed, Color(0xFFFF3333)))
-    CardNetwork.UNIONPAY -> Brush.linearGradient(listOf(Color(0xFF1F4E8C), Color(0xFF003366)))
-    CardNetwork.UNKNOWN -> Brush.linearGradient(listOf(UnknownGray, Color(0xFF4A4A5A)))
+    CardNetwork.RUPAY -> Brush.linearGradient(listOf(RupayTeal, RupayTealEnd))
+    CardNetwork.AMEX -> Brush.linearGradient(listOf(AmexBlue, AmexBlueEnd))
+    CardNetwork.DISCOVER -> Brush.linearGradient(listOf(DiscoverOrange, DiscoverOrangeEnd))
+    CardNetwork.JCB -> Brush.linearGradient(listOf(JcbRed, JcbRedEnd))
+    CardNetwork.UNIONPAY -> Brush.linearGradient(listOf(UnionPayNavy, UnionPayNavyEnd))
+    CardNetwork.UNKNOWN -> Brush.linearGradient(listOf(UnknownGray, UnknownGrayEnd))
 }
 
 private fun formatPanForDisplay(pan: String?, maskPan: Boolean): String {

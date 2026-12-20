@@ -3,6 +3,7 @@ package com.axondragonscale.cardy.ui.vault
 
 import android.content.res.Configuration
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,24 +12,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +42,8 @@ import com.axondragonscale.cardy.database.entity.CardEntity
 import com.axondragonscale.cardy.emv.CardNetwork
 import com.axondragonscale.cardy.security.BiometricAuthManager
 import com.axondragonscale.cardy.ui.Route
+import com.axondragonscale.cardy.ui.common.CardyAppBar
+import com.axondragonscale.cardy.ui.common.CardyDialog
 import com.axondragonscale.cardy.ui.common.PaymentCard
 import com.axondragonscale.cardy.ui.theme.CardyTheme
 import org.koin.androidx.compose.koinViewModel
@@ -105,7 +101,6 @@ fun VaultScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VaultScreen(
     modifier: Modifier = Modifier,
@@ -114,41 +109,35 @@ private fun VaultScreen(
     onCardClick: (Long) -> Unit = {},
     onBack: () -> Unit = {},
 ) {
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text("Vault") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-    ) { innerPadding ->
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        CardyAppBar(
+            title = "Vault",
+            onBack = onBack,
+        )
+
         if (!uiState.isAuthenticated) {
             LockScreen(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxWidth()
+                    .weight(1f),
                 error = uiState.authError,
             )
         } else if (uiState.cards.isEmpty()) {
             EmptyVaultState(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxWidth()
+                    .weight(1f),
             )
         } else {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .navigationBarsPadding(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -249,6 +238,7 @@ private fun SavedCardTile(
                 onClick = onClick,
                 onLongClick = { showDeleteDialog = true },
             ),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PaymentCard(
             network = network,
@@ -262,28 +252,20 @@ private fun SavedCardTile(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp),
         )
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Card") },
-            text = { Text("Are you sure you want to delete \"${card.label}\"?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    onDelete()
-                }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
+        CardyDialog(
+            title = "Delete Card",
+            message = "Are you sure you want to delete \"${card.label}\"?",
+            confirmLabel = "Delete",
+            confirmColor = MaterialTheme.colorScheme.error,
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
-                }
-            },
+            onDismiss = { showDeleteDialog = false },
         )
     }
 }

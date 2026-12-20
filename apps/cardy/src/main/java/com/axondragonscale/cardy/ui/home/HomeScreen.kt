@@ -19,18 +19,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.NearbyError
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wallet
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,13 +45,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.axondragonscale.cardy.R
 import com.axondragonscale.cardy.ui.Route
+import com.axondragonscale.cardy.ui.common.CardyActionButton
 import com.axondragonscale.cardy.ui.theme.CardyTheme
 import com.axondragonscale.commons.collectWithLifecycle
 import com.axondragonscale.commons.logD
@@ -187,7 +186,7 @@ private fun NfcDisabledContent(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Default.NearbyError,
+                painter = painterResource(R.drawable.ic_nfc_off),
                 contentDescription = "NFC Disabled",
                 modifier = Modifier.size(56.dp),
                 tint = MaterialTheme.colorScheme.onErrorContainer,
@@ -218,22 +217,11 @@ private fun NfcDisabledContent(
         if (isNfcSupported) {
             Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
+            CardyActionButton(
+                text = "Open NFC Settings",
+                icon = Icons.Default.Settings,
                 onClick = onOpenNfcSettings,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Open NFC Settings")
-            }
+            )
         }
     }
 }
@@ -320,7 +308,7 @@ private fun NfcTapPrompt(
                     .size(160.dp)
                     .scale(ring3Scale)
                     .alpha(ring3Alpha)
-                    .background(color = primaryColor.copy(alpha = 0.1f), shape = CircleShape)
+                    .background(color = primaryColor.copy(alpha = 0.08f), shape = CircleShape)
             )
             // Middle ring
             Box(
@@ -328,7 +316,7 @@ private fun NfcTapPrompt(
                     .size(160.dp)
                     .scale(ring2Scale)
                     .alpha(ring2Alpha)
-                    .background(color = primaryColor.copy(alpha = 0.15f), shape = CircleShape)
+                    .background(color = primaryColor.copy(alpha = 0.12f), shape = CircleShape)
             )
             // Innermost ring (least delayed)
             Box(
@@ -336,7 +324,7 @@ private fun NfcTapPrompt(
                     .size(160.dp)
                     .scale(ring1Scale)
                     .alpha(ring1Alpha)
-                    .background(color = primaryColor.copy(alpha = 0.2f), shape = CircleShape)
+                    .background(color = primaryColor.copy(alpha = 0.16f), shape = CircleShape)
             )
         }
 
@@ -369,6 +357,7 @@ private fun BottomBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

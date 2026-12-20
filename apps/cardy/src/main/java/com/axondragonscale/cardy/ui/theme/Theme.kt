@@ -18,6 +18,8 @@ private val CardyColorScheme = darkColorScheme(
     onSurfaceVariant = DarkOnSurfaceVariant,
     error = DarkError,
     onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
 )
 
 @Composable

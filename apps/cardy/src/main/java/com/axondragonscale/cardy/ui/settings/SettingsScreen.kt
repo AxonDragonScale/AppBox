@@ -3,34 +3,27 @@ package com.axondragonscale.cardy.ui.settings
 import android.content.Intent
 import android.content.res.Configuration
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.axondragonscale.cardy.nfc.NfcManager
 import com.axondragonscale.cardy.repository.CardRepository
+import com.axondragonscale.cardy.ui.common.CardyAppBar
+import com.axondragonscale.cardy.ui.common.CardyDialog
 import com.axondragonscale.cardy.ui.theme.CardyTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,7 +72,6 @@ fun SettingsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -89,28 +83,22 @@ private fun SettingsScreen(
 ) {
     var showClearDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-    ) { innerPadding ->
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        CardyAppBar(
+            title = "Settings",
+            onBack = onBack,
+        )
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding(),
         ) {
             // NFC Section
             SectionHeader(title = "NFC")
@@ -160,21 +148,16 @@ private fun SettingsScreen(
     }
 
     if (showClearDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearDialog = false },
-            title = { Text("Clear All Cards") },
-            text = { Text("This will permanently delete all saved cards from the vault. This cannot be undone.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showClearDialog = false
-                    onClearAllCards()
-                }) {
-                    Text("Clear All", color = MaterialTheme.colorScheme.error)
-                }
+        CardyDialog(
+            title = "Clear All Cards",
+            message = "This will permanently delete all saved cards from the vault. This cannot be undone.",
+            confirmLabel = "Clear All",
+            confirmColor = MaterialTheme.colorScheme.error,
+            onConfirm = {
+                showClearDialog = false
+                onClearAllCards()
             },
-            dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
-            },
+            onDismiss = { showClearDialog = false },
         )
     }
 }
