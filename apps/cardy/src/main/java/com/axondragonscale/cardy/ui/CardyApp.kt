@@ -3,17 +3,16 @@ package com.axondragonscale.cardy.ui
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.axondragonscale.cardy.nfc.NfcManager
 import com.axondragonscale.cardy.nfc.NfcReaderMode
 import com.axondragonscale.cardy.ui.detail.DetailScreen
@@ -26,42 +25,48 @@ import org.koin.compose.koinInject
 
 /** Created by Ronak on 05/30/26 */
 @Composable
-fun CardyApp(
-    modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController(),
-) {
+fun CardyApp(modifier: Modifier = Modifier) {
     val activity = LocalActivity.current as FragmentActivity
     val homeVM: HomeVM = koinViewModel(viewModelStoreOwner = activity)
     val nfcManager: NfcManager = koinInject()
-    val backStackEntry by navController.currentBackStackEntryAsState()
+    val backStack = rememberNavBackStack(Route.Home)
 
-    if (backStackEntry != null) {
-        NfcReaderEffect(
-            activity = activity,
-            nfcManager = nfcManager,
-            isReadingPage = backStackEntry?.destination?.route == Route.Home::class.qualifiedName,
-            onTag = homeVM::readTag,
-        )
-    }
+    NfcReaderEffect(
+        activity = activity,
+        nfcManager = nfcManager,
+        isReadingPage = backStack.lastOrNull() == Route.Home,
+        onTag = homeVM::readTag,
+    )
 
-    NavHost(
+    NavDisplay(
+        backStack = backStack,
         modifier = modifier,
-        navController = navController,
-        startDestination = Route.Home,
-    ) {
-        composable<Route.Home> {
-            HomeScreen(navController = navController)
-        }
-        composable<Route.CardDetail> {
-            DetailScreen(navController = navController)
-        }
-        composable<Route.Vault> {
-            VaultScreen(navController = navController)
-        }
-        composable<Route.Settings> {
-            SettingsScreen(navController = navController)
-        }
-    }
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Route.Home> {
+                HomeScreen(onNavigate = { backStack.add(it) })
+            }
+            entry<Route.CardDetail> { key ->
+                DetailScreen(
+                    cardId = key.cardId,
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Route.Vault> {
+                VaultScreen(
+                    onNavigate = { backStack.add(it) },
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Route.Settings> {
+                SettingsScreen(onBack = { backStack.removeLastOrNull() })
+            }
+        },
+    )
 }
 
 @Composable

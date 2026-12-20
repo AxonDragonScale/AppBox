@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.axondragonscale.cardy.nfc.NfcManager
 import com.axondragonscale.cardy.repository.CardRepository
 import com.axondragonscale.cardy.ui.common.CardyAppBar
@@ -49,7 +48,7 @@ import org.koin.compose.koinInject
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onBack: () -> Unit,
 ) {
     val nfcManager: NfcManager = koinInject()
     val cardRepository: CardRepository = koinInject()
@@ -68,7 +67,7 @@ fun SettingsScreen(
                 cardRepository.deleteAllCards()
             }
         },
-        onBack = { navController.popBackStack() },
+        onBack = onBack,
     )
 }
 

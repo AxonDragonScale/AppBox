@@ -37,7 +37,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.cardy.database.entity.CardEntity
 import com.axondragonscale.cardy.emv.CardNetwork
 import com.axondragonscale.cardy.security.BiometricAuthManager
@@ -52,7 +51,8 @@ import org.koin.compose.koinInject
 @Composable
 fun VaultScreen(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onNavigate: (Route) -> Unit,
+    onBack: () -> Unit,
 ) {
     val viewModel: VaultVM = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -96,8 +96,8 @@ fun VaultScreen(
         modifier = modifier,
         uiState = uiState,
         onEvent = viewModel::onEvent,
-        onCardClick = { navController.navigate(Route.CardDetail(it)) },
-        onBack = { navController.popBackStack() },
+        onCardClick = { onNavigate(Route.CardDetail(it)) },
+        onBack = onBack,
     )
 }
 

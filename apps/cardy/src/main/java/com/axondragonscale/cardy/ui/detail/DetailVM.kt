@@ -1,17 +1,14 @@
 /** Created by Ronak on 05/30/26 */
 package com.axondragonscale.cardy.ui.detail
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.axondragonscale.cardy.emv.CardNetwork
 import com.axondragonscale.cardy.emv.EmvDataExtractor
 import com.axondragonscale.cardy.model.CardReadResult
 import com.axondragonscale.cardy.model.EmvApplication
 import com.axondragonscale.cardy.model.ParsedTlvNode
 import com.axondragonscale.cardy.repository.CardRepository
-import com.axondragonscale.cardy.ui.Route
 import com.axondragonscale.commons.logD
 import com.axondragonscale.commons.logE
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +19,7 @@ import kotlinx.coroutines.launch
 private const val TAG = "DetailVM"
 
 class DetailVM(
-    savedStateHandle: SavedStateHandle,
+    private val initialCardId: Long,
     private val cardRepository: CardRepository,
 ) : ViewModel() {
 
@@ -33,7 +30,6 @@ class DetailVM(
 
     // endregion
 
-    private val initialCardId: Long = savedStateHandle.toRoute<Route.CardDetail>().cardId
     val isFreshRead: Boolean = initialCardId == -1L
 
     init {

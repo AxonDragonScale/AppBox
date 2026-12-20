@@ -10,6 +10,7 @@ import com.axondragonscale.cardy.ui.detail.DetailVM
 import com.axondragonscale.cardy.ui.home.HomeVM
 import com.axondragonscale.cardy.ui.vault.VaultVM
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -22,5 +23,10 @@ val CardyModule = module {
     single { CardRepository(get()) }
     viewModelOf(::HomeVM)
     viewModelOf(::VaultVM)
-    viewModelOf(::DetailVM)
+    viewModel { params ->
+        DetailVM(
+            initialCardId = params.get(),
+            cardRepository = get(),
+        )
+    }
 }

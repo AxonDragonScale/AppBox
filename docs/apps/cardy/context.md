@@ -100,7 +100,7 @@ com.axondragonscale.cardy/
 │   └── BiometricAuthManager.kt   # BiometricPrompt wrapper
 ├── repository/CardRepository.kt  # Encrypt-on-save, decrypt-on-read
 ├── ui/
-│   ├── Route.kt, CardyApp.kt     # Routes + NavHost
+│   ├── Route.kt, CardyApp.kt     # Navigation keys + NavDisplay
 │   ├── common/                   # Shared UI: PaymentCard, CardyAppBar, CardyDialog, CardyTextField, CardyFilterChip, CardyActionButton
 │   ├── home/                     # Tap prompt, live read result, recent reads
 │   ├── detail/                   # Full card detail + raw TLV tree
@@ -113,16 +113,24 @@ com.axondragonscale.cardy/
 ## Navigation Routes
 
 ```kotlin
-object Route {
-    @Serializable data object Home                       // Tap prompt + live read + recent reads
-    @Serializable data class CardDetail(val cardId: Long = -1L)
-    @Serializable data object Vault                      // Saved cards (biometric-gated)
-    @Serializable data object Settings
+sealed interface Route : NavKey {
+    @Serializable data object Home : Route               // Tap prompt + live read + recent reads
+    @Serializable data class CardDetail(val cardId: Long = -1L) : Route
+    @Serializable data object Vault : Route              // Saved cards (biometric-gated)
+    @Serializable data object Settings : Route
 }
 ```
 
-There is no separate reader destination: `CardyApp` keeps the Home entry alive and gates NFC reader
-mode on the current route, handing tags to `HomeVM::readTag`.
+`CardyApp` holds one `rememberNavBackStack(Route.Home)` and renders `NavDisplay` with
+`entryProvider` plus the `SaveableStateHolder` and `ViewModelStore` entry decorators. Screens take
+`onNavigate: (Route) -> Unit` and `onBack: () -> Unit` callbacks instead of a `NavController`; the
+entry passes each route's arguments to the screen, and `DetailScreen` fetches its ViewModel with
+`koinViewModel { parametersOf(cardId) }` from the Koin `viewModel { ... }` binding. Route arguments
+are explicit ViewModel constructor parameters — there is no `SavedStateHandle` key lookup.
+
+There is no separate reader destination: `CardyApp` keeps the Home entry on the back stack and
+gates NFC reader mode on `backStack.lastOrNull() == Route.Home`, handing tags to
+`HomeVM::readTag`.
 
 ## NFC Read Flow
 
@@ -239,7 +247,7 @@ Reader destination.
 | Database | Room | Encrypted card storage |
 | Encryption | Android Keystore + AES-256-GCM | Hardware-backed key, no user password |
 | Biometrics | `androidx.biometric` | BiometricPrompt with BIOMETRIC_STRONG |
-| Navigation | Navigation Compose | Type-safe @Serializable routes |
+| Navigation | Navigation 3 (runtime, ui, lifecycle-viewmodel-navigation3) | `rememberNavBackStack` + `NavDisplay`, `@Serializable` `Route` keys implementing `NavKey` |
 | DI | Koin | singleOf, viewModelOf |
 | UI | Jetpack Compose + Material 3 | Card-centric, animation-heavy |
 | Coroutines | kotlinx.coroutines + Flow | Async NFC reads, reactive UI |

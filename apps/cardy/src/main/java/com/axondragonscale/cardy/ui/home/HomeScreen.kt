@@ -51,7 +51,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.cardy.R
 import com.axondragonscale.cardy.ui.Route
 import com.axondragonscale.cardy.ui.common.CardyActionButton
@@ -65,7 +64,7 @@ private const val TAG = "HomeScreen"
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    onNavigate: (Route) -> Unit,
 ) {
     val activity = LocalActivity.current as FragmentActivity
     val viewModel: HomeVM = koinViewModel(viewModelStoreOwner = activity)
@@ -78,15 +77,15 @@ fun HomeScreen(
     viewModel.uiEffect.collectWithLifecycle { effect ->
         TAG.logD { "received effect=$effect" }
         when (effect) {
-            is HomeUiEffect.NavigateToCardDetail -> navController.navigate(Route.CardDetail())
+            is HomeUiEffect.NavigateToCardDetail -> onNavigate(Route.CardDetail())
         }
     }
 
     HomeScreen(
         modifier = modifier,
         uiState = uiState,
-        onVaultClick = { navController.navigate(Route.Vault) },
-        onSettingsClick = { navController.navigate(Route.Settings) },
+        onVaultClick = { onNavigate(Route.Vault) },
+        onSettingsClick = { onNavigate(Route.Settings) },
         onOpenNfcSettings = {
             context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
         },

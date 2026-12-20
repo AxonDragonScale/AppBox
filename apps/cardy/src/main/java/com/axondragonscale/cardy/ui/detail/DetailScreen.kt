@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import com.axondragonscale.cardy.emv.CardNetwork
 import com.axondragonscale.cardy.emv.EmvTag
 import com.axondragonscale.cardy.emv.interpreter.EmvTagInterpreter
@@ -65,6 +64,7 @@ import com.axondragonscale.cardy.ui.common.CardyTextField
 import com.axondragonscale.cardy.ui.common.PaymentCard
 import com.axondragonscale.cardy.ui.theme.CardyTheme
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private val summaryOnlyTags = setOf(
     EmvTag.APPLICATION_EXPIRATION_DATE,
@@ -76,20 +76,21 @@ private val summaryOnlyTags = setOf(
 @Composable
 fun DetailScreen(
     modifier: Modifier = Modifier,
-    navController: NavController,
+    cardId: Long,
+    onBack: () -> Unit,
 ) {
-    val viewModel: DetailVM = koinViewModel()
+    val viewModel: DetailVM = koinViewModel { parametersOf(cardId) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.isDeleted) {
-        if (uiState.isDeleted) navController.popBackStack()
+        if (uiState.isDeleted) onBack()
     }
 
     DetailScreen(
         modifier = modifier,
         uiState = uiState,
         onEvent = viewModel::onEvent,
-        onBack = { navController.popBackStack() },
+        onBack = onBack,
     )
 }
 

@@ -41,7 +41,7 @@ person skips, logged with a tap and never scored.
   and the desk routine rotation. Quiet hours swallow any slot inside them; a window with no days
   or no time fires nothing; a window past midnight runs into the next morning.
 - **Navigation**: Navigation 3 — `rememberNavBackStack` plus `NavDisplay`, with `Route` keys
-  implementing `NavKey`. Respire and Wallmatic are on it; the rest of the repo is still on
+  implementing `NavKey`. Respire, Wallmatic and Cardy are on it; the rest of the repo is still on
   Navigation Compose 2 and the coding-conventions rule still says so.
 - **Theme**: the palette (`ground`, `surface`, `ink`, `inkMuted`, `rule`, `breath`,
   `breathSoft`), the type scale (display, timer, title, body, bodyStrong, label, micro,
