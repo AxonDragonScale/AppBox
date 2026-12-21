@@ -1,0 +1,89 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/breathGuide.elyx" as BreathGuide
+import "components/actions/button.elyx" as Button
+
+// A guided breathing session. The guide is the only continuous motion; the
+// phase label and elapsed-time countdown sit centred below it.
+export breathingScreen = frame {
+  doc: "Breathing session: BREATHING caps, 4-7-8 title and pattern, an inhaling 280 guide, Inhale phase, 0:47 timer, 2 min · 6 cycles and End session.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [header, guide, state, timer, note, end],
+
+  header = frame : SessionHeader.sessionHeader {
+    left: 16px,
+    top: 20px,
+
+    label {
+      contents: "BREATHING"
+    }
+
+    title {
+      contents: "4-7-8"
+    }
+
+    support {
+      contents: "Inhale 4 · hold 7 · exhale 8"
+    }
+  }
+
+  guide = frame : BreathGuide.breathGuideInhale {
+    left: 66px,
+    top: 232px
+  }
+
+  state = text {
+    left: 0px,
+    top: 540px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "Inhale",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title,
+    align: .center
+  }
+
+  timer = text {
+    left: 0px,
+    top: 576px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "0:47",
+    font-size: typo.fontSize.timer,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.timer,
+    font-features: .tabular-figures,
+    align: .center
+  }
+
+  note = text {
+    left: 0px,
+    top: 652px,
+    width: 412px,
+    fill: colors.colors.inkMuted,
+    contents: "2 min · 6 cycles",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro,
+    align: .center
+  }
+
+  end = frame : Button.quietButton {
+    left: 16px,
+    top: 851px,
+
+    label {
+      contents: "End session"
+    }
+  }
+}

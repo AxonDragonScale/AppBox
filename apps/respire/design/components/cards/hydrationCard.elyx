@@ -1,0 +1,72 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/cards/paceBar.elyx" as PaceBar
+import "components/actions/quickAdd.elyx" as QuickAdd
+
+// Today's water: the one number in the app, its goal, the pace fill and the
+// three one-tap amounts. Everything else is composed from these same parts.
+export hydrationCard = frame {
+  doc: "Hydration card: title, today's total against goal, a 70% PaceBar and the QuickAdd row.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [topRow, pace, quickAdd],
+
+  topRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .end}},
+    fill: .transparent,
+    children: [leftBlock, goal],
+
+    leftBlock = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      fill: .transparent,
+      children: [title, total],
+
+      title = text {
+        fill: colors.colors.ink,
+        contents: "Hydration",
+        font-size: typo.fontSize.title,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.title
+      }
+
+      total = text {
+        fill: colors.colors.ink,
+        contents: "1.4 L",
+        font-size: typo.fontSize.display,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.display
+      }
+    }
+
+    goal = text {
+      fill: colors.colors.inkMuted,
+      contents: "Goal 2.0 L",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  pace = frame : PaceBar.paceBar {
+    width: 100%
+  }
+
+  quickAdd = frame : QuickAdd.quickAdd {
+    width: 100%
+  }
+}

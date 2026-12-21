@@ -1,0 +1,56 @@
+import "screens/today.elyx" as Today
+
+// Today and every state that changes only what sits around its card column:
+// a delivery banner, a pause banner, the Pause sheet, the Permissions sheet
+// and the dark appearance. The underlying page and nav stay put.
+file {
+  draw-connections: .true
+}
+
+today = frame : Today.todayScreen {
+  left: 0px,
+  top: 0px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          pauseText {
+            connections[0].target: Today.todayPausedSheet,
+            connections[0].label: "Pause all"
+          }
+        }
+      }
+    }
+  }
+}
+
+notificationsOff = frame : Today.todayNotificationsOff {
+  left: 620px,
+  top: 0px
+}
+
+doNotDisturb = frame : Today.todayDoNotDisturb {
+  left: 1240px,
+  top: 0px
+}
+
+paused = frame : Today.todayPaused {
+  left: 1860px,
+  top: 0px
+}
+
+pauseSheet = frame : Today.todayPausedSheet {
+  left: 0px,
+  top: 1100px
+}
+
+permissionsSheet = frame : Today.todayPermissionsSheet {
+  left: 620px,
+  top: 1100px
+}
+
+todayDark = frame : Today.todayDark {
+  left: 1240px,
+  top: 1100px
+}

@@ -1,0 +1,82 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/permissionRow.elyx" as PermissionRow
+import "components/actions/button.elyx" as Button
+
+// The permissions sheet over Today: the same rows as onboarding and Settings,
+// with one primary action for whichever permission is still missing.
+export permissionsSheet = frame : Sheet.sheet {
+  doc: "Permissions sheet: same two permission rows and reasons as onboarding, one Allow notifications action and a quiet Done.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(notifRow, after = Sheet.sheet.title),
+    insert(rule, after = notifRow),
+    insert(alarmsRow, after = rule),
+    insert(allow, after = alarmsRow),
+    insert(done, after = allow)
+  ],
+
+  title {
+    contents: "Permissions"
+  }
+
+  notifRow = frame : PermissionRow.permissionRow {
+    width: 100%,
+
+    head {
+      label {
+        contents: "Notifications"
+      }
+
+      status {
+        contents: "Off"
+      }
+    }
+
+    reason {
+      contents: "Reminders arrive as notifications. Without it, none appear."
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+
+  alarmsRow = frame : PermissionRow.permissionRow {
+    width: 100%,
+
+    head {
+      label {
+        contents: "Alarms and reminders"
+      }
+
+      status {
+        contents: "Not granted"
+      }
+    }
+
+    reason {
+      contents: "Fires on time; without it, a few minutes late."
+    }
+  }
+
+  allow = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Allow notifications"
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}

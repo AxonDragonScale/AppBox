@@ -1,0 +1,62 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "blocks/hoursCard.elyx" as HoursCard
+import "components/guides/stepDots.elyx" as StepDots
+import "components/actions/button.elyx" as Button
+import "screens/onboarding/permissions.elyx" as Permissions
+import "screens/today.elyx" as Today
+
+// Step 2 asks the one thing the app cannot guess: the hours the day runs.
+// The card shows both ends and the quiet hours that follow from them.
+export hoursScreen = frame {
+  doc: "Onboarding 2 · Hours: Day starts 09:00 and Day ends 22:00 in one card with the derived quiet hours, Continue and Skip.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [heading, exit, card, dots, action],
+
+  heading = text {
+    left: 16px,
+    top: 20px,
+    fill: colors.colors.ink,
+    contents: "Hours",
+    font-size: typo.fontSize.display,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.display
+  }
+
+  exit = text {
+    left: 316px,
+    top: 30px,
+    width: 80px,
+    fill: colors.colors.inkMuted,
+    contents: "Skip",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.body,
+    align: .right,
+    connections: {target: Today.todayScreen, label: "Use 09:00–22:00"}
+  }
+
+  card = frame : HoursCard.hoursCard {
+    left: 16px,
+    top: 352px
+  }
+
+  dots = frame : StepDots.stepDotsSecond {
+    left: 16px,
+    top: 792px
+  }
+
+  action = frame : Button.primaryButton {
+    left: 16px,
+    top: 835px,
+    connections[0].label: "Continue",
+    connections[0].target: Permissions.permissionsScreen
+  }
+}

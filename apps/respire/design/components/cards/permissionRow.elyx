@@ -1,0 +1,66 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One permission as a need: name, plain state, and one line of why it is
+// asked for. Shared by onboarding, the permissions sheet and Settings.
+@variants(permissionRowOn)
+export permissionRow = frame {
+  doc: "Permission off: label and muted state on one row, a 12px reason under it. No per-row button.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+  fill: .transparent,
+  children: [head, reason],
+
+  head = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [label, status],
+
+    label = text {
+      fill: colors.colors.ink,
+      contents: "Notifications",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    status = text {
+      fill: colors.colors.inkMuted,
+      contents: "Off",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  reason = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Reminders arrive as notifications. Without it, none appear.",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
+}
+
+export permissionRowOn = frame : permissionRow {
+  doc: "Permission on: the state word moves to Breath; the label, reason and layout stay the same.",
+  left: 0px,
+  top: 140px,
+
+  head {
+    status {
+      fill[0].color: colors.colors.breath,
+      contents: "On"
+    }
+  }
+}

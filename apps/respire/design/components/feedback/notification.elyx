@@ -1,0 +1,153 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// The notification is where most of Respire is used, so it is drawn as a real
+// Surface card: one line of what to do now, then Done, Snooze and Skip. Water
+// swaps the phrasing to quick-add amounts.
+@variants(waterNotification)
+export practiceNotification = frame {
+  doc: "Eye-break notification: RESPIRE · NOW eyebrow, reminder line, and three actions — Done, Snooze, Skip.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [head, body, actions],
+
+  head = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [eyebrow, time],
+
+    eyebrow = text {
+      fill: colors.colors.inkMuted,
+      contents: "RESPIRE · NOW",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    time = text {
+      fill: colors.colors.inkMuted,
+      contents: "14:20",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.ink,
+    contents: "Look at something 20 feet away for 20 seconds.",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  actions = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [primary, secondary, skip],
+
+    primary = frame {
+      width: .auto,
+      height: 40px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.colors.breath,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.lg],
+      children: primaryLabel,
+
+      primaryLabel = text {
+        fill: colors.colors.ground,
+        contents: "Done",
+        font-size: typo.fontSize.body,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.body
+      }
+    }
+
+    secondary = frame {
+      width: .auto,
+      height: 40px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.colors.surface,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.lg],
+      children: secondaryLabel,
+
+      secondaryLabel = text {
+        fill: colors.colors.ink,
+        contents: "Snooze",
+        font-size: typo.fontSize.body,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.body
+      }
+    }
+
+    skip = frame {
+      width: .auto,
+      height: 40px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      padding: [0px, spacing.gap.sm],
+      children: skipLabel,
+
+      skipLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Skip",
+        font-size: typo.fontSize.body,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.body
+      }
+    }
+  }
+}
+
+export waterNotification = frame : practiceNotification {
+  doc: "Hydration notification: same card, with quick-add amounts as the primary actions.",
+  left: 0px,
+  top: 200px,
+
+  head {
+    time {
+      contents: "15:00"
+    }
+  }
+
+  body {
+    contents: "Time for a glass of water."
+  }
+
+  actions {
+    primary {
+      primaryLabel {
+        contents: "250 ml"
+      }
+    }
+
+    secondary {
+      secondaryLabel {
+        contents: "500 ml"
+      }
+    }
+  }
+}

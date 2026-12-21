@@ -1,0 +1,35 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One line and one explanation. No illustration, no zeroes, no suggestion of
+// failure — a quiet statement of what will appear here.
+export emptyState = frame {
+  doc: "Empty state: 20px title and one 15px muted line on the ground. Used when nothing has been recorded yet.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+  fill: .transparent,
+  children: [title, body],
+
+  title = text {
+    fill: colors.colors.ink,
+    contents: "Nothing recorded yet.",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Your days will appear here once you log water or finish a break.",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+}

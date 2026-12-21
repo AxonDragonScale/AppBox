@@ -1,0 +1,133 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+import "components/actions/switch.elyx" as Switch
+
+// One settings row: a 15px label, one trailing state, and a hairline rule.
+// Trailing variations share the same 55px content row and 1px rule.
+@variants(valueSettingsRow, switchOnSettingsRow, switchOffSettingsRow)
+export settingsRow = frame {
+  doc: "Chevron row: 380×56, label left, 20px chevron right, Rule hairline under. The base for value and switch rows.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column}},
+  fill: .transparent,
+  children: [contentRow, rule],
+
+  contentRow = frame {
+    width: 100%,
+    height: 55px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [label, value, chevron, switchOn, switchOff],
+
+    label = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Schedule",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    value = text {
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "21:30",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    chevron = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.colors.inkMuted,
+      contents: chevronIcon
+    }
+
+    switchOn = frame : Switch.switchOn {
+      left: 0px,
+      top: 0px,
+      display: .none
+    }
+
+    switchOff = frame : Switch.switchOff {
+      left: 0px,
+      top: 0px,
+      display: .none
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: 1px,
+    fill: colors.colors.rule
+  }
+}
+
+export valueSettingsRow = frame : settingsRow {
+  doc: "Value row: label left and a micro value right, for the current window or time.",
+  left: 0px,
+  top: 130px,
+
+  contentRow {
+    chevron {
+      display: .none
+    }
+
+    label {
+      contents: "Wind-down time"
+    }
+
+    value {
+      display: .visible,
+      contents: "21:30"
+    }
+  }
+}
+
+export switchOnSettingsRow = frame : settingsRow {
+  doc: "Switch row, on: the trailing control is Switch.switchOn in Breath.",
+  left: 0px,
+  top: 260px,
+
+  contentRow {
+    chevron {
+      display: .none
+    }
+
+    label {
+      contents: "Reminders"
+    }
+
+    switchOn {
+      display: .visible
+    }
+  }
+}
+
+export switchOffSettingsRow = frame : settingsRow {
+  doc: "Switch row, off: the trailing control is Switch.switchOff in Rule.",
+  left: 0px,
+  top: 390px,
+
+  contentRow {
+    chevron {
+      display: .none
+    }
+
+    label {
+      contents: "Reminders"
+    }
+
+    switchOff {
+      display: .visible
+    }
+  }
+}

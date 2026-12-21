@@ -1,0 +1,37 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A 44 × 24 switch: 20px thumb, 2px inset. Off uses Rule, On uses Breath.
+@variants(switchOn)
+export switchOff = frame {
+  doc: "Switch off: 44×24 track in Rule with a Surface thumb at the start.",
+  left: 0px,
+  top: 0px,
+  width: 44px,
+  height: 24px,
+  layout: {stack: {align-items: .center}},
+  fill: colors.colors.rule,
+  corner-radius: metrics.radius.pill,
+  padding: [0px, spacing.gap.xxs],
+  children: thumb,
+
+  thumb = frame {
+    width: 20px,
+    height: 20px,
+    fill: colors.colors.surface,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export switchOn = frame : switchOff {
+  doc: "Switch on: track in Breath with the thumb at the end.",
+  left: 0px,
+  top: 80px,
+  fill[0].color: colors.colors.breath,
+  layout.stack.justify-content: .end,
+
+  thumb {
+    fill[0].color: colors.colors.ground
+  }
+}

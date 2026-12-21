@@ -1,0 +1,44 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+
+// A thin fill showing today against a goal. It appears on hydration, practice
+// cards and history, always as an 8px Rule track with a Breath fill.
+@variants(fullPaceBar, emptyPaceBar)
+export paceBar = frame {
+  doc: "Progress bar at 70%: 8px Rule track, Breath fill, fully rounded ends. Width follows its container.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: 8px,
+  layout: {stack: {}},
+  fill: colors.colors.rule,
+  corner-radius: metrics.radius.pill,
+  children: progressFill,
+
+  progressFill = frame {
+    width: 70%,
+    height: 8px,
+    fill: colors.colors.breath,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export fullPaceBar = frame : paceBar {
+  doc: "Progress bar at 100%: the day's due amount is met, never more than the goal.",
+  left: 0px,
+  top: 120px,
+
+  progressFill {
+    width: 100%
+  }
+}
+
+export emptyPaceBar = frame : paceBar {
+  doc: "Progress bar at zero: an empty Rule track with no fill yet.",
+  left: 0px,
+  top: 240px,
+
+  progressFill {
+    width: 0px
+  }
+}

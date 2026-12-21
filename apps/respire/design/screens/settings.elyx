@@ -1,0 +1,387 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/cards/settingsRow.elyx" as SettingsRow
+import "components/guides/navBar.elyx" as NavBar
+
+// Settings is a plain list of facts and one-tap rows. It shows the real state
+// of delivery permissions as words, never as a toggle that silently fails.
+export settingsScreen = frame {
+  doc: "Settings, full scroll: Schedule, Reminders, Practices, Data and About in one column on Ground with the Settings nav tab active.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.ground,
+  children: [content, nav],
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    padding: [20px, 16px, 24px],
+    children: [
+      title,
+      gapTitle,
+      scheduleLabel,
+      gapLabel,
+      scheduleRows,
+      gapSection,
+      remindersLabel,
+      gapLabelTwo,
+      reminderRows,
+      gapSectionTwo,
+      practicesLabel,
+      gapLabelThree,
+      practiceRows,
+      gapSectionThree,
+      dataLabel,
+      gapLabelFour,
+      dataRows,
+      gapSectionFour,
+      aboutLabel,
+      gapLabelFive,
+      aboutRows,
+      aboutNote
+    ],
+
+    title = text {
+      fill: colors.colors.ink,
+      contents: "Settings",
+      font-size: typo.fontSize.display,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.light,
+      line-height: typo.lineHeight.display
+    }
+
+    gapTitle = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    scheduleLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "SCHEDULE",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    gapLabel = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    scheduleRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [workWindow, evening, quietHours, windDownTime],
+
+      workWindow = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Work window"
+          }
+
+          value {
+            contents: "Mon–Fri 09:00–18:00"
+          }
+        }
+      }
+
+      evening = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Evening"
+          }
+
+          value {
+            contents: "18:00–22:00"
+          }
+        }
+      }
+
+      quietHours = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Quiet hours"
+          }
+
+          value {
+            contents: "22:00–08:00"
+          }
+        }
+      }
+
+      windDownTime = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Wind-down time"
+          }
+
+          value {
+            contents: "21:30"
+          }
+        }
+      }
+    }
+
+    gapSection = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    remindersLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "REMINDERS",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    gapLabelTwo = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    reminderRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [remindersOn, notifications, alarms],
+
+      remindersOn = frame : SettingsRow.switchOnSettingsRow {
+        contentRow {
+          label {
+            contents: "Reminders"
+          }
+        }
+      }
+
+      notifications = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Notifications"
+          }
+
+          value {
+            contents: "Allowed"
+          }
+        }
+      }
+
+      alarms = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Alarms and reminders"
+          }
+
+          value {
+            contents: "Allowed"
+          }
+        }
+      }
+    }
+
+    gapSectionTwo = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    practicesLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "PRACTICES",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    gapLabelThree = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    practiceRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [
+        hydrationGoal,
+        eyeBreaks,
+        deskBody,
+        breathingSlot,
+        windDownSlot
+      ],
+
+      hydrationGoal = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Hydration goal"
+          }
+
+          value {
+            contents: "2.0 L"
+          }
+        }
+      }
+
+      eyeBreaks = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Eye breaks"
+          }
+
+          value {
+            contents: "Every 20 min"
+          }
+        }
+      }
+
+      deskBody = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Desk body"
+          }
+
+          value {
+            contents: "Every 60 min"
+          }
+        }
+      }
+
+      breathingSlot = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Breathing"
+          }
+
+          value {
+            contents: "Not scheduled"
+          }
+        }
+      }
+
+      windDownSlot = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Wind-down"
+          }
+
+          value {
+            contents: "21:30"
+          }
+        }
+      }
+    }
+
+    gapSectionThree = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    dataLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "DATA",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    gapLabelFour = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    dataRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: clearHistory,
+
+      clearHistory = frame : SettingsRow.settingsRow {
+        contentRow {
+          label {
+            contents: "Clear history"
+          }
+        }
+      }
+    }
+
+    gapSectionFour = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    aboutLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "ABOUT",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    gapLabelFive = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    aboutRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: versionRow,
+
+      versionRow = frame : SettingsRow.valueSettingsRow {
+        contentRow {
+          label {
+            contents: "Version"
+          }
+
+          value {
+            contents: "1.0.0"
+          }
+        }
+      }
+    }
+
+    aboutNote = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Nothing leaves the phone. No account, no telemetry and no medical claims.",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  nav = frame : NavBar.navBarSettings {}
+}

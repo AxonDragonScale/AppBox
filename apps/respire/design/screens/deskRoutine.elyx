@@ -1,0 +1,93 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/breathGuide.elyx" as BreathGuide
+import "components/guides/stepDots.elyx" as StepDots
+import "components/actions/button.elyx" as Button
+
+// A desk-body routine: three short steps, auto-advancing on the same haptic
+// tick as breathing. Back and Next are the only actions.
+export deskRoutineScreen = frame {
+  doc: "Desk routine session: DESK BODY caps, Wrists and forearms title and instruction, a still 280 guide, Step 2 of 3, 0:15 timer, step dots, Back and Next.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [header, guide, state, timer, dots, back, next],
+
+  header = frame : SessionHeader.sessionHeader {
+    left: 16px,
+    top: 20px,
+
+    label {
+      contents: "DESK BODY"
+    }
+
+    title {
+      contents: "Wrists and forearms"
+    }
+
+    support {
+      contents: "Roll both wrists slowly, then stretch each finger back for four seconds."
+    }
+  }
+
+  guide = frame : BreathGuide.breathGuide {
+    left: 66px,
+    top: 232px
+  }
+
+  state = text {
+    left: 0px,
+    top: 540px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "Step 2 of 3",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title,
+    align: .center
+  }
+
+  timer = text {
+    left: 0px,
+    top: 576px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "0:15",
+    font-size: typo.fontSize.timer,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.timer,
+    font-features: .tabular-figures,
+    align: .center
+  }
+
+  dots = frame : StepDots.stepDotsSecond {
+    left: 16px,
+    top: 652px
+  }
+
+  back = frame : Button.quietButton {
+    left: 16px,
+    top: 851px,
+    width: 186px,
+
+    label {
+      contents: "Back"
+    }
+  }
+
+  next = frame : Button.primaryButton {
+    left: 210px,
+    top: 851px,
+    width: 186px,
+
+    label {
+      contents: "Next"
+    }
+  }
+}

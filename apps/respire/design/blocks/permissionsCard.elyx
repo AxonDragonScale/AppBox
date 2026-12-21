@@ -1,0 +1,89 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/cards/permissionRow.elyx" as PermissionRow
+
+// The same card carries the permission state through onboarding: both off,
+// notifications on, then both granted. One card, one job; no per-row buttons.
+@variants(permissionsCardNotificationsOn, permissionsCardReady)
+export permissionsCard = frame {
+  doc: "Permissions card, initial state: Notifications Off and Alarms and reminders Not granted, each with its one-line reason in a 20px Surface card.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [notifRow, rule, alarmsRow],
+
+  notifRow = frame : PermissionRow.permissionRow {
+    width: 100%,
+
+    head {
+      label {
+        contents: "Notifications"
+      }
+
+      status {
+        contents: "Off"
+      }
+    }
+
+    reason {
+      contents: "Reminders arrive as notifications. Without it, none appear."
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+
+  alarmsRow = frame : PermissionRow.permissionRow {
+    width: 100%,
+
+    head {
+      label {
+        contents: "Alarms and reminders"
+      }
+
+      status {
+        contents: "Not granted"
+      }
+    }
+
+    reason {
+      contents: "Fires on time; without it, a few minutes late."
+    }
+  }
+}
+
+export permissionsCardNotificationsOn = frame : permissionsCard {
+  doc: "Permissions card after notifications are granted: first row On in Breath, alarms row untouched, same button slot outside the card.",
+  left: 0px,
+  top: 220px,
+
+  @with-variant(PermissionRow.permissionRowOn)
+  notifRow {}
+}
+
+export permissionsCardReady = frame : permissionsCard {
+  doc: "Permissions card when both grants land: Notifications On and Alarms and reminders Granted, both state words in Breath.",
+  left: 0px,
+  top: 440px,
+
+  @with-variant(PermissionRow.permissionRowOn)
+  alarmsRow {
+    head {
+      status {
+        contents: "Granted"
+      }
+    }
+  }
+
+  @with-variant(PermissionRow.permissionRowOn)
+  notifRow {}
+}

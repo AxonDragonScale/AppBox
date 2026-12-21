@@ -1,0 +1,29 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// The header's mode and next-reminder line: the app is never silent about
+// what it is doing or when the next prompt lands.
+export modePill = frame {
+  doc: "Mode pill: 32px tall, Ground fill with a Rule stroke, micro medium text. The current mode and next reminder.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 32px,
+  layout: {stack: {align-items: .center}},
+  fill: colors.colors.ground,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.pill,
+  padding: [0px, spacing.gap.md],
+  children: label,
+
+  label = text {
+    fill: colors.colors.inkMuted,
+    contents: "Work · next 14:20",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.micro
+  }
+}

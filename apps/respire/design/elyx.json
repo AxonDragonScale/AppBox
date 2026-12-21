@@ -1,0 +1,24 @@
+{
+  "name": "Respire",
+  "baseAppearance": "light",
+  "color": {
+    "space": "sRGB",
+    "depth": "RGBA8",
+    "encoding": "hex"
+  },
+  "canvasColor": { "file": "tokens/colors.elyx", "token": "colors.canvas" },
+  "defaults": {
+    "text": {
+      "font": {
+        "family": "Roboto",
+        "style": "Regular"
+      },
+      "fontSize": 15,
+      "fontWeight": 400
+    }
+  },
+  "files": {
+    "include": ["."],
+    "exclude": ["**/.*"]
+  }
+}

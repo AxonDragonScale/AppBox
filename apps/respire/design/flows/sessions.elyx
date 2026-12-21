@@ -1,0 +1,37 @@
+import "screens/today.elyx" as Today
+import "screens/eyeBreak.elyx" as EyeBreak
+import "screens/breathing.elyx" as Breathing
+import "screens/deskRoutine.elyx" as DeskRoutine
+import "screens/windDown.elyx" as WindDown
+
+// The four practice cards on Today each open a full-screen session outside the
+// nav. All four share one skeleton; only the label, guide state and action row
+// change.
+file {
+  draw-connections: .true
+}
+
+today = frame : Today.todayScreen {
+  left: 0px,
+  top: 0px
+}
+
+eyeBreak = frame : EyeBreak.eyeBreakScreen {
+  left: 620px,
+  top: 0px
+}
+
+breathing = frame : Breathing.breathingScreen {
+  left: 1240px,
+  top: 0px
+}
+
+deskRoutine = frame : DeskRoutine.deskRoutineScreen {
+  left: 0px,
+  top: 1100px
+}
+
+windDown = frame : WindDown.windDownScreen {
+  left: 620px,
+  top: 1100px
+}

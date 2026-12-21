@@ -1,0 +1,40 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/segmentedChoice.elyx" as SegmentedChoice
+import "components/actions/button.elyx" as Button
+
+// Pause all, reached from Today's header. One sheet, one job: choose how long,
+// then confirm. The segment defaults to the shortest quiet period.
+export pauseSheet = frame : Sheet.sheet {
+  doc: "Pause reminders sheet: title, one sentence on what pause keeps, the three-part pause choice and a full-width Pause button.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(choice, after = body),
+    insert(pause, after = choice)
+  ],
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Nothing fires until you turn it back on. The schedule keeps its place.",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
+
+  choice = frame : SegmentedChoice.segmentedChoice {
+    width: 100%
+  }
+
+  pause = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Pause"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+import "tokens/colors.elyx" as colors
+import "tokens/spacing.elyx" as spacing
+
+// Three onboarding dots, centred over the primary action. The active dot is
+// Breath; the others are Rule. No numbers, no arrows.
+@variants(stepDotsSecond, stepDotsThird)
+export stepDots = frame {
+  doc: "Step dots with the first dot active (Welcome).",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {
+    stack: {
+      justify-content: .center,
+      align-items: .center,
+      item-gap: spacing.gap.sm
+    }
+  },
+  fill: .transparent,
+  children: [dotOne, dotTwo, dotThree],
+
+  dotOne = shape {
+    width: 8px,
+    height: 8px,
+    fill: colors.colors.breath,
+    type: .ellipse
+  }
+
+  dotTwo = shape {
+    width: 8px,
+    height: 8px,
+    fill: colors.colors.rule,
+    type: .ellipse
+  }
+
+  dotThree = shape {
+    width: 8px,
+    height: 8px,
+    fill: colors.colors.rule,
+    type: .ellipse
+  }
+}
+
+export stepDotsSecond = frame : stepDots {
+  doc: "Step dots with the middle dot active (Hours).",
+  left: 0px,
+  top: 80px,
+
+  dotOne {
+    fill[0].color: colors.colors.rule
+  }
+
+  dotTwo {
+    fill[0].color: colors.colors.breath
+  }
+}
+
+export stepDotsThird = frame : stepDots {
+  doc: "Step dots with the last dot active (Permissions and Ready).",
+  left: 0px,
+  top: 160px,
+
+  dotOne {
+    fill[0].color: colors.colors.rule
+  }
+
+  dotThree {
+    fill[0].color: colors.colors.breath
+  }
+}

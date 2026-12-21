@@ -1,0 +1,191 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+
+// Three equal tabs — Today, History, Settings — on Surface with a 1px top
+// rule and a 3px Breath indicator over the active tab.
+@variants(navBarHistory, navBarSettings)
+export navBar = frame {
+  doc: "Bottom navigation with Today active: 412×64, Surface fill, 3px Breath indicator and Ink label.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.navHeight,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.surface,
+  children: [topRule, tabs],
+
+  topRule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+
+  tabs = frame {
+    width: 100%,
+    height: 63px,
+    layout: {stack: {align-items: .stretch}},
+    fill: .transparent,
+    children: [todayTab, historyTab, settingsTab],
+
+    todayTab = frame {
+      width: 100%,
+      height: 63px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [todayIndicator, todayLabelArea],
+
+      todayIndicator = frame {
+        width: 100%,
+        height: metrics.size.indicator,
+        fill: colors.colors.breath
+      }
+
+      todayLabelArea = frame {
+        width: 100%,
+        height: 60px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: todayLabel,
+
+        todayLabel = text {
+          fill: colors.colors.ink,
+          contents: "TODAY",
+          font-size: typo.fontSize.label,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro,
+          letter-spacing: typo.letterSpacing.label
+        }
+      }
+    }
+
+    historyTab = frame {
+      width: 100%,
+      height: 63px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [historyIndicator, historyLabelArea],
+
+      historyIndicator = frame {
+        width: 100%,
+        height: metrics.size.indicator,
+        fill: .transparent
+      }
+
+      historyLabelArea = frame {
+        width: 100%,
+        height: 60px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: historyLabel,
+
+        historyLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "HISTORY",
+          font-size: typo.fontSize.label,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro,
+          letter-spacing: typo.letterSpacing.label
+        }
+      }
+    }
+
+    settingsTab = frame {
+      width: 100%,
+      height: 63px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [settingsIndicator, settingsLabelArea],
+
+      settingsIndicator = frame {
+        width: 100%,
+        height: metrics.size.indicator,
+        fill: .transparent
+      }
+
+      settingsLabelArea = frame {
+        width: 100%,
+        height: 60px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: settingsLabel,
+
+        settingsLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "SETTINGS",
+          font-size: typo.fontSize.label,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro,
+          letter-spacing: typo.letterSpacing.label
+        }
+      }
+    }
+  }
+}
+
+export navBarHistory = frame : navBar {
+  doc: "Bottom navigation with History active.",
+  left: 0px,
+  top: 150px,
+
+  tabs {
+    todayTab {
+      todayIndicator {
+        fill[0].color: .transparent
+      }
+
+      todayLabelArea {
+        todayLabel {
+          fill[0].color: colors.colors.inkMuted
+        }
+      }
+    }
+
+    historyTab {
+      historyIndicator {
+        fill[0].color: colors.colors.breath
+      }
+
+      historyLabelArea {
+        historyLabel {
+          fill[0].color: colors.colors.ink
+        }
+      }
+    }
+  }
+}
+
+export navBarSettings = frame : navBar {
+  doc: "Bottom navigation with Settings active.",
+  left: 0px,
+  top: 300px,
+
+  tabs {
+    todayTab {
+      todayIndicator {
+        fill[0].color: .transparent
+      }
+
+      todayLabelArea {
+        todayLabel {
+          fill[0].color: colors.colors.inkMuted
+        }
+      }
+    }
+
+    settingsTab {
+      settingsIndicator {
+        fill[0].color: colors.colors.breath
+      }
+
+      settingsLabelArea {
+        settingsLabel {
+          fill[0].color: colors.colors.ink
+        }
+      }
+    }
+  }
+}

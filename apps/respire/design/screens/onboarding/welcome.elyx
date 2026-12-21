@@ -1,0 +1,86 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/guides/breathGuide.elyx" as BreathGuide
+import "components/guides/stepDots.elyx" as StepDots
+import "components/actions/button.elyx" as Button
+import "screens/onboarding/hours.elyx" as Hours
+import "screens/today.elyx" as Today
+
+// The first run offer: the app's own still breathing mark, two promises and no
+// score. Continue moves to the hours step; Skip ends onboarding at once.
+export welcomeScreen = frame {
+  doc: "Onboarding 1 · Welcome: wordmark, two promises, the still BreathGuide and Continue; Skip leaves for Today.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [wordmark, exit, tagline, promise, guide, dots, action],
+
+  wordmark = text {
+    left: 16px,
+    top: 20px,
+    fill: colors.colors.ink,
+    contents: "Respire",
+    font-size: typo.fontSize.display,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.display
+  }
+
+  exit = text {
+    left: 316px,
+    top: 30px,
+    width: 80px,
+    fill: colors.colors.inkMuted,
+    contents: "Skip",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.body,
+    align: .right,
+    connections: {target: Today.todayScreen, label: "Skip onboarding"}
+  }
+
+  tagline = text {
+    left: 16px,
+    top: 68px,
+    width: 380px,
+    fill: colors.colors.ink,
+    contents: "Small things, remembered.",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title
+  }
+
+  promise = text {
+    left: 16px,
+    top: 104px,
+    width: 380px,
+    fill: colors.colors.inkMuted,
+    contents: "Nothing is scored. Nothing leaves the phone.",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  guide = frame : BreathGuide.breathGuide {
+    left: 66px,
+    top: 320px
+  }
+
+  dots = frame : StepDots.stepDots {
+    left: 16px,
+    top: 792px
+  }
+
+  action = frame : Button.primaryButton {
+    left: 16px,
+    top: 835px,
+    connections[0].label: "Continue",
+    connections[0].target: Hours.hoursScreen
+  }
+}

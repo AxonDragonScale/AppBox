@@ -1,0 +1,43 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A bottom sheet surface: 20px corners, a 32×4 handle and a 20px title.
+// Content and actions are inserted by the screen that owns the job.
+export sheet = frame {
+  doc: "Sheet surface: 380 wide, 20px corners, 20px padding, a centred 32×4 handle and title. Screens insert their job's content below the title.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.xl,
+  children: [handleRow, title],
+
+  handleRow = frame {
+    width: 100%,
+    height: 4px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    children: handle,
+
+    handle = frame {
+      width: 32px,
+      height: 4px,
+      fill: colors.colors.rule,
+      corner-radius: metrics.radius.pill
+    }
+  }
+
+  title = text {
+    fill: colors.colors.ink,
+    contents: "Pause reminders",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title
+  }
+}

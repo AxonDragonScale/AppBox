@@ -57,11 +57,12 @@ core modules, never on each other.
 
 ### Design Fidelity
 
-- Every app has one design file, `apps/<app>/<app>.fig`. It is the source of truth for layout,
-sizes, spacing and colour; `docs/apps/<app>/ui.md` is the source of truth for copy
-- When the app and the design disagree, **fix the `.fig` first**, then `ui.md`, then the code. Never
-  patch the app to hide a design-side mismatch — a screen that compensates for the design rots as
-  soon as the next screen is drawn
+- Every app has one design source: an Elyx project in `apps/<app>/design/` where one exists
+  (Cardy, Respire), otherwise the OpenPencil file `apps/<app>/<app>.fig`. It is the source of truth
+  for layout, sizes, spacing and colour; `docs/apps/<app>/ui.md` is the source of truth for copy
+- When the app and the design disagree, **fix the design source first**, then `ui.md`, then the
+  code. Never patch the app to hide a design-side mismatch — a screen that compensates for the
+  design rots as soon as the next screen is drawn
 - Draw real tap targets in the design (a text action is a 40 dp frame, an icon button is a 32 dp
   slot) so the design's geometry is the shipped geometry
 - Verify a screen by rendering its previews (`android preview render :apps:<module> --fqn=…`) against
@@ -159,7 +160,7 @@ class MyVM(
 - The apps ship **no unit, integration or instrumentation tests**. Do not add a `src/test` or
   `src/androidTest` source set, a test dependency, or test configuration to an app module
 - App correctness rests on three things instead: `assembleDebug` compiling, Compose previews
-  rendered against the app's design file (`android preview render :apps:<module> --fqn=<composable>`),
+  rendered against the app's design source (`android preview render :apps:<module> --fqn=<composable>`),
   and the on-device checks in that module's risk table in `docs/apps/<app>/context.md`
 - The publishable libraries (`libraries/tlv`, `libraries/bitops`) keep their own `commonTest`
   suites — those are the only tests in the repo

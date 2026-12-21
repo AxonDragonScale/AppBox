@@ -1,0 +1,408 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/guides/modePill.elyx" as ModePill
+import "components/guides/navBar.elyx" as NavBar
+import "components/feedback/banner.elyx" as Banner
+import "components/cards/hydrationCard.elyx" as HydrationCard
+import "components/cards/practiceCard.elyx" as PracticeCard
+import "blocks/pauseSheet.elyx" as PauseSheet
+import "blocks/permissionsSheet.elyx" as PermissionsSheet
+import "screens/eyeBreak.elyx" as EyeBreak
+import "screens/breathing.elyx" as Breathing
+import "screens/deskRoutine.elyx" as DeskRoutine
+import "screens/windDown.elyx" as WindDown
+import "screens/history.elyx" as History
+import "screens/settings.elyx" as Settings
+
+// Today is the one screen that holds the whole day: the real mode and next
+// reminder, a banner only when delivery is blocked, hydration first, then the
+// four guided and prompted practices. Variants add only the state that differs.
+@variants(
+  todayNotificationsOff,
+  todayDoNotDisturb,
+  todayPaused,
+  todayPausedSheet,
+  todayPermissionsSheet
+)
+export todayScreen = frame {
+  doc: "Today, Work mode: mode pill, hydration card, four practice cards and the Today nav tab. No banner while reminders can arrive.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [page, overlay],
+
+  page = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [content, nav],
+
+    content = frame {
+      width: 100%,
+      height: 851px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding: [20px, 16px, 0px],
+      children: [
+        headerRow,
+        gap8,
+        pillRow,
+        gap12,
+        bannerSlot,
+        bannerGap,
+        hydration,
+        gapBetweenCardsOne,
+        eyeCard,
+        gapBetweenCardsTwo,
+        deskCard,
+        gapBetweenCardsThree,
+        breathCard,
+        gapBetweenCardsFour,
+        windCard
+      ],
+
+      headerRow = frame {
+        width: 100%,
+        height: 40px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        children: [wordmark, pauseAction],
+
+        wordmark = text {
+          fill: colors.colors.ink,
+          contents: "Respire",
+          font-size: typo.fontSize.display,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.light,
+          line-height: typo.lineHeight.display
+        }
+
+        pauseAction = frame {
+          width: 80px,
+          height: 40px,
+          layout: {stack: {justify-content: .end, align-items: .center}},
+          fill: .transparent,
+          children: pauseText,
+
+          pauseText = text {
+            fill: colors.colors.inkMuted,
+            contents: "Pause",
+            font-size: typo.fontSize.body,
+            font-family: "Roboto",
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.body
+          }
+        }
+      }
+
+      gap8 = frame {
+        width: 100%,
+        height: 8px,
+        fill: .transparent
+      }
+
+      pillRow = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: modePill,
+
+        modePill = frame : ModePill.modePill {}
+      }
+
+      gap12 = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
+
+      bannerSlot = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: bannerInstance,
+
+        bannerInstance = frame : Banner.banner {}
+      }
+
+      bannerGap = frame {
+        width: 100%,
+        height: 8px,
+        display: .none,
+        fill: .transparent
+      }
+
+      hydration = frame : HydrationCard.hydrationCard {}
+
+      gapBetweenCardsOne = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
+
+      eyeCard = frame : PracticeCard.practiceCard {
+        connections[0].label: "Eye breaks",
+        connections[0].target: EyeBreak.eyeBreakScreen
+      }
+
+      gapBetweenCardsTwo = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
+
+      deskCard = frame : PracticeCard.startedPracticeCard {
+        connections[0].label: "Desk body",
+        connections[0].target: DeskRoutine.deskRoutineScreen,
+
+        header {
+          title {
+            contents: "Desk body"
+          }
+        }
+      }
+
+      gapBetweenCardsThree = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
+
+      breathCard = frame : PracticeCard.donePracticeCard {
+        connections[0].label: "Breathing",
+        connections[0].target: Breathing.breathingScreen,
+
+        meta {
+          contents: "Not scheduled"
+        }
+
+        header {
+          count {
+            contents: "12 min"
+          }
+
+          title {
+            contents: "Breathing"
+          }
+        }
+      }
+
+      gapBetweenCardsFour = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
+
+      windCard = frame : PracticeCard.pendingPracticeCard {
+        connections[0].label: "Wind-down",
+        connections[0].target: WindDown.windDownScreen,
+
+        meta {
+          contents: "3 steps · breathe, neck, dim the lights"
+        }
+
+        header {
+          count {
+            contents: "21:30"
+          }
+
+          title {
+            contents: "Wind-down"
+          }
+        }
+      }
+    }
+
+    nav = frame : NavBar.navBar {
+      tabs {
+        settingsTab {
+          connections[0].target: Settings.settingsScreen,
+          connections[0].label: "Settings"
+        }
+
+        historyTab {
+          connections[0].target: History.historyScreen,
+          connections[0].label: "History"
+        }
+      }
+    }
+  }
+
+  overlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    display: .none,
+    children: [scrim, sheetArea],
+
+    scrim = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      opacity: 0.35,
+      fill: colors.colors.ink
+    }
+
+    sheetArea = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      layout: {
+        stack: {direction: .column, justify-content: .end, align-items: .center}
+      },
+      fill: .transparent,
+      padding: 16px,
+      children: [pauseBlock, permissionsBlock],
+
+      pauseBlock = frame : PauseSheet.pauseSheet {
+        display: .none
+      }
+
+      permissionsBlock = frame : PermissionsSheet.permissionsSheet {
+        display: .none
+      }
+    }
+  }
+}
+
+export todayNotificationsOff = frame : todayScreen {
+  doc: "Today with notifications off: one banner above the hydration card names the reason and the single Turn on action.",
+  left: 820px,
+  top: 0px,
+
+  page {
+    content {
+      bannerSlot {
+        display: .visible
+      }
+
+      bannerGap {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayDoNotDisturb = frame : todayScreen {
+  doc: "Today while Do Not Disturb is on: the banner names the system state, not a failure of the app, and offers Open settings.",
+  left: 1640px,
+  top: 0px,
+
+  page {
+    content {
+      bannerGap {
+        display: .visible
+      }
+
+      bannerSlot {
+        display: .visible,
+
+        @with-variant(Banner.bannerSettings)
+        bannerInstance {}
+      }
+    }
+  }
+}
+
+export todayPaused = frame : todayScreen {
+  doc: "Today while all reminders are paused: the mode line says when the pause ends, the banner offers Resume, and the header action becomes Resume.",
+  left: 2460px,
+  top: 0px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      pillRow {
+        modePill {
+          label {
+            contents: "Work · paused until 16:00"
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerInstance {
+          copy {
+            title {
+              contents: "Paused until 16:00"
+            }
+
+            body {
+              contents: "No reminders fire until then."
+            }
+          }
+
+          action {
+            actionLabel {
+              contents: "Resume"
+            }
+          }
+        }
+
+        display: .visible
+      }
+
+      bannerGap {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayPausedSheet = frame : todayScreen {
+  doc: "Today with the Pause reminders sheet open over a 35% Ink scrim. The sheet chooses 1 hour, Tonight or Off, then confirms with Pause.",
+  left: 3280px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pauseBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayPermissionsSheet = frame : todayScreen {
+  doc: "Today with the Permissions sheet open: the same rows as onboarding, one Allow notifications action and a quiet Done.",
+  left: 4100px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      permissionsBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export todayDark = frame : todayScreen {
+  doc: "Today in dark appearance: the same composition, pinned dark, with Breath lifting to its dark token.",
+  left: 4920px,
+  top: 0px
+}

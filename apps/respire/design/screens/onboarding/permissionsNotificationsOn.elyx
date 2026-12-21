@@ -1,0 +1,69 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "blocks/permissionsCard.elyx" as PermissionsCard
+import "components/guides/stepDots.elyx" as StepDots
+import "components/actions/button.elyx" as Button
+import "screens/onboarding/ready.elyx" as Ready
+import "screens/today.elyx" as Today
+
+// The permissions step one grant in: notifications read On in Breath, the
+// alarms row is untouched, and the button asks for exactly the missing one.
+export permissionsNotificationsOnScreen = frame {
+  doc: "Onboarding 3 · Permissions, notifications on: first row On, alarms still Not granted, button is Allow alarms and reminders.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [heading, exit, card, dots, action],
+
+  heading = text {
+    left: 16px,
+    top: 20px,
+    fill: colors.colors.ink,
+    contents: "Permissions",
+    font-size: typo.fontSize.display,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.display
+  }
+
+  exit = text {
+    left: 316px,
+    top: 30px,
+    width: 80px,
+    fill: colors.colors.inkMuted,
+    contents: "Not now",
+    font-size: typo.fontSize.body,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.body,
+    align: .right,
+    connections: {
+      target: Today.todayScreen,
+      label: "Finish with notifications only"
+    }
+  }
+
+  card = frame : PermissionsCard.permissionsCardNotificationsOn {
+    left: 16px,
+    top: 358px
+  }
+
+  dots = frame : StepDots.stepDotsThird {
+    left: 16px,
+    top: 792px
+  }
+
+  action = frame : Button.primaryButton {
+    left: 16px,
+    top: 835px,
+    connections[0].label: "Alarms and reminders allowed",
+    connections[0].target: Ready.readyScreen,
+
+    label {
+      contents: "Allow alarms and reminders"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+// One sans, Roboto: weight and size carry the hierarchy. Line heights are
+// multipliers. Label is the only tracked style.
+file {}
+
+export fontSize = tokens {
+  display: 34,
+  timer: 56,
+  title: 20,
+  body: 15,
+  label: 12,
+  micro: 12
+}
+
+export lineHeight = tokens {
+  display: 1.1765,
+  timer: 1.0714,
+  title: 1.4,
+  body: 1.4667,
+  micro: 1.3333
+}
+
+export fontWeight = tokens {
+  light: "Light",
+  regular: "Regular",
+  medium: "Medium"
+}
+
+export letterSpacing = tokens {
+  label: 0.1
+}

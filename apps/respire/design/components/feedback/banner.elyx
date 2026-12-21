@@ -1,0 +1,88 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// One reason reminders cannot be delivered, and the one action that fixes it.
+// Never red, never a count of missed reminders.
+@variants(bannerSettings)
+export banner = frame {
+  doc: "Permission banner: title and one-line reason on the left, a 40px text action on the right, inside a 16px Surface card with a Rule outline.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.button,
+  padding: spacing.gap.md,
+  children: [copy, action],
+
+  copy = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [title, body],
+
+    title = text {
+      fill: colors.colors.ink,
+      contents: "Reminders can't appear yet",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+
+    body = text {
+      fill: colors.colors.inkMuted,
+      contents: "Notifications are off.",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  action = frame {
+    width: .auto,
+    height: 40px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.pill,
+    padding: [0px, spacing.gap.sm],
+    children: actionLabel,
+
+    actionLabel = text {
+      fill: colors.colors.breath,
+      contents: "Turn on",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+  }
+}
+
+export bannerSettings = frame : banner {
+  doc: "Do Not Disturb banner: names the system state and the one action, Open settings.",
+  left: 0px,
+  top: 160px,
+
+  copy {
+    title {
+      contents: "Do Not Disturb is on"
+    }
+
+    body {
+      contents: "Reminders stay silent until it ends."
+    }
+  }
+
+  action {
+    actionLabel {
+      contents: "Open settings"
+    }
+  }
+}

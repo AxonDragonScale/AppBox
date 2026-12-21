@@ -1,0 +1,51 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "blocks/permissionsCard.elyx" as PermissionsCard
+import "components/guides/stepDots.elyx" as StepDots
+import "components/actions/button.elyx" as Button
+import "screens/today.elyx" as Today
+
+// Both permissions granted: no exit, no celebration. The same card reads On and
+// Granted, and Start opens Today with no banner.
+export readyScreen = frame {
+  doc: "Onboarding 4 · Ready: both permission rows granted in Breath and Start as the only action; Today opens clean.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [heading, card, dots, action],
+
+  heading = text {
+    left: 16px,
+    top: 20px,
+    fill: colors.colors.ink,
+    contents: "Ready",
+    font-size: typo.fontSize.display,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.display
+  }
+
+  card = frame : PermissionsCard.permissionsCardReady {
+    left: 16px,
+    top: 358px
+  }
+
+  dots = frame : StepDots.stepDotsThird {
+    left: 16px,
+    top: 792px
+  }
+
+  action = frame : Button.primaryButton {
+    left: 16px,
+    top: 835px,
+    connections[0].label: "Start",
+    connections[0].target: Today.todayScreen,
+
+    label {
+      contents: "Start"
+    }
+  }
+}

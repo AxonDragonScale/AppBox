@@ -1,0 +1,13 @@
+import "tokens/colors-dark.elyx" as dark
+
+@variants(dark.darkColors)
+export colors = tokens {
+  canvas: #dde4dc,
+  ground: #f4f6f2,
+  surface: .white,
+  ink: #1b2422,
+  inkMuted: #616f6c,
+  rule: #e1e7e4,
+  breath: #2a7362,
+  breathSoft: #dcede7
+}

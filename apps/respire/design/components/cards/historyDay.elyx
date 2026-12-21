@@ -1,0 +1,70 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One day in the record. No streak, no score: a date, a plain detail line and
+// an 8px mark whose weight tells recorded from blank.
+@variants(emptyHistoryDay)
+export historyDay = frame {
+  doc: "Recorded day: ink date, muted detail line and a Breath dot; 380×64 with no card around it.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: 64px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+  fill: .transparent,
+  children: [textBlock, mark],
+
+  textBlock = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+    fill: .transparent,
+    children: [date, detail],
+
+    date = text {
+      fill: colors.colors.ink,
+      contents: "Thu 12",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+
+    detail = text {
+      fill: colors.colors.inkMuted,
+      contents: "1.9 L · 5 breaks · 3 resets · 6 min breath",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  mark = shape {
+    width: 8px,
+    height: 8px,
+    fill: colors.colors.breath,
+    type: .ellipse
+  }
+}
+
+export emptyHistoryDay = frame : historyDay {
+  doc: "Blank day: muted date and detail, Rule dot. Blank days are not zeroes and carry no warning colour.",
+  left: 0px,
+  top: 150px,
+
+  textBlock {
+    date {
+      fill[0].color: colors.colors.inkMuted
+    }
+
+    detail {
+      contents: "Nothing recorded"
+    }
+  }
+
+  mark {
+    fill[0].color: colors.colors.rule
+  }
+}

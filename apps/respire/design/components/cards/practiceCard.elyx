@@ -1,0 +1,155 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/cards/paceBar.elyx" as PaceBar
+
+// The unit of Today. One practice, its count against due, one line of next
+// action, and a pace bar. Variants differ only by how full the bar is.
+@variants(
+  donePracticeCard,
+  startedPracticeCard,
+  risingPracticeCard,
+  pendingPracticeCard
+)
+export practiceCard = frame {
+  doc: "Practice card, idle state: a Surface card at 20 with the title and count row, one line of meta and a half-filled PaceBar.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [header, meta, pace],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [title, count],
+
+    title = text {
+      fill: colors.colors.ink,
+      contents: "Eye breaks",
+      font-size: typo.fontSize.title,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.title
+    }
+
+    count = text {
+      fill: colors.colors.inkMuted,
+      contents: "3 of 6",
+      font-size: typo.fontSize.micro,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  meta = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Next 14:20 · look 20 feet away for 20 seconds",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
+
+  pace = frame : PaceBar.paceBar {
+    width: 100%
+  }
+}
+
+export donePracticeCard = frame : practiceCard {
+  doc: "Practice done: full Breath bar and a Breath count; the day's due slots are answered.",
+  left: 0px,
+  top: 190px,
+
+  header {
+    count {
+      fill[0].color: colors.colors.breath,
+      contents: "6 of 6"
+    }
+  }
+
+  pace {
+    progressFill {
+      width: 100%
+    }
+  }
+
+  meta {
+    contents: "Done for today"
+  }
+}
+
+export startedPracticeCard = frame : practiceCard {
+  doc: "Practice started: one sixth of the day's due count is answered.",
+  left: 0px,
+  top: 380px,
+
+  pace {
+    progressFill {
+      width: 16.67%
+    }
+  }
+
+  header {
+    count {
+      contents: "1 of 6"
+    }
+  }
+
+  meta {
+    contents: "Next 15:00 · neck and shoulders, 30 s"
+  }
+}
+
+export risingPracticeCard = frame : practiceCard {
+  doc: "Practice rising: two fifths of the day's due count is answered.",
+  left: 0px,
+  top: 570px,
+
+  pace {
+    progressFill {
+      width: 40%
+    }
+  }
+
+  header {
+    count {
+      contents: "2 of 5"
+    }
+  }
+
+  meta {
+    contents: "12 min · 6 min breath logged"
+  }
+}
+
+export pendingPracticeCard = frame : practiceCard {
+  doc: "Practice pending: the card is present but the bar is empty, waiting for its first slot.",
+  left: 0px,
+  top: 760px,
+
+  pace {
+    progressFill {
+      width: 0px
+    }
+  }
+
+  header {
+    count {
+      contents: "0 of 1"
+    }
+  }
+
+  meta {
+    contents: "21:30 · 3 steps · breathe, neck, dim the lights"
+  }
+}

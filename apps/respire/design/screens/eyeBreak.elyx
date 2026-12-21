@@ -1,0 +1,89 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/breathGuide.elyx" as BreathGuide
+import "components/actions/button.elyx" as Button
+
+// 20·20·20 session: look away for 20 seconds. Tapping anywhere finishes early
+// and still records the break.
+export eyeBreakScreen = frame {
+  doc: "Eye break session: caps name, Eye break title, instruction, an exhaling 280 guide, Look away state, 0:12 timer, early-finish note and Done.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [header, guide, state, timer, note, done],
+
+  header = frame : SessionHeader.sessionHeader {
+    left: 16px,
+    top: 20px,
+
+    label {
+      contents: "20 · 20 · 20"
+    }
+
+    title {
+      contents: "Eye break"
+    }
+
+    support {
+      contents: "Look at something 20 feet away for 20 seconds."
+    }
+  }
+
+  guide = frame : BreathGuide.breathGuideExhale {
+    left: 66px,
+    top: 232px
+  }
+
+  state = text {
+    left: 0px,
+    top: 540px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "Look away",
+    font-size: typo.fontSize.title,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.title,
+    align: .center
+  }
+
+  timer = text {
+    left: 0px,
+    top: 576px,
+    width: 412px,
+    fill: colors.colors.ink,
+    contents: "0:12",
+    font-size: typo.fontSize.timer,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.timer,
+    font-features: .tabular-figures,
+    align: .center
+  }
+
+  note = text {
+    left: 0px,
+    top: 652px,
+    width: 412px,
+    fill: colors.colors.inkMuted,
+    contents: "Tap anywhere to finish early. It still counts.",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro,
+    align: .center
+  }
+
+  done = frame : Button.quietButton {
+    left: 16px,
+    top: 851px,
+
+    label {
+      contents: "Done"
+    }
+  }
+}

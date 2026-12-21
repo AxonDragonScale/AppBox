@@ -1,0 +1,132 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+
+// The hours card from onboarding step 2. Both ends of the day are picked
+// directly; the note under the rule spells out what follows from them.
+export hoursCard = frame {
+  doc: "Two time pickers split by a 1px rule — Day starts 09:00 and Day ends 22:00, each with a chevron — then the derived quiet hours and wind-down note.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.colors.surface,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.xl,
+  children: [topRow, rule, note],
+
+  topRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [startColumn, divider, endColumn],
+
+    startColumn = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+      fill: .transparent,
+      children: [startLabel, startValue],
+
+      startLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Day starts",
+        font-size: typo.fontSize.micro,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+
+      startValue = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        children: [startTime, startChevron],
+
+        startTime = text {
+          fill: colors.colors.ink,
+          contents: "09:00",
+          font-size: typo.fontSize.display,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.light,
+          line-height: typo.lineHeight.display
+        }
+
+        startChevron = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.colors.inkMuted,
+          contents: chevronIcon
+        }
+      }
+    }
+
+    divider = frame {
+      width: 1px,
+      height: 56px,
+      fill: colors.colors.rule
+    }
+
+    endColumn = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+      fill: .transparent,
+      children: [endLabel, endValue],
+
+      endLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Day ends",
+        font-size: typo.fontSize.micro,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+
+      endValue = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        children: [endTime, endChevron],
+
+        endTime = text {
+          fill: colors.colors.ink,
+          contents: "22:00",
+          font-size: typo.fontSize.display,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.light,
+          line-height: typo.lineHeight.display
+        }
+
+        endChevron = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.colors.inkMuted,
+          contents: chevronIcon
+        }
+      }
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+
+  note = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Quiet from 22:00 to 08:00 · wind-down 21:30",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
+}

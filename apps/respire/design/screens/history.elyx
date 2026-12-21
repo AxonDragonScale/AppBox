@@ -1,0 +1,204 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/cards/historyDay.elyx" as HistoryDay
+import "components/feedback/emptyState.elyx" as EmptyState
+import "components/guides/navBar.elyx" as NavBar
+
+// History is a plain list of days, newest first. Recorded days carry a Breath
+// dot and a muted summary; blank days are blank, never a zero or a warning.
+@variants(historyEmpty)
+export historyScreen = frame {
+  doc: "History with records: title, 'Your days, not a score.', eight day rows (four recorded, two blank, two recorded) and History active in the nav.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: page,
+
+  page = frame {
+    width: 412px,
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [content, nav],
+
+    content = frame {
+      width: 100%,
+      height: 851px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding: [20px, 16px, 0px],
+      children: [title, gapFour, subtitle, gapThirty, daysList, emptySlot],
+
+      title = text {
+        fill: colors.colors.ink,
+        contents: "History",
+        font-size: typo.fontSize.display,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.display
+      }
+
+      gapFour = frame {
+        width: 100%,
+        height: 4px,
+        fill: .transparent
+      }
+
+      subtitle = text {
+        fill: colors.colors.inkMuted,
+        contents: "Your days, not a score.",
+        font-size: typo.fontSize.body,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      gapThirty = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent
+      }
+
+      daysList = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        fill: .transparent,
+        children: [
+          dayThu12,
+          dayWed11,
+          dayTue10,
+          dayMon09,
+          daySun08,
+          daySat07,
+          dayFri06,
+          dayThu05
+        ],
+
+        dayThu12 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Thu 12"
+            }
+
+            detail {
+              contents: "1.9 L · 5 breaks · 3 resets · 6 min breath"
+            }
+          }
+        }
+
+        dayWed11 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Wed 11"
+            }
+
+            detail {
+              contents: "1.2 L · 3 breaks · 2 resets · 4 min breath"
+            }
+          }
+        }
+
+        dayTue10 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Tue 10"
+            }
+
+            detail {
+              contents: "2.1 L · 6 breaks · 4 resets · 8 min breath"
+            }
+          }
+        }
+
+        dayMon09 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Mon 09"
+            }
+
+            detail {
+              contents: "1.6 L · 4 breaks · 2 resets · 6 min breath"
+            }
+          }
+        }
+
+        daySun08 = frame : HistoryDay.emptyHistoryDay {
+          textBlock {
+            date {
+              contents: "Sun 08"
+            }
+          }
+        }
+
+        daySat07 = frame : HistoryDay.emptyHistoryDay {
+          textBlock {
+            date {
+              contents: "Sat 07"
+            }
+          }
+        }
+
+        dayFri06 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Fri 06"
+            }
+
+            detail {
+              contents: "1.8 L · 5 breaks · 3 resets · 5 min breath"
+            }
+          }
+        }
+
+        dayThu05 = frame : HistoryDay.historyDay {
+          textBlock {
+            date {
+              contents: "Thu 05"
+            }
+
+            detail {
+              contents: "1.5 L · 4 breaks · 2 resets · 4 min breath"
+            }
+          }
+        }
+      }
+
+      emptySlot = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column}},
+        fill: .transparent,
+        children: emptyState,
+
+        emptyState = frame : EmptyState.emptyState {}
+      }
+    }
+
+    nav = frame : NavBar.navBarHistory {}
+  }
+}
+
+export historyEmpty = frame : historyScreen {
+  doc: "History with nothing recorded yet: the list gives way to one plain line, no zeroes, no illustration and the same History nav.",
+  left: 820px,
+  top: 0px,
+
+  page {
+    content {
+      daysList {
+        display: .none
+      }
+
+      emptySlot {
+        display: .visible
+      }
+    }
+  }
+}

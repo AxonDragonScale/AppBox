@@ -1,0 +1,125 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// Three equal choices inside one outlined pill. Only the chosen segment is
+// filled with Breath; the rest stay quiet so the default is never an alarm.
+@variants(tonightChoice, offChoice)
+export segmentedChoice = frame {
+  doc: "Three-way choice with the first segment selected. Used for pause length: 1 hour, Tonight or Off.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: 48px,
+  layout: {stack: {item-gap: spacing.gap.xs}},
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.pill,
+  padding: spacing.gap.xs,
+  children: [firstOption, secondOption, thirdOption],
+
+  firstOption = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.colors.breath,
+    corner-radius: metrics.radius.pill,
+    children: firstLabel,
+
+    firstLabel = text {
+      fill: colors.colors.ground,
+      contents: "1 hour",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+  }
+
+  secondOption = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.pill,
+    children: secondLabel,
+
+    secondLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "Tonight",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+  }
+
+  thirdOption = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.pill,
+    children: thirdLabel,
+
+    thirdLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "Off",
+      font-size: typo.fontSize.body,
+      font-family: "Roboto",
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+  }
+}
+
+export tonightChoice = frame : segmentedChoice {
+  doc: "The middle segment selected: pause until tomorrow.",
+  left: 0px,
+  top: 128px,
+
+  firstOption {
+    fill[0].color: .transparent,
+
+    firstLabel {
+      fill[0].color: colors.colors.inkMuted
+    }
+  }
+
+  secondOption {
+    fill[0].color: colors.colors.breath,
+
+    secondLabel {
+      fill[0].color: colors.colors.ground
+    }
+  }
+}
+
+export offChoice = frame : segmentedChoice {
+  doc: "The last segment selected: reminders off until turned back on.",
+  left: 0px,
+  top: 256px,
+
+  firstOption {
+    fill[0].color: .transparent,
+
+    firstLabel {
+      fill[0].color: colors.colors.inkMuted
+    }
+  }
+
+  secondOption {
+    secondLabel {
+      fill[0].color: colors.colors.inkMuted
+    }
+  }
+
+  thirdOption {
+    fill[0].color: colors.colors.breath,
+
+    thirdLabel {
+      fill[0].color: colors.colors.ground
+    }
+  }
+}

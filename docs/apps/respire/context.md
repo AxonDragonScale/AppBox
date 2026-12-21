@@ -48,12 +48,14 @@ person skips, logged with a tap and never scored.
   microStrong) and the spacing and radius tokens from the UI doc. Soft shapes: cards 20, inner 12,
   buttons 16, pills by `PillShape`. Every Material colour slot a stock dialog reaches is pinned to
   the same palette.
-- **Design board**: `apps/respire/respire.fig` — Foundations (cover, colour, typography,
-  shape/spacing/layout, app icon), 18 component masters in four sections (including `Banner`,
-  `PermissionRow`, `HydrationCard` and `NavBar`), and 17 screens in eight flow sections:
-  Onboarding (5: offer, hours, permissions, notifications on, ready), Today (6 states), then Eye break, Breathing, Desk routine, Wind-down, History and
-  Settings. One `Theme` variable collection with Light and Dark modes drives every colour; screens
-  are built from component instances.
+- **Design project**: `apps/respire/design/` — a self-contained Elyx project (conventions and
+  checks in `apps/respire/design/AGENTS.md`). `tokens/` holds colours with a dark `appearance`
+  derivation, typography, spacing and shape; `foundations/design-system.elyx` is the visible
+  design-system board; `components/` holds actions, cards, guides and feedback with state variants;
+  `blocks/` composes the hours card, permissions card, pause sheet and permissions sheet;
+  `screens/` holds Onboarding (5), Today (base, banners, pause and permission sheets, dark), Eye
+  break, Breathing, Desk routine, Wind-down, History (recorded and empty) and Settings; `flows/` wires
+  onboarding, Today, the sessions and the three destinations with connections.
 - **Screens**: History and Settings are honest placeholders — each says plainly that nothing has
   been recorded yet. No fake data, no sample day. Today's practice cards report what is due and
   what is next; nothing on them is tappable until the sessions land.

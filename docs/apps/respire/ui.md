@@ -13,29 +13,35 @@ Behaviour is in [the spec](./spec.md). This doc is the visual contract at a high
 system every surface shares, then what each screen holds. Exact sizes, spacing and copy land with
 the build; this is the direction, not the pixel list.
 
-Design source: [`apps/respire/respire.fig`](../../../apps/respire/respire.fig) — three pages,
-Foundations (cover, colour, typography, shape/spacing/layout, app icon), Components (18 masters
-in four sections) and Screens (16 screens in eight flow sections). When the design and the app
-disagree, the `.fig` is fixed first, then this doc, then the code.
+Design source: [`apps/respire/design`](../../../apps/respire/design) — a self-contained Elyx
+project, with conventions and checks in [`AGENTS.md`](../../../apps/respire/design/AGENTS.md).
+It holds `tokens/`, the visible `foundations/design-system.elyx` board, `components/` in four
+families (actions, cards, guides, feedback), composed `blocks/`, one screen family per file under
+`screens/`, and four connection-wired boards under `flows/`. When the design and the app
+disagree, the Elyx project is fixed first, then this doc, then the code.
 
 ## Variables and components
 
-- **One variable collection, `Theme`, with a `Light` and a `Dark` mode.** Seven tokens: `Ground`,
-  `Surface`, `Ink`, `InkMuted`, `Rule`, `Breath`, `BreathSoft`. Every colour in every screen,
-  component and section is bound to them; the dark screen is the same composition with its frame
-  pinned to the Dark mode, so changing a token changes both themes at once. Stock Material
-  surfaces — the time picker is the first — take the same palette, never a default Material
-  container colour.
+- **One `colors` token group, with a `Dark` alternative on the `appearance` axis.** Seven roles:
+  `ground`, `surface`, `ink`, `inkMuted`, `rule`, `breath`, `breathSoft`. Light values are the
+  context-free defaults; `tokens/colors-dark.elyx` derives the Dark group and is registered on the
+  source with `@variants`. The group also carries a board-only `canvas` colour (one step from
+  `ground`) used by `elyx.json` so page frames read against the canvas; it is never used inside a
+  screen or component. Every colour in every screen, component and block resolves through them;
+  a dark screen is the same composition with `@with-context(appearance=dark)`, so changing a token
+  changes both themes at once. Stock Material surfaces also take the same palette, never a default
+  Material container colour.
 - **Screens are composed from instances** — buttons, banners, permission rows, cards, settings rows,
-  history days, the nav bar, sheets' controls. Editing a master updates every screen that uses it.
-  Only layout wrappers, bespoke copy blocks and one-off marks (onboarding dots, the principles
-  card, the hours table, the wind-down steps, sheet chrome) stay as plain frames.
-- **Text that differs per instance is a component TEXT property** — `Label`, `Title`, `Count`,
-  `Meta`, `Date`, `Detail`, `Total`, `Goal`, `Status`, `Body`, `Text`. A property has one default,
-  so a set's variant masters show that default; instances carry the real copy.
-- **Pages are sectioned.** Screens: `01 · Onboarding`, `02 · Today` (all six states), then
-  `03 · Eye break` … `08 · Settings` one flow each. Components: `01 · Actions`, `02 · Cards &
-  rows`, `03 · Guides & chrome`, `04 · Feedback`.
+  history days, the nav bar, sheets and their controls. Editing a master updates every screen that
+  uses it. Only layout wrappers, bespoke copy blocks and one-off marks (the wind-down step rows,
+  onboarding positioning) stay as plain frames.
+- **Copy and numbers are per-instance overrides.** Visual states are variants on the component
+  (`PracticeCard` progress, `PermissionRow` on/off, `Banner` action, `NavBar` active tab,
+  `BreathGuide` phase); instances override the text they carry. Component docs carry the default
+  state; screens carry the real copy.
+- **Files are grouped by role.** `tokens/` → `foundations/design-system.elyx` → `components/` →
+  `blocks/` → `screens/` → `flows/`. Screens are the 412×915 phone frames; `flows/` wires
+  onboarding, the Today states, the sessions, and the three nav destinations with connections.
 
 ## The idea
 

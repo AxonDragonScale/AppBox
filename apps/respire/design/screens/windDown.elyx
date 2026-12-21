@@ -1,0 +1,268 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/actions/button.elyx" as Button
+
+// One sequence, not three interruptions: breathe, neck and shoulders, dim the
+// lights. Step 2 is current, step 1 is done, step 3 waits.
+export windDownScreen = frame {
+  doc: "Wind-down session: 21:30 caps, Wind-down title, three steps in one Surface card with done/now/later badges, a Step 2 of 3 · 30 s line and Continue.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [header, stepsCard, stage, action],
+
+  header = frame : SessionHeader.sessionHeader {
+    left: 16px,
+    top: 20px,
+
+    label {
+      contents: "21:30"
+    }
+
+    title {
+      contents: "Wind-down"
+    }
+
+    support {
+      contents: "Three steps. Skip any of them."
+    }
+  }
+
+  stepsCard = frame {
+    left: 16px,
+    top: 152px,
+    width: 380px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.surface,
+    corner-radius: metrics.radius.card,
+    padding: spacing.gap.xl,
+    children: [stepOne, ruleOne, stepTwo, ruleTwo, stepThree],
+
+    stepOne = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      padding: [spacing.gap.lg, 0px],
+      children: [badgeOne, copyOne, statusOne],
+
+      badgeOne = frame {
+        width: 32px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill,
+        children: numberOne,
+
+        numberOne = text {
+          fill: colors.colors.ground,
+          contents: "1",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      copyOne = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+        fill: .transparent,
+        children: [titleOne, detailOne],
+
+        titleOne = text {
+          fill: colors.colors.ink,
+          contents: "Breathe",
+          font-size: typo.fontSize.title,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.title
+        }
+
+        detailOne = text {
+          fill: colors.colors.inkMuted,
+          contents: "4-7-8 · 2 min",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      statusOne = text {
+        fill: colors.colors.breath,
+        contents: "Done",
+        font-size: typo.fontSize.micro,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    ruleOne = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    stepTwo = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      padding: [spacing.gap.lg, 0px],
+      children: [badgeTwo, copyTwo, statusTwo],
+
+      badgeTwo = frame {
+        width: 32px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.colors.breathSoft,
+        corner-radius: metrics.radius.pill,
+        children: numberTwo,
+
+        numberTwo = text {
+          fill: colors.colors.breath,
+          contents: "2",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      copyTwo = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+        fill: .transparent,
+        children: [titleTwo, detailTwo],
+
+        titleTwo = text {
+          fill: colors.colors.ink,
+          contents: "Neck and shoulders",
+          font-size: typo.fontSize.title,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.title
+        }
+
+        detailTwo = text {
+          fill: colors.colors.inkMuted,
+          contents: "30 s · desk routine",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      statusTwo = text {
+        fill: colors.colors.breath,
+        contents: "Now",
+        font-size: typo.fontSize.micro,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    ruleTwo = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    stepThree = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      padding: [spacing.gap.lg, 0px],
+      children: [badgeThree, copyThree, statusThree],
+
+      badgeThree = frame {
+        width: 32px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.colors.ground,
+        border: colors.colors.rule,
+        corner-radius: metrics.radius.pill,
+        children: numberThree,
+
+        numberThree = text {
+          fill: colors.colors.inkMuted,
+          contents: "3",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      copyThree = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+        fill: .transparent,
+        children: [titleThree, detailThree],
+
+        titleThree = text {
+          fill: colors.colors.ink,
+          contents: "Dim the lights",
+          font-size: typo.fontSize.title,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.title
+        }
+
+        detailThree = text {
+          fill: colors.colors.inkMuted,
+          contents: "Tick when done",
+          font-size: typo.fontSize.micro,
+          font-family: "Roboto",
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      statusThree = text {
+        fill: colors.colors.inkMuted,
+        contents: "Later",
+        font-size: typo.fontSize.micro,
+        font-family: "Roboto",
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+    }
+  }
+
+  stage = text {
+    left: 0px,
+    top: 462px,
+    width: 412px,
+    fill: colors.colors.inkMuted,
+    contents: "Step 2 of 3 · 30 s",
+    font-size: typo.fontSize.micro,
+    font-family: "Roboto",
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro,
+    align: .center
+  }
+
+  action = frame : Button.primaryButton {
+    left: 16px,
+    top: 851px,
+
+    label {
+      contents: "Continue"
+    }
+  }
+}

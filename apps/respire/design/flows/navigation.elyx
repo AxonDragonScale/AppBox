@@ -1,0 +1,29 @@
+import "screens/today.elyx" as Today
+import "screens/history.elyx" as History
+import "screens/settings.elyx" as Settings
+
+// The three top-level destinations. Today's nav bar connects to History and
+// Settings; History keeps its empty state beside the recorded one.
+file {
+  draw-connections: .true
+}
+
+today = frame : Today.todayScreen {
+  left: 0px,
+  top: 0px
+}
+
+history = frame : History.historyScreen {
+  left: 620px,
+  top: 0px
+}
+
+settings = frame : Settings.settingsScreen {
+  left: 1240px,
+  top: 0px
+}
+
+historyEmpty = frame : History.historyEmpty {
+  left: 620px,
+  top: 1300px
+}

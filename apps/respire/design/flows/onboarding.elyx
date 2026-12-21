@@ -1,0 +1,42 @@
+import "screens/onboarding/welcome.elyx" as Welcome
+import "screens/onboarding/hours.elyx" as Hours
+import "screens/onboarding/permissions.elyx" as Permissions
+import "screens/onboarding/permissionsNotificationsOn.elyx" as PermissionsOn
+import "screens/onboarding/ready.elyx" as Ready
+import "screens/today.elyx" as Today
+
+// First run: one thing per step, one action at a time. Continue moves along
+// the offer, Hours and Permissions; Skip/Not now exits to Today at any point.
+file {
+  draw-connections: .true
+}
+
+welcome = frame : Welcome.welcomeScreen {
+  left: 0px,
+  top: 0px
+}
+
+hours = frame : Hours.hoursScreen {
+  left: 620px,
+  top: 0px
+}
+
+permissions = frame : Permissions.permissionsScreen {
+  left: 1240px,
+  top: 0px
+}
+
+permissionsOn = frame : PermissionsOn.permissionsNotificationsOnScreen {
+  left: 1860px,
+  top: 0px
+}
+
+ready = frame : Ready.readyScreen {
+  left: 2480px,
+  top: 0px
+}
+
+todayAfterOnboarding = frame : Today.todayScreen {
+  left: 3100px,
+  top: 0px
+}
