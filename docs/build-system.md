@@ -46,7 +46,7 @@ Applied to Kotlin Multiplatform library modules via `alias(libs.plugins.kmp.libr
 - Android SDK versions, Android resources, and published consumer keep rules
 - Single-variant Android target: no build types or product flavors
 
-Currently used by: `:core:ui`, `:core:devtools`, `:apps:jest:jestComposeApp`, `:apps:limitless:limitlessComposeApp`
+Currently used by: `:core:ui`, `:core:devtools`, `:apps:jest:jestComposeApp`
 
 ### `kmp-plain-library-convention.gradle.kts`
 
@@ -71,7 +71,7 @@ Applied to Compose Multiplatform application modules via `alias(libs.plugins.kmp
 
 It intentionally contains **no dependency declarations** — each app module owns its own `sourceSets` dependencies, KSP processors, and tooling runtime classpath.
 
-Used by `:apps:jest:jestComposeApp` and `:apps:limitless:limitlessComposeApp`.
+Used by `:apps:jest:jestComposeApp`.
 
 ### `compiler-args-convention.gradle.kts`
 
@@ -283,7 +283,7 @@ Two stacks. Do not mix them.
   convention plugin applies the BOM — each Android module declares
   `implementation(platform(libs.androidx.compose.bom))` itself. Add that line before using a
   versionless `androidx-compose-*` alias, or the build fails with "Could not find … required version".
-- **Compose Multiplatform modules** (`:apps:jest`, `:apps:limitless`) take versions from the
+- **Compose Multiplatform modules** (`:apps:jest`) take versions from the
   `compose-multiplatform` plugin and `libs.bundles.compose.mp`, and never use the AndroidX BOM.
 
 Bump the BOM to move the whole Compose set at once. Artifacts outside it — `material3-adaptive`,
@@ -331,7 +331,7 @@ For typed settings (used in wallmatic, npinner uses Preferences DataStore):
 ./gradlew :apps:jest:jestAndroid:assembleDebug
 ./gradlew :apps:wallmatic:assembleDebug
 ./gradlew :apps:topty:assembleDebug
-./gradlew :apps:limitless:limitlessAndroid:assembleDebug
+./gradlew :apps:limitless:assembleDebug
 ./gradlew :apps:npinner:assembleDebug
 ./gradlew :apps:qrqanvas:assembleDebug
 

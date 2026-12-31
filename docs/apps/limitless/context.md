@@ -1,8 +1,8 @@
 ---
 title: "Limitless — habit tracker"
 status: current
-summary: "KMP habit tracker with completions, goals, reminders and statistics, targeting Android, Desktop and iOS."
-read_when: "Changing Limitless features, schema, or its KMP target setup."
+summary: "Android habit tracker with completions, goals, reminders and statistics."
+read_when: "Changing Limitless features, schema, or its Android app setup."
 ---
 
 > Context: [Main](../../context.md) > Limitless
@@ -11,107 +11,80 @@ read_when: "Changing Limitless features, schema, or its KMP target setup."
 
 ## Overview
 
-Limitless is a fully-featured habit tracking app built as a **Kotlin Multiplatform** module targeting Android, Desktop (JVM), and iOS. Users can create habits, record completions, configure goals and reminders, and explore rich statistics.
+Limitless is a fully-featured Android habit tracking app. Users can create habits, record
+completions, configure goals and reminders, and explore rich statistics.
 
-**Package**: `com.axondragonscale.limitless`  
-**Module path**: `:apps:limitless:limitlessComposeApp`  
-**Android shell**: `:apps:limitless:limitlessAndroid` (application module; holds `applicationId` and the manifest)  
-**Targets**: `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`
+**Package**: `com.axondragonscale.limitless`
+**Module path**: `:apps:limitless`
+**Platform**: Android
 
 ## Architecture
 
-- **UI**: Compose Multiplatform + Material 3 + custom Kodchasan font family
+- **UI**: Jetpack Compose + Material 3 + custom Kodchasan font family
 - **Navigation**: Navigation Compose with type-safe `@Serializable` routes
-- **DI**: Koin — `initKoin()` in `commonMain`, platform config passed per-platform
-- **Database**: Room KMP with `@ConstructedBy` constructor pattern; `createDatabase<LimitlessDatabase>()` from commons
-- **Preferences**: DataStore Preferences via `createPreferencesDataStore()` from commons (no `Context`)
-- **Reminders**: `expect`/`actual` `ReminderScheduler` — Android uses `AlarmManager`; Desktop/iOS are no-op stubs
+- **DI**: Koin — one `LimitlessModule` started from `LimitlessApplication`
+- **Database**: Room with KSP; `createDatabase<LimitlessDatabase>()` from commons
+- **Preferences**: DataStore Preferences via `createPreferencesDataStore()` from commons
+- **Reminders**: `ReminderScheduler` backed by `AlarmManager`
 - **Theme**: MaterialKolor (`rememberDynamicColorScheme`) with optional Material You override on Android 12+
 - **Dev Tools**: `DevToolsScreen` from `:core:devtools` with app-specific tools and `SampleDataSeeder`
 
-## Source Set Layout
+## Source Layout
 
 ```
-limitlessComposeApp/src/
-├── commonMain/                          # 114 files — all business logic, UI, DB, DI
-│   ├── composeResources/
-│   │   ├── drawable/                    # ic_github.xml, limitless_icon_foreground.xml
-│   │   └── font/                        # 12 Kodchasan .ttf variants
-│   └── kotlin/com/axondragonscale/limitless/
-│       ├── Link.kt                      # GitHub / source URLs
-│       ├── core/
-│       │   └── ReminderScheduler.kt     # expect class
-│       ├── database/
-│       │   ├── LimitlessDatabase.kt     # @ConstructedBy(LimitlessDatabaseConstructor)
-│       │   ├── converter/               # GoalType, HabitColor, HabitView, ReminderType
-│       │   ├── dao/                     # Habit, Record, HabitDayCount, HabitHourCount, Reminder, Goal
-│       │   ├── entity/                  # Habit, Record, Reminder, Goal
-│       │   └── view/                    # HabitDayCountView, HabitHourCountView
-│       ├── di/
-│       │   ├── KoinInit.kt              # initKoin(platformModule, config)
-│       │   └── LimitlessModule.kt       # Common Koin bindings + all ViewModels
-│       ├── model/                       # BitWeek, GoalStatus, GoalType, Habit, HabitColor,
-│       │   │                            # HabitHeatMapData, HabitMaxCount, HabitView,
-│       │   │                            # ReminderType, UIAlign
-│       ├── repository/
-│       │   ├── AppPrefsRepository.kt    # DataStore (no Context)
-│       │   └── LimitlessRepository.kt
-│       └── ui/
-│           ├── LimitlessApp.kt          # Root NavHost
-│           ├── Route.kt
-│           ├── common/                  # AppBar, HabitCard, HabitMonthView, HabitWeekView,
-│           │                            # HeatMapGrid, PickerChip, RecordHabitSheet,
-│           │                            # RecordItem, SummaryStatCard
-│           ├── day/                     # HabitDay screen + VM
-│           ├── devtools/                # LimitlessDevTools + SampleDataSeeder
-│           ├── editor/                  # Editor screen + VM, GoalsSection, RemindersSection,
-│           │                            # NotificationPermission.kt (expect)
-│           ├── habit/                   # Habit screen + VM, HabitTab
-│           │   ├── calendar/            # HabitCalendar screen + VM
-│           │   ├── history/             # History screen + VM
-│           │   └── stats/               # HabitStats screen + VM + model/ + widget/
-│           ├── home/                    # Home screen + VM
-│           ├── model/                   # MonthCount, MonthlyTrendData, WeeklyPatternData
-│           ├── settings/                # Settings screen + VM
-│           ├── stats/                   # Stats screen + VM + model/ + widget/
-│           └── theme/                   # Color.kt, HabitTheme.kt, Theme.kt, Type.kt
-│
-├── androidMain/                         # 9 files — Android-only
-│   └── kotlin/com/axondragonscale/limitless/
-│       ├── LimitlessActivity.kt         # Splash screen, edge-to-edge, Material You colors
-│       ├── LimitlessApplication.kt      # AppInfo.init + initKoin { androidContext + androidLogger }
-│       ├── core/
-│       │   ├── BootReceiver.kt
-│       │   ├── ReminderNotificationManager.kt
-│       │   ├── ReminderReceiver.kt
-│       │   └── ReminderScheduler.android.kt  # actual — full AlarmManager implementation
-│       ├── di/
-│       │   └── LimitlessAndroidModule.kt     # ReminderScheduler + ReminderNotificationManager
-│       └── ui/
-│           ├── editor/
-│           │   └── NotificationPermission.android.kt  # actual for rememberNotificationPermissionState / rememberExactAlarmState
-│           └── theme/
-│               └── SystemBars.kt             # SystemBarsEffect(darkTheme) — status/nav bar tint
-│
-├── jvmMain/                             # 4 files
-│   └── kotlin/com/axondragonscale/limitless/
-│       ├── main.kt                      # Desktop entry — AppInfo.init + initKoin(LimitlessJvmModule)
-│       ├── core/
-│       │   └── ReminderScheduler.jvm.kt # actual — no-op
-│       ├── di/
-│       │   └── LimitlessJvmModule.kt    # single { ReminderScheduler() }
-│       └── ui/editor/
-│           └── NotificationPermission.jvm.kt  # actual — no-op, returns true
-│
-└── iosMain/                             # 4 files
-    └── kotlin/com/axondragonscale/limitless/
-        ├── MainViewController.kt        # iOS entry — initKoin(LimitlessIosModule) + LimitlessTheme
+apps/limitless/
+├── build.gradle.kts                     # android-app-convention, KSP, Room, serialization
+├── schemas/                             # exported Room schemas (version 3)
+└── src/main/
+    ├── AndroidManifest.xml              # Activity, reminder/boot receivers, permissions
+    ├── res/
+    │   ├── drawable/                    # ic_github.xml, limitless_icon_foreground.xml
+    │   ├── font/                        # 12 Kodchasan .ttf variants
+    │   ├── mipmap-anydpi/               # launcher icons
+    │   ├── values/, values-night/       # colors, themes, strings
+    │   └── xml/                         # backup / data-extraction rules
+    └── java/com/axondragonscale/limitless/
+        ├── Link.kt                      # GitHub / source URLs
+        ├── LimitlessActivity.kt         # Splash screen, edge-to-edge, Material You colors
+        ├── LimitlessApplication.kt      # AppInfo.init + Koin start
         ├── core/
-        │   └── ReminderScheduler.ios.kt # actual — no-op
+        │   ├── BootReceiver.kt
+        │   ├── ReminderNotificationManager.kt
+        │   ├── ReminderReceiver.kt
+        │   └── ReminderScheduler.kt     # AlarmManager scheduling
+        ├── database/
+        │   ├── LimitlessDatabase.kt
+        │   ├── converter/               # GoalType, HabitColor, HabitView, ReminderType
+        │   ├── dao/                     # Habit, Record, HabitDayCount, HabitHourCount, Reminder, Goal
+        │   ├── entity/                  # Habit, Record, Reminder, Goal
+        │   └── view/                    # HabitDayCountView, HabitHourCountView
         ├── di/
-        │   └── LimitlessIosModule.kt    # single { ReminderScheduler() }
-        └── ui/editor/
-            └── NotificationPermission.ios.kt  # actual — no-op, returns true
+        │   └── LimitlessModule.kt       # Whole Koin graph + all ViewModels
+        ├── model/                       # BitWeek, GoalStatus, GoalType, Habit, HabitColor,
+        │                                # HabitHeatMapData, HabitMaxCount, HabitView,
+        │                                # ReminderType, UIAlign
+        ├── repository/
+        │   ├── AppPrefsRepository.kt    # DataStore
+        │   └── LimitlessRepository.kt
+        └── ui/
+            ├── LimitlessApp.kt          # Root NavHost
+            ├── Route.kt
+            ├── common/                  # AppBar, HabitCard, HabitMonthView, HabitWeekView,
+            │                            # HeatMapGrid, PickerChip, RecordHabitSheet,
+            │                            # RecordItem, SummaryStatCard
+            ├── day/                     # HabitDay screen + VM
+            ├── devtools/                # LimitlessDevTools + SampleDataSeeder
+            ├── editor/                  # Editor screen + VM, GoalsSection, RemindersSection,
+            │                            # NotificationPermission.kt
+            ├── habit/                   # Habit screen + VM, HabitTab
+            │   ├── calendar/            # HabitCalendar screen + VM
+            │   ├── history/             # History screen + VM
+            │   └── stats/               # HabitStats screen + VM + model/ + widget/
+            ├── home/                    # Home screen + VM
+            ├── model/                   # MonthCount, MonthlyTrendData, WeeklyPatternData
+            ├── settings/                # Settings screen + VM
+            ├── stats/                   # Stats screen + VM + model/ + widget/
+            └── theme/                   # Color.kt, HabitTheme.kt, Theme.kt, Type.kt, SystemBars.kt
 ```
 
 ## Navigation Routes
@@ -123,7 +96,7 @@ object Route {
     @Serializable data object Stats
     @Serializable data class Habit(val habitId: Long)
     @Serializable data class Editor(val habitId: Long? = null)   // null = create, non-null = edit
-    @Serializable data class HabitDay(val habitId: Long, val date: String)
+    @Serializable data class HabitDay(val habitId: Long, date: String)
     @Serializable data object DevTools
 }
 ```
@@ -132,21 +105,8 @@ Transitions use slide-up enter / fade-out exit / fade-in pop-enter / slide-down 
 
 ## Koin DI
 
-### `initKoin` (commonMain)
-
-```kotlin
-fun initKoin(platformModule: Module? = null, config: KoinAppDeclaration? = null) {
-    startKoin {
-        config?.invoke(this)
-        modules(buildList {
-            add(LimitlessModule)
-            if (platformModule != null) add(platformModule)
-        })
-    }
-}
-```
-
-### `LimitlessModule` (commonMain)
+`LimitlessApplication` starts Koin with `androidLogger()` and `androidContext(...)`, loading the
+single `LimitlessModule`:
 
 ```kotlin
 val LimitlessModule = module {
@@ -159,6 +119,8 @@ val LimitlessModule = module {
     single { get<LimitlessDatabase>().goalDao() }
     singleOf(::AppPrefsRepository)
     singleOf(::LimitlessRepository)
+    singleOf(::ReminderScheduler)
+    singleOf(::ReminderNotificationManager)
     singleOf(::SampleDataSeeder)
     viewModelOf(::HomeVM)
     viewModelOf(::EditorVM)
@@ -171,17 +133,6 @@ val LimitlessModule = module {
     viewModelOf(::SettingsVM)
 }
 ```
-
-### `LimitlessAndroidModule` (androidMain)
-
-```kotlin
-val LimitlessAndroidModule = module {
-    singleOf(::ReminderScheduler)           // actual — Context + LimitlessRepository
-    singleOf(::ReminderNotificationManager)
-}
-```
-
-Platform modules (`LimitlessJvmModule`, `LimitlessIosModule`) bind the no-op `ReminderScheduler`.
 
 ## Database Schema
 
@@ -286,40 +237,39 @@ Stored in `app_prefs_store` via commons `createPreferencesDataStore`:
 
 ## Reminders System
 
-`ReminderScheduler` is an `expect`/`actual` class:
-
-- **Android actual** (`ReminderScheduler.android.kt`): full `AlarmManager.setExactAndAllowWhileIdle` implementation with `computeNextTriggerMillis` logic for all four reminder types.
-- **JVM / iOS actuals**: no-op stubs.
-- `BootReceiver` reschedules all alarms after device reboot.
-- `ReminderReceiver` fires the notification via `ReminderNotificationManager`.
-- `RemindersSection` composable uses `expect fun rememberNotificationPermissionState()` and `expect fun rememberExactAlarmState()` to keep permission UI in `commonMain`.
+- **`ReminderScheduler`**: `AlarmManager.setExactAndAllowWhileIdle` implementation with
+  `computeNextTriggerMillis` logic for all four reminder types.
+- **`BootReceiver`**: reschedules all alarms after device reboot.
+- **`ReminderReceiver`**: fires the notification via `ReminderNotificationManager`.
+- **`RemindersSection`**: uses `rememberNotificationPermissionState()` and
+  `rememberExactAlarmState()` from `NotificationPermission.kt` for permission UI.
 
 ## Theme System
 
-### `LimitlessTheme` (commonMain)
+### `LimitlessTheme`
 
 ```kotlin
 @Composable
 fun LimitlessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    colorScheme: ColorScheme? = null,   // Android passes Material You colors; others use MaterialKolor
+    colorScheme: ColorScheme? = null,   // Activity passes Material You colors; others use MaterialKolor
     content: @Composable () -> Unit,
 )
 ```
 
 Falls back to `rememberDynamicColorScheme(Color.Black, darkTheme, PaletteStyle.Monochrome)` when no override is provided.
 
-### `HabitTheme` (commonMain)
+### `HabitTheme`
 
 Wraps habit-specific screens (`Habit`, `Editor`, `HabitDay`) with a full M3 scheme seeded from the habit's `HabitColor`. Derives dark/light from the parent scheme's surface luminance.
 
 ### Font
 
-`kodchasanTypography()` — `@Composable` function that loads all 12 Kodchasan variants via `Res.font.*` (CMP resources). Applied globally in `LimitlessTheme`.
+`kodchasanTypography()` — `@Composable` function that loads all 12 Kodchasan variants via `R.font.*`. Applied globally in `LimitlessTheme`.
 
 ### Android system bars
 
-`SystemBarsEffect(darkTheme)` in `androidMain/ui/theme/SystemBars.kt` applies `isAppearanceLightStatusBars` / `isAppearanceLightNavigationBars` and disables contrast enforcement on Android R+. Called from `LimitlessActivity` before `LimitlessTheme`.
+`SystemBarsEffect(darkTheme)` in `ui/theme/SystemBars.kt` applies `isAppearanceLightStatusBars` / `isAppearanceLightNavigationBars` and disables contrast enforcement on Android R+. Called from `LimitlessActivity` before `LimitlessTheme`.
 
 ## Key Component Notes
 
@@ -352,8 +302,8 @@ Creates 7 sample habits with varied colors, views, goals, and historical records
 - **Screen composables**: outer function wires VM + navigation, calls inner stateless function that is previewable
 - **VM naming**: `HomeVM`, `EditorVM`, `HabitVM`, `HistoryVM`, `HabitCalendarVM`, `HabitDayVM`, `HabitStatsVM`, `StatsVM`, `SettingsVM`
 - **Events**: `vm.onEvent(event)` for all state mutations; navigation events handled at composable layer
-- **State collection**: `collectAsStateWithLifecycle()` from `androidx.lifecycle.runtime.compose` (KMP-compatible)
-- **ViewModel injection**: `koinViewModel()` from `org.koin.compose.viewmodel` (KMP-compatible)
+- **State collection**: `collectAsStateWithLifecycle()`
+- **ViewModel injection**: `koinViewModel()`
 - **Previews**: `@Preview(showBackground = true)` + `@Preview(showBackground = true, uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)` for light/dark pairs
 - **Data processing**: done in repository layer (combine flows, transform views), not in ViewModels
 
@@ -362,12 +312,10 @@ Creates 7 sample habits with varied colors, views, goals, and historical records
 - **Namespace**: `com.axondragonscale.limitless`
 - **Min SDK**: 31 (Android 12)
 - **JVM target**: 21
-- **Convention plugin**: `kmp-app-convention` (Compose module) / `android-app-convention` (Android shell)
-- **KSP**: declared in the Compose module for `kspAndroid`, `kspIosSimulatorArm64`, `kspIosArm64`, `kspJvm` (all configured for Room)
-- **Compose resources**: `packageOfResClass = "com.axondragonscale.limitless.resources"`
+- **Convention plugin**: `android-app-convention`
+- **KSP**: configured for Room
 - **Room schema dir**: `$projectDir/schemas`
-- **Desktop main class**: `com.axondragonscale.limitless.MainKt`
-- **`buildConfig`** is generated in the `limitlessAndroid` shell (the Android-KMP library plugin has no BuildConfig); runtime app info uses `AppInfo` from commons
+- **App info**: runtime app info uses `AppInfo` from commons
 
 ## Related Context
 

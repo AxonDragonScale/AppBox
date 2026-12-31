@@ -91,7 +91,7 @@ DevToolsScreen(
 ```
 
 Built-ins on Android: Kill App, Clear App Data, Open App Settings, Permissions, Open Logcat and
-Open Storage. JVM/iOS expose Kill App only. The module is KMP because jest/limitless call it from
+Open Storage. JVM/iOS expose Kill App only. The module is KMP because jest calls it from
 `commonMain`.
 
 ```text
