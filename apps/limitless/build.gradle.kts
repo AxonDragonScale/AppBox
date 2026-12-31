@@ -19,11 +19,15 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+appBox {
+    devBuildTypes = setOf("debug")
+    devDependencies(projects.core.devtools)
+}
+
 dependencies {
     implementation(projects.core.android)
     implementation(projects.core.common)
     implementation(projects.core.ui)
-    implementation(projects.core.devtools)
     implementation(projects.core.datastore)
     implementation(projects.core.room)
 
@@ -41,7 +45,9 @@ dependencies {
 
     // Koin
     implementation(platform(libs.koin.bom))
-    implementation(libs.bundles.koin)
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
 
     // Room
     implementation(libs.androidx.room.runtime)

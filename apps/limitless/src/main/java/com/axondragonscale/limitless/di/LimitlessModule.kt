@@ -2,13 +2,13 @@ package com.axondragonscale.limitless.di
 
 import com.axondragonscale.commons.room.createDatabase
 
+import com.axondragonscale.limitless.backup.BackupManager
 import com.axondragonscale.limitless.core.ReminderNotificationManager
 import com.axondragonscale.limitless.core.ReminderScheduler
 import com.axondragonscale.limitless.database.LimitlessDatabase
 import com.axondragonscale.limitless.repository.AppPrefsRepository
 import com.axondragonscale.limitless.repository.LimitlessRepository
 import com.axondragonscale.limitless.ui.day.HabitDayVM
-import com.axondragonscale.limitless.ui.devtools.SampleDataSeeder
 import com.axondragonscale.limitless.ui.editor.EditorVM
 import com.axondragonscale.limitless.ui.habit.HabitVM
 import com.axondragonscale.limitless.ui.habit.calendar.HabitCalendarVM
@@ -39,13 +39,11 @@ val LimitlessModule = module {
     // Repository
     singleOf(::AppPrefsRepository)
     singleOf(::LimitlessRepository)
+    singleOf(::BackupManager)
 
     // Reminders
     singleOf(::ReminderScheduler)
     singleOf(::ReminderNotificationManager)
-
-    // Dev Tools
-    singleOf(::SampleDataSeeder)
 
     // ViewModel
     viewModelOf(::HomeVM)

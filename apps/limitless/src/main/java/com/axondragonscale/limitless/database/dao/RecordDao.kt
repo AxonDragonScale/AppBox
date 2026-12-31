@@ -72,6 +72,9 @@ interface RecordDao {
     @Upsert
     suspend fun upsert(record: RecordEntity)
 
+    @Upsert
+    suspend fun upsertAll(records: List<RecordEntity>)
+
     // MARK: Delete --------------------------------------------------------------------------------
 
     @Query("DELETE FROM record WHERE id = :id")

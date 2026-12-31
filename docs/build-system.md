@@ -346,6 +346,14 @@ For typed settings (used in wallmatic, npinner uses Preferences DataStore):
 
 All apps share a common keystore located in `keystore/`. The signing configuration is applied automatically by `android-app-convention`.
 
+Passwords come from environment variables, never from build files:
+
+- `APPBOX_KEYSTORE_PASSWORD` — keystore password
+- `APPBOX_KEY_PASSWORD` — key password
+
+Set them in the shell environment on each machine (this machine exports them from `~/.zshenv`) and
+store the same values as GitHub repository secrets for CI/release automation.
+
 ## Related Context
 
 - [Main Context](./context.md) — Project overview, tech stack, architecture patterns

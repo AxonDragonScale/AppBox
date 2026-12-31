@@ -1,6 +1,5 @@
 package com.axondragonscale.limitless
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -40,7 +39,7 @@ class LimitlessActivity : ComponentActivity() {
 
             val darkTheme = uiMode.isDarkTheme()
 
-            val dynamicColorScheme = if (dynamicTheme && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val dynamicColorScheme = if (dynamicTheme) {
                 if (darkTheme) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
             } else null
 

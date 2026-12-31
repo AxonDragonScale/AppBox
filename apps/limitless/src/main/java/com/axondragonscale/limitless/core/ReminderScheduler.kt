@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.getSystemService
-import com.axondragonscale.commons.canScheduleExactAlarms
+import com.axondragonscale.commons.logE
 import com.axondragonscale.limitless.database.entity.ReminderEntity
 import com.axondragonscale.limitless.model.ReminderType
 import com.axondragonscale.limitless.repository.LimitlessRepository
@@ -41,15 +41,20 @@ class ReminderScheduler(
      * If the computed next trigger time is in the past, the alarm is not scheduled.
      */
     fun schedule(reminder: ReminderEntity) {
-        if (!context.canScheduleExactAlarms) return
+        val manager = alarmManager ?: return
+        if (!manager.canScheduleExactAlarms()) return
         val triggerAtMillis = computeNextTriggerMillis(reminder) ?: return
         val pendingIntent = createPendingIntent(reminder.id, reminder.habitId)
 
-        alarmManager?.setExactAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            triggerAtMillis,
-            pendingIntent,
-        )
+        try {
+            manager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent,
+            )
+        } catch (e: SecurityException) {
+            logE { "Exact alarm permission revoked before scheduling reminder ${reminder.id}: ${e.message}" }
+        }
     }
 
     /**

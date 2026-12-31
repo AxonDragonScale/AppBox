@@ -13,6 +13,9 @@ interface GoalDao {
 
     // MARK: Getters -------------------------------------------------------------------------------
 
+    @Query("SELECT * FROM goal")
+    suspend fun getAllGoals(): List<GoalEntity>
+
     @Query("SELECT * FROM goal WHERE habitId = :habitId")
     fun getGoalsForHabit(habitId: Long): Flow<List<GoalEntity>>
 
@@ -37,5 +40,8 @@ interface GoalDao {
 
     @Query("DELETE FROM goal WHERE habitId = :habitId")
     suspend fun deleteAllForHabit(habitId: Long)
+
+    @Query("DELETE FROM goal")
+    suspend fun clearAll()
 
 }

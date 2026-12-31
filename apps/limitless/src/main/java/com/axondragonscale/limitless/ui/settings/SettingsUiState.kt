@@ -9,4 +9,6 @@ data class SettingsUiState(
     val uiMode: UIMode = UIMode.DEFAULT,
     val dynamicTheme: Boolean = false,
     val highlightCurrentDay: Boolean = true,
+    val isBackupInProgress: Boolean = false,
+    val backupMessage: String? = null,
 )

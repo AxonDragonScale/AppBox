@@ -32,6 +32,9 @@ interface HabitDao {
     @Upsert
     suspend fun upsert(habit: HabitEntity): Long
 
+    @Upsert
+    suspend fun upsertAll(habits: List<HabitEntity>)
+
     // MARK: Delete --------------------------------------------------------------------------------
 
     @Query("DELETE FROM habit WHERE id = :id")

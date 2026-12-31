@@ -52,7 +52,7 @@ abstract class LimitlessDatabase : RoomDatabase() {
 
     companion object {
         const val DB_NAME = "limitless"
-        const val DB_VERSION = 3
+        const val DB_VERSION = 1
     }
 
     abstract fun habitDao(): HabitDao

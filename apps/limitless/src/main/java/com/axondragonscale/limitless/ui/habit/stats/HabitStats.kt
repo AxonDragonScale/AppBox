@@ -40,7 +40,7 @@ fun Stats(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Stats(
+internal fun Stats(
     modifier: Modifier = Modifier,
     uiState: HabitStatsUiState,
     onEvent: (HabitStatsUiEvent) -> Unit,

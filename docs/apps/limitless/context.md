@@ -27,64 +27,73 @@ completions, configure goals and reminders, and explore rich statistics.
 - **Preferences**: DataStore Preferences via `createPreferencesDataStore()` from commons
 - **Reminders**: `ReminderScheduler` backed by `AlarmManager`
 - **Theme**: MaterialKolor (`rememberDynamicColorScheme`) with optional Material You override on Android 12+
-- **Dev Tools**: `DevToolsScreen` from `:core:devtools` with app-specific tools and `SampleDataSeeder`
+- **Backup**: JSON export/import via SAF in Settings + Android cloud backup / device transfer
+- **Dev Tools**: debug builds only — `DevToolsScreen` from `:core:devtools` with app-specific tools and `SampleDataSeeder`
 
 ## Source Layout
 
 ```
 apps/limitless/
 ├── build.gradle.kts                     # android-app-convention, KSP, Room, serialization
-├── schemas/                             # exported Room schemas (version 3)
-└── src/main/
-    ├── AndroidManifest.xml              # Activity, reminder/boot receivers, permissions
-    ├── res/
-    │   ├── drawable/                    # ic_github.xml, limitless_icon_foreground.xml
-    │   ├── font/                        # 12 Kodchasan .ttf variants
-    │   ├── mipmap-anydpi/               # launcher icons
-    │   ├── values/, values-night/       # colors, themes, strings
-    │   └── xml/                         # backup / data-extraction rules
-    └── java/com/axondragonscale/limitless/
-        ├── Link.kt                      # GitHub / source URLs
-        ├── LimitlessActivity.kt         # Splash screen, edge-to-edge, Material You colors
-        ├── LimitlessApplication.kt      # AppInfo.init + Koin start
-        ├── core/
-        │   ├── BootReceiver.kt
-        │   ├── ReminderNotificationManager.kt
-        │   ├── ReminderReceiver.kt
-        │   └── ReminderScheduler.kt     # AlarmManager scheduling
-        ├── database/
-        │   ├── LimitlessDatabase.kt
-        │   ├── converter/               # GoalType, HabitColor, HabitView, ReminderType
-        │   ├── dao/                     # Habit, Record, HabitDayCount, HabitHourCount, Reminder, Goal
-        │   ├── entity/                  # Habit, Record, Reminder, Goal
-        │   └── view/                    # HabitDayCountView, HabitHourCountView
-        ├── di/
-        │   └── LimitlessModule.kt       # Whole Koin graph + all ViewModels
-        ├── model/                       # BitWeek, GoalStatus, GoalType, Habit, HabitColor,
-        │                                # HabitHeatMapData, HabitMaxCount, HabitView,
-        │                                # ReminderType, UIAlign
-        ├── repository/
-        │   ├── AppPrefsRepository.kt    # DataStore
-        │   └── LimitlessRepository.kt
-        └── ui/
-            ├── LimitlessApp.kt          # Root NavHost
-            ├── Route.kt
-            ├── common/                  # AppBar, HabitCard, HabitMonthView, HabitWeekView,
-            │                            # HeatMapGrid, PickerChip, RecordHabitSheet,
-            │                            # RecordItem, SummaryStatCard
-            ├── day/                     # HabitDay screen + VM
-            ├── devtools/                # LimitlessDevTools + SampleDataSeeder
-            ├── editor/                  # Editor screen + VM, GoalsSection, RemindersSection,
-            │                            # NotificationPermission.kt
-            ├── habit/                   # Habit screen + VM, HabitTab
-            │   ├── calendar/            # HabitCalendar screen + VM
-            │   ├── history/             # History screen + VM
-            │   └── stats/               # HabitStats screen + VM + model/ + widget/
-            ├── home/                    # Home screen + VM
-            ├── model/                   # MonthCount, MonthlyTrendData, WeeklyPatternData
-            ├── settings/                # Settings screen + VM
-            ├── stats/                   # Stats screen + VM + model/ + widget/
-            └── theme/                   # Color.kt, HabitTheme.kt, Theme.kt, Type.kt, SystemBars.kt
+├── schemas/                             # exported Room schemas (version 1)
+└── src/
+    ├── main/
+    │   ├── AndroidManifest.xml          # Activity, reminder/boot receivers, permissions
+    │   ├── res/
+    │   │   ├── drawable/                # ic_github.xml, limitless_icon_foreground.xml
+    │   │   ├── font/                    # 12 Kodchasan .ttf variants
+    │   │   ├── mipmap-anydpi/           # launcher icons
+    │   │   ├── values/, values-night/   # colors, themes, strings
+    │   │   └── xml/                     # backup / data-extraction rules
+    │   └── java/com/axondragonscale/limitless/
+    │       ├── Link.kt                  # GitHub / source URLs
+    │       ├── LimitlessActivity.kt     # Splash screen, edge-to-edge, Material You colors
+    │       ├── LimitlessApplication.kt  # AppInfo.init + Koin start
+    │       ├── backup/
+    │       │   ├── LimitlessBackup.kt   # @Serializable JSON backup DTOs (version 1)
+    │       │   └── BackupManager.kt     # Export/import via SAF
+    │       ├── core/
+    │       │   ├── BootReceiver.kt
+    │       │   ├── ReminderNotificationManager.kt
+    │       │   ├── ReminderReceiver.kt
+    │       │   └── ReminderScheduler.kt # AlarmManager scheduling
+    │       ├── database/
+    │       │   ├── LimitlessDatabase.kt
+    │       │   ├── converter/           # GoalType, HabitColor, HabitView, ReminderType
+    │       │   ├── dao/                 # Habit, Record, HabitDayCount, HabitHourCount, Reminder, Goal
+    │       │   ├── entity/              # Habit, Record, Reminder, Goal
+    │       │   └── view/                # HabitDayCountView, HabitHourCountView
+    │       ├── di/
+    │       │   └── LimitlessModule.kt   # Whole Koin graph + all ViewModels
+    │       ├── model/                   # BitWeek, GoalStatus, GoalType, HabitColor,
+    │       │                            # HabitHeatMapData, HabitMaxCount, HabitView,
+    │       │                            # ReminderType, UIAlign
+    │       ├── repository/
+    │       │   ├── AppPrefsRepository.kt# DataStore
+    │       │   └── LimitlessRepository.kt
+    │       └── ui/
+    │           ├── LimitlessApp.kt      # Root NavHost
+    │           ├── Route.kt
+    │           ├── common/              # AppBar, HabitCard, HabitMonthView, HabitWeekView,
+    │           │                        # HeatMapGrid, PickerChip, RecordHabitSheet,
+    │           │                        # RecordItem, SummaryStatCard
+    │           ├── day/                 # HabitDay screen + VM
+    │           ├── editor/              # Editor screen + VM, GoalsSection, RemindersSection,
+    │           │                        # NotificationPermission.kt
+    │           ├── habit/               # Habit screen + VM, HabitTab
+    │           │   ├── calendar/        # HabitCalendar screen + VM
+    │           │   ├── history/         # History screen + VM
+    │           │   └── stats/           # HabitStats screen + VM + model/ + widget/
+    │           ├── home/                # Home screen + VM
+    │           ├── model/               # MonthCount, MonthlyTrendData, WeeklyPatternData
+    │           ├── settings/            # Settings screen + VM
+    │           ├── stats/               # Stats screen + VM + model/ + widget/
+    │           └── theme/               # Color.kt, HabitTheme.kt, Theme.kt, Type.kt, SystemBars.kt
+    ├── debug/java/.../ui/devtools/
+    │   ├── LimitlessDevTools.kt         # Real dev tools screen (uses :core:devtools)
+    │   └── SampleDataSeeder.kt          # Seeds/clears sample habits
+    └── release/java/.../ui/devtools/
+        └── LimitlessDevTools.kt         # No-op; :core:devtools is not on release classpath
 ```
 
 ## Navigation Routes
@@ -119,9 +128,9 @@ val LimitlessModule = module {
     single { get<LimitlessDatabase>().goalDao() }
     singleOf(::AppPrefsRepository)
     singleOf(::LimitlessRepository)
+    singleOf(::BackupManager)
     singleOf(::ReminderScheduler)
     singleOf(::ReminderNotificationManager)
-    singleOf(::SampleDataSeeder)
     viewModelOf(::HomeVM)
     viewModelOf(::EditorVM)
     viewModelOf(::HabitVM)
@@ -208,7 +217,8 @@ FROM record
 GROUP BY habitId, hour
 ```
 
-DB version: **3**. Migration strategy: destructive (via commons `createDatabase` helper).
+DB version: **1**. No migrations yet — the app has not shipped; add proper migrations before
+bumping the schema version.
 
 ## Domain Models
 
@@ -234,6 +244,20 @@ Stored in `app_prefs_store` via commons `createPreferencesDataStore`:
 | `dynamicTheme` | Boolean | `false` | Material You dynamic colors (Android 12+ only) |
 | `uiAlign` | String (enum name) | `UIAlign.Bottom` | App bar position |
 | `highlightCurrentDay` | Boolean | `true` | Highlight today's cell on heat map / month views |
+
+## Backup & Restore
+
+- **Manual export/import**: Settings → Data → Export Data / Import Data uses Android's Storage
+  Access Framework (`CreateDocument` / `OpenDocument`) to read and write
+  `limitless-backup-YYYY-MM-DD.json`.
+- **Format**: `LimitlessBackup` (version 1, `backup/LimitlessBackup.kt`) contains all habits,
+  records, reminders, goals, and preferences. Enums and dates are stored as names/ISO strings.
+- **Import semantics**: replaces all existing data inside one Room transaction, then re-applies
+  preferences, cancels old alarms, and schedules the imported reminders. Unsupported versions and
+  invalid files return a failure message without touching existing data.
+- **Android backup**: `res/xml/backup_rules.xml` and `data_extraction_rules.xml` explicitly include
+  the Room database (`database`) and DataStore files (`file`/`datastore`) for cloud backup and
+  device-to-device transfer.
 
 ## Reminders System
 
@@ -315,6 +339,9 @@ Creates 7 sample habits with varied colors, views, goals, and historical records
 - **Convention plugin**: `android-app-convention`
 - **KSP**: configured for Room
 - **Room schema dir**: `$projectDir/schemas`
+- **Dev Tools**: `appBox { devBuildTypes = setOf("debug"); devDependencies(projects.core.devtools) }` —
+  Settings row gated on `BuildConfig.DEV_TOOLS`; release source set supplies a no-op
+  `LimitlessDevTools`
 - **App info**: runtime app info uses `AppInfo` from commons
 
 ## Related Context

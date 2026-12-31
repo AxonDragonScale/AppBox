@@ -56,6 +56,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.axondragonscale.commons.today
 import com.axondragonscale.limitless.database.entity.GoalEntity
 import com.axondragonscale.limitless.database.entity.HabitEntity
 import com.axondragonscale.limitless.model.GoalStatus
@@ -67,12 +68,16 @@ import com.axondragonscale.limitless.ui.common.AppBar
 import com.axondragonscale.limitless.ui.common.AppBarItem
 import com.axondragonscale.limitless.ui.common.RecordHabitSheet
 import com.axondragonscale.limitless.ui.habit.calendar.HabitCalendar
+import com.axondragonscale.limitless.ui.habit.calendar.HabitCalendarUiState
 import com.axondragonscale.limitless.ui.habit.history.History
+import com.axondragonscale.limitless.ui.habit.history.HistoryUiState
+import com.axondragonscale.limitless.ui.habit.stats.HabitStatsUiState
 import com.axondragonscale.limitless.ui.habit.stats.Stats
 import com.axondragonscale.limitless.ui.theme.HabitTheme
 import com.axondragonscale.limitless.ui.theme.LimitlessTheme
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
@@ -110,6 +115,15 @@ private fun Habit(
     modifier: Modifier = Modifier,
     uiState: HabitUiState,
     onEvent: (HabitUiEvent) -> Unit,
+    historyContent: @Composable () -> Unit = { History() },
+    calendarContent: @Composable ((LocalDate) -> Unit) -> Unit = { onNavigateToDayDetail ->
+        Box(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        ) {
+            HabitCalendar(onNavigateToDayDetail = onNavigateToDayDetail)
+        }
+    },
+    statsContent: @Composable () -> Unit = { Stats() },
 ) {
     var showRecordSheet by remember { mutableStateOf(false) }
 
@@ -228,6 +242,9 @@ private fun Habit(
             HabitTabPager(
                 modifier = Modifier.weight(1f),
                 onNavigateToDayDetail = { onEvent(HabitUiEvent.NavigateToDayDetail(it)) },
+                historyContent = historyContent,
+                calendarContent = calendarContent,
+                statsContent = statsContent,
             )
         }
     }
@@ -374,6 +391,9 @@ private fun GoalCard(
 private fun HabitTabPager(
     modifier: Modifier = Modifier,
     onNavigateToDayDetail: (date: LocalDate) -> Unit,
+    historyContent: @Composable () -> Unit,
+    calendarContent: @Composable ((LocalDate) -> Unit) -> Unit,
+    statsContent: @Composable () -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { HabitTab.entries.size })
     val scope = rememberCoroutineScope()
@@ -394,18 +414,46 @@ private fun HabitTabPager(
             modifier = Modifier.weight(1f),
         ) { page ->
             when (HabitTab.entries[page]) {
-                HabitTab.History -> History()
+                HabitTab.History -> historyContent()
 
-                HabitTab.Calendar -> Box(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                ) {
-                    HabitCalendar(onNavigateToDayDetail = onNavigateToDayDetail)
-                }
+                HabitTab.Calendar -> calendarContent(onNavigateToDayDetail)
 
-                HabitTab.Stats -> Stats()
+                HabitTab.Stats -> statsContent()
             }
         }
     }
+}
+
+@Composable
+private fun PreviewHabit(uiState: HabitUiState, onEvent: (HabitUiEvent) -> Unit = {}) {
+    val today = remember { LocalDate.today() }
+    Habit(
+        uiState = uiState,
+        onEvent = onEvent,
+        historyContent = {
+            History(
+                uiState = HistoryUiState(habit = uiState.habit, isLoading = false),
+                onEvent = {},
+            )
+        },
+        calendarContent = {
+            HabitCalendar(
+                uiState = HabitCalendarUiState(
+                    isLoading = false,
+                    habit = uiState.habit,
+                    year = today.year,
+                    month = today.month.number,
+                ),
+                onEvent = {},
+            )
+        },
+        statsContent = {
+            Stats(
+                uiState = HabitStatsUiState(isLoading = false, habitColor = uiState.habit.color),
+                onEvent = {},
+            )
+        },
+    )
 }
 
 @Preview(name = "Light Mode", showBackground = true)
@@ -430,7 +478,7 @@ private fun Preview() {
                 ),
             )
         }
-        Habit(uiState = uiState, onEvent = {})
+        PreviewHabit(uiState = uiState)
     }
 }
 
@@ -451,7 +499,7 @@ private fun NoGoalsPreview() {
                 todayCount = 1,
             )
         }
-        Habit(uiState = uiState, onEvent = {})
+        PreviewHabit(uiState = uiState)
     }
 }
 
@@ -472,6 +520,6 @@ private fun EmptyPreview() {
                 todayCount = 0,
             )
         }
-        Habit(uiState = uiState, onEvent = {})
+        PreviewHabit(uiState = uiState)
     }
 }

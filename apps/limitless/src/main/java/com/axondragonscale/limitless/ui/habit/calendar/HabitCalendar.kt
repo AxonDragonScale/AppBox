@@ -78,7 +78,7 @@ fun HabitCalendar(
 }
 
 @Composable
-private fun HabitCalendar(
+internal fun HabitCalendar(
     modifier: Modifier = Modifier,
     uiState: HabitCalendarUiState,
     onEvent: (HabitCalendarUiEvent) -> Unit,

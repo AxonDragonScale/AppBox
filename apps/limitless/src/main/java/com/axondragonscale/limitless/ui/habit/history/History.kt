@@ -52,7 +52,7 @@ fun History(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun History(
+internal fun History(
     modifier: Modifier = Modifier,
     uiState: HistoryUiState,
     onEvent: (HistoryUiEvent) -> Unit,

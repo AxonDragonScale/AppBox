@@ -6,9 +6,14 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.axondragonscale.commons.AppInfo
 import com.axondragonscale.commons.devtools.DevToolsScreen
+import com.axondragonscale.limitless.database.dao.GoalDao
+import com.axondragonscale.limitless.database.dao.HabitDao
+import com.axondragonscale.limitless.database.dao.RecordDao
+import com.axondragonscale.limitless.database.dao.ReminderDao
 import org.koin.compose.koinInject
 
 /**
@@ -18,8 +23,15 @@ import org.koin.compose.koinInject
 @Composable
 fun LimitlessDevTools(
     modifier: Modifier = Modifier,
-    seeder: SampleDataSeeder = koinInject(),
+    habitDao: HabitDao = koinInject(),
+    recordDao: RecordDao = koinInject(),
+    reminderDao: ReminderDao = koinInject(),
+    goalDao: GoalDao = koinInject(),
 ) {
+    val seeder = remember(habitDao, recordDao, reminderDao, goalDao) {
+        SampleDataSeeder(habitDao, recordDao, reminderDao, goalDao)
+    }
+
     DevToolsScreen(
         modifier = modifier,
         title = "Limitless Dev Tools",

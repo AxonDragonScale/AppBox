@@ -1,5 +1,8 @@
 package com.axondragonscale.limitless.ui.settings
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -18,11 +21,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -31,14 +36,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,13 +61,15 @@ import com.axondragonscale.commons.compose.Dropdown
 import com.axondragonscale.commons.compose.DropdownItem
 import com.axondragonscale.commons.compose.thenIfNotNull
 import com.axondragonscale.commons.AppInfo
+import com.axondragonscale.commons.today
+import com.axondragonscale.limitless.BuildConfig
 import com.axondragonscale.limitless.Link
 import com.axondragonscale.limitless.R
-
 import com.axondragonscale.limitless.ui.Route
 import com.axondragonscale.limitless.ui.common.AppBar
 import com.axondragonscale.limitless.ui.common.AppBarItem
 import com.axondragonscale.limitless.ui.theme.LimitlessTheme
+import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -72,6 +83,21 @@ fun Settings(
 ) {
     val vm: SettingsVM = koinViewModel()
     val uiState by vm.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> uri?.let { vm.onEvent(SettingsUiEvent.ExportData(it)) } }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { vm.onEvent(SettingsUiEvent.ImportData(it)) } }
+
+    LaunchedEffect(uiState.backupMessage) {
+        val message = uiState.backupMessage ?: return@LaunchedEffect
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        vm.onEvent(SettingsUiEvent.DismissBackupMessage)
+    }
 
     Settings(
         modifier = modifier,
@@ -83,7 +109,9 @@ fun Settings(
 
                 else -> vm.onEvent(event)
             }
-        }
+        },
+        onExportData = { exportLauncher.launch("limitless-backup-${LocalDate.today()}.json") },
+        onImportData = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
     )
 }
 
@@ -92,47 +120,86 @@ private fun Settings(
     modifier: Modifier = Modifier,
     uiState: SettingsUiState,
     onEvent: (SettingsUiEvent) -> Unit,
-) = Surface(modifier.systemBarsPadding()) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Bottom,
-    ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f))
+    onExportData: () -> Unit = {},
+    onImportData: () -> Unit = {},
+) {
+    var showImportConfirm by remember { mutableStateOf(false) }
 
-        val scrollState = rememberScrollState()
-        Column(modifier = Modifier.verticalScroll(scrollState)) {
-            AppearanceSection(
+    if (showImportConfirm) {
+        AlertDialog(
+            onDismissRequest = { showImportConfirm = false },
+            title = { Text("Import Data") },
+            text = {
+                Text(
+                    "Importing a backup replaces all current habits, records, reminders and goals. " +
+                        "This cannot be undone."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showImportConfirm = false
+                        onImportData()
+                    }
+                ) { Text("Import") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportConfirm = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    Surface(modifier.systemBarsPadding()) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f))
+
+            val scrollState = rememberScrollState()
+            Column(modifier = Modifier.verticalScroll(scrollState)) {
+                AppearanceSection(
+                    modifier = Modifier.padding(top = 16.dp),
+                    uiMode = uiState.uiMode,
+                    dynamicTheme = uiState.dynamicTheme,
+                    onUiModeUpdated = { onEvent(SettingsUiEvent.UIModeUpdated(it)) },
+                    onDynamicThemeToggled = { onEvent(SettingsUiEvent.DynamicThemeToggled(it)) }
+                )
+
+                BehaviorSection(
+                    modifier = Modifier.padding(top = 16.dp),
+                    highlightCurrentDay = uiState.highlightCurrentDay,
+                    onHighlightCurrentDayToggled = { onEvent(SettingsUiEvent.HighlightCurrentDayToggled(it)) },
+                )
+
+                DataSection(
+                    modifier = Modifier.padding(top = 16.dp),
+                    isBackupInProgress = uiState.isBackupInProgress,
+                    onExportData = onExportData,
+                    onImportData = { showImportConfirm = true },
+                )
+
+                AboutSection(modifier = Modifier.padding(top = 16.dp))
+
+                if (BuildConfig.DEV_TOOLS) {
+                    DevToolsSection(
+                        modifier = Modifier.padding(top = 16.dp),
+                        onOpenDevTools = { onEvent(SettingsUiEvent.NavigateToDevTools) },
+                    )
+                }
+            }
+
+            AppBar(
                 modifier = Modifier.padding(top = 16.dp),
-                uiMode = uiState.uiMode,
-                dynamicTheme = uiState.dynamicTheme,
-                onUiModeUpdated = { onEvent(SettingsUiEvent.UIModeUpdated(it)) },
-                onDynamicThemeToggled = { onEvent(SettingsUiEvent.DynamicThemeToggled(it)) }
-            )
-
-            BehaviorSection(
-                modifier = Modifier.padding(top = 16.dp),
-                highlightCurrentDay = uiState.highlightCurrentDay,
-                onHighlightCurrentDayToggled = { onEvent(SettingsUiEvent.HighlightCurrentDayToggled(it)) },
-            )
-
-            AboutSection(modifier = Modifier.padding(top = 16.dp))
-
-            DevToolsSection(
-                modifier = Modifier.padding(top = 16.dp),
-                onOpenDevTools = { onEvent(SettingsUiEvent.NavigateToDevTools) },
+                title = "Settings",
+                leadingItems = listOf(
+                    AppBarItem(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = { onEvent(SettingsUiEvent.NavigateBack) },
+                    ),
+                ),
             )
         }
-
-        AppBar(
-            modifier = Modifier.padding(top = 16.dp),
-            title = "Settings",
-            leadingItems = listOf(
-                AppBarItem(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    onClick = { onEvent(SettingsUiEvent.NavigateBack) },
-                ),
-            ),
-        )
     }
 }
 
@@ -180,12 +247,6 @@ private fun BehaviorSection(
     onHighlightCurrentDayToggled: (Boolean) -> Unit,
 ) = Section(modifier = modifier, title = "Behavior") {
     Item(
-        leadingContent = { Icon(Icons.Default.CalendarToday, null) },
-        headlineContent = { Text("Start week from Monday") },
-        trailingContent = { Text("TODO") }
-    )
-
-    Item(
         leadingContent = { Icon(Icons.Default.CenterFocusStrong, null) },
         headlineContent = { Text("Highlight current day") },
         trailingContent = {
@@ -195,6 +256,31 @@ private fun BehaviorSection(
                 onCheckedChange = onHighlightCurrentDayToggled,
             )
         },
+        showDivider = false,
+    )
+}
+
+@Composable
+private fun DataSection(
+    modifier: Modifier = Modifier,
+    isBackupInProgress: Boolean,
+    onExportData: () -> Unit,
+    onImportData: () -> Unit,
+) = Section(modifier = modifier, title = "Data") {
+    Item(
+        leadingContent = { Icon(Icons.Default.CloudUpload, null) },
+        headlineContent = { Text("Export Data") },
+        supportingContent = { Text("Save habits and records to a JSON backup") },
+        trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+        onClick = if (isBackupInProgress) null else onExportData,
+    )
+
+    Item(
+        leadingContent = { Icon(Icons.Default.CloudDownload, null) },
+        headlineContent = { Text("Import Data") },
+        supportingContent = { Text("Restore from a backup file (replaces current data)") },
+        trailingContent = { Icon(Icons.Default.ChevronRight, null) },
+        onClick = if (isBackupInProgress) null else onImportData,
         showDivider = false,
     )
 }
