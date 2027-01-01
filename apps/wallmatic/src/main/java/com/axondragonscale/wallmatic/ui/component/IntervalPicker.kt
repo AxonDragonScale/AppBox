@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -72,25 +73,28 @@ fun IntervalPicker(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "EVERY",
-                style = WallmaticTextStyles.microStrong,
-                color = colors.inkMuted,
-                modifier = Modifier.alignByBaseline(),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = Interval.label(value),
-                style = WallmaticTextStyles.titleSmall.copy(
-                    fontSize = 16.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = colors.ink,
-                modifier = Modifier.alignByBaseline(),
-            )
-            Spacer(modifier = Modifier.weight(1f))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = "EVERY",
+                    style = WallmaticTextStyles.microStrong,
+                    color = colors.inkMuted,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = Interval.label(value),
+                    style = WallmaticTextStyles.titleSmall.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = colors.ink,
+                )
+            }
             Text(
                 text = "CUSTOM",
                 style = WallmaticTextStyles.micro.copy(fontWeight = FontWeight.Bold),

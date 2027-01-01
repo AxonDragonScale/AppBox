@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 /**
@@ -18,12 +19,13 @@ fun ContextMenuOverlay(
     items: List<ContextMenuItem>,
     onDismiss: () -> Unit,
 ) {
+    val menuWidth = if (LocalDensity.current.fontScale > 1.3f) 220.dp else 140.dp
     WallmaticOverlay(onDismiss = onDismiss) {
         ContextMenu(
             modifier = modifier
                 .align(Alignment.Center)
                 .padding(24.dp)
-                .width(140.dp),
+                .width(menuWidth),
             items = items,
         )
     }

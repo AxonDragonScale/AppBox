@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,22 +38,22 @@ import com.axondragonscale.wallmatic.ui.theme.wallmatic
 fun ReadyToRotateBanner(
     modifier: Modifier = Modifier,
     targets: List<TargetScreen>,
+    enabled: Boolean = true,
     onSetActive: (TargetScreen) -> Unit,
 ) {
-    Row(
+    val stacked = LocalDensity.current.fontScale >= 1.5f
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .heightIn(min = 72.dp)
             .background(MaterialTheme.wallmatic.primary)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.Top,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        if (stacked) {
             Text(
                 text = "READY TO ROTATE",
-                style = WallmaticTextStyles.microStrong.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
+                style = WallmaticTextStyles.microStrong.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.wallmatic.onPrimary,
             )
             Text(
@@ -57,30 +61,71 @@ fun ReadyToRotateBanner(
                 style = WallmaticTextStyles.body,
                 color = MaterialTheme.wallmatic.onPrimary,
             )
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        if (TargetScreen.Both in targets) {
-            SetActiveButton(
-                modifier = Modifier
-                    .align(Alignment.CenterVertically)
-                    .width(120.dp),
-                text = "SET AS ACTIVE",
-                onClick = { onSetActive(TargetScreen.Both) },
+            Spacer(modifier = Modifier.height(8.dp))
+            BannerActions(
+                targets = targets,
+                enabled = enabled,
+                onSetActive = onSetActive,
             )
         } else {
             Row(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
             ) {
-                targets.forEach { target ->
-                    SetActiveButton(
-                        modifier = Modifier.width(56.dp),
-                        text = target.label,
-                        onClick = { onSetActive(target) },
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "READY TO ROTATE",
+                        style = WallmaticTextStyles.microStrong.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.wallmatic.onPrimary,
+                    )
+                    Text(
+                        text = "Set this album as active.",
+                        style = WallmaticTextStyles.body,
+                        color = MaterialTheme.wallmatic.onPrimary,
                     )
                 }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Box(
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    BannerActions(
+                        targets = targets,
+                        enabled = enabled,
+                        onSetActive = onSetActive,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BannerActions(
+    targets: List<TargetScreen>,
+    enabled: Boolean,
+    onSetActive: (TargetScreen) -> Unit,
+) {
+    if (TargetScreen.Both in targets) {
+        SetActiveButton(
+            modifier = Modifier.widthIn(min = 120.dp),
+            text = "SET AS ACTIVE",
+            enabled = enabled,
+            onClick = { onSetActive(TargetScreen.Both) },
+        )
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            targets.forEach { target ->
+                SetActiveButton(
+                    modifier = Modifier.widthIn(min = 56.dp),
+                    text = target.label,
+                    enabled = enabled,
+                    onClick = { onSetActive(target) },
+                )
             }
         }
     }
@@ -90,13 +135,16 @@ fun ReadyToRotateBanner(
 private fun SetActiveButton(
     modifier: Modifier = Modifier,
     text: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Box(
         modifier = modifier
-            .height(28.dp)
+            .heightIn(min = 28.dp)
+            .alpha(if (enabled) 1f else 0.4f)
             .background(MaterialTheme.wallmatic.paper)
-            .clickable(onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

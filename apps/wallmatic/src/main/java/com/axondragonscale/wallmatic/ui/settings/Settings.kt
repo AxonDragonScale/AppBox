@@ -3,12 +3,16 @@ package com.axondragonscale.wallmatic.ui.settings
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,8 +28,12 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SyncLock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,20 +43,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.UIMode
+import com.axondragonscale.commons.collectWithLifecycle
 import com.axondragonscale.wallmatic.BuildConfig
 import com.axondragonscale.wallmatic.R
 import com.axondragonscale.wallmatic.ui.Route
+import com.axondragonscale.wallmatic.ui.component.ErrorState
 import com.axondragonscale.wallmatic.ui.component.HorizontalRule
 import com.axondragonscale.wallmatic.ui.component.Masthead
 import com.axondragonscale.wallmatic.ui.component.SettingsRow
 import com.axondragonscale.wallmatic.ui.component.SettingsSectionHeader
 import com.axondragonscale.wallmatic.ui.component.WallmaticIconSegmented
 import com.axondragonscale.wallmatic.ui.component.WallmaticSegmented
+import com.axondragonscale.wallmatic.ui.component.WallmaticSnackbarHost
 import com.axondragonscale.wallmatic.ui.component.WallmaticSwitch
 import com.axondragonscale.wallmatic.ui.theme.Dimens
 import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 import com.axondragonscale.wallmatic.util.Link
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -64,18 +76,41 @@ fun Settings(
 ) {
     val vm: SettingsVM = koinViewModel()
     val uiState by vm.uiState.collectAsStateWithLifecycle()
-    Settings(
-        modifier = modifier,
-        uiState = uiState,
-        onEvent = { event ->
-            when (event) {
-                is SettingsUiEvent.NavigateToDevTools ->
-                    onNavigate(Route.DevTools)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-                else -> vm.onEvent(event)
+    vm.uiEffect.collectWithLifecycle { effect ->
+        when (effect) {
+            is SettingsUiEffect.ShowMessage -> scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(effect.message)
             }
-        },
-    )
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.wallmatic.paper),
+    ) {
+        Settings(
+            modifier = Modifier.fillMaxSize(),
+            uiState = uiState,
+            onEvent = { event ->
+                when (event) {
+                    is SettingsUiEvent.NavigateToDevTools ->
+                        onNavigate(Route.DevTools)
+
+                    else -> vm.onEvent(event)
+                }
+            },
+        )
+
+        WallmaticSnackbarHost(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            hostState = snackbarHostState,
+        )
+    }
 }
 
 @Composable
@@ -86,13 +121,32 @@ private fun Settings(
 ) {
     val uriHandler = LocalUriHandler.current
 
-    Column(
+    if (uiState.error != null) {
+        ErrorState(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.wallmatic.paper),
+            description = uiState.error,
+            onAction = { onEvent(SettingsUiEvent.RetryLoad) },
+        )
+        return
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.screenPadding),
+            .background(MaterialTheme.wallmatic.paper),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
+        Column(
+            modifier = Modifier
+                .widthIn(max = Dimens.maxContentWidth)
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Dimens.screenPadding),
+        ) {
+            Spacer(modifier = Modifier.height(24.dp))
 
         SettingsSectionHeader(title = "Appearance")
 
@@ -139,6 +193,7 @@ private fun Settings(
             trailing = {
                 WallmaticSwitch(
                     checked = uiState.mirrorHomeForLock,
+                    enabled = !uiState.isApplying,
                     onCheckedChange = {
                         onEvent(SettingsUiEvent.MirrorHomeForLockToggled(it))
                     },
@@ -227,7 +282,8 @@ private fun Settings(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 }
 
@@ -250,6 +306,21 @@ private fun SettingsPreview() {
             Masthead(section = "Settings")
             Settings(
                 uiState = SettingsUiState(),
+                onEvent = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Light Mode", showBackground = true, widthDp = 412, heightDp = 787)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, widthDp = 412, heightDp = 787)
+@Composable
+private fun SettingsErrorPreview() {
+    WallmaticTheme {
+        Column(modifier = Modifier.background(MaterialTheme.wallmatic.paper)) {
+            Masthead(section = "Settings")
+            Settings(
+                uiState = SettingsUiState(error = "Couldn't load your settings."),
                 onEvent = {},
             )
         }

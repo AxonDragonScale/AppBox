@@ -1,7 +1,10 @@
 package com.axondragonscale.wallmatic.di
 
 import androidx.work.WorkManager
+import com.axondragonscale.wallmatic.background.ApplyDueWorker
+import com.axondragonscale.wallmatic.background.ApplyNowWorker
 import com.axondragonscale.wallmatic.background.FallbackWorker
+import com.axondragonscale.wallmatic.background.ScheduleClock
 import com.axondragonscale.wallmatic.background.SyncWorker
 import com.axondragonscale.wallmatic.background.TickScheduler
 import com.axondragonscale.wallmatic.background.UpdateCoordinator
@@ -37,6 +40,7 @@ val WallmaticModule = module {
     singleOf(::AlbumEditor)
     singleOf(::AlbumSyncer)
     singleOf(::WallpaperApplier)
+    singleOf(::ScheduleClock)
     singleOf(::WallpaperCycler)
     singleOf(::ConfigReconciler)
     singleOf(::TickScheduler)
@@ -45,6 +49,8 @@ val WallmaticModule = module {
 
     workerOf(::SyncWorker)
     workerOf(::FallbackWorker)
+    workerOf(::ApplyDueWorker)
+    workerOf(::ApplyNowWorker)
 
     viewModelOf(::SettingsVM)
     viewModelOf(::HomeVM)

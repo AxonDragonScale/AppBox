@@ -14,4 +14,5 @@ sealed interface LibraryUiEvent {
     data class DeleteAlbum(val albumId: Int) : LibraryUiEvent
     data class SetActive(val albumId: Int, val target: TargetScreen) : LibraryUiEvent
     data class NavigateToAlbum(val albumId: Int): LibraryUiEvent
+    data object RetryLoad : LibraryUiEvent
 }

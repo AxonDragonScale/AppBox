@@ -12,6 +12,7 @@ data class WallpaperUiState(
     val mode: WallpaperMode = WallpaperMode.View,
     val draftCrop: WallpaperCrop = WallpaperCrop.Default,
     val isSaving: Boolean = false,
+    val error: String? = null,
 ) {
     val isDirty: Boolean get() = wallpaper != null && draftCrop != wallpaper.crop
 }

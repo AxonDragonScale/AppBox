@@ -10,4 +10,6 @@ internal data class SettingsUiState(
     val dynamicTheme: Boolean = false,
     val gridSize: Int = 2,
     val mirrorHomeForLock: Boolean = false,
+    val error: String? = null,
+    val isApplying: Boolean = false,
 )
