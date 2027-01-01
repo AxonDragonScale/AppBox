@@ -1,0 +1,88 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// DaySummaryCard on the HabitDay screen: record count and first–last time over
+// a tinted count badge. Base is three records; empty is zero records.
+@variants(daySummaryCardEmpty)
+export daySummaryCard = frame {
+  doc: "Day summary, 3 records: '3 records' in primary over '7:30 AM – 3:30 PM', with a primary-tinted 3 badge.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: colors.scheme.surfaceContainer,
+  corner-radius: metrics.radius.card,
+  padding: [14px, spacing.gap.lg],
+  children: [textColumn, badge],
+
+  textColumn = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    fill: .transparent,
+    children: [countText, timeRange],
+
+    countText = text {
+      fill: colors.scheme.primary,
+      contents: "3 records",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    timeRange = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "7:30 AM – 3:30 PM",
+      font-size: typo.fontSize.bodySmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodySmall
+    }
+  }
+
+  badge = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.primary, opacity: 0.12},
+    corner-radius: metrics.radius.small,
+    padding: [6px, 12px],
+    children: badgeCount,
+
+    badgeCount = text {
+      fill: colors.scheme.primary,
+      contents: "3",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.titleLarge
+    }
+  }
+}
+
+export daySummaryCardEmpty = frame : daySummaryCard {
+  doc: "Day summary, no records: 'No records' in 40% onSurface, no time range and a 0 badge.",
+  left: 0px,
+  top: 140px,
+
+  textColumn {
+    countText {
+      fill[0].color: opacity(colors.scheme.onSurface, 40%),
+      contents: "No records"
+    }
+
+    timeRange {
+      display: .none
+    }
+  }
+
+  badge {
+    badgeCount {
+      contents: "0"
+    }
+  }
+}

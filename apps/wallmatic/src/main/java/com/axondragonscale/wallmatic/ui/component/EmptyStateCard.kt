@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,7 +38,7 @@ fun EmptyStateCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(360.dp)
+            .heightIn(min = 360.dp)
             .background(MaterialTheme.wallmatic.paper)
             .border(1.dp, MaterialTheme.wallmatic.ink)
             .padding(32.dp),

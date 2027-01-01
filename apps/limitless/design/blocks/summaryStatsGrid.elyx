@@ -1,0 +1,127 @@
+import "tokens/spacing.elyx" as spacing
+import "components/cards/summaryStatCard.elyx" as SummaryStatCard
+import "icons/calendar-month.svg" as calendarMonthIcon
+import "icons/trending-up.svg" as trendingUpIcon
+import "icons/schedule.svg" as scheduleIcon
+
+// The 2×2 grid of SummaryStatCards in HabitStats: Total Records, Active Days,
+// Avg / Active Day and Tracking Since.
+@variants(summaryStatsGridNoRecords)
+export summaryStatsGrid = frame {
+  doc: "Summary stats grid: 247 Total Records, 89 Active Days, 2.7 Avg / Active Day, Mar 2024 Tracking Since.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: .transparent,
+  children: [topRow, bottomRow],
+
+  topRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .stretch, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [totalCard, activeCard]
+  }
+
+  totalCard = frame : SummaryStatCard.summaryStatCard {}
+
+  activeCard = frame : SummaryStatCard.summaryStatCard {
+    iconMark {
+      contents: calendarMonthIcon
+    }
+
+    textColumn {
+      caption {
+        contents: "Active Days"
+      }
+
+      value {
+        contents: "89"
+      }
+    }
+  }
+
+  bottomRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .stretch, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [avgCard, sinceCard]
+  }
+
+  avgCard = frame : SummaryStatCard.summaryStatCard {
+    iconMark {
+      contents: trendingUpIcon
+    }
+
+    textColumn {
+      caption {
+        contents: "Avg / Active Day"
+      }
+
+      value {
+        contents: "2.7"
+      }
+    }
+  }
+
+  sinceCard = frame : SummaryStatCard.summaryStatCard {
+    iconMark {
+      contents: scheduleIcon
+    }
+
+    textColumn {
+      caption {
+        contents: "Tracking Since"
+      }
+
+      value {
+        contents: "Mar 2024"
+      }
+    }
+  }
+}
+
+export summaryStatsGridNoRecords = frame : summaryStatsGrid {
+  doc: "Summary stats grid, no records: 0 Total Records, 0 Active Days, 0.0 Avg / Active Day and an em dash for Tracking Since.",
+  left: 0px,
+  top: 320px,
+
+  topRow {
+    totalCard {
+      textColumn {
+        value {
+          contents: "0"
+        }
+      }
+    }
+
+    activeCard {
+      textColumn {
+        value {
+          contents: "0"
+        }
+      }
+    }
+  }
+
+  bottomRow {
+    avgCard {
+      textColumn {
+        value {
+          contents: "0.0"
+        }
+      }
+    }
+
+    sinceCard {
+      textColumn {
+        value {
+          contents: "—"
+        }
+      }
+    }
+  }
+}

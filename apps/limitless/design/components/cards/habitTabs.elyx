@@ -1,0 +1,208 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+
+// Material3 PrimaryTabRow for the Habit screen's History / Calendar / Stats
+// tabs: 48px height with the 3px primary indicator and 1px outlineVariant
+// divider drawn inside the row, and the indicator matching the label width.
+@variants(tabsCalendar, tabsStats)
+export habitTabs = frame {
+  doc: "Habit tabs with History selected: 48px row, label-width 3px primary indicator and inset outlineVariant divider.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: 48px,
+  fill: .transparent,
+  children: [bottomDivider, tabsRow],
+
+  bottomDivider = frame {
+    left: 0px,
+    top: 47px,
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.scheme.outlineVariant
+  }
+
+  tabsRow = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 48px,
+    layout: {stack: {align-items: .stretch}},
+    fill: .transparent,
+    children: [historyTab, calendarTab, statsTab],
+
+    historyTab = frame {
+      width: 100%,
+      height: 48px,
+      fill: .transparent,
+      children: [historyLabelWrap, historyIndicator],
+
+      historyLabelWrap = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 48px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: historyLabel
+      }
+
+      historyLabel = text {
+        fill: colors.scheme.primary,
+        contents: "History",
+        font-size: typo.fontSize.titleSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.titleSmall
+      }
+
+      historyIndicator = frame {
+        left: 42.67px,
+        top: 45px,
+        width: 52px,
+        height: 3px,
+        fill: colors.scheme.primary,
+        corner-radius: metrics.radius.cell
+      }
+    }
+
+    calendarTab = frame {
+      width: 100%,
+      height: 48px,
+      fill: .transparent,
+      children: [calendarLabelWrap, calendarIndicator],
+
+      calendarLabelWrap = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 48px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: calendarLabel
+      }
+
+      calendarLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Calendar",
+        font-size: typo.fontSize.titleSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.titleSmall
+      }
+
+      calendarIndicator = frame {
+        left: 37.17px,
+        top: 45px,
+        width: 63px,
+        height: 3px,
+        display: .none,
+        fill: .transparent
+      }
+    }
+
+    statsTab = frame {
+      width: 100%,
+      height: 48px,
+      fill: .transparent,
+      children: [statsLabelWrap, statsIndicator],
+
+      statsLabelWrap = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 48px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: statsLabel
+      }
+
+      statsLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Stats",
+        font-size: typo.fontSize.titleSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.titleSmall
+      }
+
+      statsIndicator = frame {
+        left: 49.17px,
+        top: 45px,
+        width: 39px,
+        height: 3px,
+        display: .none,
+        fill: .transparent
+      }
+    }
+  }
+}
+
+export tabsCalendar = frame : habitTabs {
+  doc: "Habit tabs with Calendar selected.",
+  left: 0px,
+  top: 100px,
+
+  tabsRow {
+    calendarTab {
+      calendarIndicator {
+        fill[0].color: colors.scheme.primary,
+        display: .visible
+      }
+
+      calendarLabelWrap {
+        calendarLabel {
+          fill[0].color: colors.scheme.primary
+        }
+      }
+    }
+
+    historyTab {
+      historyIndicator {
+        fill[0].color: .transparent,
+        display: .none
+      }
+
+      historyLabelWrap {
+        historyLabel {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+      }
+    }
+  }
+}
+
+export tabsStats = frame : habitTabs {
+  doc: "Habit tabs with Stats selected.",
+  left: 0px,
+  top: 200px,
+
+  tabsRow {
+    statsTab {
+      statsIndicator {
+        fill[0].color: colors.scheme.primary,
+        display: .visible
+      }
+
+      statsLabelWrap {
+        statsLabel {
+          fill[0].color: colors.scheme.primary
+        }
+      }
+    }
+
+    historyTab {
+      historyIndicator {
+        fill[0].color: .transparent,
+        display: .none
+      }
+
+      historyLabelWrap {
+        historyLabel {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+      }
+    }
+  }
+}

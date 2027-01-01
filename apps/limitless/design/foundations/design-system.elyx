@@ -1,0 +1,1472 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// Foundations: the Limitless design system at a glance — the dynamic
+// MaterialKolor palette, the 18 HabitColor seeds that drive HabitTheme, the
+// Kodchasan M3 type scale, and the shape/spacing scales. Render with
+// `--context appearance=dark` to see the dark Monochrome palette.
+export cover = frame {
+  doc: "Cover: Limitless identity, Kodchasan display type and the dynamic-theme premise.",
+  left: 0px,
+  top: 0px,
+  width: 1000px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: colors.scheme.background,
+  padding: 64px,
+  children: [eyebrow, wordmark, premise, note],
+
+  eyebrow = text {
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "LIMITLESS · DESIGN SYSTEM",
+    font-size: typo.fontSize.labelMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.labelMedium,
+    letter-spacing: typo.letterSpacing.labelMedium
+  }
+
+  wordmark = text {
+    fill: colors.scheme.onSurface,
+    contents: "Limitless",
+    font-size: typo.fontSize.displayLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.displayLarge
+  }
+
+  premise = text {
+    width: 760px,
+    fill: colors.scheme.onSurface,
+    contents: "Habits, records, goals and statistics — one neutral MaterialKolor base, one TonalSpot theme per habit seed.",
+    font-size: typo.fontSize.titleLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.titleLarge
+  }
+
+  note = text {
+    width: 760px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "LimitlessTheme uses MaterialKolor Monochrome seeded from Color.Black for light and dark. Habit, Editor, HabitDay and RecordHabitSheet wrap HabitTheme(habit.color), which generates a full M3 TonalSpot scheme from the selected HabitColor. All 18 seeds are included as tokens.",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge
+  }
+}
+
+export colour = frame {
+  doc: "Colour: Material 3 roles resolved from the neutral Monochrome scheme; each swatch is bound to its scheme token.",
+  left: 0px,
+  top: 500px,
+  width: 1000px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.scheme.background,
+  padding: 64px,
+  children: [heading, intro, row1, row2],
+
+  heading = text {
+    fill: colors.scheme.onSurface,
+    contents: "Colour",
+    font-size: typo.fontSize.headlineLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.headlineLarge
+  }
+
+  intro = text {
+    width: 800px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "MaterialKolor Monochrome (PaletteStyle.Monochrome, seed Color.Black). Switch appearance in Elyx to compare light and dark; habit contexts swap the same roles for a TonalSpot palette seeded by HabitColor.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+
+  row1 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      swatchPrimary,
+      swatchOnPrimary,
+      swatchPrimaryContainer,
+      swatchOnPrimaryContainer,
+      swatchSecondaryContainer,
+      swatchOnSecondaryContainer
+    ]
+  }
+
+  row2 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      swatchSurface,
+      swatchSurfaceContainer,
+      swatchSurfaceContainerHigh,
+      swatchOnSurface,
+      swatchOnSurfaceVariant,
+      swatchError
+    ]
+  }
+
+  swatchPrimary = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchPrimaryFill, swatchPrimaryLabel],
+
+    swatchPrimaryFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.primary,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchPrimaryLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "primary",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchOnPrimary = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchOnPrimaryFill, swatchOnPrimaryLabel],
+
+    swatchOnPrimaryFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.onPrimary,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchOnPrimaryLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "onPrimary",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchPrimaryContainer = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchPrimaryContainerFill, swatchPrimaryContainerLabel],
+
+    swatchPrimaryContainerFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.primaryContainer,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchPrimaryContainerLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "primaryContainer",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchOnPrimaryContainer = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchOnPrimaryContainerFill, swatchOnPrimaryContainerLabel],
+
+    swatchOnPrimaryContainerFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.onPrimaryContainer,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchOnPrimaryContainerLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "onPrimaryContainer",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchSecondaryContainer = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchSecondaryContainerFill, swatchSecondaryContainerLabel],
+
+    swatchSecondaryContainerFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.secondaryContainer,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchSecondaryContainerLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "secondaryContainer",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchOnSecondaryContainer = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchOnSecondaryContainerFill, swatchOnSecondaryContainerLabel],
+
+    swatchOnSecondaryContainerFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.onSecondaryContainer,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchOnSecondaryContainerLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "onSecondaryContainer",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchSurface = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchSurfaceFill, swatchSurfaceLabel],
+
+    swatchSurfaceFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.surface,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchSurfaceLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "surface",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchSurfaceContainer = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchSurfaceContainerFill, swatchSurfaceContainerLabel],
+
+    swatchSurfaceContainerFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.surfaceContainer,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchSurfaceContainerLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "surfaceContainer",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchSurfaceContainerHigh = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchSurfaceContainerHighFill, swatchSurfaceContainerHighLabel],
+
+    swatchSurfaceContainerHighFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.surfaceContainerHigh,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchSurfaceContainerHighLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "surfaceContainerHigh",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchOnSurface = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchOnSurfaceFill, swatchOnSurfaceLabel],
+
+    swatchOnSurfaceFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.onSurface,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchOnSurfaceLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "onSurface",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchOnSurfaceVariant = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchOnSurfaceVariantFill, swatchOnSurfaceVariantLabel],
+
+    swatchOnSurfaceVariantFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.onSurfaceVariant,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchOnSurfaceVariantLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "onSurfaceVariant",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  swatchError = frame {
+    width: 130px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [swatchErrorFill, swatchErrorLabel],
+
+    swatchErrorFill = frame {
+      width: 130px,
+      height: 72px,
+      fill: colors.scheme.error,
+      border: colors.scheme.outlineVariant,
+      corner-radius: metrics.radius.button
+    }
+
+    swatchErrorLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "error",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+}
+
+export habitSeeds = frame {
+  doc: "HabitColor seeds: the 18 curated colours from model/HabitColor.kt, each a HabitTheme seed.",
+  left: 0px,
+  top: 1020px,
+  width: 1000px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.scheme.background,
+  padding: 64px,
+  children: [heading, intro, seedRow1, seedRow2],
+
+  heading = text {
+    fill: colors.scheme.onSurface,
+    contents: "Habit seeds",
+    font-size: typo.fontSize.headlineLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.headlineLarge
+  }
+
+  intro = text {
+    width: 820px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "HabitColor.entries in declaration order. HabitTheme uses rememberDynamicColorScheme(seedColor, isDark, style = TonalSpot). Heat maps and charts tint directly with the seed (habitSeed token inside a habit context); components use the generated primary and surface roles.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+
+  seedRow1 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      seedRED,
+      seedROSE,
+      seedPINK,
+      seedFUCHSIA,
+      seedPURPLE,
+      seedVIOLET,
+      seedINDIGO,
+      seedBLUE,
+      seedSKY
+    ]
+  }
+
+  seedRow2 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      seedCYAN,
+      seedTEAL,
+      seedGREEN,
+      seedLIME,
+      seedYELLOW,
+      seedAMBER,
+      seedORANGE,
+      seedVERMILION,
+      seedBROWN
+    ]
+  }
+
+  seedRED = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.red,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "RED",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedROSE = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.rose,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "ROSE",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedPINK = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.pink,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "PINK",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedFUCHSIA = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.fuchsia,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "FUCHSIA",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedPURPLE = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.purple,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "PURPLE",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedVIOLET = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.violet,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "VIOLET",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedINDIGO = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.indigo,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "INDIGO",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedBLUE = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.blue,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "BLUE",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedSKY = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.sky,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "SKY",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedCYAN = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.cyan,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "CYAN",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedTEAL = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.teal,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "TEAL",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedGREEN = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.green,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "GREEN",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedLIME = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.lime,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "LIME",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedYELLOW = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.yellow,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "YELLOW",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedAMBER = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.amber,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "AMBER",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedORANGE = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.orange,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "ORANGE",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedVERMILION = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.vermilion,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "VERMILION",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  seedBROWN = frame {
+    width: 84px,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [seedDot, seedLabel],
+
+    seedDot = frame {
+      width: 48px,
+      height: 48px,
+      fill: palette.habitColors.brown,
+      corner-radius: metrics.radius.pill
+    }
+
+    seedLabel = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "BROWN",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+}
+
+export typography = frame {
+  doc: "Typography: Kodchasan across the Material 3 type scale used by the app.",
+  left: 0px,
+  top: 1570px,
+  width: 1000px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  fill: colors.scheme.background,
+  padding: 64px,
+  children: [
+    heading,
+    intro,
+    displayLargeRow,
+    headlineMediumRow,
+    titleLargeRow,
+    titleMediumRow,
+    bodyLargeRow,
+    bodyMediumRow,
+    labelLargeRow,
+    labelSmallRow,
+    microRow
+  ],
+
+  heading = text {
+    fill: colors.scheme.onSurface,
+    contents: "Typography",
+    font-size: typo.fontSize.headlineLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.headlineLarge
+  }
+
+  intro = text {
+    width: 820px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Kodchasan in all 12 bundled TTF styles replaces the Material 3 fontFamily on every Typography role in ui/theme/Type.kt. Sizes are sp values from Material 3.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+
+  displayLargeRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [displayLargeRowSample, displayLargeRowMeta],
+
+    displayLargeRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Limitless",
+      font-size: typo.fontSize.displayLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.displayLarge
+    }
+
+    displayLargeRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "displayLarge · 57 / 64 · Regular",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  headlineMediumRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [headlineMediumRowSample, headlineMediumRowMeta],
+
+    headlineMediumRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Meditation",
+      font-size: typo.fontSize.headlineMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.headlineMedium
+    }
+
+    headlineMediumRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "headlineMedium · 28 / 36 · Bold (Habit header)",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  titleLargeRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [titleLargeRowSample, titleLargeRowMeta],
+
+    titleLargeRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Limitless",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.titleLarge
+    }
+
+    titleLargeRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "titleLarge · 22 / 28 · Bold (AppBar title)",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  titleMediumRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [titleMediumRowSample, titleMediumRowMeta],
+
+    titleMediumRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Streaks",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    titleMediumRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "titleMedium · 16 / 24 · Medium (StatCard title)",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  bodyLargeRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [bodyLargeRowSample, bodyLargeRowMeta],
+
+    bodyLargeRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "No habits yet. Tap + to create one.",
+      font-size: typo.fontSize.bodyLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyLarge
+    }
+
+    bodyLargeRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "bodyLarge · 16 / 24 · Regular",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  bodyMediumRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [bodyMediumRowSample, bodyMediumRowMeta],
+
+    bodyMediumRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Morning meditation session",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium
+    }
+
+    bodyMediumRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "bodyMedium · 14 / 20 · Regular",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  labelLargeRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [labelLargeRowSample, labelLargeRowMeta],
+
+    labelLargeRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Export Data",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.labelLarge
+    }
+
+    labelLargeRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "labelLarge · 14 / 20 · Medium (Bold in Settings rows)",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  labelSmallRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [labelSmallRowSample, labelSmallRowMeta],
+
+    labelSmallRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "Save habits and records to a JSON backup",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+
+    labelSmallRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "labelSmall · 11 / 16 · Medium",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  microRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    fill: .transparent,
+    children: [microRowSample, microRowMeta],
+
+    microRowSample = text {
+      fill: colors.scheme.onSurface,
+      contents: "OCT  NOV  DEC  JAN  FEB",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+
+    microRowMeta = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "micro · 10 / 16 · heat-map month labels",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+}
+
+export shapeAndSpacing = frame {
+  doc: "Shape and spacing: corner radii from 3px cells to 999px pills and the 4-point spacing scale.",
+  left: 0px,
+  top: 2380px,
+  width: 1000px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.scheme.background,
+  padding: 64px,
+  children: [heading, radiiRow, spacingRow],
+
+  heading = text {
+    fill: colors.scheme.onSurface,
+    contents: "Shape & spacing",
+    font-size: typo.fontSize.headlineLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.headlineLarge
+  }
+
+  radiiRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .end, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      radiusCell,
+      radiusSmall,
+      radiusMedium,
+      radiusButton,
+      radiusCard,
+      radiusLarge,
+      radiusPill
+    ]
+  }
+
+  radiusCell = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.cell
+  }
+
+  radiusSmall = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.small
+  }
+
+  radiusMedium = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.medium
+  }
+
+  radiusButton = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.button
+  }
+
+  radiusCard = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.card
+  }
+
+  radiusLarge = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.xl
+  }
+
+  radiusPill = frame {
+    width: 72px,
+    height: 72px,
+    fill: colors.scheme.primaryContainer,
+    corner-radius: metrics.radius.pill
+  }
+
+  spacingRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .end, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [
+      spacingXxs,
+      spacingXs,
+      spacingSm,
+      spacingMd,
+      spacingLg,
+      spacingXl,
+      spacingXxl,
+      spacingXxxl,
+      spacingHuge
+    ]
+  }
+
+  spacingXxs = frame {
+    width: spacing.gap.xxs,
+    height: spacing.gap.xxs,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingXs = frame {
+    width: spacing.gap.xs,
+    height: spacing.gap.xs,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingSm = frame {
+    width: spacing.gap.sm,
+    height: spacing.gap.sm,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingMd = frame {
+    width: spacing.gap.md,
+    height: spacing.gap.md,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingLg = frame {
+    width: spacing.gap.lg,
+    height: spacing.gap.lg,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingXl = frame {
+    width: spacing.gap.xl,
+    height: spacing.gap.xl,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingXxl = frame {
+    width: spacing.gap.xxl,
+    height: spacing.gap.xxl,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingXxxl = frame {
+    width: spacing.gap.xxxl,
+    height: spacing.gap.xxxl,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+
+  spacingHuge = frame {
+    width: spacing.gap.huge,
+    height: spacing.gap.huge,
+    fill: colors.scheme.primary,
+    corner-radius: 2px
+  }
+}

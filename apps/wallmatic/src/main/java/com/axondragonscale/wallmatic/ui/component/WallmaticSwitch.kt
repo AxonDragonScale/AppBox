@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,16 +29,19 @@ import com.axondragonscale.wallmatic.ui.theme.wallmatic
 fun WallmaticSwitch(
     modifier: Modifier = Modifier,
     checked: Boolean,
+    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.wallmatic
     Box(
         modifier = modifier
             .size(width = 52.dp, height = 32.dp)
+            .alpha(if (enabled) 1f else 0.4f)
             .background(if (checked) colors.primary else colors.paperHigh)
             .then(if (checked) Modifier else Modifier.border(1.dp, colors.ink))
             .toggleable(
                 value = checked,
+                enabled = enabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             ),

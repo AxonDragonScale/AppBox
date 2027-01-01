@@ -3,11 +3,12 @@ package com.axondragonscale.wallmatic.ui.component
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -19,7 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.wallmatic.ui.theme.Spacing
@@ -43,44 +44,77 @@ fun SettingsRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.wallmatic
+    val stacked = LocalDensity.current.fontScale >= 1.5f
+    val minHeight = if (compact) 60.dp else 72.dp
+    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(if (compact) 60.dp else 72.dp)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(onClick = onClick)
-                } else {
-                    Modifier
+    if (stacked) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .then(clickableModifier)
+                .padding(vertical = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                leadingContent()
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = WallmaticTextStyles.rowTitle,
+                        color = colors.ink,
+                    )
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = WallmaticTextStyles.caption,
+                            color = colors.inkMuted,
+                        )
+                    }
                 }
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        leadingContent()
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = WallmaticTextStyles.rowTitle,
-                color = colors.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = WallmaticTextStyles.caption,
-                    color = colors.inkMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            }
+            if (trailing != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    trailing()
+                }
             }
         }
+    } else {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .then(clickableModifier)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leadingContent()
 
-        trailing?.invoke()
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = WallmaticTextStyles.rowTitle,
+                    color = colors.ink,
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = WallmaticTextStyles.caption,
+                        color = colors.inkMuted,
+                    )
+                }
+            }
+
+            trailing?.invoke()
+        }
     }
 }
 
@@ -102,6 +136,8 @@ fun SettingsSectionHeader(
 
 @Preview(name = "Light Mode", showBackground = true)
 @Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Light Mode · Large Font", showBackground = true, fontScale = 2f, heightDp = 420)
+@Preview(name = "Dark Mode · Large Font", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, fontScale = 2f, heightDp = 420)
 @Composable
 private fun SettingsRowPreview() {
     WallmaticTheme {

@@ -1,0 +1,74 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/iconButton.elyx" as IconButton
+
+// TodaySummary card at the top of the Habit screen: today's count and a 48px
+// record button. Three variants cover 3 times, 1 time and no activity.
+@variants(todaySummaryOne, todaySummaryEmpty)
+export todaySummaryCard = frame {
+  doc: "Today summary, 3 times: surfaceContainer card, Today caption and titleLarge SemiBold primary count.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: colors.scheme.surfaceContainer,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [textColumn, recordButton],
+
+  textColumn = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    children: [caption, value],
+
+    caption = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Today",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelLarge
+    }
+
+    value = text {
+      fill: colors.scheme.primary,
+      contents: "3 times",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleLarge
+    }
+  }
+
+  recordButton = frame : IconButton.iconButton {}
+}
+
+export todaySummaryOne = frame : todaySummaryCard {
+  doc: "Today summary, single record: 1 time in primary, same layout.",
+  left: 0px,
+  top: 150px,
+
+  textColumn {
+    value {
+      contents: "1 time"
+    }
+  }
+}
+
+export todaySummaryEmpty = frame : todaySummaryCard {
+  doc: "Today summary, no activity: No activity yet in onSurface at 40%.",
+  left: 0px,
+  top: 300px,
+
+  textColumn {
+    value {
+      fill[0].color: opacity(colors.scheme.onSurface, 40%),
+      contents: "No activity yet"
+    }
+  }
+}

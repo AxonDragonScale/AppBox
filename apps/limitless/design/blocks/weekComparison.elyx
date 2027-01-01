@@ -1,0 +1,1020 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/cards/statCard.elyx" as StatCard
+
+// WeekComparison from `ui/stats/widget/WeekComparison.kt`: This Week and Last
+// Week columns with 7-day mini bar charts on a shared scale, a signed delta
+// badge in the centre, and a first-week layout before 7 days of history.
+@variants(
+  weekComparisonNegative,
+  weekComparisonSame,
+  weekComparisonFirstWeek,
+  weekComparisonAllZeros
+)
+export weekComparison = frame : StatCard.statCard {
+  doc: "This Week vs Last Week, +3: This Week 42 over Last Week 39, this-week bars full primary and last-week bars at 40%.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "This Week vs Last Week"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [fullBranch, firstWeekBranch],
+
+    fullBranch = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between}},
+      fill: .transparent,
+      children: [leftCol, deltaBadge, rightCol],
+
+      leftCol = frame {
+        width: 154px,
+        height: .auto,
+        layout: {stack: {direction: .column}},
+        fill: .transparent,
+        children: [leftLabel, leftSp4, leftTotal, leftSp8, leftChart],
+
+        leftLabel = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "This Week",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall
+        }
+
+        leftSp4 = frame {
+          width: 100%,
+          height: 4px,
+          fill: .transparent
+        }
+
+        leftTotal = text {
+          fill: colors.scheme.onSurface,
+          contents: "42",
+          font-size: typo.fontSize.titleLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.titleLarge
+        }
+
+        leftSp8 = frame {
+          width: 100%,
+          height: 8px,
+          fill: .transparent
+        }
+
+        leftChart = frame {
+          width: 100%,
+          height: 56px,
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: .transparent,
+          children: [leftBars, leftTicks],
+
+          leftBars = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .end, item-gap: 3px}},
+            fill: .transparent,
+            children: [
+              leftBar0,
+              leftBar1,
+              leftBar2,
+              leftBar3,
+              leftBar4,
+              leftBar5,
+              leftBar6
+            ],
+
+            leftBar0 = frame {
+              width: 100%,
+              height: 31.5px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar1 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar2 = frame {
+              width: 100%,
+              height: 27px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar3 = frame {
+              width: 100%,
+              height: 36px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar4 = frame {
+              width: 100%,
+              height: 31.5px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar5 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+
+            leftBar6 = frame {
+              width: 100%,
+              height: 18px,
+              fill: colors.scheme.primary,
+              corner-radius: metrics.radius.cell
+            }
+          }
+
+          leftTicks = frame {
+            width: 100%,
+            height: 16px,
+            layout: {stack: {align-items: .center, item-gap: 3px}},
+            fill: .transparent,
+            children: [
+              leftTick0,
+              leftTick1,
+              leftTick2,
+              leftTick3,
+              leftTick4,
+              leftTick5,
+              leftTick6
+            ],
+
+            leftTick0 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "M",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick1 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "T",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick2 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "W",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick3 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "T",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick4 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "F",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick5 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "S",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            leftTick6 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "S",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+          }
+        }
+      }
+
+      deltaBadge = frame {
+        width: 40px,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .center, item-gap: 2px}
+        },
+        fill: .transparent,
+        padding-top: 8px,
+        children: [arrow, deltaText],
+
+        arrow = text {
+          fill: palette.accents.positive,
+          contents: "↑",
+          font-size: typo.fontSize.titleMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.titleMedium
+        }
+
+        deltaText = text {
+          fill: palette.accents.positive,
+          contents: "+3",
+          font-size: typo.fontSize.labelMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.labelMedium
+        }
+      }
+
+      rightCol = frame {
+        width: 154px,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .end}},
+        fill: .transparent,
+        children: [rightLabel, rightSp4, rightTotal, rightSp8, rightChart],
+
+        rightLabel = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "Last Week",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall
+        }
+
+        rightSp4 = frame {
+          width: 100%,
+          height: 4px,
+          fill: .transparent
+        }
+
+        rightTotal = text {
+          fill: colors.scheme.onSurface,
+          contents: "39",
+          font-size: typo.fontSize.titleLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.titleLarge
+        }
+
+        rightSp8 = frame {
+          width: 100%,
+          height: 8px,
+          fill: .transparent
+        }
+
+        rightChart = frame {
+          width: 100%,
+          height: 56px,
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: .transparent,
+          children: [rightBars, rightTicks],
+
+          rightBars = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .end, item-gap: 3px}},
+            fill: .transparent,
+            children: [
+              rightBar0,
+              rightBar1,
+              rightBar2,
+              rightBar3,
+              rightBar4,
+              rightBar5,
+              rightBar6
+            ],
+
+            rightBar0 = frame {
+              width: 100%,
+              height: 27px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar1 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar2 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar3 = frame {
+              width: 100%,
+              height: 31.5px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar4 = frame {
+              width: 100%,
+              height: 27px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar5 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+
+            rightBar6 = frame {
+              width: 100%,
+              height: 22.5px,
+              fill: {color: colors.scheme.primary, opacity: 0.4}
+            }
+          }
+
+          rightTicks = frame {
+            width: 100%,
+            height: 16px,
+            layout: {stack: {align-items: .center, item-gap: 3px}},
+            fill: .transparent,
+            children: [
+              rightTick0,
+              rightTick1,
+              rightTick2,
+              rightTick3,
+              rightTick4,
+              rightTick5,
+              rightTick6
+            ],
+
+            rightTick0 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "M",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick1 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "T",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick2 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "W",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick3 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "T",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick4 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "F",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick5 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "S",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+
+            rightTick6 = text {
+              width: 100%,
+              fill: colors.scheme.onSurfaceVariant,
+              contents: "S",
+              font-size: typo.fontSize.labelSmall,
+              font-family: typo.fontFamily.main,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.labelSmall,
+              align: .center
+            }
+          }
+        }
+      }
+    }
+
+    firstWeekBranch = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [fwHeader, fwSp10, fwChart, fwSp10b, fwNote],
+
+      fwHeader = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        children: [fwLabel, fwTotal],
+
+        fwLabel = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "This Week",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall
+        }
+
+        fwTotal = text {
+          fill: colors.scheme.onSurface,
+          contents: "14 records",
+          font-size: typo.fontSize.titleMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.titleMedium
+        }
+      }
+
+      fwSp10 = frame {
+        width: 100%,
+        height: 10px,
+        fill: .transparent
+      }
+
+      fwChart = frame {
+        width: 100%,
+        height: 56px,
+        layout: {stack: {direction: .column, item-gap: 4px}},
+        fill: .transparent,
+        children: [fwBars, fwTicks],
+
+        fwBars = frame {
+          width: 100%,
+          height: 36px,
+          layout: {stack: {align-items: .end, item-gap: 4px}},
+          fill: .transparent,
+          children: [
+            firstBar0,
+            firstBar1,
+            firstBar2,
+            firstBar3,
+            firstBar4,
+            firstBar5,
+            firstBar6
+          ],
+
+          firstBar0 = frame {
+            width: 100%,
+            height: 21.6px,
+            fill: colors.scheme.primary,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar1 = frame {
+            width: 100%,
+            height: 14.4px,
+            fill: colors.scheme.primary,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar2 = frame {
+            width: 100%,
+            height: 28.8px,
+            fill: colors.scheme.primary,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar3 = frame {
+            width: 100%,
+            height: 36px,
+            fill: colors.scheme.primary,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar4 = frame {
+            width: 100%,
+            height: 1px,
+            display: .none,
+            fill: .transparent,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar5 = frame {
+            width: 100%,
+            height: 1px,
+            display: .none,
+            fill: .transparent,
+            corner-radius: metrics.radius.cell
+          }
+
+          firstBar6 = frame {
+            width: 100%,
+            height: 1px,
+            display: .none,
+            fill: .transparent,
+            corner-radius: metrics.radius.cell
+          }
+        }
+
+        fwTicks = frame {
+          width: 100%,
+          height: 16px,
+          layout: {stack: {align-items: .center, item-gap: 4px}},
+          fill: .transparent,
+          children: [
+            firstTick0,
+            firstTick1,
+            firstTick2,
+            firstTick3,
+            firstTick4,
+            firstTick5,
+            firstTick6
+          ],
+
+          firstTick0 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "M",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick1 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "T",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick2 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "W",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick3 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "T",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick4 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "F",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick5 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "S",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+
+          firstTick6 = text {
+            width: 100%,
+            fill: colors.scheme.onSurfaceVariant,
+            contents: "S",
+            font-size: typo.fontSize.labelSmall,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.labelSmall,
+            align: .center
+          }
+        }
+      }
+
+      fwSp10b = frame {
+        width: 100%,
+        height: 10px,
+        fill: .transparent
+      }
+
+      fwNote = text {
+        width: 100%,
+        fill: opacity(colors.scheme.onSurfaceVariant, 70%),
+        contents: "Complete your first full week to see comparisons.",
+        font-size: typo.fontSize.bodySmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodySmall
+      }
+    }
+  }
+}
+
+export weekComparisonNegative = frame : weekComparison {
+  doc: "This Week vs Last Week, negative: 22 vs 35 with a red ↓ -13 badge.",
+  left: 0px,
+  top: 380px,
+
+  body {
+    content {
+      fullBranch {
+        deltaBadge {
+          arrow {
+            fill[0].color: colors.scheme.error,
+            contents: "↓"
+          }
+
+          deltaText {
+            fill[0].color: colors.scheme.error,
+            contents: "-13"
+          }
+        }
+
+        leftCol {
+          leftChart {
+            leftBars {
+              leftBar0 {
+                height: 24px
+              }
+
+              leftBar1 {
+                height: 18px
+              }
+
+              leftBar2 {
+                height: 24px
+              }
+
+              leftBar3 {
+                height: 30px
+              }
+
+              leftBar4 {
+                height: 18px
+              }
+
+              leftBar5 {
+                height: 12px
+              }
+
+              leftBar6 {
+                height: 6px
+              }
+            }
+          }
+
+          leftTotal {
+            contents: "22"
+          }
+        }
+
+        rightCol {
+          rightChart {
+            rightBars {
+              rightBar0 {
+                height: 30px
+              }
+
+              rightBar1 {
+                height: 30px
+              }
+
+              rightBar2 {
+                height: 30px
+              }
+
+              rightBar3 {
+                height: 36px
+              }
+
+              rightBar4 {
+                height: 30px
+              }
+
+              rightBar5 {
+                height: 30px
+              }
+
+              rightBar6 {
+                height: 24px
+              }
+            }
+          }
+
+          rightTotal {
+            contents: "35"
+          }
+        }
+      }
+    }
+  }
+}
+
+export weekComparisonSame = frame : weekComparison {
+  doc: "This Week vs Last Week, no change: 30 vs 30 with a neutral = Same badge.",
+  left: 0px,
+  top: 760px,
+
+  body {
+    content {
+      fullBranch {
+        deltaBadge {
+          arrow {
+            fill[0].color: colors.scheme.onSurfaceVariant,
+            contents: "="
+          }
+
+          deltaText {
+            fill[0].color: colors.scheme.onSurfaceVariant,
+            contents: "Same"
+          }
+        }
+
+        leftCol {
+          leftChart {
+            leftBars {
+              leftBar0 {
+                height: 28.8px
+              }
+
+              leftBar1 {
+                height: 28.8px
+              }
+
+              leftBar2 {
+                height: 28.8px
+              }
+
+              leftBar3 {
+                height: 36px
+              }
+
+              leftBar4 {
+                height: 36px
+              }
+
+              leftBar5 {
+                height: 28.8px
+              }
+
+              leftBar6 {
+                height: 28.8px
+              }
+            }
+          }
+
+          leftTotal {
+            contents: "30"
+          }
+        }
+
+        rightCol {
+          rightChart {
+            rightBars {
+              rightBar0 {
+                height: 28.8px
+              }
+
+              rightBar1 {
+                height: 28.8px
+              }
+
+              rightBar2 {
+                height: 28.8px
+              }
+
+              rightBar3 {
+                height: 36px
+              }
+
+              rightBar4 {
+                height: 36px
+              }
+
+              rightBar5 {
+                height: 28.8px
+              }
+
+              rightBar6 {
+                height: 28.8px
+              }
+            }
+          }
+
+          rightTotal {
+            contents: "30"
+          }
+        }
+      }
+    }
+  }
+}
+
+export weekComparisonFirstWeek = frame : weekComparison {
+  doc: "This Week vs Last Week, first week: only This Week 14 records with its bar chart and the first-full-week note.",
+  left: 0px,
+  top: 1140px,
+
+  body {
+    content {
+      fullBranch {
+        display: .none
+      }
+
+      firstWeekBranch {
+        display: .visible
+      }
+    }
+  }
+}
+
+export weekComparisonAllZeros = frame : weekComparison {
+  doc: "This Week vs Last Week, all zeros: 0 vs 0 with neutral = Same and no bars.",
+  left: 0px,
+  top: 1520px,
+
+  body {
+    content {
+      fullBranch {
+        deltaBadge {
+          arrow {
+            fill[0].color: colors.scheme.onSurfaceVariant,
+            contents: "="
+          }
+
+          deltaText {
+            fill[0].color: colors.scheme.onSurfaceVariant,
+            contents: "Same"
+          }
+        }
+
+        leftCol {
+          leftChart {
+            leftBars {
+              leftBar0 {
+                display: .none
+              }
+
+              leftBar1 {
+                display: .none
+              }
+
+              leftBar2 {
+                display: .none
+              }
+
+              leftBar3 {
+                display: .none
+              }
+
+              leftBar4 {
+                display: .none
+              }
+
+              leftBar5 {
+                display: .none
+              }
+
+              leftBar6 {
+                display: .none
+              }
+            }
+          }
+
+          leftTotal {
+            contents: "0"
+          }
+        }
+
+        rightCol {
+          rightChart {
+            rightBars {
+              rightBar0 {
+                display: .none
+              }
+
+              rightBar1 {
+                display: .none
+              }
+
+              rightBar2 {
+                display: .none
+              }
+
+              rightBar3 {
+                display: .none
+              }
+
+              rightBar4 {
+                display: .none
+              }
+
+              rightBar5 {
+                display: .none
+              }
+
+              rightBar6 {
+                display: .none
+              }
+            }
+          }
+
+          rightTotal {
+            contents: "0"
+          }
+        }
+      }
+    }
+  }
+}

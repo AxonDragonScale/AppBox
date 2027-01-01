@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(TEAL) dark: MaterialKolor TonalSpot seeded from HabitColor.TEAL.
+@context(habit="teal", appearance="dark")
+file {}
+
+export tealDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #82d5c7,
+  onPrimary: #003731,
+  primaryContainer: #005048,
+  onPrimaryContainer: #9ef2e3,
+  secondary: #b1ccc6,
+  onSecondary: #1c3531,
+  secondaryContainer: #334b47,
+  onSecondaryContainer: #cce8e2,
+  tertiary: #adcae5,
+  onTertiary: #143349,
+  tertiaryContainer: #2d4a60,
+  onTertiaryContainer: #cbe6ff,
+  background: #0e1513,
+  onBackground: #dde4e1,
+  surface: #0e1513,
+  onSurface: #dde4e1,
+  surfaceVariant: #3f4946,
+  onSurfaceVariant: #bec9c5,
+  surfaceContainer: #1a211f,
+  surfaceContainerLow: #161d1b,
+  surfaceContainerHigh: #252b2a,
+  surfaceContainerHighest: #303634,
+  surfaceContainerLowest: #090f0e,
+  outline: #899390,
+  outlineVariant: #3f4946,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #dde4e1,
+  inverseOnSurface: #2b3230,
+  inversePrimary: #006b5f,
+  surfaceTint: #82d5c7,
+  surfaceBright: #343b39,
+  surfaceDim: #0e1513,
+  scrim: .black,
+  habitSeed: #00897b
+}

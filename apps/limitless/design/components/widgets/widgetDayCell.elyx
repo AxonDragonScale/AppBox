@@ -1,0 +1,96 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/widget.elyx" as widget
+
+// Interactive 7-day strip cell for the Single Habit widget: weekday letter
+// above a rounded date cell. The fill is a habit shade whose opacity carries
+// the count (25/50/75/100%); empty days use surfaceVariant at 50% and today
+// carries a 1.5px onSurface outline, mirroring HabitWeekView.
+@variants(widgetDayCellCompact, widgetDayCellLarge)
+@with-context(widget="true")
+export widgetDayCell = frame {
+  doc: "Widget day cell: weekday letter over a 36×36 rounded date cell in a 75% habit shade.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+  fill: .transparent,
+  children: [letter, cell],
+
+  letter = text {
+    fill: opacity(colors.scheme.onSurface, 60%),
+    contents: "F",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.micro,
+    align: .center
+  }
+
+  cell = frame {
+    width: widget.size.dayCell,
+    height: widget.size.dayCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: palette.habitColors.red, opacity: 0.75},
+    corner-radius: widget.radius.dayCell,
+    children: dateText
+  }
+
+  dateText = text {
+    fill: colors.scheme.onSurface,
+    contents: "20",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.micro,
+    align: .center
+  }
+}
+
+@with-context(widget="true")
+export widgetDayCellCompact = frame : widgetDayCell {
+  doc: "Compact day cell for 2×2 widgets: 20×22 rounded cell, pico date text.",
+  left: 0px,
+  top: 140px,
+
+  cell {
+    width: widget.size.dayCellCompact,
+    height: widget.size.dayCellCompactHeight,
+    corner-radius: widget.radius.dayCellCompact,
+
+    dateText {
+      font-size: typo.fontSize.nano,
+      line-height: typo.lineHeight.nano
+    }
+  }
+
+  letter {
+    font-size: typo.fontSize.pico,
+    line-height: typo.lineHeight.pico
+  }
+}
+
+@with-context(widget="true")
+export widgetDayCellLarge = frame : widgetDayCell {
+  doc: "Large day cell for 4×4 widgets: 44×44 rounded cell with labelSmall weekday and labelMedium date.",
+  left: 0px,
+  top: 280px,
+
+  cell {
+    width: widget.size.dayCellLarge,
+    height: widget.size.dayCellLarge,
+    corner-radius: widget.radius.dayCellLarge,
+
+    dateText {
+      font-size: typo.fontSize.labelMedium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  letter {
+    font-size: typo.fontSize.labelSmall,
+    line-height: typo.lineHeight.labelSmall
+  }
+}

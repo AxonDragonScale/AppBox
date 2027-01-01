@@ -21,7 +21,7 @@ data class CropBox(
 fun cropBox(sourceAspect: Float, targetAspect: Float, crop: WallpaperCrop): CropBox {
     val safeSourceAspect = sourceAspect.takeIf { it.isFinite() && it > 0f } ?: 1f
     val safeTargetAspect = targetAspect.takeIf { it.isFinite() && it > 0f } ?: safeSourceAspect
-    val zoom = crop.zoom.coerceIn(MIN_CROP_ZOOM, MAX_CROP_ZOOM)
+    val zoom = crop.zoom.takeIf { it.isFinite() }?.coerceIn(MIN_CROP_ZOOM, MAX_CROP_ZOOM) ?: 1f
     val width = (min(1f, safeTargetAspect / safeSourceAspect) / zoom).coerceIn(0f, 1f)
     val height = (min(1f, safeSourceAspect / safeTargetAspect) / zoom).coerceIn(0f, 1f)
     val focalX = crop.focalX.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.5f

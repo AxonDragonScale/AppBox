@@ -1,0 +1,518 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/button.elyx" as Button
+import "components/actions/pickerChip.elyx" as PickerChip
+import "icons/calendar-month.svg" as calendarMonthIcon
+import "icons/schedule.svg" as scheduleIcon
+import "components/inputs/textField.elyx" as TextField
+import "icons/notes.svg" as notesIcon
+
+// ModalBottomSheet RecordHabitSheet: a full-width surface sheet with a custom
+// drag handle, habit name, optional date/time picker chips, note field and
+// Record/Save/Delete actions. States are variants; the sheet itself is placed
+// over the 80% scrim by the screen that opens it.
+@variants(
+  recordHabitSheetTime,
+  recordHabitSheetDateTime,
+  recordHabitSheetFuture,
+  recordHabitSheetEdit,
+  recordHabitSheetEditDeleteConfirm
+)
+export recordHabitSheet = frame {
+  doc: "Record sheet, default: habit name in primary, empty Note field, 48px gap and a full-width Record button.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.scheme.surface,
+  children: [topDivider, handleRow, content],
+
+  topDivider = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.scheme.outlineVariant
+  }
+
+  handleRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    padding-top: spacing.gap.lg,
+    padding-bottom: spacing.gap.lg,
+    children: handle
+  }
+
+  handle = frame {
+    width: 48px,
+    height: 4px,
+    fill: opacity(colors.scheme.onSurface, 50%),
+    corner-radius: 2px
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    padding-left: spacing.gap.lg,
+    padding-bottom: spacing.gap.xxxl,
+    padding-right: spacing.gap.lg,
+    children: [
+      title,
+      originalDate,
+      spacerOriginal,
+      spacerPickersTop,
+      pickerRow,
+      spacerFutureTop,
+      futureError,
+      spacerNoteTop,
+      noteEmpty,
+      noteFilled,
+      spacerActionTop,
+      recordButton,
+      recordButtonDisabled,
+      deleteZone,
+      confirmZone
+    ],
+
+    title = text {
+      fill: colors.scheme.primary,
+      contents: "Meditation",
+      font-size: typo.fontSize.headlineSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.headlineSmall
+    }
+
+    originalDate = text {
+      display: .none,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Jun 26, 2025 at 6:40 AM",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+
+    spacerOriginal = frame {
+      width: 100%,
+      height: 2px,
+      display: .none,
+      fill: .transparent
+    }
+
+    spacerPickersTop = frame {
+      width: 100%,
+      height: 16px,
+      display: .none,
+      fill: .transparent
+    }
+
+    pickerRow = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [dateChip, timeChip, timeChipFuture],
+
+      dateChip = frame : PickerChip.pickerChip {
+        width: 100%,
+        display: .none,
+
+        chip {
+          glyph {
+            contents: calendarMonthIcon
+          }
+
+          label {
+            contents: "Jun 29, 2025"
+          }
+        }
+      }
+
+      timeChip = frame : PickerChip.pickerChip {
+        width: 100%,
+        display: .none,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "9:30 AM"
+          }
+        }
+      }
+
+      timeChipFuture = frame : PickerChip.pickerChipError {
+        width: 100%,
+        display: .none,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "11:59 PM"
+          }
+        }
+      }
+    }
+
+    spacerFutureTop = frame {
+      width: 100%,
+      height: 4px,
+      display: .none,
+      fill: .transparent
+    }
+
+    futureError = text {
+      display: .none,
+      fill: colors.scheme.error,
+      contents: "Time cannot be in the future",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+
+    spacerNoteTop = frame {
+      width: 100%,
+      height: spacing.gap.sm,
+      fill: .transparent
+    }
+
+    noteEmpty = frame : TextField.textFieldEmpty {
+      glyph {
+        contents: notesIcon
+      }
+
+      placeholder {
+        contents: "Note (optional)"
+      }
+    }
+
+    noteFilled = frame : TextField.textField {
+      display: .none,
+
+      glyph {
+        contents: notesIcon
+      }
+
+      value {
+        contents: "Morning meditation session"
+      }
+
+      labelFloat {
+        label {
+          contents: "Note (optional)"
+        }
+      }
+    }
+
+    spacerActionTop = frame {
+      width: 100%,
+      height: spacing.gap.huge,
+      fill: .transparent
+    }
+
+    recordButton = frame : Button.button {}
+
+    recordButtonDisabled = frame : Button.buttonDisabled {
+      display: .none,
+
+      label {
+        contents: "Record"
+      }
+    }
+
+    deleteZone = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      padding-top: spacing.gap.sm,
+      children: deleteButton,
+
+      deleteButton = frame : Button.dangerButton {
+        label {
+          contents: "Delete"
+        }
+      }
+    }
+
+    confirmZone = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [confirmText, confirmRow],
+
+      confirmText = text {
+        fill: colors.scheme.error,
+        contents: "Delete this record?",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+
+      confirmRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        fill: .transparent,
+        children: [cancelButton, deleteConfirmButton],
+
+        cancelButton = frame : Button.outlinedButton {
+          width: 100%,
+          height: 44px,
+
+          label {
+            contents: "Cancel",
+            font-size: typo.fontSize.labelLarge,
+            line-height: typo.lineHeight.labelLarge
+          }
+        }
+
+        deleteConfirmButton = frame : Button.dangerButton {
+          width: 100%,
+          height: 44px,
+
+          label {
+            contents: "Delete",
+            font-size: typo.fontSize.labelLarge,
+            line-height: typo.lineHeight.labelLarge
+          }
+        }
+      }
+    }
+  }
+}
+
+export recordHabitSheetTime = frame : recordHabitSheet {
+  doc: "Record sheet, time only: 9:30 AM picker chip in a full-width row and empty Note field.",
+  left: 0px,
+  top: 520px,
+
+  content {
+    spacerPickersTop {
+      display: .visible
+    }
+
+    pickerRow {
+      display: .visible,
+
+      timeChip {
+        display: .visible
+      }
+    }
+  }
+}
+
+export recordHabitSheetDateTime = frame : recordHabitSheet {
+  doc: "Record sheet, date and time: date chip Jun 29, 2025 and time chip 9:30 AM side by side.",
+  left: 0px,
+  top: 900px,
+
+  content {
+    spacerPickersTop {
+      display: .visible
+    }
+
+    pickerRow {
+      display: .visible,
+
+      dateChip {
+        display: .visible
+      }
+
+      timeChip {
+        display: .visible
+      }
+    }
+  }
+}
+
+export recordHabitSheetFuture = frame : recordHabitSheet {
+  doc: "Record sheet, future time error: date chip and error-container 11:59 PM chip with the red error line and disabled Record button.",
+  left: 0px,
+  top: 1280px,
+
+  content {
+    recordButton {
+      display: .none
+    }
+
+    spacerPickersTop {
+      display: .visible
+    }
+
+    pickerRow {
+      display: .visible,
+
+      dateChip {
+        display: .visible
+      }
+
+      timeChipFuture {
+        display: .visible
+      }
+    }
+
+    spacerFutureTop {
+      display: .visible
+    }
+
+    futureError {
+      display: .visible
+    }
+
+    recordButtonDisabled {
+      display: .visible
+    }
+  }
+}
+
+export recordHabitSheetEdit = frame : recordHabitSheet {
+  doc: "Record sheet, edit mode: original timestamp under the title, date and time pickers, filled Note, Save and a red Delete button.",
+  left: 0px,
+  top: 1680px,
+
+  content {
+    noteEmpty {
+      display: .none
+    }
+
+    recordButton {
+      label {
+        contents: "Save"
+      }
+    }
+
+    pickerRow {
+      dateChip {
+        chip {
+          label {
+            contents: "Jun 26, 2025"
+          }
+        }
+
+        display: .visible
+      }
+
+      timeChip {
+        chip {
+          label {
+            contents: "6:40 AM"
+          }
+        }
+
+        display: .visible
+      }
+
+      display: .visible
+    }
+
+    originalDate {
+      display: .visible
+    }
+
+    spacerOriginal {
+      display: .visible
+    }
+
+    spacerPickersTop {
+      display: .visible
+    }
+
+    noteFilled {
+      display: .visible
+    }
+
+    deleteZone {
+      display: .visible
+    }
+  }
+}
+
+export recordHabitSheetEditDeleteConfirm = frame : recordHabitSheet {
+  doc: "Record sheet, delete confirmation: Save hidden, Delete this record? prompt with Cancel and red Delete side by side.",
+  left: 0px,
+  top: 2120px,
+
+  content {
+    noteEmpty {
+      display: .none
+    }
+
+    recordButton {
+      display: .none
+    }
+
+    pickerRow {
+      dateChip {
+        chip {
+          label {
+            contents: "Jun 26, 2025"
+          }
+        }
+
+        display: .visible
+      }
+
+      timeChip {
+        chip {
+          label {
+            contents: "6:40 AM"
+          }
+        }
+
+        display: .visible
+      }
+
+      display: .visible
+    }
+
+    originalDate {
+      display: .visible
+    }
+
+    spacerOriginal {
+      display: .visible
+    }
+
+    spacerPickersTop {
+      display: .visible
+    }
+
+    noteFilled {
+      display: .visible
+    }
+
+    confirmZone {
+      display: .visible
+    }
+  }
+}

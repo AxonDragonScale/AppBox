@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// DevToolsTheme fixed dark palette from `:core:devtools` DevToolsColorScheme.
+// DevTools never follows the host app's colours, HabitTheme or appearance.
+@context(devtools="true")
+file {}
+
+export devtoolsScheme = tokens : base.scheme {
+  primary: #5fd3a6,
+  onPrimary: #05231a,
+  primaryContainer: #1f3a30,
+  onPrimaryContainer: #a5e7cc,
+  inversePrimary: #1f3a30,
+  secondary: #c3cad4,
+  onSecondary: #1b1f24,
+  secondaryContainer: #262b33,
+  onSecondaryContainer: #d3dae3,
+  tertiary: #e8c468,
+  onTertiary: #2a2000,
+  tertiaryContainer: #3a2f12,
+  onTertiaryContainer: #e8c468,
+  background: #0e1013,
+  onBackground: #e6e9ee,
+  surface: #171a1f,
+  onSurface: #e6e9ee,
+  surfaceVariant: #20242b,
+  onSurfaceVariant: #98a0ac,
+  surfaceTint: #5fd3a6,
+  inverseSurface: #e6e9ee,
+  inverseOnSurface: #171a1f,
+  error: #f2b8b5,
+  onError: #3a1414,
+  errorContainer: #3a1414,
+  onErrorContainer: #f2b8b5,
+  outline: #313740,
+  outlineVariant: #242931,
+  scrim: .black,
+  surfaceDim: #0e1013,
+  surfaceBright: #2a2f37,
+  surfaceContainerLowest: #090b0d,
+  surfaceContainerLow: #12151a,
+  surfaceContainer: #1a1e24,
+  surfaceContainerHigh: #20242b,
+  surfaceContainerHighest: #262b33
+}

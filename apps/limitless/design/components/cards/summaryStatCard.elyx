@@ -1,0 +1,53 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/numbers.svg" as numbersIcon
+
+// The compact metric card in the 2×2 SummaryStatsGrid: 28px habit-tinted
+// icon beside a labelSmall caption and a titleLarge Bold value.
+export summaryStatCard = frame {
+  doc: "Summary stat card: 184px wide, 16px corners, surfaceContainer, padding 16.",
+  left: 0px,
+  top: 0px,
+  width: 184px,
+  height: .auto,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+  fill: colors.scheme.surfaceContainer,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [iconMark, textColumn],
+
+  iconMark = asset {
+    width: 28px,
+    height: 28px,
+    fill: colors.scheme.habitSeed,
+    contents: numbersIcon
+  }
+
+  textColumn = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [caption, value],
+
+    caption = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "Total Records",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+
+    value = text {
+      fill: colors.scheme.onSurface,
+      contents: "247",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.titleLarge
+    }
+  }
+}

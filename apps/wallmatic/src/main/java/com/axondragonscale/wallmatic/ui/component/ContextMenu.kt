@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +38,7 @@ data class ContextMenuItem(
     val icon: ImageVector,
     val text: String,
     val destructive: Boolean = false,
+    val enabled: Boolean = true,
     val action: () -> Unit,
 )
 
@@ -65,18 +66,23 @@ fun ContextMenu(
                 }
             }
 
+            val contentColor = when {
+                !item.enabled -> colors.inkMuted.copy(alpha = 0.4f)
+                item.destructive -> colors.error
+                else -> colors.ink
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(if (compact) 44.dp else 48.dp)
-                    .clickable { item.action() }
-                    .padding(horizontal = 16.dp),
+                    .heightIn(min = if (compact) 44.dp else 48.dp)
+                    .clickable(enabled = item.enabled) { item.action() }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = item.icon,
                     contentDescription = null,
-                    tint = if (item.destructive) colors.error else colors.ink,
+                    tint = if (!item.enabled) contentColor else if (item.destructive) colors.error else colors.ink,
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(modifier = Modifier.width(16.dp))
@@ -87,7 +93,7 @@ fun ContextMenu(
                         lineHeight = 16.sp,
                         letterSpacing = 0.sp,
                     ),
-                    color = if (item.destructive) colors.error else colors.ink,
+                    color = contentColor,
                 )
             }
         }

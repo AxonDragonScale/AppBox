@@ -1,0 +1,465 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// HabitWeekView from `ui/common/HabitWeekView.kt`: a rolling 7-day strip
+// ending on today (Thu 26 Feb 2026), 28px cells with day letters above and a
+// today outline. Base follows HabitWeekViewPreview: counts [0,2,2,0,1,0,3]
+// with maxCount 3, so cells are empty/blue75/blue75/empty/blue50/empty/blue100.
+@variants(habitWeekViewEmpty, habitWeekViewRed, habitWeekViewGreen)
+export habitWeekView = frame {
+  doc: "Week strip, BLUE preview: Fri 20 – Thu 26 Feb 2026 with counts 0,2,2,0,1,0,3 and today outlined.",
+  left: 0px,
+  top: 0px,
+  width: 348px,
+  height: .auto,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+  fill: .transparent,
+  children: [labelColumn, daysRow],
+
+  labelColumn = frame {
+    width: 70px,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [weekWord, weekRange],
+
+    weekWord = text {
+      fill: opacity(colors.scheme.onSurface, 40%),
+      contents: "Week",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano
+    }
+
+    weekRange = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Feb 20 – Feb 26",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.nano
+    }
+  }
+
+  daysRow = frame {
+    width: 270px,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [
+      dayCell0,
+      dayCell1,
+      dayCell2,
+      dayCell3,
+      dayCell4,
+      dayCell5,
+      dayCell6
+    ],
+
+    dayCell0 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter0, cell0]
+    }
+
+    letter0 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "F",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell0 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+      corner-radius: metrics.radius.cell,
+      children: cellText0
+    }
+
+    cellText0 = text {
+      fill: colors.scheme.onSurface,
+      contents: "20",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell1 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter1, cell1]
+    }
+
+    letter1 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "S",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell1 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: palette.habitShades.blue75,
+      corner-radius: metrics.radius.cell,
+      children: cellText1
+    }
+
+    cellText1 = text {
+      fill: colors.scheme.onSurface,
+      contents: "21",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell2 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter2, cell2]
+    }
+
+    letter2 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "S",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell2 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: palette.habitShades.blue75,
+      corner-radius: metrics.radius.cell,
+      children: cellText2
+    }
+
+    cellText2 = text {
+      fill: colors.scheme.onSurface,
+      contents: "22",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell3 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter3, cell3]
+    }
+
+    letter3 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "M",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell3 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+      corner-radius: metrics.radius.cell,
+      children: cellText3
+    }
+
+    cellText3 = text {
+      fill: colors.scheme.onSurface,
+      contents: "23",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell4 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter4, cell4]
+    }
+
+    letter4 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "T",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell4 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: palette.habitShades.blue50,
+      corner-radius: metrics.radius.cell,
+      children: cellText4
+    }
+
+    cellText4 = text {
+      fill: colors.scheme.onSurface,
+      contents: "24",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell5 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter5, cell5]
+    }
+
+    letter5 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "W",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell5 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+      corner-radius: metrics.radius.cell,
+      children: cellText5
+    }
+
+    cellText5 = text {
+      fill: colors.scheme.onSurface,
+      contents: "25",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    dayCell6 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [letter6, cell6]
+    }
+
+    letter6 = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "T",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+
+    cell6 = frame {
+      width: metrics.size.weekCell,
+      height: metrics.size.weekCell,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: palette.habitShades.blue100,
+      border: {color: colors.scheme.onSurface, width: 1.5px},
+      corner-radius: metrics.radius.cell,
+      children: cellText6
+    }
+
+    cellText6 = text {
+      fill: colors.scheme.onSurface,
+      contents: "26",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.nano,
+      align: .center
+    }
+  }
+}
+
+export habitWeekViewEmpty = frame : habitWeekView {
+  doc: "Week strip, empty: all cells surfaceVariant 50%, today still outlined.",
+  left: 0px,
+  top: 220px,
+
+  daysRow {
+    dayCell0 {
+      cell0 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell1 {
+      cell1 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell2 {
+      cell2 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell3 {
+      cell3 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell4 {
+      cell4 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell6 {
+      cell6 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+  }
+}
+
+export habitWeekViewRed = frame : habitWeekView {
+  doc: "Week strip in RED seed with the preview counts.",
+  left: 0px,
+  top: 440px,
+
+  daysRow {
+    dayCell0 {
+      cell0 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell1 {
+      cell1 {
+        fill[0].color: palette.habitShades.red75
+      }
+    }
+
+    dayCell2 {
+      cell2 {
+        fill[0].color: palette.habitShades.red75
+      }
+    }
+
+    dayCell3 {
+      cell3 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell4 {
+      cell4 {
+        fill[0].color: palette.habitShades.red50
+      }
+    }
+
+    dayCell6 {
+      cell6 {
+        fill[0].color: palette.habitShades.red100
+      }
+    }
+  }
+}
+
+export habitWeekViewGreen = frame : habitWeekView {
+  doc: "Week strip in GREEN seed with the preview counts.",
+  left: 0px,
+  top: 660px,
+
+  daysRow {
+    dayCell0 {
+      cell0 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell1 {
+      cell1 {
+        fill[0].color: palette.habitShades.green75
+      }
+    }
+
+    dayCell2 {
+      cell2 {
+        fill[0].color: palette.habitShades.green75
+      }
+    }
+
+    dayCell3 {
+      cell3 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+    }
+
+    dayCell4 {
+      cell4 {
+        fill[0].color: palette.habitShades.green50
+      }
+    }
+
+    dayCell6 {
+      cell6 {
+        fill[0].color: palette.habitShades.green100
+      }
+    }
+  }
+}

@@ -15,5 +15,9 @@ data class FullAlbum(
     val allWallpapers: List<Wallpaper> get() = wallpapers + folders.flatMap { it.wallpapers }
     val hasWallpapers: Boolean get() = allWallpapers.isNotEmpty()
 
-    fun getRandomWallpaperOrNull(): Wallpaper? = allWallpapers.filter { !it.isBlacklisted }.randomOrNull()
+    /** Non-blacklisted rows, deduplicated by id so a joined row can never bias the pick. */
+    fun whitelistedWallpapers(): List<Wallpaper> =
+        allWallpapers.asSequence().filter { !it.isBlacklisted }.distinctBy { it.id }.toList()
+
+    fun getRandomWallpaperOrNull(): Wallpaper? = whitelistedWallpapers().randomOrNull()
 }

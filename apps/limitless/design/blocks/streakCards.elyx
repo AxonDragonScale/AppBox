@@ -1,0 +1,108 @@
+import "tokens/colors.elyx" as colors
+import "components/cards/statCard.elyx" as StatCard
+import "components/cards/streakCell.elyx" as StreakCell
+
+// StreakCards from `ui/habit/stats/widget/StreakCards.kt`: one StatCard with
+// Current and Best streak cells separated by a vertical divider.
+@variants(streakCardsZero, streakCardsSingleDay)
+export streakCards = frame : StatCard.statCard {
+  doc: "Streak cards: Current 14 days and Best 42 days in habit seed under the Streaks title.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Streaks"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center}},
+    fill: .transparent,
+    children: [currentCell, dividerLine, bestCell]
+  }
+
+  currentCell = frame : StreakCell.streakCell {
+    width: 100%
+  }
+
+  dividerLine = frame {
+    width: 1px,
+    height: 77px,
+    fill: opacity(colors.scheme.outlineVariant, 50%)
+  }
+
+  bestCell = frame : StreakCell.streakCellBest {
+    width: 100%
+  }
+}
+
+export streakCardsZero = frame : streakCards {
+  doc: "Streak cards, zero: Current 0 days and Best 0 days.",
+  left: 0px,
+  top: 320px,
+
+  body {
+    content {
+      currentCell {
+        countRow {
+          count {
+            contents: "0"
+          }
+        }
+      }
+
+      bestCell {
+        countRow {
+          count {
+            contents: "0"
+          }
+        }
+      }
+    }
+  }
+}
+
+export streakCardsSingleDay = frame : streakCards {
+  doc: "Streak cards, single day: both counts are 1 and the unit is singular 'day'.",
+  left: 0px,
+  top: 640px,
+
+  body {
+    content {
+      currentCell {
+        countRow {
+          count {
+            contents: "1"
+          }
+
+          unitWrap {
+            unit {
+              contents: "day"
+            }
+          }
+        }
+      }
+
+      bestCell {
+        countRow {
+          count {
+            contents: "1"
+          }
+
+          unitWrap {
+            unit {
+              contents: "day"
+            }
+          }
+        }
+      }
+    }
+  }
+}

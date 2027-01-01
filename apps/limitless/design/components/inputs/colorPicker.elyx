@@ -1,0 +1,551 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/check.svg" as checkIcon
+
+// The 18 curated HabitColor seeds in a 32px circular FlowRow inside a 12px
+// OutlinedCard. The selected swatch carries a 28px ringed check.
+@variants(colorPickerSelectedPurple)
+export colorPicker = frame {
+  doc: "Habit colour picker: 18 seed swatches wrapped 8/8/2 with RED selected and a white check.",
+  left: 0px,
+  top: 0px,
+  width: 388px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: .transparent,
+  border: colors.scheme.outlineVariant,
+  corner-radius: metrics.radius.button,
+  padding: spacing.gap.md,
+  children: [row1, row2, row3],
+
+  row1 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    fill: .transparent,
+    children: [
+      swatch_red,
+      swatch_rose,
+      swatch_pink,
+      swatch_fuchsia,
+      swatch_purple,
+      swatch_violet,
+      swatch_indigo,
+      swatch_blue
+    ]
+  }
+
+  swatch_red = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.red,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_rose = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.rose,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_pink = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.pink,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_fuchsia = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.fuchsia,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_purple = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.purple,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_violet = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.violet,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_indigo = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.indigo,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_blue = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.blue,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  row2 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    fill: .transparent,
+    children: [
+      swatch_sky,
+      swatch_cyan,
+      swatch_teal,
+      swatch_green,
+      swatch_lime,
+      swatch_yellow,
+      swatch_amber,
+      swatch_orange
+    ]
+  }
+
+  swatch_sky = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.sky,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_cyan = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.cyan,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_teal = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.teal,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_green = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.green,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_lime = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.lime,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_yellow = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.yellow,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_amber = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.amber,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedLight,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedLight,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_orange = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.orange,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  row3 = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    fill: .transparent,
+    children: [swatch_vermilion, swatch_brown]
+  }
+
+  swatch_vermilion = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.vermilion,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+
+  swatch_brown = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitColors.brown,
+    corner-radius: metrics.radius.pill,
+    children: selectedCheck,
+
+    selectedCheck = frame {
+      width: 28px,
+      height: 28px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: palette.accents.onSeedDark,
+      corner-radius: metrics.radius.pill,
+      children: checkGlyph,
+
+      checkGlyph = asset {
+        width: 16px,
+        height: 16px,
+        fill: palette.accents.onSeedDark,
+        contents: checkIcon
+      }
+    }
+  }
+}
+
+export colorPickerSelectedPurple = frame : colorPicker {
+  doc: "Habit colour picker with PURPLE selected instead of RED.",
+  left: 0px,
+  top: 260px,
+
+  row1 {
+    swatch_red {
+      selectedCheck {
+        display: .none
+      }
+    }
+
+    swatch_purple {
+      selectedCheck {
+        display: .visible
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+
+// Thin linear progress used inside home-screen widgets: a rounded
+// surfaceContainerHighest track with a primary fill. Default is 2 / 5 (40%);
+// the 100% variant covers an all-done Today widget or an achieved daily goal.
+@variants(widgetProgressBar100)
+export widgetProgressBar = frame {
+  doc: "Widget progress bar: 4px rounded track with a 40% primary fill for 2 / 5.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 4px,
+  fill: colors.scheme.surfaceContainerHighest,
+  corner-radius: metrics.radius.pill,
+  overflow: .clip,
+  children: progressFill,
+
+  progressFill = frame {
+    left: 0px,
+    top: 0px,
+    width: 40%,
+    height: 100%,
+    fill: colors.scheme.primary,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export widgetProgressBar100 = frame : widgetProgressBar {
+  doc: "Widget progress bar, complete: full-width accent fill for an achieved daily goal or an all-done day.",
+  left: 0px,
+  top: 80px,
+
+  progressFill {
+    width: 100%
+  }
+}

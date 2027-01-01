@@ -1,0 +1,73 @@
+import "screens/home.elyx" as Home
+import "screens/settings.elyx" as Settings
+import "screens/devtools.elyx" as DevTools
+import "screens/stats.elyx" as Stats
+import "screens/editor.elyx" as Editor
+import "screens/habit.elyx" as Habit
+import "screens/habitDay.elyx" as HabitDay
+import "screens/recordSheet.elyx" as RecordSheet
+
+// Navigation overview for the seven routes and the record-sheet overlays.
+// Connections declared on the screen actions draw here automatically:
+// Home → Settings, Stats, Editor (create), Habit, HabitDay (month/week day
+// cells) and RecordSheet; Habit → Editor, HabitDay (calendar day tap) and
+// RecordSheet (history edit, calendar long-press time); HabitDay → RecordSheet
+// (Add time, record-row edit); Settings → DevTools.
+file {
+  draw-connections: .true
+}
+
+home = frame : Home.homeScreen {
+  left: 0px,
+  top: 0px
+}
+
+habit = frame : Habit.habitScreen {
+  left: 620px,
+  top: 0px
+}
+
+editor = frame : Editor.editorScreen {
+  left: 1240px,
+  top: 0px
+}
+
+habitDay = frame : HabitDay.habitDayScreen {
+  left: 1860px,
+  top: 0px
+}
+
+stats = frame : Stats.statsScreen {
+  left: 0px,
+  top: 1800px
+}
+
+settings = frame : Settings.settingsScreen {
+  left: 620px,
+  top: 1800px
+}
+
+editorCreate = frame : Editor.editorCreate {
+  left: 1240px,
+  top: 1800px
+}
+
+devtools = frame : DevTools.devtoolsScreen {
+  left: 1860px,
+  top: 1800px
+}
+
+recordSheetDefault = frame : RecordSheet.recordSheetDefault {
+  left: 0px,
+  top: 3500px
+}
+
+recordSheetEdit = frame : RecordSheet.recordSheetEdit {
+  left: 620px,
+  top: 3500px
+}
+
+recordSheetTime = frame : RecordSheet.recordSheetTime {
+  left: 1240px,
+  top: 3500px
+}

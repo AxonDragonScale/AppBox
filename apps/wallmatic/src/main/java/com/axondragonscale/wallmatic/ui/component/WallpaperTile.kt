@@ -6,9 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,10 +55,11 @@ fun WallpaperTile(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(8.dp)
-                    .width(32.dp)
-                    .height(18.dp)
+                    .widthIn(min = 32.dp)
+                    .heightIn(min = 18.dp)
                     .background(MaterialTheme.wallmatic.paper)
-                    .border(1.dp, MaterialTheme.wallmatic.ink),
+                    .border(1.dp, MaterialTheme.wallmatic.ink)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

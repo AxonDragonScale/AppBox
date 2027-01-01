@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -26,6 +27,8 @@ val MaterialTheme.wallmatic: WallmaticColors
     @Composable
     @ReadOnlyComposable
     get() = LocalWallmaticColors.current
+
+val LocalWallmaticDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
 fun WallmaticTheme(
@@ -66,7 +69,10 @@ fun WallmaticTheme(
         }
     }
 
-    CompositionLocalProvider(LocalWallmaticColors provides colors) {
+    CompositionLocalProvider(
+        LocalWallmaticColors provides colors,
+        LocalWallmaticDarkTheme provides darkTheme,
+    ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(darkTheme),
             typography = Typography,

@@ -1,0 +1,504 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/cards/statCard.elyx" as StatCard
+import "components/feedback/chartEmptyState.elyx" as ChartEmptyState
+
+// MonthlyTrendChart from `ui/habit/stats/widget/MonthlyTrendChart.kt`: a
+// horizontally-scrolled 180px monthly bar chart pinned to its trailing edge,
+// showing 8 of 12 months (empty months have a label only), the current month
+// (Feb 2026) at full habitSeed and past months at 45%.
+@variants(monthlyTrendChartStats, monthlyTrendChartEmpty)
+export monthlyTrendChart = frame : StatCard.statCard {
+  doc: "Monthly trend, Habit stats data: Sep 18 to Feb 12 with Jul/Aug empty; Feb current at full color.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Monthly Trend"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [chartBranch, emptyBranch],
+
+    chartBranch = frame {
+      width: 100%,
+      height: 180px,
+      fill: .transparent,
+      children: [
+        monthLabel0,
+        monthLabel1,
+        monthLabel2,
+        monthLabel3,
+        monthLabel4,
+        monthLabel5,
+        monthLabel6,
+        monthLabel7,
+        bar0,
+        bar1,
+        bar2,
+        bar3,
+        bar4,
+        bar5,
+        bar6,
+        bar7,
+        valueLabel0,
+        valueLabel1,
+        valueLabel2,
+        valueLabel3,
+        valueLabel4,
+        valueLabel5,
+        valueLabel6,
+        valueLabel7
+      ],
+
+      monthLabel0 = text {
+        left: 8px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Jul",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar0 = frame {
+        left: 8px,
+        top: 159px,
+        width: 32px,
+        height: 1px,
+        display: .none,
+        fill: .transparent,
+        corner-radius: 4px
+      }
+
+      valueLabel0 = text {
+        left: 8px,
+        top: 140px,
+        width: 32px,
+        display: .none,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel1 = text {
+        left: 52px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Aug",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar1 = frame {
+        left: 52px,
+        top: 159px,
+        width: 32px,
+        height: 1px,
+        display: .none,
+        fill: .transparent,
+        corner-radius: 4px
+      }
+
+      valueLabel1 = text {
+        left: 52px,
+        top: 140px,
+        width: 32px,
+        display: .none,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel2 = text {
+        left: 96px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Sep",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar2 = frame {
+        left: 96px,
+        top: 87px,
+        width: 32px,
+        height: 73px,
+        fill: {color: colors.scheme.habitSeed, opacity: 0.45},
+        corner-radius: 4px
+      }
+
+      valueLabel2 = text {
+        left: 96px,
+        top: 68px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "18",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel3 = text {
+        left: 140px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Oct",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar3 = frame {
+        left: 140px,
+        top: 63px,
+        width: 32px,
+        height: 97px,
+        fill: {color: colors.scheme.habitSeed, opacity: 0.45},
+        corner-radius: 4px
+      }
+
+      valueLabel3 = text {
+        left: 140px,
+        top: 44px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "24",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel4 = text {
+        left: 184px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Nov",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar4 = frame {
+        left: 184px,
+        top: 35px,
+        width: 32px,
+        height: 125px,
+        fill: {color: colors.scheme.habitSeed, opacity: 0.45},
+        corner-radius: 4px
+      }
+
+      valueLabel4 = text {
+        left: 184px,
+        top: 16px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "31",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel5 = text {
+        left: 228px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Dec",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar5 = frame {
+        left: 228px,
+        top: 51px,
+        width: 32px,
+        height: 109px,
+        fill: {color: colors.scheme.habitSeed, opacity: 0.45},
+        corner-radius: 4px
+      }
+
+      valueLabel5 = text {
+        left: 228px,
+        top: 32px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "27",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel6 = text {
+        left: 272px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Jan",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar6 = frame {
+        left: 272px,
+        top: 19px,
+        width: 32px,
+        height: 141px,
+        fill: {color: colors.scheme.habitSeed, opacity: 0.45},
+        corner-radius: 4px
+      }
+
+      valueLabel6 = text {
+        left: 272px,
+        top: 0px,
+        width: 32px,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "35",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      monthLabel7 = text {
+        left: 316px,
+        top: 164px,
+        width: 32px,
+        fill: colors.scheme.habitSeed,
+        contents: "Feb",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+
+      bar7 = frame {
+        left: 316px,
+        top: 112px,
+        width: 32px,
+        height: 48px,
+        fill: colors.scheme.habitSeed,
+        corner-radius: 4px
+      }
+
+      valueLabel7 = text {
+        left: 316px,
+        top: 93px,
+        width: 32px,
+        fill: colors.scheme.habitSeed,
+        contents: "12",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall,
+        align: .center
+      }
+    }
+
+    emptyBranch = frame : ChartEmptyState.chartEmptyState {
+      display: .none
+    }
+  }
+}
+
+export monthlyTrendChartStats = frame : monthlyTrendChart {
+  doc: "Monthly trend for the global Stats screen: Oct 28 to Feb 19, first three visible months empty.",
+  left: 0px,
+  top: 360px,
+
+  body {
+    content {
+      chartBranch {
+        monthLabel0 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        monthLabel1 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        monthLabel2 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        monthLabel3 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        bar3 {
+          fill[0].color: colors.scheme.habitSeed,
+          fill[0].opacity: 0.45,
+          top: 66px,
+          height: 94px
+        }
+
+        valueLabel3 {
+          fill[0].color: colors.scheme.onSurfaceVariant,
+          top: 47px,
+          contents: "28"
+        }
+
+        monthLabel4 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        bar4 {
+          fill[0].color: colors.scheme.habitSeed,
+          fill[0].opacity: 0.45,
+          top: 42px,
+          height: 118px
+        }
+
+        valueLabel4 {
+          fill[0].color: colors.scheme.onSurfaceVariant,
+          top: 23px,
+          contents: "35"
+        }
+
+        monthLabel5 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        bar5 {
+          fill[0].color: colors.scheme.habitSeed,
+          fill[0].opacity: 0.45,
+          top: 56px,
+          height: 104px
+        }
+
+        valueLabel5 {
+          fill[0].color: colors.scheme.onSurfaceVariant,
+          top: 37px,
+          contents: "31"
+        }
+
+        monthLabel6 {
+          fill[0].color: colors.scheme.onSurfaceVariant
+        }
+
+        bar6 {
+          fill[0].color: colors.scheme.habitSeed,
+          fill[0].opacity: 0.45,
+          top: 19px,
+          height: 141px
+        }
+
+        valueLabel6 {
+          fill[0].color: colors.scheme.onSurfaceVariant,
+          top: 0px,
+          contents: "42"
+        }
+
+        monthLabel7 {
+          fill[0].color: colors.scheme.habitSeed
+        }
+
+        bar7 {
+          fill[0].color: colors.scheme.habitSeed,
+          top: 96px,
+          height: 64px,
+          fill[0].opacity: 1
+        }
+
+        valueLabel7 {
+          fill[0].color: colors.scheme.habitSeed,
+          top: 77px,
+          contents: "19"
+        }
+
+        bar0 {
+          display: .none
+        }
+
+        valueLabel0 {
+          display: .none
+        }
+
+        bar1 {
+          display: .none
+        }
+
+        valueLabel1 {
+          display: .none
+        }
+
+        bar2 {
+          display: .none
+        }
+
+        valueLabel2 {
+          display: .none
+        }
+      }
+    }
+  }
+}
+
+export monthlyTrendChartEmpty = frame : monthlyTrendChart {
+  doc: "Monthly trend with no data: ChartEmptyState 'No records yet'.",
+  left: 0px,
+  top: 720px,
+
+  body {
+    content {
+      chartBranch {
+        display: .none
+      }
+
+      emptyBranch {
+        display: .visible
+      }
+    }
+  }
+}

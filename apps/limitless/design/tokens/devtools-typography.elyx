@@ -1,0 +1,10 @@
+import "tokens/typography.elyx" as base
+
+// DevToolsTheme pins Material 3 Typography() — the platform default (Roboto on
+// Android), not the app's Kodchasan type scale.
+@context(devtools="true")
+file {}
+
+export devtoolsFontFamily = tokens : base.fontFamily {
+  main: "Roboto"
+}

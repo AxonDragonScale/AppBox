@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -19,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
@@ -43,6 +47,7 @@ fun AlbumActionsOverlay(
     album: FullAlbum,
     targetLabel: String?,
     targets: List<TargetScreen>,
+    applying: Boolean = false,
     onSetActive: (TargetScreen) -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -54,6 +59,7 @@ fun AlbumActionsOverlay(
             album = album,
             targetLabel = targetLabel,
             targets = targets,
+            applying = applying,
             onSetActive = onSetActive,
             onRename = onRename,
             onDelete = onDelete,
@@ -67,12 +73,17 @@ private fun AlbumActionsContent(
     album: FullAlbum,
     targetLabel: String?,
     targets: List<TargetScreen>,
+    applying: Boolean = false,
     onSetActive: (TargetScreen) -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val menuWidth = if (LocalDensity.current.fontScale > 1.3f) 220.dp else 140.dp
     Column(
-        modifier = modifier.padding(24.dp),
+        modifier = modifier
+            .padding(24.dp)
+            .widthIn(min = 140.dp, max = 280.dp)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -88,7 +99,7 @@ private fun AlbumActionsContent(
         )
 
         ContextMenu(
-            modifier = Modifier.width(140.dp),
+            modifier = Modifier.width(menuWidth),
             items = buildList {
                 add(
                     ContextMenuItem(
@@ -110,6 +121,7 @@ private fun AlbumActionsContent(
                                 TargetScreen.Lock -> "Set Lock"
                                 TargetScreen.Both -> "Set active"
                             },
+                            enabled = !applying,
                             action = { onSetActive(target) },
                         ),
                     )
@@ -118,6 +130,7 @@ private fun AlbumActionsContent(
                     ContextMenuItem(
                         icon = Icons.Outlined.Delete,
                         text = "Delete",
+                        destructive = true,
                         action = onDelete,
                     ),
                 )

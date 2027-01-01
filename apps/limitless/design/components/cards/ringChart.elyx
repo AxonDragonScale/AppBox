@@ -1,0 +1,274 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "icons/ring-track.svg" as ringTrack
+import "icons/ring-82.svg" as ring82
+import "icons/ring-67.svg" as ring-67Icon
+import "icons/ring-91.svg" as ring-91Icon
+import "icons/ring-55.svg" as ring-55Icon
+import "icons/ring-43.svg" as ring-43Icon
+import "icons/ring-100.svg" as ring-100Icon
+import "icons/ring-0.svg" as ring-0Icon
+import "icons/ring-track-large.svg" as ringTrackLarge
+import "icons/ring-large-50.svg" as ringLarge50Icon
+import "icons/ring-large-40.svg" as ringLarge40Icon
+import "icons/ring-large-100.svg" as ringLarge100Icon
+import "icons/ring-large-0.svg" as ringLarge0Icon
+
+// RingChart from :core:ui: a 15% track ring plus a rounded progress arc and a
+// centred label. Small rings are 88px for GoalCompletionRings; large rings are
+// 166px for Today's Progress (weight 1 + 16px gap in the 348px card row). Each
+// variant fixes the fraction used by the app's representative datasets.
+@variants(
+  ringChart67,
+  ringChart91,
+  ringChart55,
+  ringChart43,
+  ringChart100,
+  ringChart0,
+  ringChartLarge50,
+  ringChartLarge40,
+  ringChartLarge100,
+  ringChartLarge0
+)
+export ringChart = frame {
+  doc: "Goal completion ring: 88px, 82% arc in habitSeed over a 15% track, label 82%.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.ring,
+  height: metrics.size.ring,
+  fill: .transparent,
+  children: [track, progress, label],
+
+  track = asset {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.ring,
+    height: metrics.size.ring,
+    opacity: 0.15,
+    fill: colors.scheme.habitSeed,
+    contents: ringTrack
+  }
+
+  progress = asset {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.ring,
+    height: metrics.size.ring,
+    fill: colors.scheme.habitSeed,
+    contents: ring82
+  }
+
+  label = text {
+    left: 0px,
+    top: 35px,
+    width: metrics.size.ring,
+    fill: colors.scheme.onSurface,
+    contents: "82%",
+    font-size: typo.fontSize.titleSmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.titleSmall,
+    align: .center
+  }
+}
+
+export ringChart67 = frame : ringChart {
+  doc: "67% ring: same 88px ring with the 67% arc.",
+  left: 0px,
+  top: 120px,
+
+  progress {
+    contents: ring-67Icon
+  }
+
+  label {
+    contents: "67%"
+  }
+}
+
+export ringChart91 = frame : ringChart {
+  doc: "91% ring: same 88px ring with the 91% arc.",
+  left: 0px,
+  top: 240px,
+
+  progress {
+    contents: ring-91Icon
+  }
+
+  label {
+    contents: "91%"
+  }
+}
+
+export ringChart55 = frame : ringChart {
+  doc: "55% ring: same 88px ring with the 55% arc.",
+  left: 0px,
+  top: 360px,
+
+  progress {
+    contents: ring-55Icon
+  }
+
+  label {
+    contents: "55%"
+  }
+}
+
+export ringChart43 = frame : ringChart {
+  doc: "43% ring: same 88px ring with the 43% arc.",
+  left: 0px,
+  top: 480px,
+
+  progress {
+    contents: ring-43Icon
+  }
+
+  label {
+    contents: "43%"
+  }
+}
+
+export ringChart100 = frame : ringChart {
+  doc: "100% ring: same 88px ring with the 100% arc.",
+  left: 0px,
+  top: 600px,
+
+  progress {
+    contents: ring-100Icon
+  }
+
+  label {
+    contents: "100%"
+  }
+}
+
+export ringChart0 = frame : ringChart {
+  doc: "0% ring: same 88px ring with the 0% arc.",
+  left: 0px,
+  top: 720px,
+
+  progress {
+    contents: ring-0Icon
+  }
+
+  label {
+    contents: "0%"
+  }
+}
+
+export ringChartLarge50 = frame : ringChart {
+  doc: "Large progress ring: 166px with 2 / 4 in the centre at 50%.",
+  left: 0px,
+  top: 1000px,
+  width: metrics.size.ringLarge,
+  height: metrics.size.ringLarge,
+
+  label {
+    top: 75px,
+    width: metrics.size.ringLarge,
+    contents: "2 / 4",
+    font-size: typo.fontSize.labelMedium,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.labelMedium
+  }
+
+  track {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringTrackLarge
+  }
+
+  progress {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringLarge50Icon
+  }
+}
+
+export ringChartLarge40 = frame : ringChart {
+  doc: "Large progress ring: 166px with 2 / 5 in the centre at 40%.",
+  left: 0px,
+  top: 1220px,
+  width: metrics.size.ringLarge,
+  height: metrics.size.ringLarge,
+
+  label {
+    top: 75px,
+    width: metrics.size.ringLarge,
+    contents: "2 / 5",
+    font-size: typo.fontSize.labelMedium,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.labelMedium
+  }
+
+  track {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringTrackLarge
+  }
+
+  progress {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringLarge40Icon
+  }
+}
+
+export ringChartLarge100 = frame : ringChart {
+  doc: "Large progress ring: 166px with 4 / 4 in the centre at 100%.",
+  left: 0px,
+  top: 1440px,
+  width: metrics.size.ringLarge,
+  height: metrics.size.ringLarge,
+
+  label {
+    top: 75px,
+    width: metrics.size.ringLarge,
+    contents: "4 / 4",
+    font-size: typo.fontSize.labelMedium,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.labelMedium
+  }
+
+  track {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringTrackLarge
+  }
+
+  progress {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringLarge100Icon
+  }
+}
+
+export ringChartLarge0 = frame : ringChart {
+  doc: "Large progress ring: 166px with 0 / 3 in the centre at 0%.",
+  left: 0px,
+  top: 1660px,
+  width: metrics.size.ringLarge,
+  height: metrics.size.ringLarge,
+
+  label {
+    top: 75px,
+    width: metrics.size.ringLarge,
+    contents: "0 / 3",
+    font-size: typo.fontSize.labelMedium,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.labelMedium
+  }
+
+  track {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringTrackLarge
+  }
+
+  progress {
+    width: metrics.size.ringLarge,
+    height: metrics.size.ringLarge,
+    contents: ringLarge0Icon
+  }
+}

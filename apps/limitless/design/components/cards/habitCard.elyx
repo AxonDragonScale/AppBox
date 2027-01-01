@@ -1,0 +1,91 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/cards/heatMapGrid.elyx" as HeatMapGrid
+import "components/cards/habitMonthView.elyx" as HabitMonthView
+import "components/cards/habitWeekView.elyx" as HabitWeekView
+import "components/actions/iconButton.elyx" as IconButton
+
+// HabitCard header + chosen view. Base shows the Heat Map view for Meditation;
+// the two variants swap to the Month (Exercise) and Week (Reading) views.
+@variants(habitCardMonthBlue, habitCardWeekEmptyGreen)
+export habitCard = frame {
+  doc: "Habit card body, Heat Map view: titleMedium SemiBold habit name and a 32px add-circle record button over a red heat-map grid.",
+  left: 0px,
+  top: 0px,
+  width: 348px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+  fill: .transparent,
+  children: [header, heatMap, monthView, weekView],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [name, recordButton],
+
+    name = text {
+      width: 100%,
+      fill: colors.scheme.onSurface,
+      contents: "Meditation",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    recordButton = frame : IconButton.iconButtonCompact {}
+  }
+
+  heatMap = frame : HeatMapGrid.heatMapGrid {}
+
+  monthView = frame : HabitMonthView.habitMonthView {
+    display: .none
+  }
+
+  weekView = frame : HabitWeekView.habitWeekViewEmpty {
+    display: .none
+  }
+}
+
+export habitCardMonthBlue = frame : habitCard {
+  doc: "Habit card body, Month view: Exercise in BLUE with the even-day February 2026 calendar.",
+  left: 0px,
+  top: 260px,
+
+  heatMap {
+    display: .none
+  }
+
+  header {
+    name {
+      contents: "Exercise"
+    }
+  }
+
+  monthView {
+    display: .visible
+  }
+}
+
+export habitCardWeekEmptyGreen = frame : habitCard {
+  doc: "Habit card body, Week view: Reading in GREEN with no records, so all seven cells are empty.",
+  left: 0px,
+  top: 560px,
+
+  heatMap {
+    display: .none
+  }
+
+  header {
+    name {
+      contents: "Reading"
+    }
+  }
+
+  weekView {
+    display: .visible
+  }
+}

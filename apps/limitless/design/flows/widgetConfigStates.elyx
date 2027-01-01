@@ -1,0 +1,48 @@
+import "screens/widgets/todayProgressWidgetConfig.elyx" as TodayConfig
+import "screens/widgets/singleHabitWidgetConfig.elyx" as SingleHabitConfig
+
+// Widget configuration activity states: Today's Progress default and Open
+// record sheet; Single Habit default, Exercise selected and Open record sheet;
+// plus dark key config states. Config screens are app UI in Kodchasan and
+// LimitlessTheme — the Roboto exception applies only to the widgets
+// themselves.
+file {}
+
+todayConfig = frame : TodayConfig.todayProgressWidgetConfig {
+  left: 260px,
+  top: 80px
+}
+
+todayConfigRecordSheet = frame : TodayConfig.todayProgressWidgetConfigRecordSheet {
+  left: 980px,
+  top: 80px
+}
+
+singleConfig = frame : SingleHabitConfig.singleHabitWidgetConfig {
+  left: 260px,
+  top: 1320px
+}
+
+singleConfigExercise = frame : SingleHabitConfig.singleHabitWidgetConfigExercise {
+  left: 980px,
+  top: 1320px
+}
+
+singleConfigRecordSheet = frame : SingleHabitConfig.singleHabitWidgetConfigRecordSheet {
+  left: 1700px,
+  top: 1320px
+}
+
+@with-context(appearance="dark")
+todayConfigDark = frame : TodayConfig.todayProgressWidgetConfig {
+  doc: "Dark key state: Today's Progress widget config in the dark Monochrome scheme.",
+  left: 260px,
+  top: 2560px
+}
+
+@with-context(appearance="dark")
+singleConfigDark = frame : SingleHabitConfig.singleHabitWidgetConfig {
+  doc: "Dark key state: Single Habit widget config with the habit list in the dark Monochrome scheme.",
+  left: 980px,
+  top: 2560px
+}

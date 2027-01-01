@@ -1,0 +1,36 @@
+import "screens/stats.elyx" as Stats
+import "screens/settings.elyx" as Settings
+
+// Stats and Settings states: loading and empty statistics, Settings default,
+// import confirmation, Dynamic Theme on and the release variant without Dev Tools.
+file {}
+
+statsLoading = frame : Stats.statsLoading {
+  left: 0px,
+  top: 0px
+}
+
+statsEmpty = frame : Stats.statsEmpty {
+  left: 620px,
+  top: 0px
+}
+
+settings = frame : Settings.settingsScreen {
+  left: 1240px,
+  top: 0px
+}
+
+settingsImportConfirm = frame : Settings.settingsImportConfirm {
+  left: 0px,
+  top: 1200px
+}
+
+settingsDynamicOn = frame : Settings.settingsDynamicOn {
+  left: 620px,
+  top: 1200px
+}
+
+settingsRelease = frame : Settings.settingsRelease {
+  left: 1240px,
+  top: 1200px
+}

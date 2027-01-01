@@ -1,0 +1,54 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// The shared StatCard shell from :core:ui: a 16px surfaceContainer card with
+// a titleMedium title row and an optional trailing label. Widgets insert their
+// chart or content into `body`.
+export statCard = frame {
+  doc: "Titled stat card shell: 380px wide, padding 16, titleMedium header and 16px gap above the body slot.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.scheme.surfaceContainer,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [titleRow, body],
+
+  titleRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [title, trailing],
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Stat title",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    trailing = text {
+      display: .none,
+      fill: colors.scheme.habitSeed,
+      contents: "Peak: 7 PM",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelMedium
+    }
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent
+  }
+}

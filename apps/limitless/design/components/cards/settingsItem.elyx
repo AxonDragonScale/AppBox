@@ -1,0 +1,236 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/switch.elyx" as Switch
+import "components/actions/dropdown.elyx" as Dropdown
+import "icons/cloud-upload.svg" as cloudUploadIcon
+import "icons/chevron-right.svg" as chevronRightIcon
+import "icons/brightness-6.svg" as brightnessIcon
+import "icons/palette.svg" as paletteIcon
+
+// A Settings ListItem: leading 24px icon, bold labelLarge headline, optional
+// labelSmall supporting line, and one trailing accessory (chevron, switch,
+// dropdown or nothing). Compose ListItem's minimum height is 72dp for the
+// two-line base (with supporting text) and 56dp for one-line variants.
+@variants(
+  settingsItemChevron,
+  settingsItemSwitchOn,
+  settingsItemSwitchOff,
+  settingsItemDropdown,
+  settingsItemPlain
+)
+export settingsItem = frame {
+  doc: "Settings two-line row with supporting text and chevron: Export Data on surface, 12px vertical / 16px horizontal padding, 72px minimum.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 72px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+  fill: .transparent,
+  padding: [spacing.gap.md, spacing.gap.lg],
+  children: [leadingSlot, textColumn, trailingSlot],
+
+  leadingSlot = frame {
+    width: spacing.gap.xxl,
+    height: spacing.gap.xxl,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    children: glyph
+  }
+
+  glyph = asset {
+    width: metrics.size.icon,
+    height: metrics.size.icon,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: cloudUploadIcon
+  }
+
+  textColumn = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [headline, supporting],
+
+    headline = text {
+      fill: colors.scheme.onSurface,
+      contents: "Export Data",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.labelLarge
+    }
+
+    supporting = text {
+      width: 100%,
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "Save habits and records to a JSON backup",
+      font-size: typo.fontSize.labelSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelSmall
+    }
+  }
+
+  trailingSlot = frame {
+    width: .auto,
+    height: 32px,
+    layout: {stack: {align-items: .center}},
+    fill: .transparent,
+    children: [chevron, switchOnButton, switchOffButton, dropdownControl],
+
+    chevron = asset {
+      width: metrics.size.icon,
+      height: metrics.size.icon,
+      fill: colors.scheme.onSurfaceVariant,
+      contents: chevronRightIcon
+    }
+
+    switchOnButton = frame : Switch.switchOn {
+      display: .none
+    }
+
+    switchOffButton = frame : Switch.switchOff {
+      display: .none
+    }
+
+    dropdownControl = frame : Dropdown.dropdown {
+      display: .none,
+
+      label {
+        font-size: typo.fontSize.labelSmall,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+  }
+}
+
+export settingsItemChevron = frame : settingsItem {
+  doc: "Chevron row without supporting text: 56px high, e.g. Github or Source Code.",
+  left: 0px,
+  top: 160px,
+  min-height: 56px,
+
+  textColumn {
+    supporting {
+      display: .none
+    }
+  }
+}
+
+export settingsItemSwitchOn = frame : settingsItem {
+  doc: "Switch row, on: Dynamic Theme / Highlight current day with the switch in primary.",
+  left: 0px,
+  top: 300px,
+  min-height: 56px,
+
+  textColumn {
+    supporting {
+      display: .none
+    }
+
+    headline {
+      contents: "Dynamic Theme"
+    }
+  }
+
+  trailingSlot {
+    chevron {
+      display: .none
+    }
+
+    switchOnButton {
+      display: .visible
+    }
+  }
+}
+
+export settingsItemSwitchOff = frame : settingsItem {
+  doc: "Switch row, off: the switch track is outlined and the thumb sits at the start.",
+  left: 0px,
+  top: 440px,
+  min-height: 56px,
+
+  textColumn {
+    supporting {
+      display: .none
+    }
+
+    headline {
+      contents: "Dynamic Theme"
+    }
+  }
+
+  trailingSlot {
+    chevron {
+      display: .none
+    }
+
+    switchOffButton {
+      display: .visible
+    }
+  }
+}
+
+export settingsItemDropdown = frame : settingsItem {
+  doc: "Dropdown row: UI Mode with the 128×32 Auto dropdown selected.",
+  left: 0px,
+  top: 580px,
+  min-height: 56px,
+
+  textColumn {
+    supporting {
+      display: .none
+    }
+
+    headline {
+      contents: "UI Mode"
+    }
+  }
+
+  trailingSlot {
+    chevron {
+      display: .none
+    }
+
+    dropdownControl {
+      display: .visible
+    }
+  }
+
+  leadingSlot {
+    glyph {
+      contents: brightnessIcon
+    }
+  }
+}
+
+export settingsItemPlain = frame : settingsItem {
+  doc: "Plain header row with no trailing accessory, for app version and author.",
+  left: 0px,
+  top: 720px,
+  min-height: 56px,
+
+  textColumn {
+    supporting {
+      display: .none
+    }
+
+    headline {
+      contents: "Limitless v1.0"
+    }
+  }
+
+  trailingSlot {
+    display: .none
+  }
+
+  leadingSlot {
+    glyph {
+      contents: paletteIcon
+    }
+  }
+}

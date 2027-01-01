@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(VIOLET) dark: MaterialKolor TonalSpot seeded from HabitColor.VIOLET.
+@context(habit="violet", appearance="dark")
+file {}
+
+export violetDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #bac3ff,
+  onPrimary: #222c61,
+  primaryContainer: #394379,
+  onPrimaryContainer: #dee0ff,
+  secondary: #c3c5dd,
+  onSecondary: #2c2f42,
+  secondaryContainer: #434659,
+  onSecondaryContainer: #dfe1f9,
+  tertiary: #e5bad8,
+  onTertiary: #44263e,
+  tertiaryContainer: #5d3c55,
+  onTertiaryContainer: #ffd7f1,
+  background: #121318,
+  onBackground: #e4e1e9,
+  surface: #121318,
+  onSurface: #e4e1e9,
+  surfaceVariant: #46464f,
+  onSurfaceVariant: #c6c5d0,
+  surfaceContainer: #1f1f25,
+  surfaceContainerLow: #1b1b21,
+  surfaceContainerHigh: #29292f,
+  surfaceContainerHighest: #34343a,
+  surfaceContainerLowest: #0d0e13,
+  outline: #90909a,
+  outlineVariant: #46464f,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #e4e1e9,
+  inverseOnSurface: #303036,
+  inversePrimary: #515b92,
+  surfaceTint: #bac3ff,
+  surfaceBright: #39393f,
+  surfaceDim: #121318,
+  scrim: .black,
+  habitSeed: #5c6bc0
+}

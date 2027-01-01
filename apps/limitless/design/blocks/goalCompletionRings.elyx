@@ -1,0 +1,442 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/cards/statCard.elyx" as StatCard
+import "components/cards/ringChart.elyx" as RingChart
+
+// GoalCompletionRings from `ui/habit/stats/widget/GoalCompletionRings.kt`:
+// one 88px RingChart per configured goal type with the percentage inside and
+// the type name and target below. Variants cover 3, 1, 2 and 0%-met goals.
+@variants(
+  goalCompletionRingsSingle,
+  goalCompletionRingsTwo,
+  goalCompletionRingsZero
+)
+export goalCompletionRings = frame : StatCard.statCard {
+  doc: "Goal completion rings, all three goals: Daily 82%, Weekly 67%, Monthly 91% with targets below.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Goal Completion"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+    fill: .transparent,
+    children: [
+      itemDaily82,
+      itemWeekly67,
+      itemMonthly91,
+      itemDaily55,
+      itemDaily100,
+      itemWeekly43,
+      itemDaily0,
+      itemWeekly0,
+      itemMonthly0
+    ],
+
+    itemDaily82 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Daily",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "1× / day",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemWeekly67 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart67 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Weekly",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "5× / week",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemMonthly91 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart91 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Monthly",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "20× / month",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemDaily55 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart55 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Daily",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "2× / day",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemDaily100 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart100 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Daily",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "1× / day",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemWeekly43 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart43 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Weekly",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "7× / week",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemDaily0 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart0 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Daily",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "3× / day",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemWeekly0 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart0 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Weekly",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "15× / week",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+
+    itemMonthly0 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      children: [ring, typeLabel, targetLabel],
+
+      ring = frame : RingChart.ringChart0 {}
+
+      typeLabel = text {
+        fill: colors.scheme.onSurface,
+        contents: "Monthly",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      targetLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "60× / month",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+  }
+}
+
+export goalCompletionRingsSingle = frame : goalCompletionRings {
+  doc: "Goal completion rings, single goal: Daily 55%, target 2× / day.",
+  left: 0px,
+  top: 260px,
+
+  body {
+    content {
+      itemDaily82 {
+        display: .none
+      }
+
+      itemWeekly67 {
+        display: .none
+      }
+
+      itemMonthly91 {
+        display: .none
+      }
+
+      itemDaily100 {
+        display: .none
+      }
+
+      itemWeekly43 {
+        display: .none
+      }
+
+      itemDaily0 {
+        display: .none
+      }
+
+      itemWeekly0 {
+        display: .none
+      }
+
+      itemMonthly0 {
+        display: .none
+      }
+
+      itemDaily55 {
+        display: .visible
+      }
+    }
+  }
+}
+
+export goalCompletionRingsTwo = frame : goalCompletionRings {
+  doc: "Goal completion rings, two goals: Daily 100% and Weekly 43%.",
+  left: 0px,
+  top: 520px,
+
+  body {
+    content {
+      itemDaily82 {
+        display: .none
+      }
+
+      itemWeekly67 {
+        display: .none
+      }
+
+      itemMonthly91 {
+        display: .none
+      }
+
+      itemDaily55 {
+        display: .none
+      }
+
+      itemDaily0 {
+        display: .none
+      }
+
+      itemWeekly0 {
+        display: .none
+      }
+
+      itemMonthly0 {
+        display: .none
+      }
+
+      itemDaily100 {
+        display: .visible
+      }
+
+      itemWeekly43 {
+        display: .visible
+      }
+    }
+  }
+}
+
+export goalCompletionRingsZero = frame : goalCompletionRings {
+  doc: "Goal completion rings, zero completion: Daily 0%, Weekly 0%, Monthly 0%.",
+  left: 0px,
+  top: 780px,
+
+  body {
+    content {
+      itemDaily82 {
+        display: .none
+      }
+
+      itemWeekly67 {
+        display: .none
+      }
+
+      itemMonthly91 {
+        display: .none
+      }
+
+      itemDaily55 {
+        display: .none
+      }
+
+      itemDaily100 {
+        display: .none
+      }
+
+      itemWeekly43 {
+        display: .none
+      }
+
+      itemDaily0 {
+        display: .visible
+      }
+
+      itemWeekly0 {
+        display: .visible
+      }
+
+      itemMonthly0 {
+        display: .visible
+      }
+    }
+  }
+}

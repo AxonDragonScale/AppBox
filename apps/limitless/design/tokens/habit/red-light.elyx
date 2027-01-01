@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(RED) light: MaterialKolor TonalSpot seeded from HabitColor.RED.
+@context(habit="red")
+file {}
+
+export redLight = tokens : base.scheme {
+  primary: #904a45,
+  onPrimary: .white,
+  primaryContainer: #ffdad6,
+  onPrimaryContainer: #73332f,
+  secondary: #775653,
+  onSecondary: .white,
+  secondaryContainer: #ffdad6,
+  onSecondaryContainer: #5d3f3c,
+  tertiary: #725b2e,
+  onTertiary: .white,
+  tertiaryContainer: #fedea6,
+  onTertiaryContainer: #584419,
+  background: #fff8f7,
+  onBackground: #231918,
+  surface: #fff8f7,
+  onSurface: #231918,
+  surfaceVariant: #f5dddb,
+  onSurfaceVariant: #534342,
+  surfaceContainer: #fceae8,
+  surfaceContainerLow: #fff0ef,
+  surfaceContainerHigh: #f6e4e2,
+  surfaceContainerHighest: #f1dedc,
+  surfaceContainerLowest: .white,
+  outline: #857371,
+  outlineVariant: #d8c2bf,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #392e2d,
+  inverseOnSurface: #ffedeb,
+  inversePrimary: #ffb3ac,
+  surfaceTint: #904a45,
+  surfaceBright: #fff8f7,
+  surfaceDim: #e8d6d4,
+  scrim: .black,
+  habitSeed: #d32f2f
+}

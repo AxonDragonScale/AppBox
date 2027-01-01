@@ -1,0 +1,148 @@
+import "tokens/colors.elyx" as colors
+import "blocks/recordHabitSheet.elyx" as RecordSheet
+
+// Modal bottom-sheet overlays for RecordHabitSheet, drawn on the 80% scrim.
+// Each state applies the habit's HabitTheme context so the sheet resolves its
+// primary/surface roles from that habit's seed, exactly as HabitTheme(habit.color)
+// wraps RecordHabitSheet in Compose. The sheet is 412 wide and sits at the bottom.
+@with-context(habit="red")
+export recordSheetDefault = frame {
+  doc: "Record sheet overlay over the 80% scrim, default state: Meditation, empty note and Record button, habit RED theme.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheet {}
+}
+
+@with-context(habit="red")
+export recordSheetTime = frame {
+  doc: "Record sheet overlay, time only: a full-width 9:30 AM picker chip.",
+  left: 620px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetTime {}
+}
+
+@with-context(habit="red")
+export recordSheetDateTime = frame {
+  doc: "Record sheet overlay, date and time pickers: Jun 29, 2025 and 9:30 AM.",
+  left: 1240px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetDateTime {}
+}
+
+@with-context(habit="red")
+export recordSheetFuture = frame {
+  doc: "Record sheet overlay, future time error: error-container time chip, error message and disabled Record button.",
+  left: 1860px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetFuture {}
+}
+
+@with-context(habit="red")
+export recordSheetEdit = frame {
+  doc: "Record sheet overlay, edit mode: original timestamp, pickers, filled note, Save and Delete.",
+  left: 0px,
+  top: 1100px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetEdit {}
+}
+
+@with-context(habit="red")
+export recordSheetDeleteConfirm = frame {
+  doc: "Record sheet overlay, delete confirmation: Save hidden, Delete this record? with Cancel and Delete.",
+  left: 620px,
+  top: 1100px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetEditDeleteConfirm {}
+}
+
+@with-context(habit="teal")
+export recordSheetTealEdit = frame {
+  doc: "Record sheet overlay in the TEAL HabitTheme, used from HabitDay: editing the 3:30 PM Morning session record on Feb 12, 2026.",
+  left: 1240px,
+  top: 1100px,
+  width: 412px,
+  height: 915px,
+  layout: {
+    stack: {direction: .column, justify-content: .end, align-items: .stretch}
+  },
+  fill: {color: colors.scheme.scrim, opacity: 0.8},
+  children: sheet,
+
+  sheet = frame : RecordSheet.recordHabitSheetEdit {
+    content {
+      originalDate {
+        contents: "Feb 12, 2026 at 3:30 PM"
+      }
+
+      pickerRow {
+        dateChip {
+          chip {
+            label {
+              contents: "Feb 12, 2026"
+            }
+          }
+        }
+
+        timeChip {
+          chip {
+            label {
+              contents: "3:30 PM"
+            }
+          }
+        }
+      }
+
+      noteFilled {
+        value {
+          contents: "Morning session"
+        }
+      }
+    }
+  }
+}

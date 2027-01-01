@@ -1,0 +1,64 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/textButton.elyx" as TextButton
+
+// Material3 AlertDialog used for the import confirmation.
+export alertDialog = frame {
+  doc: "Import Data confirmation dialog: 312px surfaceContainerHigh panel, 28px corners, 24px padding.",
+  left: 0px,
+  top: 0px,
+  width: 312px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  fill: colors.scheme.surfaceContainerHigh,
+  corner-radius: metrics.radius.xl,
+  padding: spacing.gap.xxl,
+  children: [title, message, actions],
+
+  title = text {
+    fill: colors.scheme.onSurface,
+    contents: "Import Data",
+    font-size: typo.fontSize.headlineSmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.headlineSmall
+  }
+
+  message = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Importing a backup replaces all current habits, records, reminders and goals. This cannot be undone.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+
+  actions = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .end,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [cancelButton, importButton],
+
+    cancelButton = frame : TextButton.textButton {
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    importButton = frame : TextButton.textButton {
+      label {
+        contents: "Import"
+      }
+    }
+  }
+}

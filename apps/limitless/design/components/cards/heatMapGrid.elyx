@@ -1,0 +1,3264 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+
+// HeatMapGrid from `ui/common/HeatMapGrid.kt`: a 19-week visible slice ending
+// on today (Thu 26 Feb 2026), with week columns, day-of-week letters and month
+// labels. Cells use the 5-level heat-map shades and today gets a 1.5px outline.
+// Colour variants swap the active-cell fill for the seed colours used in samples.
+@variants(
+  heatMapGridBlue,
+  heatMapGridGreen,
+  heatMapGridPrimary,
+  heatMapGridPrimaryEmpty,
+  heatMapGridPrimarySparse
+)
+export heatMapGrid = frame {
+  doc: "Heat-map grid, RED sample data: 19 weeks × 7 cells (14px, 3px gap, 3px corners) ending 26 Feb 2026, today outlined.",
+  left: 0px,
+  top: 0px,
+  width: 348px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: 4px}},
+  fill: .transparent,
+  children: [monthLabels, grid],
+
+  monthLabels = frame {
+    width: 100%,
+    height: metrics.size.heatMonthLabel,
+    fill: .transparent,
+    children: [label1, label6, label10, label14, label18],
+
+    label1 = text {
+      left: 45px,
+      top: 0px,
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Nov",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+
+    label6 = text {
+      left: 130px,
+      top: 0px,
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Dec",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+
+    label10 = text {
+      left: 198px,
+      top: 0px,
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Jan",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+
+    label14 = text {
+      left: 266px,
+      top: 0px,
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Feb",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+
+    label18 = text {
+      left: 328px,
+      top: 0px,
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Mar",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  grid = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {}},
+    fill: .transparent,
+    children: [dayLabels, weeks],
+
+    dayLabels = frame {
+      width: metrics.size.heatDayLabel,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+      fill: .transparent,
+      children: [day0, day1, day2, day3, day4, day5, day6],
+
+      day0 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText0
+      }
+
+      dayLabelText0 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "M",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day1 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText1
+      }
+
+      dayLabelText1 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "T",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day2 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText2
+      }
+
+      dayLabelText2 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "W",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day3 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText3
+      }
+
+      dayLabelText3 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "T",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day4 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText4
+      }
+
+      dayLabelText4 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "F",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day5 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText5
+      }
+
+      dayLabelText5 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "S",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+
+      day6 = frame {
+        width: metrics.size.heatCell,
+        height: metrics.size.heatCell,
+        layout: {stack: {align-items: .center}},
+        fill: .transparent,
+        children: dayLabelText6
+      }
+
+      dayLabelText6 = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "S",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    weeks = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {item-gap: metrics.size.heatGap}},
+      fill: .transparent,
+      children: [
+        week0,
+        week1,
+        week2,
+        week3,
+        week4,
+        week5,
+        week6,
+        week7,
+        week8,
+        week9,
+        week10,
+        week11,
+        week12,
+        week13,
+        week14,
+        week15,
+        week16,
+        week17,
+        week18
+      ],
+
+      week0 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w0d0, w0d1, w0d2, w0d3, w0d4, w0d5, w0d6],
+
+        w0d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w0d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week1 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w1d0, w1d1, w1d2, w1d3, w1d4, w1d5, w1d6],
+
+        w1d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w1d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week2 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w2d0, w2d1, w2d2, w2d3, w2d4, w2d5, w2d6],
+
+        w2d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w2d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week3 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w3d0, w3d1, w3d2, w3d3, w3d4, w3d5, w3d6],
+
+        w3d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w3d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week4 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w4d0, w4d1, w4d2, w4d3, w4d4, w4d5, w4d6],
+
+        w4d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w4d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week5 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w5d0, w5d1, w5d2, w5d3, w5d4, w5d5, w5d6],
+
+        w5d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w5d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week6 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w6d0, w6d1, w6d2, w6d3, w6d4, w6d5, w6d6],
+
+        w6d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w6d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week7 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w7d0, w7d1, w7d2, w7d3, w7d4, w7d5, w7d6],
+
+        w7d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w7d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week8 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w8d0, w8d1, w8d2, w8d3, w8d4, w8d5, w8d6],
+
+        w8d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w8d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week9 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w9d0, w9d1, w9d2, w9d3, w9d4, w9d5, w9d6],
+
+        w9d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w9d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week10 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w10d0, w10d1, w10d2, w10d3, w10d4, w10d5, w10d6],
+
+        w10d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w10d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week11 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w11d0, w11d1, w11d2, w11d3, w11d4, w11d5, w11d6],
+
+        w11d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w11d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week12 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w12d0, w12d1, w12d2, w12d3, w12d4, w12d5, w12d6],
+
+        w12d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w12d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week13 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w13d0, w13d1, w13d2, w13d3, w13d4, w13d5, w13d6],
+
+        w13d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w13d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week14 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w14d0, w14d1, w14d2, w14d3, w14d4, w14d5, w14d6],
+
+        w14d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w14d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week15 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w15d0, w15d1, w15d2, w15d3, w15d4, w15d5, w15d6],
+
+        w15d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w15d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week16 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w16d0, w16d1, w16d2, w16d3, w16d4, w16d5, w16d6],
+
+        w16d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w16d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week17 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w17d0, w17d1, w17d2, w17d3, w17d4, w17d5, w17d6],
+
+        w17d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red25,
+          corner-radius: metrics.radius.cell
+        }
+
+        w17d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+      }
+
+      week18 = frame {
+        width: metrics.size.heatCell,
+        height: .auto,
+        layout: {stack: {direction: .column, item-gap: metrics.size.heatGap}},
+        fill: .transparent,
+        children: [w18d0, w18d1, w18d2, w18d3, w18d4, w18d5, w18d6],
+
+        w18d0 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red50,
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d1 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red75,
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d2 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d3 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: palette.habitShades.red100,
+          border: {color: colors.scheme.onSurface, width: 1.5px},
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d4 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: .transparent,
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d5 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: .transparent,
+          corner-radius: metrics.radius.cell
+        }
+
+        w18d6 = frame {
+          width: metrics.size.heatCell,
+          height: metrics.size.heatCell,
+          fill: .transparent,
+          corner-radius: metrics.radius.cell
+        }
+      }
+    }
+  }
+}
+
+export heatMapGridBlue = frame : heatMapGrid {
+  doc: "Heat-map grid in BLUE seed; same sample counts as the Home preview.",
+  left: 0px,
+  top: 700px
+}
+
+export heatMapGridGreen = frame : heatMapGrid {
+  doc: "Heat-map grid in GREEN seed; same sample counts as the Home preview.",
+  left: 0px,
+  top: 1400px
+}
+
+export heatMapGridPrimary = frame : heatMapGrid {
+  doc: "Global activity grid: primary colour, distinct-habits counts (max 5), as in GlobalActivityHeatMap WithData.",
+  left: 0px,
+  top: 2100px,
+
+  grid {
+    weeks {
+      week0 {
+        w0d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w0d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w0d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w0d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w0d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w0d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week1 {
+        w1d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w1d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w1d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w1d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w1d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w1d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week2 {
+        w2d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w2d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w2d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w2d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w2d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+      }
+
+      week3 {
+        w3d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w3d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w3d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w3d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w3d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week4 {
+        w4d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w4d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w4d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w4d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w4d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+      }
+
+      week5 {
+        w5d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w5d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w5d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w5d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w5d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w5d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week6 {
+        w6d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w6d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w6d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w6d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w6d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w6d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week7 {
+        w7d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w7d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w7d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w7d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w7d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w7d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week8 {
+        w8d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w8d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w8d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w8d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week9 {
+        w9d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w9d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w9d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w9d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w9d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w9d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week10 {
+        w10d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w10d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w10d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w10d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w10d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week11 {
+        w11d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w11d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w11d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w11d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w11d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w11d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week12 {
+        w12d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w12d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w12d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w12d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w12d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week13 {
+        w13d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w13d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w13d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w13d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w13d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w13d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week14 {
+        w14d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w14d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w14d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w14d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w14d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+      }
+
+      week15 {
+        w15d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w15d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w15d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w15d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w15d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week16 {
+        w16d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w16d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w16d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w16d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week17 {
+        w17d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w17d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w17d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w17d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w17d4 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w17d5 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w17d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+
+      week18 {
+        w18d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w18d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w18d3 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+      }
+    }
+  }
+}
+
+export heatMapGridPrimaryEmpty = frame : heatMapGrid {
+  doc: "Global activity grid with no records: empty cells keep the today outline.",
+  left: 0px,
+  top: 2800px,
+
+  grid {
+    weeks {
+      week0 {
+        w0d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week1 {
+        w1d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week2 {
+        w2d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week3 {
+        w3d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week4 {
+        w4d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week5 {
+        w5d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week6 {
+        w6d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week7 {
+        w7d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week8 {
+        w8d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week9 {
+        w9d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week10 {
+        w10d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week11 {
+        w11d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week12 {
+        w12d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week13 {
+        w13d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week14 {
+        w14d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week15 {
+        w15d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week16 {
+        w16d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w16d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w16d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w16d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week17 {
+        w17d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week18 {
+        w18d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w18d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w18d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+    }
+  }
+}
+
+export heatMapGridPrimarySparse = frame : heatMapGrid {
+  doc: "Global activity grid, sparse: eight active days across the visible 19 weeks.",
+  left: 0px,
+  top: 3500px,
+
+  grid {
+    weeks {
+      week0 {
+        w0d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w0d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week1 {
+        w1d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w1d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week2 {
+        w2d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w2d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week3 {
+        w3d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w3d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week4 {
+        w4d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w4d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week5 {
+        w5d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w5d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week6 {
+        w6d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w6d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week7 {
+        w7d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w7d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week8 {
+        w8d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w8d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week9 {
+        w9d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w9d6 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+      }
+
+      week10 {
+        w10d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w10d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week11 {
+        w11d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w11d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week12 {
+        w12d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w12d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w12d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week13 {
+        w13d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d2 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w13d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week14 {
+        w14d1 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w14d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w14d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week15 {
+        w15d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w15d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week16 {
+        w16d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w16d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.75,
+          fill[0].visible: .true
+        }
+
+        w16d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w16d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week17 {
+        w17d0 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].visible: .true
+        }
+
+        w17d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d4 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d5 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w17d6 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+
+      week18 {
+        w18d0 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.25,
+          fill[0].visible: .true
+        }
+
+        w18d1 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w18d2 {
+          fill[0].color: colors.scheme.primary,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+
+        w18d3 {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5,
+          fill[0].visible: .true
+        }
+      }
+    }
+  }
+}

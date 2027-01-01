@@ -1,0 +1,41 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/arrow-drop-down.svg" as arrowDropDownIcon
+
+// The shared Dropdown from :core:ui — a 1px outline pill with centred text
+// and a trailing arrow. Text inherits the surrounding style: Editor/Reminder
+// cards use bodyLarge (16sp Regular); Settings ListItem rows override it to
+// labelSmall (11sp Medium).
+export dropdown = frame {
+  doc: "Dropdown: outlined pill (128×32 default), centred bodyLarge label for Editor/Reminder cards and 24px arrow; Settings rows override to labelSmall.",
+  left: 0px,
+  top: 0px,
+  width: 128px,
+  height: 32px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: .transparent,
+  border: colors.scheme.outline,
+  corner-radius: metrics.radius.card,
+  padding: [0px, spacing.gap.sm, 0px, spacing.gap.md],
+  children: [label, arrow],
+
+  label = text {
+    width: 100%,
+    fill: colors.scheme.onSurface,
+    contents: "Auto",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge,
+    align: .center
+  }
+
+  arrow = asset {
+    width: metrics.size.icon,
+    height: metrics.size.icon,
+    fill: colors.scheme.onSurface,
+    contents: arrowDropDownIcon
+  }
+}

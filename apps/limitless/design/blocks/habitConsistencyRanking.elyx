@@ -1,0 +1,1332 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "components/cards/statCard.elyx" as StatCard
+
+// HabitConsistencyRanking from `ui/stats/widget/HabitConsistencyRanking.kt`:
+// one row per habit with a colour dot, name, 6px habit-coloured progress bar,
+// and a tiered percentage (>=80% positive, <30% warning, else neutral).
+@variants(
+  habitConsistencyRankingSingle,
+  habitConsistencyRankingAllTop,
+  habitConsistencyRankingZero,
+  habitConsistencyRankingFullList
+)
+export habitConsistencyRanking = frame : StatCard.statCard {
+  doc: "Habit consistency ranking, Stats preview: five habits from Meditation 92% down to Cold Shower 18%.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Habit Consistency"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: 14px}},
+    fill: .transparent,
+    children: [
+      rowMeditation,
+      rowExercise,
+      rowReading,
+      rowJournaling,
+      rowColdShower,
+      rowStretching,
+      rowMorningRun,
+      rowTopMeditation,
+      rowTopExercise,
+      rowTopReading,
+      rowZeroExercise,
+      rowZeroNew
+    ],
+
+    rowMeditation = frame {
+      width: 348px,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.teal,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Meditation",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.teal, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 92%,
+          height: 6px,
+          fill: palette.habitColors.teal,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.teal,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.positive,
+        contents: "92%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowExercise = frame {
+      width: 348px,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.orange,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.orange, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 85%,
+          height: 6px,
+          fill: palette.habitColors.orange,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.orange,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.positive,
+        contents: "85%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowReading = frame {
+      width: 348px,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.purple,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Reading",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.purple, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 61%,
+          height: 6px,
+          fill: palette.habitColors.purple,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.purple,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: colors.scheme.onSurface,
+        contents: "61%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowJournaling = frame {
+      width: 348px,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.blue,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Journaling",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.blue, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 44%,
+          height: 6px,
+          fill: palette.habitColors.blue,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.blue,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: colors.scheme.onSurface,
+        contents: "44%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowColdShower = frame {
+      width: 348px,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.sky,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Cold Shower",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.sky, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 18%,
+          height: 6px,
+          fill: palette.habitColors.sky,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.sky,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.warning,
+        contents: "18%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowStretching = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.green,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Stretching",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.green, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 18%,
+          height: 6px,
+          fill: palette.habitColors.green,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.green,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.warning,
+        contents: "18%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowMorningRun = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.green,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Morning Run",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.green, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 75%,
+          height: 6px,
+          fill: palette.habitColors.green,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.green,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: colors.scheme.onSurface,
+        contents: "75%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowTopMeditation = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.teal,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Meditation",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.teal, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 100%,
+          height: 6px,
+          fill: palette.habitColors.teal,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.teal,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.positive,
+        contents: "100%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowTopExercise = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.orange,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.orange, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 90%,
+          height: 6px,
+          fill: palette.habitColors.orange,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.orange,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.positive,
+        contents: "90%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowTopReading = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.purple,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Reading",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.purple, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 80%,
+          height: 6px,
+          fill: palette.habitColors.purple,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.purple,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.positive,
+        contents: "80%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowZeroExercise = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.orange,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.orange, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 55%,
+          height: 6px,
+          fill: palette.habitColors.orange,
+          corner-radius: 3px,
+          children: gapMask
+        }
+
+        gapMask = frame {
+          left: 100%,
+          top: 0px,
+          width: 3px,
+          height: 6px,
+          fill: colors.scheme.surfaceContainer
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.orange,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: colors.scheme.onSurface,
+        contents: "55%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    rowZeroNew = frame {
+      width: 348px,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [dot, spacerA, textColumn, spacerB, percent],
+
+      dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: palette.habitColors.rose,
+        corner-radius: metrics.radius.pill
+      }
+
+      spacerA = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      textColumn = frame {
+        width: 100%,
+        height: 30px,
+        fill: .transparent,
+        children: [name, track],
+
+        name = text {
+          left: 2px,
+          top: 0px,
+          fill: colors.scheme.onSurface,
+          contents: "New Habit",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        track = frame {
+          left: 0px,
+          top: 24px,
+          width: 100%,
+          height: 6px,
+          fill: {color: palette.habitColors.rose, opacity: 0.15},
+          corner-radius: 3px,
+          children: [progressFill, stopDot]
+        }
+
+        progressFill = frame {
+          left: 0px,
+          top: 0px,
+          width: 0%,
+          height: 6px,
+          display: .none,
+          fill: palette.habitColors.rose,
+          corner-radius: 3px
+        }
+
+        stopDot = frame {
+          top: 1px,
+          right: 1px,
+          width: 4px,
+          height: 4px,
+          fill: palette.habitColors.rose,
+          corner-radius: metrics.radius.pill
+        }
+      }
+
+      spacerB = frame {
+        width: 10px,
+        height: 1px,
+        fill: .transparent
+      }
+
+      percent = text {
+        fill: palette.accents.warning,
+        contents: "0%",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+  }
+}
+
+export habitConsistencyRankingSingle = frame : habitConsistencyRanking {
+  doc: "Habit consistency ranking, single habit: Morning Run 75% neutral.",
+  left: 0px,
+  top: 520px,
+
+  body {
+    content {
+      rowMeditation {
+        display: .none
+      }
+
+      rowExercise {
+        display: .none
+      }
+
+      rowReading {
+        display: .none
+      }
+
+      rowJournaling {
+        display: .none
+      }
+
+      rowColdShower {
+        display: .none
+      }
+
+      rowTopMeditation {
+        display: .none
+      }
+
+      rowTopExercise {
+        display: .none
+      }
+
+      rowTopReading {
+        display: .none
+      }
+
+      rowZeroExercise {
+        display: .none
+      }
+
+      rowZeroNew {
+        display: .none
+      }
+
+      rowMorningRun {
+        display: .visible
+      }
+    }
+  }
+}
+
+export habitConsistencyRankingAllTop = frame : habitConsistencyRanking {
+  doc: "Habit consistency ranking, all top performers: 100%, 90% and 80% in positive green.",
+  left: 0px,
+  top: 880px,
+
+  body {
+    content {
+      rowMeditation {
+        display: .none
+      }
+
+      rowExercise {
+        display: .none
+      }
+
+      rowReading {
+        display: .none
+      }
+
+      rowJournaling {
+        display: .none
+      }
+
+      rowColdShower {
+        display: .none
+      }
+
+      rowMorningRun {
+        display: .none
+      }
+
+      rowZeroExercise {
+        display: .none
+      }
+
+      rowZeroNew {
+        display: .none
+      }
+
+      rowTopMeditation {
+        display: .visible
+      }
+
+      rowTopExercise {
+        display: .visible
+      }
+
+      rowTopReading {
+        display: .visible
+      }
+    }
+  }
+}
+
+export habitConsistencyRankingZero = frame : habitConsistencyRanking {
+  doc: "Habit consistency ranking with a zero: Exercise 55% and New Habit 0% in warning amber with no fill.",
+  left: 0px,
+  top: 1200px,
+
+  body {
+    content {
+      rowMeditation {
+        display: .none
+      }
+
+      rowExercise {
+        display: .none
+      }
+
+      rowReading {
+        display: .none
+      }
+
+      rowJournaling {
+        display: .none
+      }
+
+      rowColdShower {
+        display: .none
+      }
+
+      rowMorningRun {
+        display: .none
+      }
+
+      rowTopMeditation {
+        display: .none
+      }
+
+      rowTopExercise {
+        display: .none
+      }
+
+      rowTopReading {
+        display: .none
+      }
+
+      rowZeroExercise {
+        display: .visible
+      }
+
+      rowZeroNew {
+        display: .visible
+      }
+    }
+  }
+}
+
+export habitConsistencyRankingFullList = frame : habitConsistencyRanking {
+  doc: "Habit consistency ranking, Full List preview: six habits ending with Cold Shower 27% and Stretching 18% in warning amber.",
+  left: 0px,
+  top: 1560px,
+
+  body {
+    content {
+      rowColdShower {
+        textColumn {
+          track {
+            progressFill {
+              width: 27%
+            }
+          }
+        }
+
+        percent {
+          contents: "27%"
+        }
+      }
+
+      rowStretching {
+        display: .visible
+      }
+    }
+  }
+}

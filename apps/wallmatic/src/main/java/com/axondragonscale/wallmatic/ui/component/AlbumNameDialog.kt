@@ -6,16 +6,20 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +53,7 @@ fun AlbumNameDialog(
     currentAlbumName: String? = null,
     title: String = "New album",
     helper: String? = "You can rename it later.",
+    confirmText: String = if (currentAlbumName != null) "Save" else "Create",
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -58,6 +63,7 @@ fun AlbumNameDialog(
             currentAlbumName = currentAlbumName,
             title = title,
             helper = helper,
+            confirmText = confirmText,
             onConfirm = onConfirm,
             onDismiss = onDismiss,
         )
@@ -70,6 +76,7 @@ private fun AlbumNameDialogContent(
     currentAlbumName: String? = null,
     title: String = "New album",
     helper: String? = "You can rename it later.",
+    confirmText: String = if (currentAlbumName != null) "Save" else "Create",
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -86,6 +93,7 @@ private fun AlbumNameDialogContent(
             .fillMaxWidth()
             .background(MaterialTheme.wallmatic.paper)
             .border(1.dp, MaterialTheme.wallmatic.ink)
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
     ) {
         Text(
@@ -107,9 +115,9 @@ private fun AlbumNameDialogContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp)
+                .heightIn(min = 40.dp)
                 .border(1.dp, MaterialTheme.wallmatic.ink)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
@@ -149,9 +157,10 @@ private fun AlbumNameDialogContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TextAction(
                 text = "Cancel",
@@ -161,7 +170,7 @@ private fun AlbumNameDialogContent(
                 compact = true,
             )
             TextAction(
-                text = "Create",
+                text = confirmText,
                 onClick = {
                     onConfirm(albumName.trim())
                     onDismiss()

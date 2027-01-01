@@ -6,7 +6,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -20,29 +22,44 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
@@ -50,30 +67,42 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import com.axondragonscale.commons.collectWithLifecycle
 import com.axondragonscale.wallmatic.core.MAX_CROP_ZOOM
 import com.axondragonscale.wallmatic.core.MIN_CROP_ZOOM
 import com.axondragonscale.wallmatic.core.cropBox
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.model.WallpaperCrop
+import com.axondragonscale.wallmatic.ui.component.ErrorState
 import com.axondragonscale.wallmatic.ui.component.HorizontalRule
 import com.axondragonscale.wallmatic.ui.component.StateMessage
 import com.axondragonscale.wallmatic.ui.component.TextAction
+import com.axondragonscale.wallmatic.ui.component.WallmaticConfirmDialog
+import com.axondragonscale.wallmatic.ui.component.WallmaticSnackbarHost
 import com.axondragonscale.wallmatic.ui.component.WallmaticTopBar
+import com.axondragonscale.wallmatic.ui.component.WallpaperImageLoadState
 import com.axondragonscale.wallmatic.ui.component.wallpaperModel
+import com.axondragonscale.wallmatic.ui.theme.Dimens
+import com.axondragonscale.wallmatic.ui.theme.LocalWallmaticDarkTheme
+import com.axondragonscale.wallmatic.ui.theme.WallmaticSystemBars
 import com.axondragonscale.wallmatic.ui.theme.WallmaticTextStyles
 import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.util.Locale
@@ -94,44 +123,127 @@ fun Wallpaper(
 ) {
     val vm: WallpaperVM = koinViewModel { parametersOf(wallpaperId, edit) }
     val uiState by vm.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Survives process death; the VM is restored from the route arguments, then the draft is replayed.
+    var savedMode by rememberSaveable { mutableStateOf(WallpaperMode.View.name) }
+    var savedFocalX by rememberSaveable { mutableFloatStateOf(Float.NaN) }
+    var savedFocalY by rememberSaveable { mutableFloatStateOf(Float.NaN) }
+    var savedZoom by rememberSaveable { mutableFloatStateOf(Float.NaN) }
+    var restoreChecked by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.isLoading, uiState.wallpaper, uiState.mode, uiState.draftCrop) {
+        if (uiState.isLoading || uiState.wallpaper == null) return@LaunchedEffect
+        if (!restoreChecked) {
+            restoreChecked = true
+            if (!savedFocalX.isNaN()) {
+                val mode = WallpaperMode.entries.firstOrNull { it.name == savedMode } ?: uiState.mode
+                val crop = WallpaperCrop(savedFocalX, savedFocalY, savedZoom)
+                if (mode != uiState.mode || crop != uiState.draftCrop) {
+                    vm.onEvent(WallpaperUiEvent.Restore(mode, crop))
+                }
+                return@LaunchedEffect
+            }
+        }
+        savedMode = uiState.mode.name
+        savedFocalX = uiState.draftCrop.focalX
+        savedFocalY = uiState.draftCrop.focalY
+        savedZoom = uiState.draftCrop.zoom
+    }
 
     val back: () -> Unit = {
-        if (uiState.mode == WallpaperMode.Edit) {
-            vm.onEvent(WallpaperUiEvent.Back)
-        } else {
-            onBack()
+        when {
+            uiState.wallpaper == null -> onBack()
+            uiState.mode == WallpaperMode.Edit && showDiscardDialog -> showDiscardDialog = false
+            uiState.mode == WallpaperMode.Edit && uiState.isDirty -> showDiscardDialog = true
+            uiState.mode == WallpaperMode.Edit -> vm.onEvent(WallpaperUiEvent.Back)
+            else -> onBack()
         }
     }
 
     BackHandler(enabled = uiState.mode == WallpaperMode.Edit, onBack = back)
 
-    Wallpaper(
-        modifier = modifier,
-        uiState = uiState,
-        onEvent = { event ->
-            when (event) {
-                WallpaperUiEvent.Back -> back()
-                else -> vm.onEvent(event)
+    vm.uiEffect.collectWithLifecycle { effect ->
+        when (effect) {
+            is WallpaperUiEffect.ShowMessage -> scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(effect.message)
             }
-        },
-    )
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Wallpaper(
+            modifier = Modifier.fillMaxSize(),
+            uiState = uiState,
+            onBack = onBack,
+            onEvent = { event ->
+                when (event) {
+                    WallpaperUiEvent.Back -> back()
+                    else -> vm.onEvent(event)
+                }
+            },
+        )
+
+        WallmaticSnackbarHost(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                )
+                .padding(bottom = 24.dp),
+            hostState = snackbarHostState,
+        )
+    }
+
+    if (showDiscardDialog) {
+        WallmaticConfirmDialog(
+            title = "Discard changes?",
+            message = "Your crop adjustments won't be saved.",
+            confirmText = "Discard",
+            onConfirm = {
+                showDiscardDialog = false
+                vm.onEvent(WallpaperUiEvent.Back)
+            },
+            onDismiss = { showDiscardDialog = false },
+        )
+    }
 }
 
 @Composable
 private fun Wallpaper(
     modifier: Modifier = Modifier,
     uiState: WallpaperUiState,
+    onBack: () -> Unit,
     onEvent: (WallpaperUiEvent) -> Unit,
 ) {
     val wallpaper = uiState.wallpaper
 
     when {
-        uiState.isLoading -> Message(title = "LOADING")
+        uiState.isLoading -> WallpaperStateScaffold(onBack = onBack) {
+            StateMessage(
+                modifier = Modifier.fillMaxSize(),
+                title = "LOADING",
+            )
+        }
 
-        wallpaper == null -> Message(
-            title = "WALLPAPER NOT FOUND",
-            description = "This wallpaper may have been deleted.",
-        )
+        uiState.error != null -> WallpaperStateScaffold(onBack = onBack) {
+            ErrorState(
+                modifier = Modifier.fillMaxSize(),
+                description = uiState.error,
+                onAction = { onEvent(WallpaperUiEvent.RetryLoad) },
+            )
+        }
+
+        wallpaper == null -> WallpaperStateScaffold(onBack = onBack) {
+            StateMessage(
+                modifier = Modifier.fillMaxSize(),
+                title = "WALLPAPER NOT FOUND",
+                description = "This wallpaper may have been deleted.",
+            )
+        }
 
         else -> Content(
             modifier = modifier,
@@ -143,6 +255,36 @@ private fun Wallpaper(
 }
 
 @Composable
+private fun WallpaperStateScaffold(
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    WallmaticSystemBars()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.wallmatic.paper)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        WallmaticTopBar(
+            title = "Wallpaper",
+            onBack = onBack,
+        )
+        HorizontalRule(
+            modifier = Modifier.padding(horizontal = Dimens.screenPadding),
+            color = MaterialTheme.wallmatic.ink,
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
 private fun Content(
     modifier: Modifier = Modifier,
     uiState: WallpaperUiState,
@@ -150,11 +292,21 @@ private fun Content(
     onEvent: (WallpaperUiEvent) -> Unit,
 ) {
     val mode = uiState.mode
+    val view = LocalView.current
+    val darkTheme = LocalWallmaticDarkTheme.current
 
     var sourceAspect by remember(wallpaper.uri) { mutableStateOf<Float?>(null) }
-    var chromeVisible by remember { mutableStateOf(mode == WallpaperMode.Edit) }
+    var chromeVisible by rememberSaveable(wallpaper.uri) { mutableStateOf(mode == WallpaperMode.Edit) }
     var chromeTouches by remember { mutableIntStateOf(0) }
     var isGesturing by remember { mutableStateOf(false) }
+
+    DisposableEffect(mode) {
+        val wasOn = view.keepScreenOn
+        if (!view.isInEditMode && mode == WallpaperMode.Edit) view.keepScreenOn = true
+        onDispose {
+            if (!view.isInEditMode && mode == WallpaperMode.Edit) view.keepScreenOn = wasOn
+        }
+    }
 
     val chromeAlpha by animateFloatAsState(
         targetValue = if (chromeVisible) 1f else 0f,
@@ -165,6 +317,12 @@ private fun Content(
         targetValue = if (isGesturing) 1f else 0f,
         animationSpec = if (isGesturing) snap() else tween(durationMillis = 400),
         label = "guides",
+    )
+
+    val chromeOnPaper = chromeAlpha > 0.5f
+    WallmaticSystemBars(
+        lightStatusBarIcons = if (chromeOnPaper) !darkTheme else false,
+        lightNavigationBarIcons = if (mode == WallpaperMode.Edit && chromeOnPaper) !darkTheme else false,
     )
 
     // A mode switch starts a fresh chrome timer; edit mode always opens with chrome.
@@ -190,6 +348,8 @@ private fun Content(
     ) {
         val viewportAspect = constraints.maxWidth.toFloat() / constraints.maxHeight.toFloat()
         val geometry = sourceAspect?.let { cropGeometry(it, viewportAspect) }
+        val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val navBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
         when (mode) {
             WallpaperMode.View -> ViewerImage(
@@ -220,6 +380,38 @@ private fun Content(
             }
         }
 
+        val topScrimAlpha = 1f - chromeAlpha
+        if (topScrimAlpha > 0f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(statusBarHeight + 24.dp)
+                    .alpha(topScrimAlpha)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent)
+                        )
+                    )
+            )
+        }
+
+        val bottomScrimAlpha = if (mode == WallpaperMode.View) 1f else 1f - chromeAlpha
+        if (bottomScrimAlpha > 0f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(navBarHeight + 24.dp)
+                    .alpha(bottomScrimAlpha)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))
+                        )
+                    )
+            )
+        }
+
         if (chromeAlpha > 0f) {
             Column(
                 modifier = Modifier
@@ -227,7 +419,9 @@ private fun Content(
                     .fillMaxWidth()
                     .alpha(chromeAlpha)
                     .background(MaterialTheme.wallmatic.paper)
-                    .statusBarsPadding(),
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                    ),
             ) {
                 WallmaticTopBar(
                     title = if (mode == WallpaperMode.Edit) "Adjust" else "Wallpaper",
@@ -289,18 +483,99 @@ private fun ViewerImage(
     wallpaper: Wallpaper,
     onTap: () -> Unit,
 ) {
-    AsyncImage(
+    val hasUri = wallpaper.uri.isNotBlank()
+    var attempt by remember(wallpaper.uri) { mutableIntStateOf(0) }
+    val model = wallpaperModel(uri = wallpaper.uri, crop = wallpaper.crop, retryKey = attempt)
+    val painter = rememberAsyncImagePainter(
+        model = if (hasUri) model else null,
+        contentScale = ContentScale.Crop,
+    )
+    val painterState by painter.state.collectAsState()
+    val loadState = when {
+        !hasUri -> WallpaperImageLoadState.Error
+        painterState is AsyncImagePainter.State.Success -> WallpaperImageLoadState.Loaded
+        painterState is AsyncImagePainter.State.Error -> WallpaperImageLoadState.Error
+        else -> WallpaperImageLoadState.Loading
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
+            .background(Color.Black)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onTap,
             ),
-        model = wallpaperModel(uri = wallpaper.uri, crop = wallpaper.crop),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-    )
+    ) {
+        if (hasUri) {
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painter,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+        }
+
+        when (loadState) {
+            WallpaperImageLoadState.Loaded -> Unit
+            WallpaperImageLoadState.Loading -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "LOADING",
+                    style = WallmaticTextStyles.microStrong,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+            }
+            WallpaperImageLoadState.Error -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                ImageLoadErrorPanel(
+                    onRetry = { attempt++ },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImageLoadErrorPanel(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit,
+) {
+    val colors = MaterialTheme.wallmatic
+
+    Column(
+        modifier = modifier
+            .padding(24.dp)
+            .widthIn(max = 280.dp)
+            .background(colors.paper)
+            .border(1.dp, colors.ink)
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "COULDN'T LOAD WALLPAPER",
+            style = WallmaticTextStyles.microStrong,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "The file may have been moved or access revoked.",
+            style = WallmaticTextStyles.caption,
+            color = colors.inkMuted,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        TextAction(
+            text = "Retry",
+            onClick = onRetry,
+        )
+    }
 }
 
 @Composable
@@ -322,31 +597,69 @@ private fun CropViewport(
     val currentFocalX by rememberUpdatedState(focalX)
     val currentFocalY by rememberUpdatedState(focalY)
 
+    val hasUri = uri.isNotBlank()
+    var attempt by remember(uri) { mutableIntStateOf(0) }
+    var timedOut by remember(uri, attempt) { mutableStateOf(false) }
+    val model = wallpaperModel(uri = uri, crop = WallpaperCrop.Default, retryKey = attempt)
+    val painter = rememberAsyncImagePainter(
+        model = if (hasUri) model else null,
+        contentScale = ContentScale.Fit,
+    )
+    val painterState by painter.state.collectAsState()
+    val successImage = (painterState as? AsyncImagePainter.State.Success)?.result?.image
+    val successAspect = successImage
+        ?.takeIf { it.height > 0 }
+        ?.let { it.width.toFloat() / it.height }
+    val imageAspect = sourceAspect ?: successAspect
+    val loadState = when {
+        !hasUri -> WallpaperImageLoadState.Error
+        painterState is AsyncImagePainter.State.Success ->
+            if (successImage != null && successImage.height > 0) {
+                WallpaperImageLoadState.Loaded
+            } else {
+                WallpaperImageLoadState.Error
+            }
+        painterState is AsyncImagePainter.State.Error -> WallpaperImageLoadState.Error
+        timedOut -> WallpaperImageLoadState.Error
+        else -> WallpaperImageLoadState.Loading
+    }
+
+    LaunchedEffect(uri, attempt) {
+        if (hasUri) {
+            delay(15_000)
+            if (painter.state.value !is AsyncImagePainter.State.Success) {
+                timedOut = true
+            }
+        }
+    }
+
+    LaunchedEffect(uri, successAspect) {
+        if (successAspect != null) onSourceAspect(successAspect)
+    }
+
     Box(modifier = modifier) {
-        AsyncImage(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    if (sourceAspect == null) {
-                        alpha = 0f
-                    } else {
-                        alpha = 1f
-                        applyCropTransform(sourceAspect, zoom, focalX, focalY)
-                    }
-                },
-            model = uri,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            onSuccess = { state ->
-                val image = state.result.image
-                if (image.height > 0) onSourceAspect(image.width.toFloat() / image.height)
-            },
-        )
+        if (hasUri) {
+            Image(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (imageAspect == null || loadState != WallpaperImageLoadState.Loaded) {
+                            alpha = 0f
+                        } else {
+                            alpha = 1f
+                            applyCropTransform(imageAspect, zoom, focalX, focalY)
+                        }
+                    },
+                painter = painter,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+            )
+        }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(sourceAspect) {
+                .pointerInput(imageAspect) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
 
@@ -369,7 +682,7 @@ private fun CropViewport(
                                 if (!pastSlop) continue
                             }
 
-                            val aspect = sourceAspect
+                            val aspect = imageAspect
                             if (aspect == null) continue
 
                             if (!started) {
@@ -413,6 +726,32 @@ private fun CropViewport(
                     }
                 },
         )
+
+        when (loadState) {
+            WallpaperImageLoadState.Loaded -> Unit
+            WallpaperImageLoadState.Loading -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "LOADING",
+                    style = WallmaticTextStyles.microStrong,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+            }
+            WallpaperImageLoadState.Error -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center,
+            ) {
+                ImageLoadErrorPanel(
+                    onRetry = { attempt++ },
+                )
+            }
+        }
     }
 }
 
@@ -450,7 +789,9 @@ private fun EditorFooter(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.paper)
-            .navigationBarsPadding(),
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+            ),
     ) {
         HorizontalRule(color = colors.ink)
 
@@ -684,6 +1025,7 @@ private fun WallpaperViewPreview() {
                 isLoading = false,
                 wallpaper = Wallpaper(uri = "", albumId = 1).apply { id = 1 },
             ),
+            onBack = {},
             onEvent = {},
         )
     }
@@ -700,6 +1042,7 @@ private fun WallpaperEditPreview() {
                 wallpaper = Wallpaper(uri = "", albumId = 1).apply { id = 1 },
                 mode = WallpaperMode.Edit,
             ),
+            onBack = {},
             onEvent = {},
         )
     }
@@ -721,6 +1064,23 @@ private fun WallpaperEditAdjustedPreview() {
                 mode = WallpaperMode.Edit,
                 draftCrop = WallpaperCrop(focalX = 0.38f, focalY = 0.5f, zoom = 2.5f),
             ),
+            onBack = {},
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(name = "Light Mode", showBackground = true, widthDp = 412, heightDp = 915)
+@Preview(name = "Dark Mode", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, widthDp = 412, heightDp = 915)
+@Composable
+private fun WallpaperErrorPreview() {
+    WallmaticTheme {
+        Wallpaper(
+            uiState = WallpaperUiState(
+                isLoading = false,
+                error = "Couldn't load this wallpaper.",
+            ),
+            onBack = {},
             onEvent = {},
         )
     }
@@ -733,6 +1093,7 @@ private fun WallpaperMissingPreview() {
     WallmaticTheme {
         Wallpaper(
             uiState = WallpaperUiState(isLoading = false, wallpaper = null),
+            onBack = {},
             onEvent = {},
         )
     }

@@ -1,0 +1,105 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/iconButton.elyx" as IconButton
+import "icons/add-circle.svg" as addCircleIcon
+import "icons/arrow-back.svg" as arrowBackIcon
+import "icons/bar-chart.svg" as barChartIcon
+
+// The app bar shared by every route. UIAlign.Bottom puts the 1px divider on
+// the top edge above the 56px row; UIAlign.Top puts it on the bottom edge.
+@variants(appBarTop)
+export appBar = frame {
+  doc: "Bottom-aligned app bar: 1px onBackground 20% divider, 56px row with leading slot, titleLarge Bold and trailing slot.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  children: [topDivider, bar, bottomDivider],
+
+  topDivider = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: opacity(colors.scheme.onBackground, 20%)
+  }
+
+  bar = frame {
+    width: 100%,
+    height: metrics.size.appBar,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    padding: [0px, spacing.gap.sm],
+    children: [leftGroup, trailingSlot],
+
+    leftGroup = frame {
+      width: .auto,
+      height: metrics.size.appBar,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [leadingButton, title],
+
+      leadingButton = frame : IconButton.iconButton {
+        glyph {
+          contents: arrowBackIcon
+        }
+      }
+
+      title = text {
+        fill: colors.scheme.onSurface,
+        contents: "Title",
+        font-size: typo.fontSize.titleLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.bold,
+        line-height: typo.lineHeight.titleLarge
+      }
+    }
+
+    trailingSlot = frame {
+      width: .auto,
+      height: metrics.size.iconButton,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: [trailingButton1, trailingButton2],
+
+      trailingButton1 = frame : IconButton.iconButton {
+        display: .none,
+
+        glyph {
+          contents: barChartIcon
+        }
+      }
+
+      trailingButton2 = frame : IconButton.iconButton {
+        display: .none,
+
+        glyph {
+          contents: addCircleIcon
+        }
+      }
+    }
+  }
+
+  bottomDivider = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    display: .none,
+    fill: opacity(colors.scheme.onBackground, 20%)
+  }
+}
+
+export appBarTop = frame : appBar {
+  doc: "Top-aligned app bar (UIAlign.Top): the divider moves below the 56px row.",
+  left: 0px,
+  top: 160px,
+
+  topDivider {
+    display: .none
+  }
+
+  bottomDivider {
+    display: .visible
+  }
+}

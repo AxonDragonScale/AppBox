@@ -14,6 +14,8 @@ data class HomeUiState(
     val config: WallmaticConfig = WallmaticConfig(),
     val homeWallpaper: Wallpaper? = null,
     val lockWallpaper: Wallpaper? = null,
+    val error: String? = null,
+    val isApplying: Boolean = false,
 ) {
     fun albumFor(target: TargetScreen): FullAlbum? =
         albums.firstOrNull { it.id == config.albumIdFor(target) }

@@ -1,0 +1,267 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "components/actions/button.elyx" as Button
+import "components/cards/divider.elyx" as Divider
+import "components/widgets/widgetConfigOption.elyx" as WidgetConfigOption
+import "screens/widgets/todayProgressWidget.elyx" as TodayWidget
+
+// Compose-style configuration activity for the Today's Progress widget. It is
+// app UI (Kodchasan, LimitlessTheme) rather than a RemoteViews widget: record
+// behaviour (Quick record default / Open record sheet) and Save / Cancel
+// actions. Save deep-links to the resulting widget state on the widget
+// interaction board. Light/dark come from tokens via appearance context.
+@variants(todayProgressWidgetConfigRecordSheet)
+export todayProgressWidgetConfig = frame {
+  doc: "Today's Progress widget config, default: Open record sheet unselected, Quick record selected, Cancel and Save buttons pinned at the bottom.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [topArea, actionBar],
+
+  topArea = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [appBar, content],
+
+    appBar = frame : AppBar.appBarTop {
+      width: 100%,
+
+      bar {
+        leftGroup {
+          title {
+            contents: "Today's Progress"
+          }
+        }
+      }
+    }
+
+    content = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xl
+        }
+      },
+      fill: .transparent,
+      padding: [spacing.gap.lg, spacing.gap.lg, spacing.gap.xxl],
+      children: [intro, recordSection],
+
+      intro = text {
+        width: 100%,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Choose how the Today's Progress widget records habits.",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+
+      recordSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [recordTitle, recordCard],
+
+        recordTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Record action",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+
+        recordCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: colors.scheme.surfaceContainerLow,
+          border: colors.scheme.outlineVariant,
+          corner-radius: metrics.radius.card,
+          overflow: .clip,
+          children: [
+            quickSelected,
+            quickUnselected,
+            recordDivider,
+            sheetSelected,
+            sheetUnselected
+          ],
+
+          quickSelected = frame : WidgetConfigOption.widgetConfigOptionSelected {
+            textColumn {
+              title {
+                contents: "Quick record"
+              }
+
+              supporting {
+                contents: "Tap + on the widget to record one completion instantly."
+              }
+            }
+          }
+
+          quickUnselected = frame : WidgetConfigOption.widgetConfigOption {
+            display: .none,
+
+            textColumn {
+              title {
+                contents: "Quick record"
+              }
+
+              supporting {
+                contents: "Tap + on the widget to record one completion instantly."
+              }
+            }
+          }
+
+          recordDivider = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            padding-left: spacing.gap.lg,
+            padding-right: spacing.gap.lg,
+            children: line
+          }
+
+          line = frame : Divider.dividerStrong {}
+
+          sheetSelected = frame : WidgetConfigOption.widgetConfigOptionSelected {
+            display: .none,
+
+            textColumn {
+              title {
+                contents: "Open record sheet"
+              }
+
+              supporting {
+                contents: "Open the record sheet to choose date, time and note."
+              }
+            }
+          }
+
+          sheetUnselected = frame : WidgetConfigOption.widgetConfigOption {
+            textColumn {
+              title {
+                contents: "Open record sheet"
+              }
+
+              supporting {
+                contents: "Open the record sheet to choose date, time and note."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  actionBar = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.scheme.background,
+    children: [topDivider, actionsRow],
+
+    topDivider = frame {
+      width: 100%,
+      height: metrics.size.rule,
+      fill: opacity(colors.scheme.onBackground, 20%)
+    }
+
+    actionsRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: 12px
+        }
+      },
+      fill: .transparent,
+      padding: [spacing.gap.md, spacing.gap.lg, spacing.gap.lg],
+      children: [cancelButton, saveButton],
+
+      cancelButton = frame : Button.outlinedButton {
+        width: 184px,
+
+        label {
+          contents: "Cancel"
+        }
+      }
+
+      saveButton = frame : Button.button {
+        width: 184px,
+        connections[0].label: "Save",
+        connections[0].target: TodayWidget.todayProgressWidget4x2,
+
+        label {
+          contents: "Save"
+        }
+      }
+    }
+  }
+}
+
+export todayProgressWidgetConfigRecordSheet = frame : todayProgressWidgetConfig {
+  doc: "Today's Progress widget config, Open record sheet selected: Quick record unselected, sheet option selected with primary radio and title.",
+  left: 620px,
+  top: 0px,
+
+  actionBar {
+    actionsRow {
+      saveButton {
+        connections[0].target: TodayWidget.todayProgressWidget4x2OpenSheet
+      }
+    }
+  }
+
+  topArea {
+    content {
+      recordSection {
+        recordCard {
+          quickSelected {
+            display: .none
+          }
+
+          sheetUnselected {
+            display: .none
+          }
+
+          quickUnselected {
+            display: .visible
+          }
+
+          sheetSelected {
+            display: .visible
+          }
+        }
+      }
+    }
+  }
+}

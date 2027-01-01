@@ -1,0 +1,61 @@
+import "tokens/colors.elyx" as colors
+import "icons/progress-spinner.svg" as spinnerIcon
+import "icons/progress-spinner-32.svg" as spinnerIconSmall
+import "icons/progress-spinner-24.svg" as spinnerIconTiny
+
+// Indeterminate circular progress indicator: Material3's default has no track
+// (trackColor is transparent) and keeps a 4px round-capped arc at every size.
+@variants(progressIndicatorSmall, progressIndicatorTiny, progressIndicatorLarge)
+export progressIndicator = frame {
+  doc: "Circular progress indicator: 40×40, 4px primary arc with round caps and no track.",
+  left: 0px,
+  top: 0px,
+  width: 40px,
+  height: 40px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: arc,
+
+  arc = asset {
+    width: 40px,
+    height: 40px,
+    fill: colors.scheme.primary,
+    contents: spinnerIcon
+  }
+}
+
+export progressIndicatorSmall = frame : progressIndicator {
+  doc: "Small 32px indicator for History, Habit Calendar and Habit Day loading; stroke stays 4px.",
+  left: 0px,
+  top: 100px,
+  width: 32px,
+  height: 32px,
+
+  arc {
+    width: 32px,
+    height: 32px,
+    contents: spinnerIconSmall
+  }
+}
+
+export progressIndicatorTiny = frame : progressIndicator {
+  doc: "Tiny 24px History load-more spinner; stroke stays 4px.",
+  left: 0px,
+  top: 200px,
+  width: 24px,
+  height: 24px,
+
+  arc {
+    width: 24px,
+    height: 24px,
+    contents: spinnerIconTiny
+  }
+}
+
+export progressIndicatorLarge = frame : progressIndicator {
+  doc: "Large 40px indicator used by Stats loading.",
+  left: 0px,
+  top: 300px,
+  width: 40px,
+  height: 40px
+}

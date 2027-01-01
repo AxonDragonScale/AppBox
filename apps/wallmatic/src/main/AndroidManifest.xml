@@ -8,7 +8,7 @@
 
     <application
         android:name=".WallmaticApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/wallmatic_icon"
         android:roundIcon="@mipmap/wallmatic_icon_round"
         android:label="Wallmatic"

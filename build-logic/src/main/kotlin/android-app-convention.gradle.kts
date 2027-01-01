@@ -27,9 +27,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("$rootDir/keystore/AppBoxKeystore.jks")
-            storePassword = "AppBoxStorePass"
+            storePassword = providers.environmentVariable("APPBOX_KEYSTORE_PASSWORD").orNull
             keyAlias = "AppBoxKey"
-            keyPassword = "AppBoxKeyPass"
+            keyPassword = providers.environmentVariable("APPBOX_KEY_PASSWORD").orNull
         }
     }
 

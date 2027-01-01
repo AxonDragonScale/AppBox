@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Limitless</string>
+
+    <!-- Widgets -->
+    <string name="widget_today_progress_label">Today\'s Progress</string>
+    <string name="widget_today_progress_description">Today\'s habit completion with quick record actions</string>
+    <string name="widget_single_habit_label">Single Habit</string>
+    <string name="widget_single_habit_description">One habit with today\'s count and a 7-day strip</string>
+
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_progress_title">Today\'s Progress</string>
+    <string name="widget_today_progress_a11y">Today\'s progress: %1$d / %2$d, open statistics</string>
+    <string name="widget_all_done">All done for today! 🎉</string>
+    <string name="widget_no_habits_title">No habits yet</string>
+    <string name="widget_no_habits_body">Tap to create one in Limitless</string>
+    <string name="widget_open_home">Open Limitless home</string>
+    <string name="widget_open_stats">Open statistics</string>
+    <string name="widget_status_completed">completed</string>
+    <string name="widget_status_pending">not completed</string>
+    <string name="widget_record_habit">Record %1$s</string>
+    <string name="widget_open_sheet_habit">Open record sheet for %1$s</string>
+
+    <string name="widget_habit_removed">Habit removed</string>
+    <string name="widget_choose_habit">Choose a habit</string>
+    <string name="widget_tap_to_configure">Tap to configure this widget</string>
+    <string name="widget_configure_a11y">Configure widget</string>
+    <string name="widget_open_habit_named">Open %1$s</string>
+    <string name="widget_no_activity">No activity yet</string>
+    <string name="widget_daily_goal">Daily goal</string>
+    <string name="widget_current_streak">Current streak</string>
+    <string name="widget_no_streak">No streak</string>
+    <string name="widget_today_label">today</string>
+
+    <string name="widget_config_title_single">Configure Single Habit</string>
+    <string name="widget_config_title_today">Configure Today\'s Progress</string>
+    <string name="widget_config_description_single">Choose the habit and record action for this widget.</string>
+    <string name="widget_config_description_today">Choose the record action for this widget.</string>
+    <string name="widget_config_section_habit">Habit</string>
+    <string name="widget_config_no_habits">No habits yet. Create a habit in Limitless first.</string>
+    <string name="widget_config_section_record_action">Record action</string>
+    <string name="widget_config_quick_record_title">Quick record</string>
+    <string name="widget_config_quick_record_supporting">Adds one record immediately at the current time</string>
+    <string name="widget_config_open_sheet_title">Open record sheet</string>
+    <string name="widget_config_open_sheet_supporting">Opens Limitless so you can add a note or pick a time</string>
+    <string name="widget_config_cancel">Cancel</string>
+    <string name="widget_config_save">Save</string>
+
+    <plurals name="widget_records_on_date">
+        <item quantity="one">%1$d record on %2$s</item>
+        <item quantity="other">%1$d records on %2$s</item>
+    </plurals>
+    <plurals name="widget_more_habits">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
+    <plurals name="widget_records_today">
+        <item quantity="one">%d record today</item>
+        <item quantity="other">%d records today</item>
+    </plurals>
+    <plurals name="widget_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="widget_day_streak">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+</resources>

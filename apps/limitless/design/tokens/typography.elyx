@@ -1,0 +1,99 @@
+// Kodchasan typography, matching the Material 3 type scale in `ui/theme/Type.kt`.
+// Sizes are sp/dp values from Compose Typography; line-height is a multiplier in Elyx.
+// The twelve bundled TTFs are loaded from `fonts/`.
+use "fonts/kodchasan_bold.ttf"
+use "fonts/kodchasan_bold_italic.ttf"
+use "fonts/kodchasan_extra_light.ttf"
+use "fonts/kodchasan_extra_light_italic.ttf"
+use "fonts/kodchasan_italic.ttf"
+use "fonts/kodchasan_light.ttf"
+use "fonts/kodchasan_light_italic.ttf"
+use "fonts/kodchasan_medium.ttf"
+use "fonts/kodchasan_medium_italic.ttf"
+use "fonts/kodchasan_regular.ttf"
+use "fonts/kodchasan_semi_bold.ttf"
+use "fonts/kodchasan_semi_bold_italic.ttf"
+
+import "tokens/devtools-typography.elyx" as devtools
+import "tokens/widget-typography.elyx" as widget
+
+@variants(devtools.devtoolsFontFamily, widget.widgetFontFamily)
+export fontFamily = tokens {
+  main: "Kodchasan"
+}
+
+export fontWeight = tokens {
+  extraLight: "ExtraLight",
+  extraLightItalic: "ExtraLight Italic",
+  light: "Light",
+  lightItalic: "Light Italic",
+  regular: "Regular",
+  italic: "Italic",
+  medium: "Medium",
+  mediumItalic: "Medium Italic",
+  semiBold: "SemiBold",
+  semiBoldItalic: "SemiBold Italic",
+  bold: "Bold",
+  boldItalic: "Bold Italic"
+}
+
+export fontSize = tokens {
+  displayLarge: 57,
+  displayMedium: 45,
+  displaySmall: 36,
+  headlineLarge: 32,
+  headlineMedium: 28,
+  headlineSmall: 24,
+  titleLarge: 22,
+  titleMedium: 16,
+  titleSmall: 14,
+  bodyLarge: 16,
+  bodyMedium: 14,
+  bodySmall: 12,
+  labelLarge: 14,
+  labelMedium: 12,
+  labelSmall: 11,
+  micro: 10,
+  nano: 9,
+  pico: 8
+}
+
+export lineHeight = tokens {
+  displayLarge: 1.123,
+  displayMedium: 1.156,
+  displaySmall: 1.222,
+  headlineLarge: 1.25,
+  headlineMedium: 1.286,
+  headlineSmall: 1.333,
+  titleLarge: 1.273,
+  titleMedium: 1.5,
+  titleSmall: 1.429,
+  bodyLarge: 1.5,
+  bodyMedium: 1.429,
+  bodySmall: 1.333,
+  labelLarge: 1.429,
+  labelMedium: 1.333,
+  labelSmall: 1.455,
+  micro: 1.6,
+  nano: 1.7778,
+  pico: 2
+}
+
+// M3 letter-spacing expressed as a percentage of font size.
+export letterSpacing = tokens {
+  displayLarge: -0.004,
+  displayMedium: 0,
+  displaySmall: 0,
+  headlineLarge: 0,
+  headlineMedium: 0,
+  headlineSmall: 0,
+  titleLarge: 0,
+  titleMedium: 0.009,
+  titleSmall: 0.007,
+  bodyLarge: 0.031,
+  bodyMedium: 0.018,
+  bodySmall: 0.033,
+  labelLarge: 0.007,
+  labelMedium: 0.042,
+  labelSmall: 0.045
+}

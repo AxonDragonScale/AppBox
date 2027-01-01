@@ -1,0 +1,25 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+
+// The shared empty state inside chart stat cards: an 80px tall centred
+// "No records yet" line.
+export chartEmptyState = frame {
+  doc: "Chart empty state: 80px tall, centred bodyMedium 'No records yet' in onSurfaceVariant.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 80px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: message,
+
+  message = text {
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "No records yet",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium,
+    align: .center
+  }
+}

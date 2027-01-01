@@ -1,0 +1,67 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One record row: formatted date-time and optional note, or the italic
+// "No description" placeholder.
+@variants(recordItemNoDescription, recordItemLong)
+export recordItem = frame {
+  doc: "Record item with note: 4px side padding, 12px vertical padding, date label over bodyMedium note.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+  fill: .transparent,
+  padding: [spacing.gap.md, spacing.gap.xs],
+  children: [dateTime, message],
+
+  dateTime = text {
+    fill: colors.scheme.onSurface,
+    contents: "Jun 26, 2025 at 6:40 AM",
+    font-size: typo.fontSize.labelLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.labelLarge
+  }
+
+  message = text {
+    width: 100%,
+    fill: opacity(colors.scheme.onSurface, 70%),
+    contents: "Morning meditation session",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+}
+
+export recordItemNoDescription = frame : recordItem {
+  doc: "Record item with no note: the placeholder 'No description' is italic at 30% onSurface.",
+  left: 0px,
+  top: 120px,
+
+  message {
+    fill[0].color: opacity(colors.scheme.onSurface, 30%),
+    contents: "No description",
+    font-style: typo.fontWeight.italic
+  }
+
+  dateTime {
+    contents: "Jun 25, 2025 at 6:40 PM"
+  }
+}
+
+export recordItemLong = frame : recordItem {
+  doc: "Record item with a long note that wraps across two lines.",
+  left: 0px,
+  top: 240px,
+
+  dateTime {
+    contents: "Jun 25, 2025 at 6:40 AM"
+  }
+
+  message {
+    contents: "Felt really focused today, managed a full 30 minute session without distractions."
+  }
+}

@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(BROWN) light: MaterialKolor TonalSpot seeded from HabitColor.BROWN.
+@context(habit="brown")
+file {}
+
+export brownLight = tokens : base.scheme {
+  primary: #8f4c32,
+  onPrimary: .white,
+  primaryContainer: #ffdbce,
+  onPrimaryContainer: #71361e,
+  secondary: #77574c,
+  onSecondary: .white,
+  secondaryContainer: #ffdbce,
+  onSecondaryContainer: #5d4035,
+  tertiary: #695e2f,
+  onTertiary: .white,
+  tertiaryContainer: #f2e3a8,
+  onTertiaryContainer: #50471a,
+  background: #fff8f6,
+  onBackground: #231a16,
+  surface: #fff8f6,
+  onSurface: #231a16,
+  surfaceVariant: #f5ded6,
+  onSurfaceVariant: #53433e,
+  surfaceContainer: #fceae4,
+  surfaceContainerLow: #fff1ec,
+  surfaceContainerHigh: #f7e4df,
+  surfaceContainerHighest: #f1dfd9,
+  surfaceContainerLowest: .white,
+  outline: #85736d,
+  outlineVariant: #d8c2bb,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #392e2b,
+  inverseOnSurface: #ffede7,
+  inversePrimary: #ffb59a,
+  surfaceTint: #8f4c32,
+  surfaceBright: #fff8f6,
+  surfaceDim: #e8d6d1,
+  scrim: .black,
+  habitSeed: #8d6e63
+}

@@ -13,6 +13,8 @@ internal data class AlbumUiState(
     val targetLabel: String? = null,
     val isActive: Boolean = false,
     val activatableTargets: List<TargetScreen> = emptyList(),
+    val error: String? = null,
+    val isApplying: Boolean = false,
 ) {
     val hasContent: Boolean get() = album?.hasWallpapers == true
 }

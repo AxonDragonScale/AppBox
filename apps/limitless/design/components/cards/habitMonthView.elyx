@@ -1,0 +1,1150 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// HabitMonthView from `ui/common/HabitMonthView.kt`: a read-only calendar for
+// February 2026 with Mon–Sun header, 28px day cells, 3px corners, habit-tinted
+// activity and a 1.5px onSurface outline around today (26 Feb).
+@variants(habitMonthViewTeal, habitMonthViewEmptyOrange)
+export habitMonthView = frame {
+  doc: "Month view, BLUE sample from Home (even-day filter): February 2026, today 26 Feb outlined.",
+  left: 0px,
+  top: 0px,
+  width: 348px,
+  height: .auto,
+  layout: {stack: {align-items: .center}},
+  fill: .transparent,
+  children: [labelColumn, grid],
+
+  labelColumn = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    padding-right: spacing.gap.sm,
+    children: [monthWord, monthLabel],
+
+    monthWord = text {
+      fill: opacity(colors.scheme.onSurface, 40%),
+      contents: "Month",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.nano
+    }
+
+    monthLabel = text {
+      fill: opacity(colors.scheme.onSurface, 60%),
+      contents: "Feb 2026",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.nano
+    }
+  }
+
+  grid = frame {
+    width: 297px,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: 4px}},
+    fill: .transparent,
+    children: [header, row0, row1, row2, row3, row4],
+
+    header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      padding-bottom: 4px,
+      children: [letter0, letter1, letter2, letter3, letter4, letter5, letter6],
+
+      letter0 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "M",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter1 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "T",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter2 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "W",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter3 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "T",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter4 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "F",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter5 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "S",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+
+      letter6 = text {
+        width: metrics.size.monthCell,
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "S",
+        font-size: typo.fontSize.pico,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.pico,
+        align: .center
+      }
+    }
+
+    row0 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      children: [
+        spacer0_0,
+        spacer0_1,
+        spacer0_2,
+        spacer0_3,
+        spacer0_4,
+        spacer0_5,
+        day1
+      ],
+
+      spacer0_0 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+
+      spacer0_1 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+
+      spacer0_2 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+
+      spacer0_3 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+
+      spacer0_4 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+
+      spacer0_5 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+    }
+
+    row1 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      children: [day2, day3, day4, day5, day6, day7, day8]
+    }
+
+    row2 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      children: [day9, day10, day11, day12, day13, day14, day15]
+    }
+
+    row3 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      children: [day16, day17, day18, day19, day20, day21, day22]
+    }
+
+    row4 = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+      fill: .transparent,
+      children: [day23, day24, day25, day26, day27, day28, spacer4_6],
+
+      spacer4_6 = frame {
+        width: metrics.size.monthCell,
+        height: metrics.size.monthCell,
+        fill: .transparent
+      }
+    }
+  }
+
+  day1 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText1
+  }
+
+  dayText1 = text {
+    fill: colors.scheme.onSurface,
+    contents: "1",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day2 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue50,
+    corner-radius: metrics.radius.cell,
+    children: dayText2
+  }
+
+  dayText2 = text {
+    fill: colors.scheme.onSurface,
+    contents: "2",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day3 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText3
+  }
+
+  dayText3 = text {
+    fill: colors.scheme.onSurface,
+    contents: "3",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day4 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue75,
+    corner-radius: metrics.radius.cell,
+    children: dayText4
+  }
+
+  dayText4 = text {
+    fill: colors.scheme.onSurface,
+    contents: "4",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day5 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText5
+  }
+
+  dayText5 = text {
+    fill: colors.scheme.onSurface,
+    contents: "5",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day6 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue25,
+    corner-radius: metrics.radius.cell,
+    children: dayText6
+  }
+
+  dayText6 = text {
+    fill: colors.scheme.onSurface,
+    contents: "6",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day7 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText7
+  }
+
+  dayText7 = text {
+    fill: colors.scheme.onSurface,
+    contents: "7",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day8 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue50,
+    corner-radius: metrics.radius.cell,
+    children: dayText8
+  }
+
+  dayText8 = text {
+    fill: colors.scheme.onSurface,
+    contents: "8",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day9 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText9
+  }
+
+  dayText9 = text {
+    fill: colors.scheme.onSurface,
+    contents: "9",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day10 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue75,
+    corner-radius: metrics.radius.cell,
+    children: dayText10
+  }
+
+  dayText10 = text {
+    fill: colors.scheme.onSurface,
+    contents: "10",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day11 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText11
+  }
+
+  dayText11 = text {
+    fill: colors.scheme.onSurface,
+    contents: "11",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day12 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue100,
+    corner-radius: metrics.radius.cell,
+    children: dayText12
+  }
+
+  dayText12 = text {
+    fill: colors.scheme.onSurface,
+    contents: "12",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day13 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText13
+  }
+
+  dayText13 = text {
+    fill: colors.scheme.onSurface,
+    contents: "13",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day14 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue50,
+    corner-radius: metrics.radius.cell,
+    children: dayText14
+  }
+
+  dayText14 = text {
+    fill: colors.scheme.onSurface,
+    contents: "14",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day15 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText15
+  }
+
+  dayText15 = text {
+    fill: colors.scheme.onSurface,
+    contents: "15",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day16 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue25,
+    corner-radius: metrics.radius.cell,
+    children: dayText16
+  }
+
+  dayText16 = text {
+    fill: colors.scheme.onSurface,
+    contents: "16",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day17 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText17
+  }
+
+  dayText17 = text {
+    fill: colors.scheme.onSurface,
+    contents: "17",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day18 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue75,
+    corner-radius: metrics.radius.cell,
+    children: dayText18
+  }
+
+  dayText18 = text {
+    fill: colors.scheme.onSurface,
+    contents: "18",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day19 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText19
+  }
+
+  dayText19 = text {
+    fill: colors.scheme.onSurface,
+    contents: "19",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day20 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue50,
+    corner-radius: metrics.radius.cell,
+    children: dayText20
+  }
+
+  dayText20 = text {
+    fill: colors.scheme.onSurface,
+    contents: "20",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day21 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText21
+  }
+
+  dayText21 = text {
+    fill: colors.scheme.onSurface,
+    contents: "21",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day22 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue75,
+    corner-radius: metrics.radius.cell,
+    children: dayText22
+  }
+
+  dayText22 = text {
+    fill: colors.scheme.onSurface,
+    contents: "22",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day23 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText23
+  }
+
+  dayText23 = text {
+    fill: colors.scheme.onSurface,
+    contents: "23",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day24 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue75,
+    corner-radius: metrics.radius.cell,
+    children: dayText24
+  }
+
+  dayText24 = text {
+    fill: colors.scheme.onSurface,
+    contents: "24",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day25 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.surfaceVariant, opacity: 0.5},
+    corner-radius: metrics.radius.cell,
+    children: dayText25
+  }
+
+  dayText25 = text {
+    fill: colors.scheme.onSurface,
+    contents: "25",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day26 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: palette.habitShades.blue100,
+    border: {color: colors.scheme.onSurface, width: 1.5px},
+    corner-radius: metrics.radius.cell,
+    children: dayText26
+  }
+
+  dayText26 = text {
+    fill: colors.scheme.onSurface,
+    contents: "26",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.bold,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day27 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.cell,
+    children: dayText27
+  }
+
+  dayText27 = text {
+    fill: opacity(colors.scheme.onSurface, 25%),
+    contents: "27",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+
+  day28 = frame {
+    width: metrics.size.monthCell,
+    height: metrics.size.monthCell,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.cell,
+    children: dayText28
+  }
+
+  dayText28 = text {
+    fill: opacity(colors.scheme.onSurface, 25%),
+    contents: "28",
+    font-size: typo.fontSize.pico,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.pico,
+    align: .center
+  }
+}
+
+export habitMonthViewTeal = frame : habitMonthView {
+  doc: "Month view, TEAL sample: all active days with the preview pattern.",
+  left: 0px,
+  top: 360px,
+
+  grid {
+    row1 {
+      day2 {
+        fill[0].color: palette.habitShades.teal50
+      }
+
+      day4 {
+        fill[0].color: palette.habitShades.teal75
+      }
+
+      day6 {
+        fill[0].color: palette.habitShades.teal25
+      }
+
+      day8 {
+        fill[0].color: palette.habitShades.teal50
+      }
+
+      day5 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText5 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+    }
+
+    row2 {
+      day10 {
+        fill[0].color: palette.habitShades.teal75
+      }
+
+      day12 {
+        fill[0].color: palette.habitShades.teal100
+      }
+
+      day14 {
+        fill[0].color: palette.habitShades.teal50
+      }
+
+      day11 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText11 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+    }
+
+    row3 {
+      day16 {
+        fill[0].color: palette.habitShades.teal25
+      }
+
+      day18 {
+        fill[0].color: palette.habitShades.teal75
+      }
+
+      day20 {
+        fill[0].color: palette.habitShades.teal50
+      }
+
+      day22 {
+        fill[0].color: palette.habitShades.teal75
+      }
+
+      day17 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText17 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+
+      day19 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText19 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+
+      day21 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText21 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+    }
+
+    row4 {
+      day24 {
+        fill[0].color: palette.habitShades.teal75
+      }
+
+      day26 {
+        fill[0].color: palette.habitShades.teal100
+      }
+
+      day23 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText23 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+    }
+
+    row0 {
+      day1 {
+        fill[0].color: palette.habitShades.teal50,
+        fill[0].opacity: 1,
+
+        dayText1 {
+          font-style: typo.fontWeight.bold
+        }
+      }
+    }
+  }
+}
+
+export habitMonthViewEmptyOrange = frame : habitMonthView {
+  doc: "Month view, empty state in ORANGE: no activity, every past cell surfaceVariant 50%, only today outlined.",
+  left: 0px,
+  top: 720px,
+
+  grid {
+    row0 {
+      day1 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText1 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+    }
+
+    row1 {
+      day2 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText2 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day3 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText3 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day4 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText4 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day5 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText5 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day6 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText6 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day7 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText7 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day8 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText8 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+    }
+
+    row2 {
+      day9 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText9 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day10 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText10 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day11 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText11 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day12 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText12 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day13 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText13 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day14 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText14 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day15 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText15 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+    }
+
+    row3 {
+      day16 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText16 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day17 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText17 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day18 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText18 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day19 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText19 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day20 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText20 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day21 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText21 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day22 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText22 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+    }
+
+    row4 {
+      day23 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText23 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day24 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText24 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day25 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+
+        dayText25 {
+          font-style: typo.fontWeight.regular
+        }
+      }
+
+      day26 {
+        fill[0].color: colors.scheme.surfaceVariant,
+        fill[0].opacity: 0.5
+      }
+
+    }
+  }
+}

@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(CYAN) light: MaterialKolor TonalSpot seeded from HabitColor.CYAN.
+@context(habit="cyan")
+file {}
+
+export cyanLight = tokens : base.scheme {
+  primary: #006876,
+  onPrimary: .white,
+  primaryContainer: #9fefff,
+  onPrimaryContainer: #004e59,
+  secondary: #4a6267,
+  onSecondary: .white,
+  secondaryContainer: #cde7ed,
+  onSecondaryContainer: #334b4f,
+  tertiary: #535d7e,
+  onTertiary: .white,
+  tertiaryContainer: #dbe1ff,
+  onTertiaryContainer: #3c4665,
+  background: #f5fafc,
+  onBackground: #171d1e,
+  surface: #f5fafc,
+  onSurface: #171d1e,
+  surfaceVariant: #dbe4e6,
+  onSurfaceVariant: #3f484a,
+  surfaceContainer: #e9eff0,
+  surfaceContainerLow: #eff5f6,
+  surfaceContainerHigh: #e3e9ea,
+  surfaceContainerHighest: #dee3e5,
+  surfaceContainerLowest: .white,
+  outline: #6f797b,
+  outlineVariant: #bfc8ca,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #2b3133,
+  inverseOnSurface: #ecf2f3,
+  inversePrimary: #82d3e2,
+  surfaceTint: #006876,
+  surfaceBright: #f5fafc,
+  surfaceDim: #d5dbdc,
+  scrim: .black,
+  habitSeed: #00acc1
+}

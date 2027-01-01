@@ -9,7 +9,6 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "album")
 data class Album(
     val name: String,
-) {
     @PrimaryKey(autoGenerate = true)
-    var id: Int = 0
-}
+    var id: Int = 0,
+)

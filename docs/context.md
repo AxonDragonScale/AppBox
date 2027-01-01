@@ -76,7 +76,7 @@ subsystem.
 | [apps/devinator/design](./apps/devinator/design.md) | Devinator behaviour rules, state machine, edge cases |
 | [apps/devinator/ui](./apps/devinator/ui.md) | Devinator visual spec, tokens, literal copy |
 | [apps/jest/context](./apps/jest/context.md) | `:apps:jest` — jokes app, the reference KMP layout (Android/JVM/iOS), Glance widget |
-| [apps/limitless/context](./apps/limitless/context.md) | `:apps:limitless` — habit tracking, statistics, KMP |
+| [apps/limitless/context](./apps/limitless/context.md) | `:apps:limitless` — habit tracking, statistics, home-screen widgets |
 | [apps/npinner/context](./apps/npinner/context.md) | `:apps:npinner` — persistent notification pinning, scheduling |
 | [apps/npinner/notification-system](./apps/npinner/notification-system.md) | Notification lifecycle, receivers, workers, reboot survival |
 | [apps/qrqanvas/context](./apps/qrqanvas/context.md) | `:apps:qrqanvas` — stylized QR generator, CameraX + ML Kit scanner |

@@ -1,0 +1,278 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "icons/add-circle.svg" as addCircleIcon
+import "icons/bar-chart.svg" as barChartIcon
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "components/cards/habitCard.elyx" as HabitCard
+import "blocks/recordHabitSheet.elyx" as RecordSheet
+import "icons/settings.svg" as settingsIcon
+import "screens/settings.elyx" as Settings
+import "screens/stats.elyx" as Stats
+import "screens/editor.elyx" as Editor
+import "screens/habit.elyx" as Habit
+import "screens/habitDay.elyx" as HabitDay
+import "screens/recordSheet.elyx" as RecordSheetScreen
+
+// Home route. Base is the populated preview: Meditation (RED, Heat Map),
+// Exercise (BLUE, Month) and Reading (GREEN, Week, empty). Variants cover the
+// loading and empty states and the Home record-sheet overlay.
+@variants(homeEmpty, homeLoading, homeRecordSheet)
+export homeScreen = frame {
+  doc: "Home, populated: three habit cards in a 16px-gutter list over the bottom Limitless app bar with Settings, Stats and Add actions.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [page, recordOverlay],
+
+  page = frame {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.screenWidth,
+    height: metrics.size.screenHeight,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.scheme.background,
+    children: [bodySlot, appBar],
+
+    bodySlot = frame {
+      width: 100%,
+      height: 858px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [habitsContent, emptyState, loadingState],
+
+      habitsContent = frame {
+        width: 100%,
+        height: 100%,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.lg
+          }
+        },
+        fill: .transparent,
+        padding: [spacing.gap.md, spacing.gap.lg],
+        children: [meditationCard, exerciseCard, readingCard],
+
+        meditationCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: colors.scheme.surfaceContainer,
+          corner-radius: metrics.radius.card,
+          padding: [spacing.gap.sm, spacing.gap.lg, spacing.gap.lg],
+          connections: {target: Habit.habitScreen, label: "Open habit"},
+          children: card,
+
+          card = frame : HabitCard.habitCard {
+            header {
+              recordButton {
+                connections[0].target: RecordSheetScreen.recordSheetDefault,
+                connections[0].label: "Record"
+              }
+            }
+          }
+        }
+
+        exerciseCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: colors.scheme.surfaceContainer,
+          corner-radius: metrics.radius.card,
+          padding: [spacing.gap.sm, spacing.gap.lg, spacing.gap.lg],
+          connections: {target: Habit.habitScreen, label: "Open habit"},
+          children: card,
+
+          card = frame : HabitCard.habitCardMonthBlue {
+            monthView {
+              grid {
+                connections[0].target: HabitDay.habitDayScreen,
+                connections[0].label: "Open day"
+              }
+            }
+
+            header {
+              recordButton {
+                connections[0].target: RecordSheetScreen.recordSheetDefault,
+                connections[0].label: "Record"
+              }
+            }
+          }
+        }
+
+        readingCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: colors.scheme.surfaceContainer,
+          corner-radius: metrics.radius.card,
+          padding: [spacing.gap.sm, spacing.gap.lg, spacing.gap.lg],
+          connections: {target: Habit.habitScreen, label: "Open habit"},
+          children: card,
+
+          card = frame : HabitCard.habitCardWeekEmptyGreen {
+            weekView {
+              daysRow {
+                connections[0].target: HabitDay.habitDayScreen,
+                connections[0].label: "Open day"
+              }
+            }
+
+            header {
+              recordButton {
+                connections[0].target: RecordSheetScreen.recordSheetDefault,
+                connections[0].label: "Record"
+              }
+            }
+          }
+        }
+      }
+
+      emptyState = frame {
+        width: 100%,
+        height: 100%,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        padding-top: 57px,
+        children: emptyText
+      }
+
+      emptyText = text {
+        fill: colors.scheme.onSurface,
+        contents: "No habits yet.\nTap + to create one.",
+        font-size: typo.fontSize.bodyLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyLarge,
+        align: .center
+      }
+
+      loadingState = frame {
+        width: 100%,
+        height: 100%,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        padding-top: 57px,
+        children: spinner
+      }
+
+      spinner = frame : Progress.progressIndicator {}
+    }
+
+    appBar = frame : AppBar.appBar {
+      width: 100%,
+
+      bar {
+        leftGroup {
+          leadingButton {
+            connections[0].target: Settings.settingsScreen,
+            connections[0].label: "Settings",
+
+            glyph {
+              contents: settingsIcon
+            }
+          }
+
+          title {
+            contents: "Limitless"
+          }
+        }
+
+        trailingSlot {
+          trailingButton1 {
+            connections[0].target: Stats.statsScreen,
+            connections[0].label: "Stats",
+
+            glyph {
+              contents: barChartIcon
+            }
+
+            display: .visible
+          }
+
+          trailingButton2 {
+            connections[0].target: Editor.editorCreate,
+            connections[0].label: "New habit",
+
+            glyph {
+              contents: addCircleIcon
+            }
+
+            display: .visible
+          }
+        }
+      }
+    }
+  }
+
+  recordOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.screenWidth,
+    height: metrics.size.screenHeight,
+    display: .none,
+    layout: {
+      stack: {direction: .column, justify-content: .end, align-items: .stretch}
+    },
+    fill: {color: colors.scheme.scrim, opacity: 0.8},
+    children: sheet,
+
+    sheet = frame : RecordSheet.recordHabitSheet {}
+  }
+}
+
+export homeEmpty = frame : homeScreen {
+  doc: "Home, empty state: centred 'No habits yet. Tap + to create one.' over the same bottom app bar.",
+  left: 620px,
+  top: 0px,
+
+  page {
+    bodySlot {
+      habitsContent {
+        display: .none
+      }
+
+      emptyState {
+        display: .visible
+      }
+    }
+  }
+}
+
+export homeLoading = frame : homeScreen {
+  doc: "Home, loading: centred circular progress indicator over the same bottom app bar.",
+  left: 1240px,
+  top: 0px,
+
+  page {
+    bodySlot {
+      habitsContent {
+        display: .none
+      }
+
+      loadingState {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export homeRecordSheet = frame : homeScreen {
+  doc: "Home with the record sheet open for Meditation: 80% scrim over the list and the RED HabitTheme sheet at the bottom.",
+  left: 1860px,
+  top: 0px,
+
+  recordOverlay {
+    display: .visible
+  }
+}

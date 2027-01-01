@@ -1,0 +1,73 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "icons/circle.svg" as circleIcon
+import "icons/radio-button-checked.svg" as radioCheckedIcon
+
+// Radio-list option row used by both widget configuration activities: 24px
+// radio, title and a supporting line. Selected switches the radio to the
+// checked glyph and both radio and title to primary.
+@variants(widgetConfigOptionSelected)
+export widgetConfigOption = frame {
+  doc: "Config option row, unselected: outline radio, bodyLarge title and bodyMedium supporting line.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 64px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+  fill: .transparent,
+  padding: [spacing.gap.md, spacing.gap.lg],
+  children: [radio, textColumn],
+
+  radio = asset {
+    width: 24px,
+    height: 24px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: circleIcon
+  }
+
+  textColumn = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    fill: .transparent,
+    children: [title, supporting]
+  }
+
+  title = text {
+    fill: colors.scheme.onSurface,
+    contents: "Quick record",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge
+  }
+
+  supporting = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Tap + on the widget to record one completion instantly.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+}
+
+export widgetConfigOptionSelected = frame : widgetConfigOption {
+  doc: "Config option row, selected: primary checked radio and primary title.",
+  left: 0px,
+  top: 120px,
+
+  radio {
+    fill[0].color: colors.scheme.primary,
+    contents: radioCheckedIcon
+  }
+
+  textColumn {
+    title {
+      fill[0].color: colors.scheme.primary
+    }
+  }
+}

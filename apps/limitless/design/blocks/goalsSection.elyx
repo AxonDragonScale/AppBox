@@ -1,0 +1,518 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/dropdown.elyx" as Dropdown
+import "components/actions/iconButton.elyx" as IconButton
+import "icons/add-circle.svg" as addCircleIcon
+import "icons/radio-button-checked.svg" as radioCheckedIcon
+import "icons/delete.svg" as deleteIcon
+import "icons/remove.svg" as removeIcon
+import "icons/add.svg" as addIcon
+
+// GoalsSection from `ui/editor/GoalsSection.kt`: header with add button,
+// empty card, and OutlinedCard goal cards with type dropdown, delete action and
+// primary target counter. Variants cover empty, one goal and all three goals.
+@variants(goalsSectionSingle, goalsSectionAll, goalsSectionTwo)
+export goalsSection = frame {
+  doc: "Goals section, empty: header with add button and 'No goals set' outlined card.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  padding-left: spacing.gap.md,
+  padding-bottom: spacing.gap.sm,
+  padding-right: spacing.gap.md,
+  children: [header, gap8, emptyCard, goalsList],
+
+  header = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [leftGroup, addButton],
+
+    leftGroup = frame {
+      width: .auto,
+      height: 32px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, title]
+    }
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.scheme.primary,
+      contents: radioCheckedIcon
+    }
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Goals",
+      font-size: typo.fontSize.titleSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleSmall
+    }
+
+    addButton = frame : IconButton.iconButtonCompact {
+      glyph {
+        contents: addCircleIcon
+      }
+    }
+  }
+
+  gap8 = frame {
+    width: 100%,
+    height: spacing.gap.sm,
+    fill: .transparent
+  }
+
+  emptyCard = frame {
+    width: 100%,
+    height: .auto,
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.lg,
+    children: emptyLabel
+  }
+
+  emptyLabel = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "No goals set",
+    font-size: typo.fontSize.bodySmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodySmall
+  }
+
+  goalsList = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [goalDaily3, goalDaily1, goalWeekly5, goalMonthly20]
+  }
+
+  goalDaily3 = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, targetBar],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Daily"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    targetBar = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.small,
+      children: [minusButton, targetValue, plusButton],
+
+      minusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: minusGlyph
+      }
+
+      minusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: removeIcon
+      }
+
+      targetValue = text {
+        fill: colors.scheme.onPrimary,
+        contents: "3",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium,
+        align: .center
+      }
+
+      plusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: plusGlyph
+      }
+
+      plusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: addIcon
+      }
+    }
+  }
+
+  goalDaily1 = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, targetBar],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Daily"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    targetBar = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.small,
+      children: [minusButton, targetValue, plusButton],
+
+      minusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: minusGlyph
+      }
+
+      minusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        opacity: 0.38,
+        fill: colors.scheme.onPrimary,
+        contents: removeIcon
+      }
+
+      targetValue = text {
+        fill: colors.scheme.onPrimary,
+        contents: "1",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium,
+        align: .center
+      }
+
+      plusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: plusGlyph
+      }
+
+      plusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: addIcon
+      }
+    }
+  }
+
+  goalWeekly5 = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, targetBar],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Weekly"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    targetBar = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.small,
+      children: [minusButton, targetValue, plusButton],
+
+      minusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: minusGlyph
+      }
+
+      minusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: removeIcon
+      }
+
+      targetValue = text {
+        fill: colors.scheme.onPrimary,
+        contents: "5",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium,
+        align: .center
+      }
+
+      plusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: plusGlyph
+      }
+
+      plusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: addIcon
+      }
+    }
+  }
+
+  goalMonthly20 = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, targetBar],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Monthly"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    targetBar = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.small,
+      children: [minusButton, targetValue, plusButton],
+
+      minusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: minusGlyph
+      }
+
+      minusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: removeIcon
+      }
+
+      targetValue = text {
+        fill: colors.scheme.onPrimary,
+        contents: "20",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium,
+        align: .center
+      }
+
+      plusButton = frame {
+        width: 56px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: plusGlyph
+      }
+
+      plusGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.scheme.onPrimary,
+        contents: addIcon
+      }
+    }
+  }
+}
+
+export goalsSectionSingle = frame : goalsSection {
+  doc: "Goals section, one goal: Daily target 3 with an enabled minus button.",
+  left: 0px,
+  top: 420px,
+
+  emptyCard {
+    display: .none
+  }
+
+  goalsList {
+    goalDaily3 {
+      display: .visible
+    }
+  }
+}
+
+export goalsSectionAll = frame : goalsSection {
+  doc: "Goals section, all three goals: Daily 1 (minus disabled), Weekly 5 and Monthly 20; add button dimmed.",
+  left: 0px,
+  top: 900px,
+
+  emptyCard {
+    display: .none
+  }
+
+  header {
+    addButton {
+      glyph {
+        opacity: 0.38
+      }
+    }
+  }
+
+  goalsList {
+    goalDaily1 {
+      display: .visible
+    }
+
+    goalWeekly5 {
+      display: .visible
+    }
+
+    goalMonthly20 {
+      display: .visible
+    }
+  }
+}
+
+export goalsSectionTwo = frame : goalsSection {
+  doc: "Goals section, Editor preview: Daily 1 and Weekly 5, add button enabled.",
+  left: 0px,
+  top: 1380px,
+
+  emptyCard {
+    display: .none
+  }
+
+  goalsList {
+    goalDaily1 {
+      display: .visible
+    }
+
+    goalWeekly5 {
+      display: .visible
+    }
+  }
+}

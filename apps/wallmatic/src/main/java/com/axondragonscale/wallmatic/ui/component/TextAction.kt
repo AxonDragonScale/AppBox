@@ -2,7 +2,7 @@ package com.axondragonscale.wallmatic.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +33,7 @@ fun TextAction(
 ) {
     Box(
         modifier = modifier
-            .height(if (compact) 24.dp else 40.dp)
+            .heightIn(min = if (compact) 24.dp else 40.dp)
             .clickable(enabled = enabled, onClickLabel = text, onClick = onClick)
             .padding(horizontal = if (compact) 4.dp else 12.dp),
         contentAlignment = Alignment.Center,

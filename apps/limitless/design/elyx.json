@@ -1,0 +1,30 @@
+{
+  "name": "Limitless",
+  "baseAppearance": "light",
+  "color": {
+    "space": "sRGB",
+    "depth": "RGBA8",
+    "encoding": "hex"
+  },
+  "canvasColor": { "file": "tokens/colors.elyx", "token": "scheme.canvas" },
+  "defaults": {
+    "text": {
+      "font": {
+        "family": "Kodchasan",
+        "style": "Regular"
+      },
+      "fontSize": 14,
+      "fontWeight": 400
+    }
+  },
+  "assets": {
+    "include": ["icons"]
+  },
+  "fonts": {
+    "include": ["fonts"]
+  },
+  "files": {
+    "include": ["."],
+    "exclude": ["**/.*"]
+  }
+}

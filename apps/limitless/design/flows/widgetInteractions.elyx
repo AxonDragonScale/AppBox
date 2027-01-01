@@ -1,0 +1,151 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "screens/widgets/todayProgressWidget.elyx" as TodayWidget
+import "screens/habit.elyx" as Habit
+import "screens/habitDay.elyx" as HabitDay
+import "screens/recordSheet.elyx" as RecordSheet
+import "screens/stats.elyx" as Stats
+import "screens/home.elyx" as Home
+import "screens/widgets/todayProgressWidgetConfig.elyx" as TodayConfig
+import "screens/widgets/singleHabitWidget.elyx" as SingleHabitWidget
+import "screens/widgets/singleHabitWidgetConfig.elyx" as SingleHabitConfig
+
+// Widget interaction and configuration flow. Top row: interactive widget
+// instances (Open record sheet variants show the trailing action → RecordSheet;
+// 2×2 quick-record instances stay interactive; missing-habit fallback opens
+// Home). Middle row: deep-link destinations — Home, Stats, Habit, HabitDay and
+// the RecordHabitSheet overlay. Bottom row: launcher/config flow — the host
+// opens each widget's configuration activity, Save leads to the matching
+// widget instance. Connections are declared on the action layers themselves.
+file {
+  draw-connections: .true
+}
+
+@with-context(widget="true")
+todayWidgetSheet = frame : TodayWidget.todayProgressWidget4x2OpenSheet {
+  left: 260px,
+  top: 80px
+}
+
+@with-context(widget="true")
+singleHabitSheet = frame : SingleHabitWidget.singleHabitWidget4x2OpenSheet {
+  left: 980px,
+  top: 80px
+}
+
+@with-context(widget="true")
+todayWidget2x2 = frame : TodayWidget.todayProgressWidget2x2 {
+  doc: "Today's Progress 2×2 with Quick record: rows open Habit, header and overflow open Stats; the compact record actions record in place.",
+  left: 1700px,
+  top: 80px
+}
+
+@with-context(widget="true")
+singleHabit2x2 = frame : SingleHabitWidget.singleHabitWidget2x2 {
+  doc: "Single Habit 2×2 with Quick record: name opens Habit, day cells open HabitDay, the record action records in place.",
+  left: 2420px,
+  top: 80px
+}
+
+@with-context(widget="true")
+singleHabitMissing = frame : SingleHabitWidget.singleHabitWidgetMissing {
+  left: 3140px,
+  top: 80px
+}
+
+homeTarget = frame : Home.homeScreen {
+  left: 260px,
+  top: 680px
+}
+
+statsTarget = frame : Stats.statsScreen {
+  left: 980px,
+  top: 680px
+}
+
+@with-context(habit="red")
+habitTarget = frame : Habit.habitScreen {
+  left: 1700px,
+  top: 680px
+}
+
+@with-context(habit="teal")
+habitDayTarget = frame : HabitDay.habitDayScreen {
+  left: 2420px,
+  top: 680px
+}
+
+@with-context(habit="red")
+recordSheetTarget = frame : RecordSheet.recordSheetDefault {
+  left: 3140px,
+  top: 680px
+}
+
+launcherHost = frame {
+  doc: "Widget host: the launcher adds a widget or opens its configuration activity.",
+  left: 260px,
+  top: 2660px,
+  width: 340px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 4px}},
+  fill: colors.scheme.surfaceContainerHigh,
+  border: colors.scheme.outlineVariant,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  connections: [
+    {
+      target: TodayConfig.todayProgressWidgetConfig,
+      label: "Configure Today's Progress"
+    },
+    {
+      target: SingleHabitConfig.singleHabitWidgetConfig,
+      label: "Configure Single Habit"
+    }
+  ],
+  children: [hostTitle, hostBody],
+
+  hostTitle = text {
+    fill: colors.scheme.onSurface,
+    contents: "Launcher / widget host",
+    font-size: typo.fontSize.titleSmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.titleSmall
+  }
+
+  hostBody = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Add or reconfigure a widget to open its configuration activity; Save applies the choices and Cancel leaves the widget unchanged.",
+    font-size: typo.fontSize.bodySmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodySmall
+  }
+}
+
+todayConfigFlow = frame : TodayConfig.todayProgressWidgetConfig {
+  left: 980px,
+  top: 2600px
+}
+
+singleConfigFlow = frame : SingleHabitConfig.singleHabitWidgetConfig {
+  left: 1700px,
+  top: 2600px
+}
+
+@with-context(widget="true")
+todayQuickFlow = frame : TodayWidget.todayProgressWidget4x2 {
+  doc: "Today's Progress 4×2 after Save with the default Quick record choice.",
+  left: 2420px,
+  top: 2600px
+}
+
+@with-context(widget="true")
+singleQuickFlow = frame : SingleHabitWidget.singleHabitWidget4x2 {
+  doc: "Single Habit 4×2 after Save with the default Quick record choice.",
+  left: 3140px,
+  top: 2600px
+}

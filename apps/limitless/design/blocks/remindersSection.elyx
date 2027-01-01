@@ -1,0 +1,1172 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/dropdown.elyx" as Dropdown
+import "components/actions/iconButton.elyx" as IconButton
+import "icons/add-circle.svg" as addCircleIcon
+import "components/actions/pickerChip.elyx" as PickerChip
+import "icons/calendar-month.svg" as calendarMonthIcon
+import "icons/schedule.svg" as scheduleIcon
+import "icons/notifications.svg" as notificationsIcon
+import "icons/delete.svg" as deleteIcon
+import "icons/warning.svg" as warningIcon
+
+// RemindersSection from `ui/editor/RemindersSection.kt`: header, optional
+// notification/exact-alarm warning cards, empty card and reminder cards for all
+// four ReminderType layouts. Permission variants toggle the warning cards.
+@variants(
+  remindersSectionDaily,
+  remindersSectionWeekly,
+  remindersSectionMonthly,
+  remindersSectionOneTime,
+  remindersSectionMultiple,
+  remindersSectionNotificationMissing,
+  remindersSectionAlarmMissing,
+  remindersSectionPermissionsMissing,
+  remindersSectionEditor,
+  remindersSectionEditorPermissions
+)
+export remindersSection = frame {
+  doc: "Reminders section, empty with exact-alarm permission missing: header, warning card and 'No reminders set' card.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  padding-left: spacing.gap.md,
+  padding-bottom: spacing.gap.sm,
+  padding-right: spacing.gap.md,
+  children: [
+    header,
+    gap8,
+    notificationWarningWrap,
+    alarmWarningWrap,
+    emptyCard,
+    cardsList
+  ],
+
+  header = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [leftGroup, addButton],
+
+    leftGroup = frame {
+      width: .auto,
+      height: 32px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, title]
+    }
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.scheme.primary,
+      contents: notificationsIcon
+    }
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Reminders",
+      font-size: typo.fontSize.titleSmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleSmall
+    }
+
+    addButton = frame : IconButton.iconButtonCompact {
+      glyph {
+        contents: addCircleIcon
+      }
+    }
+  }
+
+  gap8 = frame {
+    width: 100%,
+    height: spacing.gap.sm,
+    fill: .transparent
+  }
+
+  notificationWarningWrap = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [notificationWarning, notificationWarningGap]
+  }
+
+  notificationWarning = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: [10px, spacing.gap.md],
+    children: [warningGlyph, warningText]
+  }
+
+  warningGlyph = asset {
+    width: 16px,
+    height: 16px,
+    fill: colors.scheme.error,
+    contents: warningIcon
+  }
+
+  warningText = text {
+    width: 100%,
+    fill: colors.scheme.error,
+    contents: "Notification permission required for reminders to appear. Tap to grant.",
+    font-size: typo.fontSize.bodySmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodySmall
+  }
+
+  notificationWarningGap = frame {
+    width: 100%,
+    height: spacing.gap.sm,
+    fill: .transparent
+  }
+
+  alarmWarningWrap = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [alarmWarning, alarmWarningGap]
+  }
+
+  alarmWarning = frame : notificationWarning {
+    warningText {
+      contents: "Alarm permission required for reminders to fire on time. Tap to grant."
+    }
+  }
+
+  alarmWarningGap = frame {
+    width: 100%,
+    height: spacing.gap.sm,
+    fill: .transparent
+  }
+
+  emptyCard = frame {
+    width: 100%,
+    height: .auto,
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.lg,
+    children: emptyLabel
+  }
+
+  emptyLabel = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "No reminders set",
+    font-size: typo.fontSize.bodySmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodySmall
+  }
+
+  cardsList = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [
+      cardDaily,
+      cardDaily9,
+      cardWeekly,
+      cardMonthly,
+      cardOneTime,
+      cardMultipleDaily,
+      cardMultipleWeekly
+    ]
+  }
+
+  cardDaily = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Daily"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: timeChip,
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "8:00 AM"
+          }
+        }
+      }
+    }
+  }
+
+  cardDaily9 = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Daily"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: timeChip,
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "9:00 AM"
+          }
+        }
+      }
+    }
+  }
+
+  cardWeekly = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Weekly"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [timeChip, daySelector],
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "6:30 PM"
+          }
+        }
+      }
+
+      daySelector = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+        fill: .transparent,
+        children: [
+          weeklyDay0,
+          weeklyDay1,
+          weeklyDay2,
+          weeklyDay3,
+          weeklyDay4,
+          weeklyDay5,
+          weeklyDay6
+        ],
+
+        weeklyDay0 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.primary,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay0Text
+        }
+
+        weeklyDay0Text = text {
+          fill: colors.scheme.onPrimary,
+          contents: "M",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay1 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay1Text
+        }
+
+        weeklyDay1Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "T",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay2 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.primary,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay2Text
+        }
+
+        weeklyDay2Text = text {
+          fill: colors.scheme.onPrimary,
+          contents: "W",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay3 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay3Text
+        }
+
+        weeklyDay3Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "T",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay4 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.primary,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay4Text
+        }
+
+        weeklyDay4Text = text {
+          fill: colors.scheme.onPrimary,
+          contents: "F",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay5 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay5Text
+        }
+
+        weeklyDay5Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "S",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        weeklyDay6 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: weeklyDay6Text
+        }
+
+        weeklyDay6Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "S",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+      }
+    }
+  }
+
+  cardMonthly = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Monthly"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [timeChip, dayRow],
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "9:00 AM"
+          }
+        }
+      }
+
+      dayRow = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        padding-left: spacing.gap.xs,
+        children: [dayLabel, dayDropdown],
+
+        dayLabel = text {
+          width: 120px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "Day of Month",
+          font-size: typo.fontSize.bodySmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodySmall
+        }
+
+        dayDropdown = frame : Dropdown.dropdown {
+          width: 160px,
+          height: 32px,
+
+          label {
+            contents: "15"
+          }
+        }
+      }
+    }
+  }
+
+  cardOneTime = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "One Time"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: chipRow,
+
+      chipRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [dateChip, timeChip],
+
+        dateChip = frame : PickerChip.pickerChipPrimary {
+          width: 100%,
+
+          chip {
+            glyph {
+              contents: calendarMonthIcon
+            }
+
+            label {
+              contents: "Dec 25, 2025"
+            }
+          }
+        }
+
+        timeChip = frame : PickerChip.pickerChipPrimary {
+          width: 100%,
+
+          chip {
+            glyph {
+              contents: scheduleIcon
+            }
+
+            label {
+              contents: "10:00 AM"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  cardMultipleDaily = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Daily"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: timeChip,
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "7:00 AM"
+          }
+        }
+      }
+    }
+  }
+
+  cardMultipleWeekly = frame {
+    width: 100%,
+    height: .auto,
+    display: .none,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surface,
+    border: colors.scheme.outlineVariant,
+    corner-radius: metrics.radius.button,
+    padding: spacing.gap.md,
+    children: [topRow, typeContent],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [typeDropdown, deleteButton],
+
+      typeDropdown = frame : Dropdown.dropdown {
+        width: 128px,
+        height: 36px,
+
+        label {
+          contents: "Weekly"
+        }
+      }
+
+      deleteButton = frame : IconButton.iconButtonCompact {
+        glyph {
+          fill[0].color: colors.scheme.error,
+          width: 18px,
+          height: 18px,
+          contents: deleteIcon
+        }
+      }
+    }
+
+    typeContent = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [timeChip, daySelector],
+
+      timeChip = frame : PickerChip.pickerChipPrimary {
+        width: 100%,
+
+        chip {
+          glyph {
+            contents: scheduleIcon
+          }
+
+          label {
+            contents: "8:00 PM"
+          }
+        }
+      }
+
+      daySelector = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-evenly, align-items: .center}},
+        fill: .transparent,
+        children: [
+          multipleDay0,
+          multipleDay1,
+          multipleDay2,
+          multipleDay3,
+          multipleDay4,
+          multipleDay5,
+          multipleDay6
+        ],
+
+        multipleDay0 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay0Text
+        }
+
+        multipleDay0Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "M",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay1 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay1Text
+        }
+
+        multipleDay1Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "T",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay2 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay2Text
+        }
+
+        multipleDay2Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "W",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay3 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay3Text
+        }
+
+        multipleDay3Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "T",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay4 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.surfaceVariant,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay4Text
+        }
+
+        multipleDay4Text = text {
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "F",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay5 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.primary,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay5Text
+        }
+
+        multipleDay5Text = text {
+          fill: colors.scheme.onPrimary,
+          contents: "S",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        multipleDay6 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.scheme.primary,
+          corner-radius: metrics.radius.pill,
+          children: multipleDay6Text
+        }
+
+        multipleDay6Text = text {
+          fill: colors.scheme.onPrimary,
+          contents: "S",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+      }
+    }
+  }
+}
+
+export remindersSectionDaily = frame : remindersSection {
+  doc: "Reminders section, Daily: one reminder card with a full-width primary 8:00 AM chip.",
+  left: 0px,
+  top: 500px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardDaily {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionWeekly = frame : remindersSection {
+  doc: "Reminders section, Weekly: 6:30 PM chip and seven 36px day circles with M/W/F selected.",
+  left: 0px,
+  top: 900px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardWeekly {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionMonthly = frame : remindersSection {
+  doc: "Reminders section, Monthly: 9:00 AM chip and Day of Month dropdown set to 15.",
+  left: 0px,
+  top: 1300px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardMonthly {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionOneTime = frame : remindersSection {
+  doc: "Reminders section, One Time: Dec 25, 2025 and 10:00 AM chips side by side.",
+  left: 0px,
+  top: 1700px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardOneTime {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionMultiple = frame : remindersSection {
+  doc: "Reminders section, multiple: Daily 7:00 AM above Weekly 8:00 PM with Sat/Sun selected.",
+  left: 0px,
+  top: 2150px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardMultipleDaily {
+      display: .visible
+    }
+
+    cardMultipleWeekly {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionNotificationMissing = frame : remindersSection {
+  doc: "Reminders section, notifications missing: only the notification warning card asks for notification permission; empty card remains.",
+  left: 0px,
+  top: 2800px,
+
+  alarmWarningWrap {
+    display: .none
+  }
+
+  notificationWarningWrap {
+    display: .visible
+  }
+}
+
+export remindersSectionAlarmMissing = frame : remindersSection {
+  doc: "Reminders section, exact alarms missing: warning card asks for alarm permission; empty card remains.",
+  left: 0px,
+  top: 3200px,
+
+  alarmWarningWrap {
+    display: .visible
+  }
+}
+
+export remindersSectionPermissionsMissing = frame : remindersSection {
+  doc: "Reminders section, both permissions missing: both warning cards appear above the empty card.",
+  left: 0px,
+  top: 3600px,
+
+  notificationWarningWrap {
+    display: .visible
+  }
+
+  alarmWarningWrap {
+    display: .visible
+  }
+}
+
+export remindersSectionEditor = frame : remindersSection {
+  doc: "Reminders section, Editor preview: Daily 9:00 AM and Weekly 6:30 PM with M/W/F selected.",
+  left: 0px,
+  top: 4100px,
+
+  emptyCard {
+    display: .none
+  }
+
+  cardsList {
+    cardDaily9 {
+      display: .visible
+    }
+
+    cardWeekly {
+      display: .visible
+    }
+  }
+}
+
+export remindersSectionEditorPermissions = frame : remindersSection {
+  doc: "Reminders section, Editor preview with permissions missing: notification and alarm warning cards above the two reminders.",
+  left: 0px,
+  top: 4800px,
+
+  emptyCard {
+    display: .none
+  }
+
+  notificationWarningWrap {
+    display: .visible
+  }
+
+  alarmWarningWrap {
+    display: .visible
+  }
+
+  cardsList {
+    cardDaily9 {
+      display: .visible
+    }
+
+    cardWeekly {
+      display: .visible
+    }
+  }
+}

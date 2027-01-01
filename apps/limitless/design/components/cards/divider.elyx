@@ -1,0 +1,39 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// Hairline divider used between list rows. The base is the History / HabitDay
+// outlineVariant at 40%, inset 4px each side (Compose HorizontalDivider
+// padding(horizontal = 4.dp)); the strong variant is the Settings/Settings-
+// dividers onBackground at 20%, full width inside its 16px-inset wrapper.
+@variants(dividerStrong)
+export divider = frame {
+  doc: "Record divider: 1px outlineVariant at 40% opacity, inset 4px each side.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: metrics.size.rule,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  padding-left: spacing.gap.xs,
+  padding-right: spacing.gap.xs,
+  children: line,
+
+  line = frame {
+    width: 100%,
+    height: 100%,
+    fill: opacity(colors.scheme.outlineVariant, 40%)
+  }
+}
+
+export dividerStrong = frame : divider {
+  doc: "Settings divider: 1px onBackground at 20% opacity, full width inside the 16px-inset wrapper.",
+  left: 0px,
+  top: 40px,
+  padding-left: 0px,
+  padding-right: 0px,
+
+  line {
+    fill[0].color: opacity(colors.scheme.onBackground, 20%)
+  }
+}

@@ -1,0 +1,546 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "components/cards/settingsItem.elyx" as SettingsItem
+import "icons/palette.svg" as paletteIcon
+import "components/cards/divider.elyx" as Divider
+import "components/feedback/alertDialog.elyx" as AlertDialog
+import "icons/center-focus-strong.svg" as centerFocusIcon
+import "icons/cloud-download.svg" as cloudDownloadIcon
+import "icons/person.svg" as personIcon
+import "icons/github.svg" as githubIcon
+import "icons/open-in-new.svg" as openInNewIcon
+import "icons/android.svg" as androidIcon
+import "icons/limitless-mark.svg" as limitlessMarkIcon
+import "screens/devtools.elyx" as DevTools
+
+// Settings route. Base is the full scroll with dev tools enabled: Appearance
+// (UI Mode Auto, Dynamic Theme off), Behavior (Highlight current day on),
+// Data (Export/Import), About (Limitless v1.0, author, Github, Source Code)
+// and the debug-only Dev Tools row. Variants show the import confirmation,
+// Dynamic Theme on, and the release build without the Dev Tools section.
+@variants(settingsImportConfirm, settingsDynamicOn, settingsRelease)
+export settingsScreen = frame {
+  doc: "Settings, full scroll with dev tools: five preference/action rows, four About rows and the Dev Tools row over the bottom Settings app bar.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: 915px,
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [page, dialogOverlay],
+
+  page = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    layout: {
+      stack: {direction: .column, justify-content: .end, align-items: .stretch}
+    },
+    fill: colors.scheme.background,
+    children: [topDivider, contentScroll, appBarWrap],
+
+    topDivider = frame {
+      width: 100%,
+      height: 1px,
+      fill: opacity(colors.scheme.onBackground, 20%)
+    }
+
+    contentScroll = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [
+        appearanceSection,
+        behaviorSection,
+        dataSection,
+        aboutSection,
+        devToolsSection
+      ],
+
+      appearanceSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        padding-left: spacing.gap.md,
+        padding-right: spacing.gap.md,
+        children: [appearanceTitleWrap, uiModeWrap, dynamicThemeWrap],
+
+        appearanceTitleWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: .transparent,
+          padding-left: 8px,
+          children: appearanceTitle
+        }
+
+        appearanceTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Appearance",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.bodyLarge
+        }
+
+        uiModeWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [uiModeRow, uiModeDivider]
+        }
+
+        uiModeRow = frame : SettingsItem.settingsItemDropdown {
+          connections[0].label: "Choose UI Mode"
+        }
+
+        uiModeDivider = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: divider
+        }
+
+        divider = frame : Divider.dividerStrong {}
+
+        dynamicThemeWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [dynamicThemeOff, dynamicThemeOn]
+        }
+
+        dynamicThemeOff = frame : SettingsItem.settingsItemSwitchOff {
+          leadingSlot {
+            glyph {
+              contents: paletteIcon
+            }
+          }
+        }
+
+        dynamicThemeOn = frame : SettingsItem.settingsItemSwitchOn {
+          display: .none,
+
+          leadingSlot {
+            glyph {
+              contents: paletteIcon
+            }
+          }
+        }
+      }
+
+      behaviorSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        padding-left: spacing.gap.md,
+        padding-right: spacing.gap.md,
+        children: [behaviorTitleWrap, highlightRow],
+
+        behaviorTitleWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: .transparent,
+          padding-left: 8px,
+          children: behaviorTitle
+        }
+
+        behaviorTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Behavior",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.bodyLarge
+        }
+
+        highlightRow = frame : SettingsItem.settingsItemSwitchOn {
+          leadingSlot {
+            glyph {
+              contents: centerFocusIcon
+            }
+          }
+
+          textColumn {
+            headline {
+              contents: "Highlight current day"
+            }
+          }
+        }
+      }
+
+      dataSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        padding-left: spacing.gap.md,
+        padding-right: spacing.gap.md,
+        children: [dataTitleWrap, exportWrap, importWrap],
+
+        dataTitleWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: .transparent,
+          padding-left: 8px,
+          children: dataTitle
+        }
+
+        dataTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Data",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.bodyLarge
+        }
+
+        exportWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [exportRow, exportDivider]
+        }
+
+        exportRow = frame : SettingsItem.settingsItem {}
+
+        exportDivider = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: divider
+        }
+
+        divider = frame : Divider.dividerStrong {}
+
+        importWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: importRow
+        }
+
+        importRow = frame : SettingsItem.settingsItem {
+          min-height: 88px,
+
+          textColumn {
+            supporting {
+              width: 250px,
+              contents: "Restore from a backup file (replaces current data)"
+            }
+
+            headline {
+              contents: "Import Data"
+            }
+          }
+
+          leadingSlot {
+            glyph {
+              contents: cloudDownloadIcon
+            }
+          }
+        }
+      }
+
+      aboutSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        padding-left: spacing.gap.md,
+        padding-right: spacing.gap.md,
+        children: [
+          aboutTitleWrap,
+          versionWrap,
+          authorWrap,
+          githubWrap,
+          sourceRow
+        ],
+
+        aboutTitleWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: .transparent,
+          padding-left: 8px,
+          children: aboutTitle
+        }
+
+        aboutTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "About",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.bodyLarge
+        }
+
+        versionWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [versionRow, versionDivider]
+        }
+
+        versionRow = frame : SettingsItem.settingsItemPlain {
+          leadingSlot {
+            glyph {
+              fill[0].visible: .false,
+              contents: limitlessMarkIcon
+            }
+          }
+        }
+
+        versionDivider = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: versionDividerLine
+        }
+
+        versionDividerLine = frame : Divider.dividerStrong {}
+
+        authorWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [authorRow, authorDivider]
+        }
+
+        authorRow = frame : SettingsItem.settingsItemPlain {
+          leadingSlot {
+            glyph {
+              contents: personIcon
+            }
+          }
+
+          textColumn {
+            headline {
+              contents: "Developed by Ronak Harkhani"
+            }
+          }
+        }
+
+        authorDivider = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: authorDividerLine
+        }
+
+        authorDividerLine = frame : Divider.dividerStrong {}
+
+        githubWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [githubRow, githubDivider]
+        }
+
+        githubRow = frame : SettingsItem.settingsItemChevron {
+          leadingSlot {
+            glyph {
+              fill[0].color: colors.scheme.onBackground,
+              contents: githubIcon
+            }
+          }
+
+          textColumn {
+            headline {
+              contents: "Github"
+            }
+          }
+        }
+
+        githubDivider = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: divider
+        }
+
+        divider = frame : Divider.dividerStrong {}
+
+        sourceRow = frame : SettingsItem.settingsItemChevron {
+          leadingSlot {
+            glyph {
+              contents: openInNewIcon
+            }
+          }
+
+          textColumn {
+            headline {
+              contents: "Source Code"
+            }
+          }
+        }
+      }
+
+      devToolsSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        padding-left: spacing.gap.md,
+        padding-right: spacing.gap.md,
+        children: [devTitleWrap, devRow],
+
+        devTitleWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column}},
+          fill: .transparent,
+          padding-left: 8px,
+          children: devTitle
+        }
+
+        devTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Dev Tools",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.bold,
+          line-height: typo.lineHeight.bodyLarge
+        }
+
+        devRow = frame : SettingsItem.settingsItemChevron {
+          connections[0].label: "Open Dev Tools",
+          connections[0].target: DevTools.devtoolsScreen,
+
+          leadingSlot {
+            glyph {
+              contents: androidIcon
+            }
+          }
+
+          trailingSlot {
+            chevron {
+              contents: openInNewIcon
+            }
+          }
+
+          textColumn {
+            headline {
+              contents: "Open Dev Tools"
+            }
+          }
+        }
+      }
+    }
+
+    appBarWrap = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding-top: spacing.gap.lg,
+      children: appBar
+    }
+
+    appBar = frame : AppBar.appBar {
+      width: 100%,
+
+      bar {
+        leftGroup {
+          title {
+            contents: "Settings"
+          }
+        }
+      }
+    }
+  }
+
+  dialogOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    display: .none,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: {color: colors.scheme.scrim, opacity: 0.32},
+    children: dialog,
+
+    dialog = frame : AlertDialog.alertDialog {}
+  }
+}
+
+export settingsImportConfirm = frame : settingsScreen {
+  doc: "Settings with the Import Data confirmation dialog over a 32% scrim.",
+  left: 620px,
+  top: 0px,
+
+  dialogOverlay {
+    display: .visible
+  }
+}
+
+export settingsDynamicOn = frame : settingsScreen {
+  doc: "Settings with Dynamic Theme switched on; the Dynamic Theme row uses the primary switch.",
+  left: 1240px,
+  top: 0px,
+
+  page {
+    contentScroll {
+      appearanceSection {
+        dynamicThemeWrap {
+          dynamicThemeOff {
+            display: .none
+          }
+
+          dynamicThemeOn {
+            display: .visible
+          }
+        }
+      }
+    }
+  }
+}
+
+export settingsRelease = frame : settingsScreen {
+  doc: "Settings in a release build: the Dev Tools section is omitted because BuildConfig.DEV_TOOLS is false.",
+  left: 1860px,
+  top: 0px,
+
+  page {
+    contentScroll {
+      devToolsSection {
+        display: .none
+      }
+    }
+  }
+}

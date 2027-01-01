@@ -15,6 +15,16 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+
+    buildTypes {
+        release {
+            isShrinkResources = true
+        }
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 protobuf {
@@ -63,11 +73,15 @@ dependencies {
     debugImplementation(libs.bundles.compose.debug)
 
     // Coil
-    implementation(libs.bundles.coil)
+    implementation(libs.coil)
 
     // Koin
     implementation(platform(libs.koin.bom))
-    implementation(libs.bundles.koin)
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.androidx.workmanager)
 
     // Room
     implementation(libs.androidx.room.runtime)

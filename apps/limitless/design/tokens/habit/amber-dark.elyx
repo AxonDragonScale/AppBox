@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(AMBER) dark: MaterialKolor TonalSpot seeded from HabitColor.AMBER.
+@context(habit="amber", appearance="dark")
+file {}
+
+export amberDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #f0be6d,
+  onPrimary: #432c00,
+  primaryContainer: #604100,
+  onPrimaryContainer: #ffdeac,
+  secondary: #dbc3a1,
+  onSecondary: #3d2e16,
+  secondaryContainer: #55442a,
+  onSecondaryContainer: #f8dfbb,
+  tertiary: #b5cea4,
+  onTertiary: #213618,
+  tertiaryContainer: #374c2c,
+  onTertiaryContainer: #d1eabf,
+  background: #17130b,
+  onBackground: #ece1d4,
+  surface: #17130b,
+  onSurface: #ece1d4,
+  surfaceVariant: #4e4539,
+  onSurfaceVariant: #d2c4b4,
+  surfaceContainer: #241f17,
+  surfaceContainerLow: #201b13,
+  surfaceContainerHigh: #2f2921,
+  surfaceContainerHighest: #3a342b,
+  surfaceContainerLowest: #120d07,
+  outline: #9b8f80,
+  outlineVariant: #4e4539,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #ece1d4,
+  inverseOnSurface: #362f27,
+  inversePrimary: #7d570d,
+  surfaceTint: #f0be6d,
+  surfaceBright: #3f382f,
+  surfaceDim: #17130b,
+  scrim: .black,
+  habitSeed: #ffb300
+}

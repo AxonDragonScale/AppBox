@@ -1,0 +1,516 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/cards/statCard.elyx" as StatCard
+import "components/feedback/chartEmptyState.elyx" as ChartEmptyState
+
+// TimeOfDayChart from `ui/habit/stats/widget/TimeOfDayChart.kt`: a 24-bar
+// histogram with 2px gaps, opacity faded from 20% to full at the peak, tick
+// labels every 3 hours and an optional "Peak: h AM/PM" header label.
+@variants(timeOfDayChartMorning, timeOfDayChartEmpty)
+export timeOfDayChart = frame : StatCard.statCard {
+  doc: "Time of Day, evening peak: 24 hourly bars with Peak: 7 PM and count 14 at 19:00.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Time of Day"
+    }
+
+    trailing {
+      display: .visible,
+      contents: "Peak: 7 PM"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [chartBranch, emptyBranch],
+
+    chartBranch = frame {
+      width: 100%,
+      height: 160px,
+      fill: .transparent,
+      children: [barsRow, labelsBand],
+
+      barsRow = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 140px,
+        layout: {stack: {align-items: .end, item-gap: 2px}},
+        fill: .transparent,
+        children: [
+          bar0,
+          bar1,
+          bar2,
+          bar3,
+          bar4,
+          bar5,
+          bar6,
+          bar7,
+          bar8,
+          bar9,
+          bar10,
+          bar11,
+          bar12,
+          bar13,
+          bar14,
+          bar15,
+          bar16,
+          bar17,
+          bar18,
+          bar19,
+          bar20,
+          bar21,
+          bar22,
+          bar23
+        ],
+
+        bar0 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar1 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar2 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar3 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar4 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar5 = frame {
+          width: 100%,
+          height: 1px,
+          fill: .transparent,
+          corner-radius: 2px
+        }
+
+        bar6 = frame {
+          width: 100%,
+          height: 30px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.37},
+          corner-radius: 2px
+        }
+
+        bar7 = frame {
+          width: 100%,
+          height: 60px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.54},
+          corner-radius: 2px
+        }
+
+        bar8 = frame {
+          width: 100%,
+          height: 90px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.71},
+          corner-radius: 2px
+        }
+
+        bar9 = frame {
+          width: 100%,
+          height: 120px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.89},
+          corner-radius: 2px
+        }
+
+        bar10 = frame {
+          width: 100%,
+          height: 80px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.66},
+          corner-radius: 2px
+        }
+
+        bar11 = frame {
+          width: 100%,
+          height: 80px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.66},
+          corner-radius: 2px
+        }
+
+        bar12 = frame {
+          width: 100%,
+          height: 60px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.54},
+          corner-radius: 2px
+        }
+
+        bar13 = frame {
+          width: 100%,
+          height: 40px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.43},
+          corner-radius: 2px
+        }
+
+        bar14 = frame {
+          width: 100%,
+          height: 40px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.43},
+          corner-radius: 2px
+        }
+
+        bar15 = frame {
+          width: 100%,
+          height: 40px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.43},
+          corner-radius: 2px
+        }
+
+        bar16 = frame {
+          width: 100%,
+          height: 40px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.43},
+          corner-radius: 2px
+        }
+
+        bar17 = frame {
+          width: 100%,
+          height: 40px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.43},
+          corner-radius: 2px
+        }
+
+        bar18 = frame {
+          width: 100%,
+          height: 100px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.77},
+          corner-radius: 2px
+        }
+
+        bar19 = frame {
+          width: 100%,
+          height: 140px,
+          fill: colors.scheme.habitSeed,
+          corner-radius: 2px
+        }
+
+        bar20 = frame {
+          width: 100%,
+          height: 90px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.71},
+          corner-radius: 2px
+        }
+
+        bar21 = frame {
+          width: 100%,
+          height: 20px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.31},
+          corner-radius: 2px
+        }
+
+        bar22 = frame {
+          width: 100%,
+          height: 20px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.31},
+          corner-radius: 2px
+        }
+
+        bar23 = frame {
+          width: 100%,
+          height: 20px,
+          fill: {color: colors.scheme.habitSeed, opacity: 0.31},
+          corner-radius: 2px
+        }
+      }
+
+      labelsBand = frame {
+        left: 0px,
+        top: 144px,
+        width: 100%,
+        height: 16px,
+        fill: .transparent,
+        children: [tick0, tick3, tick6, tick9, tick12, tick15, tick18, tick21],
+
+        tick0 = text {
+          left: -13.7px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "12 AM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick3 = text {
+          left: 30px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "3 AM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick6 = text {
+          left: 73.8px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "6 AM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick9 = text {
+          left: 117.5px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "9 AM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick12 = text {
+          left: 161.3px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "12 PM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick15 = text {
+          left: 205px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "3 PM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick18 = text {
+          left: 248.8px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "6 PM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+
+        tick21 = text {
+          left: 292.5px,
+          top: 0px,
+          width: 40px,
+          fill: colors.scheme.onSurfaceVariant,
+          contents: "9 PM",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall,
+          align: .center
+        }
+      }
+    }
+
+    emptyBranch = frame : ChartEmptyState.chartEmptyState {
+      display: .none
+    }
+  }
+}
+
+export timeOfDayChartMorning = frame : timeOfDayChart {
+  doc: "Time of Day, morning peak: 22 counts at 08:00 and Peak: 8 AM.",
+  left: 0px,
+  top: 340px,
+
+  body {
+    content {
+      chartBranch {
+        barsRow {
+          bar6 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.38,
+            height: 31px
+          }
+
+          bar7 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.85,
+            height: 111px
+          }
+
+          bar8 {
+            fill[0].color: colors.scheme.habitSeed,
+            height: 136px,
+            fill[0].opacity: 1
+          }
+
+          bar9 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.75,
+            height: 93px
+          }
+
+          bar10 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.49,
+            height: 49px
+          }
+
+          bar11 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar12 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar13 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar14 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar15 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar16 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar17 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar18 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar19 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar20 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar21 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar22 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+
+          bar23 {
+            fill[0].color: colors.scheme.habitSeed,
+            fill[0].opacity: 0.27,
+            height: 12px
+          }
+        }
+      }
+    }
+  }
+
+  titleRow {
+    trailing {
+      contents: "Peak: 8 AM"
+    }
+  }
+}
+
+export timeOfDayChartEmpty = frame : timeOfDayChart {
+  doc: "Time of Day, no data: ChartEmptyState 'No records yet' with no peak label.",
+  left: 0px,
+  top: 680px,
+
+  titleRow {
+    trailing {
+      display: .none
+    }
+  }
+
+  body {
+    content {
+      chartBranch {
+        display: .none
+      }
+
+      emptyBranch {
+        display: .visible
+      }
+    }
+  }
+}
