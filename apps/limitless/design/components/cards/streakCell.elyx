@@ -1,0 +1,125 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One streak cell inside StreakCards: emoji and label over a large Bold count
+// with a days/day unit, tinted with the habit seed.
+@variants(streakCellBest, streakCellSingle)
+export streakCell = frame {
+  doc: "Current streak cell: 🔥 Current Streak over a displaySmall Bold 14 days in habit seed.",
+  left: 0px,
+  top: 0px,
+  width: 172px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 2px}},
+  fill: .transparent,
+  padding: [spacing.gap.xs, spacing.gap.md],
+  children: [labelRow, gap, countRow],
+
+  labelRow = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    fill: .transparent,
+    children: [emoji, label]
+  }
+
+  emoji = text {
+    fill: colors.scheme.onSurface,
+    contents: "🔥",
+    font-size: typo.fontSize.titleMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.titleMedium
+  }
+
+  label = text {
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Current Streak",
+    font-size: typo.fontSize.labelMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.labelMedium
+  }
+
+  gap = frame {
+    width: .auto,
+    height: 4px,
+    fill: .transparent
+  }
+
+  countRow = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .end, item-gap: 4px}},
+    fill: .transparent,
+    children: [count, unitWrap],
+
+    count = text {
+      fill: colors.scheme.habitSeed,
+      contents: "14",
+      font-size: typo.fontSize.displaySmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.displaySmall
+    }
+
+    unitWrap = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .center}},
+      fill: .transparent,
+      padding-bottom: 6px,
+      children: unit,
+
+      unit = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "days",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+    }
+  }
+}
+
+export streakCellBest = frame : streakCell {
+  doc: "Best streak cell: 🏆 Best Streak over a displaySmall Bold count.",
+  left: 0px,
+  top: 180px,
+
+  labelRow {
+    emoji {
+      contents: "🏆"
+    }
+
+    label {
+      contents: "Best Streak"
+    }
+  }
+
+  countRow {
+    count {
+      contents: "42"
+    }
+  }
+}
+
+export streakCellSingle = frame : streakCell {
+  doc: "Single-day streak: count is 1 and the unit is singular 'day'.",
+  left: 0px,
+  top: 360px,
+
+  countRow {
+    count {
+      contents: "1"
+    }
+
+    unitWrap {
+      unit {
+        contents: "day"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "icons/add-circle.svg" as addCircleIcon
+
+// Material3 IconButton, 48px touch target with a 24px glyph, and its compact
+// 32px slot used inside habit cards and editor section headers.
+@variants(iconButtonCompact, iconButtonDisabled)
+export iconButton = frame {
+  doc: "Default icon button: 48×48 with a centred 24px glyph in onSurface.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.iconButton,
+  height: metrics.size.iconButton,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  corner-radius: metrics.radius.pill,
+  children: glyph,
+
+  glyph = asset {
+    width: metrics.size.icon,
+    height: metrics.size.icon,
+    fill: colors.scheme.onSurface,
+    contents: addCircleIcon
+  }
+}
+
+export iconButtonCompact = frame : iconButton {
+  doc: "Compact icon button: 32×32 slot for card record actions and editor add/delete.",
+  left: 0px,
+  top: 80px,
+  width: metrics.size.iconButtonCompact,
+  height: metrics.size.iconButtonCompact
+}
+
+export iconButtonDisabled = frame : iconButton {
+  doc: "Disabled icon button: the glyph dims to 38% onSurface.",
+  left: 0px,
+  top: 160px,
+
+  glyph {
+    opacity: 0.38
+  }
+}

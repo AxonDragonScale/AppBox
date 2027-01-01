@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(VERMILION) light: MaterialKolor TonalSpot seeded from HabitColor.VERMILION.
+@context(habit="vermilion")
+file {}
+
+export vermilionLight = tokens : base.scheme {
+  primary: #8f4c38,
+  onPrimary: .white,
+  primaryContainer: #ffdbd1,
+  onPrimaryContainer: #723523,
+  secondary: #77574e,
+  onSecondary: .white,
+  secondaryContainer: #ffdbd1,
+  onSecondaryContainer: #5d4037,
+  tertiary: #6c5d2f,
+  onTertiary: .white,
+  tertiaryContainer: #f6e1a7,
+  onTertiaryContainer: #534619,
+  background: #fff8f6,
+  onBackground: #231917,
+  surface: #fff8f6,
+  onSurface: #231917,
+  surfaceVariant: #f5ded8,
+  onSurfaceVariant: #53433f,
+  surfaceContainer: #fceae5,
+  surfaceContainerLow: #fff1ed,
+  surfaceContainerHigh: #f7e4e0,
+  surfaceContainerHighest: #f1dfda,
+  surfaceContainerLowest: .white,
+  outline: #85736e,
+  outlineVariant: #d8c2bc,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #392e2b,
+  inverseOnSurface: #ffede8,
+  inversePrimary: #ffb5a0,
+  surfaceTint: #8f4c38,
+  surfaceBright: #fff8f6,
+  surfaceDim: #e8d6d2,
+  scrim: .black,
+  habitSeed: #f4511e
+}

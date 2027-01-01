@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(FUCHSIA) dark: MaterialKolor TonalSpot seeded from HabitColor.FUCHSIA.
+@context(habit="fuchsia", appearance="dark")
+file {}
+
+export fuchsiaDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #ebb5ed,
+  onPrimary: #48204e,
+  primaryContainer: #613766,
+  onPrimaryContainer: #ffd6ff,
+  secondary: #d7bfd5,
+  onSecondary: #3b2b3c,
+  secondaryContainer: #534153,
+  onSecondaryContainer: #f4dbf1,
+  tertiary: #f6b8ae,
+  onTertiary: #4c2520,
+  tertiaryContainer: #673b34,
+  onTertiaryContainer: #ffdad4,
+  background: #171217,
+  onBackground: #eadfe6,
+  surface: #171217,
+  onSurface: #eadfe6,
+  surfaceVariant: #4d444c,
+  onSurfaceVariant: #d0c3cc,
+  surfaceContainer: #231e23,
+  surfaceContainerLow: #1f1a1f,
+  surfaceContainerHigh: #2e282d,
+  surfaceContainerHighest: #393338,
+  surfaceContainerLowest: #110d11,
+  outline: #998d96,
+  outlineVariant: #4d444c,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #eadfe6,
+  inverseOnSurface: #352f34,
+  inversePrimary: #7b4e80,
+  surfaceTint: #ebb5ed,
+  surfaceBright: #3e373d,
+  surfaceDim: #171217,
+  scrim: .black,
+  habitSeed: #ab47bc
+}

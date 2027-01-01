@@ -1,0 +1,333 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "icons/add-circle.svg" as addCircleIcon
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "components/cards/recordItem.elyx" as RecordItem
+import "components/cards/divider.elyx" as Divider
+import "blocks/daySummaryCard.elyx" as DaySummary
+import "blocks/recordHabitSheet.elyx" as RecordSheet
+import "screens/recordSheet.elyx" as RecordSheetScreen
+
+// HabitDay route (records for one date). Base is the three-record preview for
+// Feb 12, 2026 in the TEAL HabitTheme. Variants cover the empty day, loading
+// and the edit-record sheet overlay.
+@variants(habitDayEmpty, habitDayLoading, habitDayEditSheet)
+@with-context(habit="teal")
+export habitDayScreen = frame {
+  doc: "HabitDay, 3 records: TEAL theme, 'Feb 12, 2026' app bar with Add, summary 7:30 AM – 3:30 PM and three record rows.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [page, editOverlay],
+
+  page = frame {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.screenWidth,
+    height: metrics.size.screenHeight,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.scheme.background,
+    children: [bodySlot, appBar],
+
+    bodySlot = frame {
+      width: 100%,
+      height: 858px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [dayLoaded, dayEmpty, loadingState],
+
+      dayLoaded = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [summaryWrap, recordsList],
+
+        summaryWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding: [spacing.gap.md, spacing.gap.lg],
+          children: summary
+        }
+
+        summary = frame : DaySummary.daySummaryCard {}
+
+        recordsList = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding: [spacing.gap.xs, spacing.gap.lg],
+          children: [
+            record1,
+            divider1,
+            record2,
+            divider2,
+            record3,
+            divider3,
+            endBox
+          ],
+
+          record1 = frame : RecordItem.recordItem {
+            connections[0].label: "Edit record",
+            connections[0].target: RecordSheetScreen.recordSheetEdit,
+
+            message {
+              contents: "Morning session"
+            }
+
+            dateTime {
+              contents: "Feb 12, 2026 at 3:30 PM"
+            }
+          }
+
+          divider1 = frame : Divider.divider {}
+
+          record2 = frame : RecordItem.recordItemNoDescription {
+            connections[0].label: "Edit record",
+            connections[0].target: RecordSheetScreen.recordSheetEdit,
+
+            dateTime {
+              contents: "Feb 12, 2026 at 11:30 AM"
+            }
+          }
+
+          divider2 = frame : Divider.divider {}
+
+          record3 = frame : RecordItem.recordItem {
+            connections[0].label: "Edit record",
+            connections[0].target: RecordSheetScreen.recordSheetEdit,
+
+            message {
+              contents: "Felt really focused"
+            }
+
+            dateTime {
+              contents: "Feb 12, 2026 at 7:30 AM"
+            }
+          }
+
+          divider3 = frame : Divider.divider {}
+
+          endBox = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: spacing.gap.lg,
+            children: endText
+          }
+
+          endText = text {
+            fill: opacity(colors.scheme.onSurface, 30%),
+            contents: "No more records",
+            font-size: typo.fontSize.bodyMedium,
+            font-family: typo.fontFamily.main,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.bodyMedium
+          }
+        }
+      }
+
+      dayEmpty = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [emptySummaryWrap, emptyMessageWrap],
+
+        emptySummaryWrap = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          padding: [spacing.gap.md, spacing.gap.lg],
+          children: emptySummary
+        }
+
+        emptySummary = frame : DaySummary.daySummaryCardEmpty {}
+
+        emptyMessageWrap = frame {
+          width: 100%,
+          height: 766px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          padding-left: spacing.gap.lg,
+          padding-right: spacing.gap.lg,
+          children: emptyMessage
+        }
+
+        emptyMessage = text {
+          fill: opacity(colors.scheme.onSurface, 40%),
+          contents: "No records for this day",
+          font-size: typo.fontSize.bodyLarge,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyLarge
+        }
+      }
+
+      loadingState = frame {
+        width: 100%,
+        height: 858px,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: spinner
+      }
+
+      spinner = frame : Progress.progressIndicatorSmall {
+        width: 32px,
+        height: 32px
+      }
+    }
+
+    appBar = frame : AppBar.appBar {
+      width: 100%,
+
+      bar {
+        trailingSlot {
+          trailingButton1 {
+            connections[0].target: RecordSheetScreen.recordSheetTime,
+            connections[0].label: "Add record",
+
+            glyph {
+              contents: addCircleIcon
+            }
+
+            display: .visible
+          }
+        }
+
+        leftGroup {
+          title {
+            contents: "Feb 12, 2026"
+          }
+        }
+      }
+    }
+  }
+
+  editOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: metrics.size.screenWidth,
+    height: metrics.size.screenHeight,
+    display: .none,
+    layout: {
+      stack: {direction: .column, justify-content: .end, align-items: .stretch}
+    },
+    fill: {color: colors.scheme.scrim, opacity: 0.8},
+    children: sheet,
+
+    sheet = frame : RecordSheet.recordHabitSheetEdit {
+      content {
+        originalDate {
+          contents: "Feb 12, 2026 at 3:30 PM"
+        }
+
+        pickerRow {
+          dateChip {
+            chip {
+              label {
+                contents: "Feb 12, 2026"
+              }
+            }
+          }
+
+          timeChip {
+            chip {
+              label {
+                contents: "3:30 PM"
+              }
+            }
+          }
+        }
+
+        noteFilled {
+          value {
+            contents: "Morning session"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="teal")
+export habitDayEmpty = frame : habitDayScreen {
+  doc: "HabitDay, empty day: 'Feb 5, 2026' app bar, No records summary and 'No records for this day' centred.",
+  left: 620px,
+  top: 0px,
+
+  page {
+    bodySlot {
+      dayLoaded {
+        display: .none
+      }
+
+      dayEmpty {
+        display: .visible
+      }
+    }
+
+    appBar {
+      bar {
+        leftGroup {
+          title {
+            contents: "Feb 5, 2026"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="teal")
+export habitDayLoading = frame : habitDayScreen {
+  doc: "HabitDay, loading: a 32px spinner centred; the app bar date is empty while the day loads.",
+  left: 1240px,
+  top: 0px,
+
+  page {
+    bodySlot {
+      dayLoaded {
+        display: .none
+      }
+
+      loadingState {
+        display: .visible
+      }
+    }
+
+    appBar {
+      bar {
+        leftGroup {
+          title {
+            contents: ""
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="teal")
+export habitDayEditSheet = frame : habitDayScreen {
+  doc: "HabitDay with the edit-record sheet open: TEAL HabitTheme, original timestamp 3:30 PM, filled note and Delete.",
+  left: 1860px,
+  top: 0px,
+
+  editOverlay {
+    display: .visible
+  }
+}

@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+@context(appearance="dark")
+file {}
+
+export darkScheme = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: .white,
+  onPrimary: #1b1b1b,
+  primaryContainer: #d4d4d4,
+  onPrimaryContainer: .black,
+  secondary: #c6c6c6,
+  onSecondary: #1b1b1b,
+  secondaryContainer: #474747,
+  onSecondaryContainer: #e2e2e2,
+  tertiary: #e2e2e2,
+  onTertiary: #1b1b1b,
+  tertiaryContainer: #919191,
+  onTertiaryContainer: .black,
+  background: #131313,
+  onBackground: #e2e2e2,
+  surface: #131313,
+  onSurface: #e2e2e2,
+  surfaceVariant: #474747,
+  onSurfaceVariant: #c6c6c6,
+  surfaceContainer: #1f1f1f,
+  surfaceContainerLow: #1b1b1b,
+  surfaceContainerHigh: #2a2a2a,
+  surfaceContainerHighest: #353535,
+  surfaceContainerLowest: #0e0e0e,
+  outline: #919191,
+  outlineVariant: #474747,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #e2e2e2,
+  inverseOnSurface: #303030,
+  inversePrimary: #5e5e5e,
+  surfaceTint: #c6c6c6,
+  surfaceBright: #393939,
+  surfaceDim: #131313,
+  scrim: .black,
+  habitSeed: .white
+}

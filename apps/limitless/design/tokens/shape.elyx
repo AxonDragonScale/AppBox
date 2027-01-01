@@ -1,0 +1,35 @@
+// Corner radii and fixed component/screen sizes, mirroring the Compose shape values.
+file {}
+
+export radius = tokens {
+  cell: 3,
+  small: 8,
+  medium: 10,
+  button: 12,
+  card: 16,
+  xl: 28,
+  pill: 999
+}
+
+export size = tokens {
+  screenWidth: 412,
+  screenHeight: 915,
+  gutter: 16,
+  content: 380,
+  appBar: 56,
+  rule: 1,
+  icon: 24,
+  iconButton: 48,
+  iconButtonCompact: 32,
+  heatCell: 14,
+  heatGap: 3,
+  heatDayLabel: 28,
+  heatMonthLabel: 16,
+  monthCell: 28,
+  weekCell: 28,
+  indicator: 4,
+  barChart: 160,
+  ring: 88,
+  ringLarge: 166,
+  touch: 40
+}

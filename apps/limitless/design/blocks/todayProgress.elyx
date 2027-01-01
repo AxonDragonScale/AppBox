@@ -1,0 +1,583 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/cards/statCard.elyx" as StatCard
+import "components/cards/ringChart.elyx" as RingChart
+import "icons/check-circle.svg" as checkCircleIcon
+import "icons/circle.svg" as circleIcon
+
+// TodayProgress from `ui/stats/widget/TodayProgress.kt`: a large 148px ring on
+// the left, pending habits in full habit colour first and completed habits
+// dimmed below, with the All done line when every habit is complete.
+@variants(todayProgressAllDone, todayProgressNoneDone, todayProgressSingle)
+export todayProgress = frame : StatCard.statCard {
+  doc: "Today's Progress, partial (2 / 4): two pending habits in full colour, two completed dimmed to 80%.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Today's Progress"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center}},
+    fill: .transparent,
+    children: [ringSlot, spacer16, listSlot],
+
+    ringSlot = frame {
+      width: 166px,
+      height: 166px,
+      fill: .transparent,
+      children: [ringPartial, ringAll, ringNone, ringSingle],
+
+      ringPartial = frame : RingChart.ringChartLarge50 {}
+
+      ringAll = frame : RingChart.ringChartLarge100 {
+        display: .none
+      }
+
+      ringNone = frame : RingChart.ringChartLarge0 {
+        display: .none
+      }
+
+      ringSingle = frame : RingChart.ringChartLarge0 {
+        display: .none,
+
+        label {
+          contents: "0 / 1"
+        }
+      }
+    }
+
+    spacer16 = frame {
+      width: 16px,
+      height: 1px,
+      fill: .transparent
+    }
+
+    listSlot = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [listPartial, listAll, listNone, listSingle],
+
+      listPartial = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [
+          listPartial_0,
+          listPartial_1,
+          spacerPending8,
+          listPartial_2,
+          listPartial_3
+        ],
+
+        listPartial_0 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listPartial_0, text_listPartial_0]
+        }
+
+        icon_listPartial_0 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.teal,
+          contents: circleIcon
+        }
+
+        text_listPartial_0 = text {
+          fill: palette.habitColors.teal,
+          contents: "Meditation",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listPartial_1 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listPartial_1, text_listPartial_1]
+        }
+
+        icon_listPartial_1 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.orange,
+          contents: circleIcon
+        }
+
+        text_listPartial_1 = text {
+          fill: palette.habitColors.orange,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        spacerPending8 = frame {
+          width: 100%,
+          height: 8px,
+          fill: .transparent
+        }
+
+        listPartial_2 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listPartial_2, text_listPartial_2]
+        }
+
+        icon_listPartial_2 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.purple,
+          contents: checkCircleIcon
+        }
+
+        text_listPartial_2 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.purple,
+          contents: "Reading",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listPartial_3 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listPartial_3, text_listPartial_3]
+        }
+
+        icon_listPartial_3 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.blue,
+          contents: checkCircleIcon
+        }
+
+        text_listPartial_3 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.blue,
+          contents: "Journaling",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+      }
+
+      listAll = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [listAll_0, listAll_1, listAll_2, listAll_3, spacer8, allDone],
+
+        listAll_0 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listAll_0, text_listAll_0]
+        }
+
+        icon_listAll_0 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.teal,
+          contents: checkCircleIcon
+        }
+
+        text_listAll_0 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.teal,
+          contents: "Meditation",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listAll_1 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listAll_1, text_listAll_1]
+        }
+
+        icon_listAll_1 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.orange,
+          contents: checkCircleIcon
+        }
+
+        text_listAll_1 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.orange,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listAll_2 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listAll_2, text_listAll_2]
+        }
+
+        icon_listAll_2 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.purple,
+          contents: checkCircleIcon
+        }
+
+        text_listAll_2 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.purple,
+          contents: "Reading",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listAll_3 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listAll_3, text_listAll_3]
+        }
+
+        icon_listAll_3 = asset {
+          width: 14px,
+          height: 14px,
+          opacity: 0.8,
+          fill: palette.habitColors.blue,
+          contents: checkCircleIcon
+        }
+
+        text_listAll_3 = text {
+          opacity: 0.8,
+          fill: palette.habitColors.blue,
+          contents: "Journaling",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        spacer8 = frame {
+          width: 100%,
+          height: 8px,
+          fill: .transparent
+        }
+
+        allDone = text {
+          fill: colors.scheme.primary,
+          contents: "All done for today! 🎉",
+          font-size: typo.fontSize.labelSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.labelSmall
+        }
+      }
+
+      listNone = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [listNone_0, listNone_1, listNone_2],
+
+        listNone_0 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listNone_0, text_listNone_0]
+        }
+
+        icon_listNone_0 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.teal,
+          contents: circleIcon
+        }
+
+        text_listNone_0 = text {
+          fill: palette.habitColors.teal,
+          contents: "Meditation",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listNone_1 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listNone_1, text_listNone_1]
+        }
+
+        icon_listNone_1 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.orange,
+          contents: circleIcon
+        }
+
+        text_listNone_1 = text {
+          fill: palette.habitColors.orange,
+          contents: "Exercise",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+
+        listNone_2 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listNone_2, text_listNone_2]
+        }
+
+        icon_listNone_2 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.purple,
+          contents: circleIcon
+        }
+
+        text_listNone_2 = text {
+          fill: palette.habitColors.purple,
+          contents: "Reading",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+      }
+
+      listSingle = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: listSingle_0,
+
+        listSingle_0 = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+          fill: .transparent,
+          children: [icon_listSingle_0, text_listSingle_0]
+        }
+
+        icon_listSingle_0 = asset {
+          width: 14px,
+          height: 14px,
+          fill: palette.habitColors.green,
+          contents: circleIcon
+        }
+
+        text_listSingle_0 = text {
+          fill: palette.habitColors.green,
+          contents: "Morning Run",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+      }
+    }
+  }
+}
+
+export todayProgressAllDone = frame : todayProgress {
+  doc: "Today's Progress, all done (4 / 4): every habit completed and the 'All done for today! 🎉' line.",
+  left: 0px,
+  top: 420px,
+
+  body {
+    content {
+      ringSlot {
+        ringPartial {
+          display: .none
+        }
+
+        ringNone {
+          display: .none
+        }
+
+        ringSingle {
+          display: .none
+        }
+
+        ringAll {
+          display: .visible
+        }
+      }
+
+      listSlot {
+        listPartial {
+          display: .none
+        }
+
+        listNone {
+          display: .none
+        }
+
+        listSingle {
+          display: .none
+        }
+
+        listAll {
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+export todayProgressNoneDone = frame : todayProgress {
+  doc: "Today's Progress, none done (0 / 3): ring empty and three pending habits in full colour.",
+  left: 0px,
+  top: 840px,
+
+  body {
+    content {
+      ringSlot {
+        ringPartial {
+          display: .none
+        }
+
+        ringAll {
+          display: .none
+        }
+
+        ringSingle {
+          display: .none
+        }
+
+        ringNone {
+          display: .visible
+        }
+      }
+
+      listSlot {
+        listPartial {
+          display: .none
+        }
+
+        listAll {
+          display: .none
+        }
+
+        listSingle {
+          display: .none
+        }
+
+        listNone {
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+export todayProgressSingle = frame : todayProgress {
+  doc: "Today's Progress, single habit (0 / 1): Morning Run pending in green.",
+  left: 0px,
+  top: 1260px,
+
+  body {
+    content {
+      ringSlot {
+        ringPartial {
+          display: .none
+        }
+
+        ringAll {
+          display: .none
+        }
+
+        ringNone {
+          display: .none
+        }
+
+        ringSingle {
+          display: .visible
+        }
+      }
+
+      listSlot {
+        listPartial {
+          display: .none
+        }
+
+        listAll {
+          display: .none
+        }
+
+        listNone {
+          display: .none
+        }
+
+        listSingle {
+          display: .visible
+        }
+      }
+    }
+  }
+}

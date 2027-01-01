@@ -1,0 +1,140 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "icons/flag.svg" as flagIcon
+import "icons/notes.svg" as notesIcon
+
+// Material3 OutlinedTextField with a 12px corner, leading icon, floating
+// label and optional multiline value. Variants cover empty, focused and
+// description states.
+@variants(textFieldEmpty, textFieldFocused, textFieldMultiline)
+export textField = frame {
+  doc: "Outlined text field, filled unfocused: 64px layout slot with the 56px outline border inset 8px, floated label and value.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: 64px,
+  fill: .transparent,
+  children: [outline, glyph, value, labelFloat],
+
+  outline = frame {
+    left: 0px,
+    top: 8px,
+    width: 100%,
+    height: 56px,
+    fill: .transparent,
+    border: colors.scheme.outline,
+    corner-radius: metrics.radius.button
+  }
+
+  glyph = asset {
+    left: 16px,
+    top: 24px,
+    width: metrics.size.icon,
+    height: metrics.size.icon,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: flagIcon
+  }
+
+  value = text {
+    left: 48px,
+    top: 24px,
+    width: 300px,
+    fill: colors.scheme.onSurface,
+    contents: "Meditation",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge
+  }
+
+  labelFloat = frame {
+    left: 12px,
+    top: 0px,
+    height: 16px,
+    layout: {stack: {align-items: .center}},
+    fill: colors.scheme.surface,
+    padding-left: 4px,
+    padding-right: 4px,
+    children: label,
+
+    label = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "Name",
+      font-size: typo.fontSize.bodySmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodySmall
+    }
+  }
+}
+
+export textFieldEmpty = frame : textField {
+  doc: "Empty outlined field: label sits in the input area in bodyLarge, no floating label.",
+  left: 0px,
+  top: 120px,
+  overrides: [insert(placeholder, after = .nil)],
+
+  value {
+    display: .none
+  }
+
+  labelFloat {
+    display: .none
+  }
+
+  placeholder = text {
+    left: 48px,
+    top: 24px,
+    width: 300px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Name",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge
+  }
+}
+
+export textFieldFocused = frame : textField {
+  doc: "Focused outlined field: 2px primary border, primary leading icon and primary floating label.",
+  left: 0px,
+  top: 200px,
+
+  labelFloat {
+    label {
+      fill[0].color: colors.scheme.primary
+    }
+  }
+
+  glyph {
+    fill[0].color: colors.scheme.primary
+  }
+
+  outline {
+    border[0].color: colors.scheme.primary,
+    border[0].width: 2px
+  }
+}
+
+export textFieldMultiline = frame : textField {
+  doc: "Description field: same 64px slot and 56px outline with a one-line bodyLarge value below the floating label.",
+  left: 0px,
+  top: 320px,
+
+  value {
+    width: 320px,
+    contents: "Daily mindfulness practice",
+    line-height: typo.lineHeight.bodyLarge
+  }
+
+  glyph {
+    contents: notesIcon
+  }
+
+  labelFloat {
+    label {
+      contents: "Description"
+    }
+  }
+}

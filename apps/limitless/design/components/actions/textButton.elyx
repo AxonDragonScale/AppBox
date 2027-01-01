@@ -1,0 +1,27 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// M3 TextButton for dialog actions.
+export textButton = frame {
+  doc: "Dialog text action: 40px tall, 12px horizontal padding, labelLarge Medium in primary.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 40px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  corner-radius: metrics.radius.pill,
+  padding: [0px, spacing.gap.md],
+  children: label,
+
+  label = text {
+    fill: colors.scheme.primary,
+    contents: "Cancel",
+    font-size: typo.fontSize.labelLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.labelLarge
+  }
+}

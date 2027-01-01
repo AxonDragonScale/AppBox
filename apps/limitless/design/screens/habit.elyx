@@ -1,0 +1,609 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "components/cards/habitTabs.elyx" as Tabs
+import "components/cards/goalStatusCard.elyx" as GoalStatusCard
+import "blocks/todaySummaryCard.elyx" as TodaySummary
+import "blocks/historyList.elyx" as HistoryList
+import "blocks/habitCalendar.elyx" as HabitCalendar
+import "blocks/streakCards.elyx" as StreakCards
+import "blocks/summaryStatsGrid.elyx" as SummaryStatsGrid
+import "blocks/timeOfDayChart.elyx" as TimeOfDayChart
+import "blocks/weeklyPatternChart.elyx" as WeeklyPatternChart
+import "blocks/monthlyTrendChart.elyx" as MonthlyTrendChart
+import "blocks/goalCompletionRings.elyx" as GoalCompletionRings
+import "icons/edit.svg" as editIcon
+import "screens/editor.elyx" as Editor
+import "screens/habitDay.elyx" as HabitDay
+import "screens/recordSheet.elyx" as RecordSheetScreen
+
+// Habit route. The three tabs live in one screen; base is History for
+// Meditation (RED HabitTheme, 3 times today, three goals, five records).
+// Variants swap to Calendar, Calendar loading, Stats and the preview edge
+// states (no goals / no activity) in BLUE and GREEN habit themes.
+@variants(
+  habitHistoryEmpty,
+  habitCalendar,
+  habitCalendarLoading,
+  habitStats,
+  habitNoGoals,
+  habitNoActivity
+)
+@with-context(habit="red")
+export habitScreen = frame {
+  doc: "Habit, History tab: Meditation RED theme, Today 3 times, three goal cards, History selected and five records with load-more spinner.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: 915px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.scheme.background,
+  children: [main, appBar],
+
+  main = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [header, tabs, contentSlot],
+
+    header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding-top: spacing.gap.md,
+      padding-left: spacing.gap.lg,
+      padding-right: spacing.gap.lg,
+      children: [
+        habitName,
+        descGap,
+        description,
+        gap24,
+        todaySlot,
+        goalsBlock,
+        gap8
+      ],
+
+      habitName = text {
+        fill: colors.scheme.onBackground,
+        contents: "Meditation",
+        font-size: typo.fontSize.headlineMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.bold,
+        line-height: typo.lineHeight.headlineMedium
+      }
+
+      descGap = frame {
+        width: 100%,
+        height: 4px,
+        fill: .transparent
+      }
+
+      description = text {
+        width: 100%,
+        fill: opacity(colors.scheme.onBackground, 60%),
+        contents: "10 minutes of mindfulness every day",
+        font-size: typo.fontSize.bodyLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyLarge
+      }
+
+      gap24 = frame {
+        width: 100%,
+        height: 24px,
+        fill: .transparent
+      }
+
+      todaySlot = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [todayThree, todayOne, todayEmpty],
+
+        todayThree = frame : TodaySummary.todaySummaryCard {}
+
+        todayOne = frame : TodaySummary.todaySummaryOne {
+          display: .none
+        }
+
+        todayEmpty = frame : TodaySummary.todaySummaryEmpty {
+          display: .none
+        }
+      }
+
+      goalsBlock = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        padding-top: spacing.gap.lg,
+        children: [goalsLabel, goalCards],
+
+        goalsLabel = text {
+          fill: colors.scheme.onBackground,
+          contents: "Goals",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+
+        goalCards = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .stretch,
+              item-gap: spacing.gap.sm
+            }
+          },
+          fill: .transparent,
+          padding-bottom: spacing.gap.sm,
+          children: [goalDaily, goalWeekly, goalMonthly],
+
+          goalDaily = frame : GoalStatusCard.goalStatusCardAchieved {
+            width: 100%
+          }
+
+          goalWeekly = frame : GoalStatusCard.goalStatusCard {
+            width: 100%
+          }
+
+          goalMonthly = frame : GoalStatusCard.goalStatusCard {
+            width: 100%,
+
+            progressTrack {
+              trackRest {
+                left: 214.8px,
+                width: 133.2px
+              }
+
+              progressFill {
+                width: 60%
+              }
+            }
+
+            headRow {
+              leftGroup {
+                label {
+                  contents: "Monthly Goal"
+                }
+              }
+
+              value {
+                contents: "12 / 20"
+              }
+            }
+          }
+        }
+      }
+
+      gap8 = frame {
+        width: 100%,
+        height: spacing.gap.sm,
+        fill: .transparent
+      }
+    }
+
+    tabs = frame : Tabs.habitTabs {}
+
+    contentSlot = frame {
+      width: 100%,
+      height: 340px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      overflow: .clip,
+      children: [
+        contentHistory,
+        contentCalendar,
+        contentCalendarLoading,
+        contentStats
+      ],
+
+      contentHistory = frame {
+        width: 100%,
+        height: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        connections: {
+          target: RecordSheetScreen.recordSheetEdit,
+          label: "Edit record"
+        },
+        children: [historyList, historyEmpty],
+
+        historyList = frame : HistoryList.historyList {}
+
+        historyEmpty = frame : HistoryList.historyListEmpty {
+          height: 100%,
+          display: .none,
+
+          emptyState {
+            height: 100%
+          }
+        }
+      }
+
+      contentCalendar = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: calendar,
+
+        calendar = frame : HabitCalendar.habitCalendar {
+          grid {
+            connections[0].target: HabitDay.habitDayScreen,
+            connections[1].target: RecordSheetScreen.recordSheetTime,
+            connections[0].label: "Open day",
+            connections[1].label: "Long-press to record"
+          }
+        }
+      }
+
+      contentCalendarLoading = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: calendarLoading,
+
+        calendarLoading = frame : HabitCalendar.habitCalendarLoading {}
+      }
+
+      contentStats = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.lg
+          }
+        },
+        fill: .transparent,
+        padding: spacing.gap.lg,
+        children: [
+          streakCards,
+          summaryGrid,
+          timeOfDay,
+          weeklyPattern,
+          monthlyTrend,
+          goalRings
+        ],
+
+        streakCards = frame : StreakCards.streakCards {}
+
+        summaryGrid = frame : SummaryStatsGrid.summaryStatsGrid {}
+
+        timeOfDay = frame : TimeOfDayChart.timeOfDayChart {}
+
+        weeklyPattern = frame : WeeklyPatternChart.weeklyPatternChart {}
+
+        monthlyTrend = frame : MonthlyTrendChart.monthlyTrendChart {}
+
+        goalRings = frame : GoalCompletionRings.goalCompletionRings {}
+      }
+    }
+  }
+
+  appBar = frame : AppBar.appBar {
+    width: 100%,
+
+    bar {
+      trailingSlot {
+        trailingButton1 {
+          connections[0].target: Editor.editorScreen,
+          connections[0].label: "Edit habit",
+
+          glyph {
+            contents: editIcon
+          }
+
+          display: .visible
+        }
+      }
+
+      leftGroup {
+        title {
+          contents: "Habit"
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export habitHistoryEmpty = frame : habitScreen {
+  doc: "Habit, History tab empty: same Meditation header and tabs, 'No records yet' centred below.",
+  left: 620px,
+  top: 0px,
+
+  main {
+    contentSlot {
+      contentHistory {
+        historyList {
+          display: .none
+        }
+
+        historyEmpty {
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export habitCalendar = frame : habitScreen {
+  doc: "Habit, Calendar tab (full scroll height, height .auto): February 2026 calendar with today 26, month navigation and the sample activity circles.",
+  left: 1240px,
+  top: 0px,
+  height: .auto,
+
+  main {
+    tabs {
+      tabsRow {
+        calendarTab {
+          calendarIndicator {
+            fill[0].color: colors.scheme.primary
+          }
+
+          calendarLabelWrap {
+            calendarLabel {
+              fill[0].color: colors.scheme.primary
+            }
+          }
+        }
+
+        historyTab {
+          historyIndicator {
+            fill[0].color: .transparent
+          }
+
+          historyLabelWrap {
+            historyLabel {
+              fill[0].color: colors.scheme.onSurfaceVariant
+            }
+          }
+        }
+      }
+    }
+
+    contentSlot {
+      height: 386px,
+
+      contentHistory {
+        display: .none
+      }
+
+      contentCalendar {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export habitCalendarLoading = frame : habitScreen {
+  doc: "Habit, Calendar tab loading: month navigation and weekday header stay, the grid is a 32px spinner.",
+  left: 1860px,
+  top: 0px,
+  height: .auto,
+
+  main {
+    tabs {
+      tabsRow {
+        calendarTab {
+          calendarIndicator {
+            fill[0].color: colors.scheme.primary
+          }
+
+          calendarLabelWrap {
+            calendarLabel {
+              fill[0].color: colors.scheme.primary
+            }
+          }
+        }
+
+        historyTab {
+          historyIndicator {
+            fill[0].color: .transparent
+          }
+
+          historyLabelWrap {
+            historyLabel {
+              fill[0].color: colors.scheme.onSurfaceVariant
+            }
+          }
+        }
+      }
+    }
+
+    contentSlot {
+      height: 356px,
+
+      contentHistory {
+        display: .none
+      }
+
+      contentCalendarLoading {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export habitStats = frame : habitScreen {
+  doc: "Habit, Stats tab (full scroll height): Streaks, Summary grid, Time of Day, Weekly Pattern, Monthly Trend and Goal Completion rings.",
+  left: 0px,
+  top: 1050px,
+  height: .auto,
+
+  main {
+    tabs {
+      tabsRow {
+        statsTab {
+          statsIndicator {
+            fill[0].color: colors.scheme.primary
+          }
+
+          statsLabelWrap {
+            statsLabel {
+              fill[0].color: colors.scheme.primary
+            }
+          }
+        }
+
+        historyTab {
+          historyIndicator {
+            fill[0].color: .transparent
+          }
+
+          historyLabelWrap {
+            historyLabel {
+              fill[0].color: colors.scheme.onSurfaceVariant
+            }
+          }
+        }
+      }
+    }
+
+    contentSlot {
+      height: .auto,
+
+      contentHistory {
+        display: .none
+      }
+
+      contentStats {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(habit="blue")
+export habitNoGoals = frame : habitScreen {
+  doc: "Habit, no goals (BLUE): Exercise with no description, Today 1 time, no goals block and an empty History tab.",
+  left: 620px,
+  top: 1050px,
+  height: 915px,
+
+  main {
+    contentSlot {
+      height: 646px,
+
+      contentHistory {
+        historyList {
+          display: .none
+        }
+
+        historyEmpty {
+          display: .visible
+        }
+      }
+    }
+
+    header {
+      descGap {
+        display: .none
+      }
+
+      description {
+        display: .none
+      }
+
+      todaySlot {
+        todayThree {
+          display: .none
+        }
+
+        todayOne {
+          display: .visible
+        }
+      }
+
+      goalsBlock {
+        display: .none
+      }
+
+      habitName {
+        contents: "Exercise"
+      }
+    }
+  }
+}
+
+@with-context(habit="green")
+export habitNoActivity = frame : habitScreen {
+  doc: "Habit, no activity (GREEN): Exercise with no description, Today No activity yet, no goals and an empty History tab.",
+  left: 1240px,
+  top: 1050px,
+  height: 915px,
+
+  main {
+    contentSlot {
+      height: 646px,
+
+      contentHistory {
+        historyList {
+          display: .none
+        }
+
+        historyEmpty {
+          display: .visible
+        }
+      }
+    }
+
+    header {
+      descGap {
+        display: .none
+      }
+
+      description {
+        display: .none
+      }
+
+      todaySlot {
+        todayThree {
+          display: .none
+        }
+
+        todayEmpty {
+          display: .visible
+        }
+      }
+
+      goalsBlock {
+        display: .none
+      }
+
+      habitName {
+        contents: "Exercise"
+      }
+    }
+  }
+}

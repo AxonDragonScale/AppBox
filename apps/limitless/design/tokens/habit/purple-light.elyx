@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(PURPLE) light: MaterialKolor TonalSpot seeded from HabitColor.PURPLE.
+@context(habit="purple")
+file {}
+
+export purpleLight = tokens : base.scheme {
+  primary: #69548d,
+  onPrimary: .white,
+  primaryContainer: #ebdcff,
+  onPrimaryContainer: #503c74,
+  secondary: #635b70,
+  onSecondary: .white,
+  secondaryContainer: #eadef7,
+  onSecondaryContainer: #4b4358,
+  tertiary: #7f525d,
+  onTertiary: .white,
+  tertiaryContainer: #ffd9e0,
+  onTertiaryContainer: #643b45,
+  background: #fef7ff,
+  onBackground: #1d1b20,
+  surface: #fef7ff,
+  onSurface: #1d1b20,
+  surfaceVariant: #e7e0eb,
+  onSurfaceVariant: #49454e,
+  surfaceContainer: #f2ecf4,
+  surfaceContainerLow: #f8f1fa,
+  surfaceContainerHigh: #ede6ee,
+  surfaceContainerHighest: #e7e0e8,
+  surfaceContainerLowest: .white,
+  outline: #7a757f,
+  outlineVariant: #cbc4cf,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #322f35,
+  inverseOnSurface: #f5eff7,
+  inversePrimary: #d4bbfc,
+  surfaceTint: #69548d,
+  surfaceBright: #fef7ff,
+  surfaceDim: #ded8e0,
+  scrim: .black,
+  habitSeed: #7e57c2
+}

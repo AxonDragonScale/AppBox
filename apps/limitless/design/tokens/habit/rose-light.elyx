@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(ROSE) light: MaterialKolor TonalSpot seeded from HabitColor.ROSE.
+@context(habit="rose")
+file {}
+
+export roseLight = tokens : base.scheme {
+  primary: #8e4958,
+  onPrimary: .white,
+  primaryContainer: #ffd9de,
+  onPrimaryContainer: #713341,
+  secondary: #75565b,
+  onSecondary: .white,
+  secondaryContainer: #ffd9de,
+  onSecondaryContainer: #5c3f44,
+  tertiary: #7a5832,
+  onTertiary: .white,
+  tertiaryContainer: #ffdcbb,
+  onTertiaryContainer: #5f401d,
+  background: #fff8f7,
+  onBackground: #22191b,
+  surface: #fff8f7,
+  onSurface: #22191b,
+  surfaceVariant: #f3dde0,
+  onSurfaceVariant: #524345,
+  surfaceContainer: #fbeaeb,
+  surfaceContainerLow: #fff0f1,
+  surfaceContainerHigh: #f5e4e6,
+  surfaceContainerHighest: #f0dee0,
+  surfaceContainerLowest: .white,
+  outline: #847375,
+  outlineVariant: #d6c2c4,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #382e2f,
+  inverseOnSurface: #feedee,
+  inversePrimary: #ffb2bf,
+  surfaceTint: #8e4958,
+  surfaceBright: #fff8f7,
+  surfaceDim: #e7d6d8,
+  scrim: .black,
+  habitSeed: #d81b60
+}

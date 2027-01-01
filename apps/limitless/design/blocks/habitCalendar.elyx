@@ -1,0 +1,1893 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/iconButton.elyx" as IconButton
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "icons/keyboard-arrow-left.svg" as arrowLeftIcon
+import "icons/keyboard-arrow-right.svg" as arrowRightIcon
+
+// HabitCalendar from `ui/habit/calendar/HabitCalendar.kt`: month navigation
+// card (February 2026, next disabled because it is the current month),
+// Mon–Sun header and a circular day grid with primary-tinted activity cells.
+@variants(habitCalendarLoading)
+export habitCalendar = frame {
+  doc: "Calendar tab, loaded: February 2026 with the preview counts, today 26 as surfaceContainerHighest.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  padding: [spacing.gap.md, spacing.gap.lg],
+  children: [monthNavigation, gap16, dayHeader, gap4, grid, loadingBox],
+
+  monthNavigation = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.scheme.surfaceContainer,
+    corner-radius: metrics.radius.card,
+    padding: spacing.gap.xs,
+    children: [prevButton, monthLabel, nextButton],
+
+    prevButton = frame : IconButton.iconButton {
+      glyph {
+        contents: arrowLeftIcon
+      }
+    }
+
+    monthLabel = text {
+      fill: colors.scheme.onSurface,
+      contents: "February 2026",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    nextButton = frame : IconButton.iconButton {
+      glyph {
+        fill[0].color: opacity(colors.scheme.onSurface, 30%),
+        contents: arrowRightIcon
+      }
+    }
+  }
+
+  gap16 = frame {
+    width: 100%,
+    height: spacing.gap.lg,
+    fill: .transparent
+  }
+
+  dayHeader = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center}},
+    fill: .transparent,
+    children: [dow0, dow1, dow2, dow3, dow4, dow5, dow6],
+
+    dow0 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Mon",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow1 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Tue",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow2 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Wed",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow3 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Thu",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow4 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Fri",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow5 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Sat",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+
+    dow6 = text {
+      width: 100%,
+      fill: opacity(colors.scheme.onSurface, 50%),
+      contents: "Sun",
+      font-size: typo.fontSize.labelMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.labelMedium,
+      align: .center
+    }
+  }
+
+  gap4 = frame {
+    width: 100%,
+    height: spacing.gap.xs,
+    fill: .transparent
+  }
+
+  grid = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [row0, row1, row2, row3, row4],
+
+    row0 = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [
+        spacer0_0,
+        spacer0_1,
+        spacer0_2,
+        spacer0_3,
+        spacer0_4,
+        spacer0_5,
+        day1
+      ],
+
+      spacer0_0 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+
+      spacer0_1 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+
+      spacer0_2 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+
+      spacer0_3 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+
+      spacer0_4 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+
+      spacer0_5 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+    }
+
+    row1 = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [day2, day3, day4, day5, day6, day7, day8]
+    }
+
+    row2 = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [day9, day10, day11, day12, day13, day14, day15]
+    }
+
+    row3 = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [day16, day17, day18, day19, day20, day21, day22]
+    }
+
+    row4 = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [day23, day24, day25, day26, day27, day28, spacer4_6],
+
+      spacer4_6 = frame {
+        width: 54px,
+        height: 54px,
+        fill: .transparent
+      }
+    }
+
+    day1 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle1
+    }
+
+    circle1 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber1, countRow1]
+    }
+
+    dayNumber1 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "1",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow1 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot1, count1]
+    }
+
+    dot1 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count1 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day2 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle2
+    }
+
+    circle2 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber2, countRow2]
+    }
+
+    dayNumber2 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "2",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow2 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot2, count2]
+    }
+
+    dot2 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count2 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day3 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle3
+    }
+
+    circle3 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.22},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber3, countRow3]
+    }
+
+    dayNumber3 = text {
+      fill: colors.scheme.primary,
+      contents: "3",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow3 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot3, count3]
+    }
+
+    dot3 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count3 = text {
+      fill: colors.scheme.onSurface,
+      contents: "1",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day4 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle4
+    }
+
+    circle4 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.36},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber4, countRow4]
+    }
+
+    dayNumber4 = text {
+      fill: colors.scheme.primary,
+      contents: "4",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow4 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot4, count4]
+    }
+
+    dot4 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count4 = text {
+      fill: colors.scheme.onSurface,
+      contents: "3",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day5 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle5
+    }
+
+    circle5 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.29},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber5, countRow5]
+    }
+
+    dayNumber5 = text {
+      fill: colors.scheme.primary,
+      contents: "5",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow5 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot5, count5]
+    }
+
+    dot5 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count5 = text {
+      fill: colors.scheme.onSurface,
+      contents: "2",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day6 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle6
+    }
+
+    circle6 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber6, countRow6]
+    }
+
+    dayNumber6 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "6",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow6 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot6, count6]
+    }
+
+    dot6 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count6 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day7 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle7
+    }
+
+    circle7 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber7, countRow7]
+    }
+
+    dayNumber7 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "7",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow7 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot7, count7]
+    }
+
+    dot7 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count7 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day8 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle8
+    }
+
+    circle8 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber8, countRow8]
+    }
+
+    dayNumber8 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "8",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow8 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot8, count8]
+    }
+
+    dot8 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count8 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day9 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle9
+    }
+
+    circle9 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber9, countRow9]
+    }
+
+    dayNumber9 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "9",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow9 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot9, count9]
+    }
+
+    dot9 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count9 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day10 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle10
+    }
+
+    circle10 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.22},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber10, countRow10]
+    }
+
+    dayNumber10 = text {
+      fill: colors.scheme.primary,
+      contents: "10",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow10 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot10, count10]
+    }
+
+    dot10 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count10 = text {
+      fill: colors.scheme.onSurface,
+      contents: "1",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day11 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle11
+    }
+
+    circle11 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.22},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber11, countRow11]
+    }
+
+    dayNumber11 = text {
+      fill: colors.scheme.primary,
+      contents: "11",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow11 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot11, count11]
+    }
+
+    dot11 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count11 = text {
+      fill: colors.scheme.onSurface,
+      contents: "1",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day12 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle12
+    }
+
+    circle12 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.5},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber12, countRow12]
+    }
+
+    dayNumber12 = text {
+      fill: colors.scheme.primary,
+      contents: "12",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow12 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot12, count12]
+    }
+
+    dot12 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count12 = text {
+      fill: colors.scheme.onSurface,
+      contents: "5",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day13 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle13
+    }
+
+    circle13 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber13, countRow13]
+    }
+
+    dayNumber13 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "13",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow13 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot13, count13]
+    }
+
+    dot13 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count13 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day14 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle14
+    }
+
+    circle14 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber14, countRow14]
+    }
+
+    dayNumber14 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "14",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow14 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot14, count14]
+    }
+
+    dot14 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count14 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day15 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle15
+    }
+
+    circle15 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber15, countRow15]
+    }
+
+    dayNumber15 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "15",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow15 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot15, count15]
+    }
+
+    dot15 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count15 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day16 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle16
+    }
+
+    circle16 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber16, countRow16]
+    }
+
+    dayNumber16 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "16",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow16 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot16, count16]
+    }
+
+    dot16 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count16 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day17 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle17
+    }
+
+    circle17 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.29},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber17, countRow17]
+    }
+
+    dayNumber17 = text {
+      fill: colors.scheme.primary,
+      contents: "17",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow17 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot17, count17]
+    }
+
+    dot17 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count17 = text {
+      fill: colors.scheme.onSurface,
+      contents: "2",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day18 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle18
+    }
+
+    circle18 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.22},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber18, countRow18]
+    }
+
+    dayNumber18 = text {
+      fill: colors.scheme.primary,
+      contents: "18",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow18 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot18, count18]
+    }
+
+    dot18 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count18 = text {
+      fill: colors.scheme.onSurface,
+      contents: "1",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day19 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle19
+    }
+
+    circle19 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber19, countRow19]
+    }
+
+    dayNumber19 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "19",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow19 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot19, count19]
+    }
+
+    dot19 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count19 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day20 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle20
+    }
+
+    circle20 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber20, countRow20]
+    }
+
+    dayNumber20 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "20",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow20 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot20, count20]
+    }
+
+    dot20 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count20 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day21 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle21
+    }
+
+    circle21 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber21, countRow21]
+    }
+
+    dayNumber21 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "21",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow21 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot21, count21]
+    }
+
+    dot21 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count21 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day22 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle22
+    }
+
+    circle22 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber22, countRow22]
+    }
+
+    dayNumber22 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "22",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow22 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot22, count22]
+    }
+
+    dot22 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count22 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day23 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle23
+    }
+
+    circle23 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber23, countRow23]
+    }
+
+    dayNumber23 = text {
+      fill: opacity(colors.scheme.onSurface, 70%),
+      contents: "23",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow23 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot23, count23]
+    }
+
+    dot23 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count23 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day24 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle24
+    }
+
+    circle24 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.22},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber24, countRow24]
+    }
+
+    dayNumber24 = text {
+      fill: colors.scheme.primary,
+      contents: "24",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow24 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot24, count24]
+    }
+
+    dot24 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count24 = text {
+      fill: colors.scheme.onSurface,
+      contents: "1",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day25 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle25
+    }
+
+    circle25 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: {color: colors.scheme.primary, opacity: 0.43},
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber25, countRow25]
+    }
+
+    dayNumber25 = text {
+      fill: colors.scheme.primary,
+      contents: "25",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow25 = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot25, count25]
+    }
+
+    dot25 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count25 = text {
+      fill: colors.scheme.onSurface,
+      contents: "4",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day26 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle26
+    }
+
+    circle26 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: colors.scheme.surfaceContainerHighest,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber26, countRow26]
+    }
+
+    dayNumber26 = text {
+      fill: colors.scheme.onSurface,
+      contents: "26",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow26 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot26, count26]
+    }
+
+    dot26 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count26 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day27 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle27
+    }
+
+    circle27 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber27, countRow27]
+    }
+
+    dayNumber27 = text {
+      fill: opacity(colors.scheme.onSurface, 25%),
+      contents: "27",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow27 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot27, count27]
+    }
+
+    dot27 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count27 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+
+    day28 = frame {
+      width: 54px,
+      height: 54px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: circle28
+    }
+
+    circle28 = frame {
+      width: 50px,
+      height: 50px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      children: [dayNumber28, countRow28]
+    }
+
+    dayNumber28 = text {
+      fill: opacity(colors.scheme.onSurface, 25%),
+      contents: "28",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium,
+      align: .center
+    }
+
+    countRow28 = frame {
+      width: .auto,
+      height: .auto,
+      display: .none,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      fill: .transparent,
+      children: [dot28, count28]
+    }
+
+    dot28 = frame {
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    count28 = text {
+      fill: colors.scheme.onSurface,
+      contents: "0",
+      font-size: typo.fontSize.nano,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.nano
+    }
+  }
+
+  loadingBox = frame {
+    width: 100%,
+    height: 240px,
+    display: .none,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    children: loader
+  }
+
+  loader = frame : Progress.progressIndicatorSmall {
+    width: 32px,
+    height: 32px
+  }
+}
+
+export habitCalendarLoading = frame : habitCalendar {
+  doc: "Calendar tab, loading: only the month navigation, weekday header and a 32px spinner remain.",
+  left: 0px,
+  top: 700px,
+
+  grid {
+    display: .none
+  }
+
+  loadingBox {
+    display: .visible
+  }
+}

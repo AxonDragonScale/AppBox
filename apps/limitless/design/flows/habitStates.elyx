@@ -1,0 +1,76 @@
+import "screens/habit.elyx" as Habit
+import "screens/editor.elyx" as Editor
+import "screens/habitDay.elyx" as HabitDay
+
+// Habit route states, Editor states and HabitDay states on one board.
+file {}
+
+habitHistory = frame : Habit.habitScreen {
+  left: 0px,
+  top: 0px
+}
+
+habitHistoryEmpty = frame : Habit.habitHistoryEmpty {
+  left: 620px,
+  top: 0px
+}
+
+habitCalendar = frame : Habit.habitCalendar {
+  left: 1240px,
+  top: 0px
+}
+
+habitCalendarLoading = frame : Habit.habitCalendarLoading {
+  left: 1860px,
+  top: 0px
+}
+
+habitStats = frame : Habit.habitStats {
+  left: 0px,
+  top: 1250px
+}
+
+habitNoGoals = frame : Habit.habitNoGoals {
+  left: 620px,
+  top: 1250px
+}
+
+habitNoActivity = frame : Habit.habitNoActivity {
+  left: 1240px,
+  top: 1250px
+}
+
+editorEdit = frame : Editor.editorScreen {
+  left: 0px,
+  top: 3600px
+}
+
+editorCreate = frame : Editor.editorCreate {
+  left: 620px,
+  top: 3600px
+}
+
+editorPermissions = frame : Editor.editorPermissionsRequired {
+  left: 1240px,
+  top: 3600px
+}
+
+habitDay = frame : HabitDay.habitDayScreen {
+  left: 0px,
+  top: 5200px
+}
+
+habitDayEmpty = frame : HabitDay.habitDayEmpty {
+  left: 620px,
+  top: 5200px
+}
+
+habitDayLoading = frame : HabitDay.habitDayLoading {
+  left: 1240px,
+  top: 5200px
+}
+
+habitDayEditSheet = frame : HabitDay.habitDayEditSheet {
+  left: 1860px,
+  top: 5200px
+}

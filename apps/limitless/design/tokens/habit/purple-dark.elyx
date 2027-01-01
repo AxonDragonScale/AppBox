@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(PURPLE) dark: MaterialKolor TonalSpot seeded from HabitColor.PURPLE.
+@context(habit="purple", appearance="dark")
+file {}
+
+export purpleDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #d4bbfc,
+  onPrimary: #39255c,
+  primaryContainer: #503c74,
+  onPrimaryContainer: #ebdcff,
+  secondary: #cdc2db,
+  onSecondary: #342d40,
+  secondaryContainer: #4b4358,
+  onSecondaryContainer: #eadef7,
+  tertiary: #f1b7c4,
+  onTertiary: #4a252f,
+  tertiaryContainer: #643b45,
+  onTertiaryContainer: #ffd9e0,
+  background: #151218,
+  onBackground: #e7e0e8,
+  surface: #151218,
+  onSurface: #e7e0e8,
+  surfaceVariant: #49454e,
+  onSurfaceVariant: #cbc4cf,
+  surfaceContainer: #211f24,
+  surfaceContainerLow: #1d1b20,
+  surfaceContainerHigh: #2c292f,
+  surfaceContainerHighest: #37343a,
+  surfaceContainerLowest: #0f0d13,
+  outline: #948e99,
+  outlineVariant: #49454e,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #e7e0e8,
+  inverseOnSurface: #322f35,
+  inversePrimary: #69548d,
+  surfaceTint: #d4bbfc,
+  surfaceBright: #3b383e,
+  surfaceDim: #151218,
+  scrim: .black,
+  habitSeed: #7e57c2
+}

@@ -1,0 +1,195 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "icons/bar-chart.svg" as barChartIcon
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "blocks/todayProgress.elyx" as TodayProgress
+import "blocks/weekComparison.elyx" as WeekComparison
+import "blocks/habitConsistencyRanking.elyx" as HabitConsistencyRanking
+import "blocks/globalActivityHeatMap.elyx" as GlobalActivityHeatMap
+import "blocks/weeklyPatternChart.elyx" as WeeklyPatternChart
+import "blocks/monthlyTrendChart.elyx" as MonthlyTrendChart
+
+// Stats route (global statistics). Base shows the Stats preview content in the
+// LazyColumn order: TodayProgress, WeekComparison, HabitConsistencyRanking,
+// GlobalActivityHeatMap, WeeklyPatternChart (as Weekly Rhythm) and
+// MonthlyTrendChart. Variants cover loading and empty states.
+@variants(statsLoading, statsEmpty)
+export statsScreen = frame {
+  doc: "Statistics, populated: six 380px stat cards in a 16px-padded scroll column over the bottom Statistics app bar.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [mainSlot, appBar],
+
+  mainSlot = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [statsList, loadingState, emptyState],
+
+    statsList = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.lg
+        }
+      },
+      fill: .transparent,
+      padding: spacing.gap.lg,
+      children: [
+        todayProgress,
+        weekComparison,
+        consistency,
+        activity,
+        weeklyPattern,
+        monthlyTrend
+      ],
+
+      todayProgress = frame : TodayProgress.todayProgress {}
+
+      weekComparison = frame : WeekComparison.weekComparison {}
+
+      consistency = frame : HabitConsistencyRanking.habitConsistencyRanking {}
+
+      activity = frame : GlobalActivityHeatMap.globalActivityHeatMapEmpty {}
+
+      weeklyPattern = frame : WeeklyPatternChart.weeklyPatternChartStats {
+        titleRow {
+          title {
+            contents: "Weekly Rhythm"
+          }
+        }
+      }
+
+      monthlyTrend = frame : MonthlyTrendChart.monthlyTrendChartStats {}
+    }
+
+    loadingState = frame {
+      width: 100%,
+      height: 858px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: spinner
+    }
+
+    spinner = frame : Progress.progressIndicatorLarge {}
+
+    emptyState = frame {
+      width: 100%,
+      height: 858px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: emptyColumn
+    }
+
+    emptyColumn = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [emptyIcon, emptyTitle, emptyBodyPadding],
+
+      emptyIcon = asset {
+        width: 64px,
+        height: 64px,
+        fill: opacity(colors.scheme.onSurfaceVariant, 40%),
+        contents: barChartIcon
+      }
+
+      emptyTitle = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "No habits yet",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium
+      }
+
+      emptyBodyPadding = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .center}},
+        fill: .transparent,
+        padding-left: 48px,
+        padding-right: 48px,
+        children: emptyBody,
+
+        emptyBody = text {
+          width: 100%,
+          fill: opacity(colors.scheme.onSurfaceVariant, 70%),
+          contents: "Create a habit and start tracking to see your statistics here.",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.bodyMedium,
+          align: .center
+        }
+      }
+    }
+  }
+
+  appBar = frame : AppBar.appBar {
+    width: 100%,
+
+    bar {
+      leftGroup {
+        title {
+          contents: "Statistics"
+        }
+      }
+    }
+  }
+}
+
+export statsLoading = frame : statsScreen {
+  doc: "Statistics, loading: 40px circular progress indicator centred in the content area.",
+  left: 620px,
+  top: 0px,
+  height: 915px,
+
+  mainSlot {
+    statsList {
+      display: .none
+    }
+
+    loadingState {
+      display: .visible
+    }
+  }
+}
+
+export statsEmpty = frame : statsScreen {
+  doc: "Statistics, empty: 64px BarChart icon, 'No habits yet' title and centred explanatory line.",
+  left: 1240px,
+  top: 0px,
+  height: 915px,
+
+  mainSlot {
+    statsList {
+      display: .none
+    }
+
+    emptyState {
+      display: .visible
+    }
+  }
+}

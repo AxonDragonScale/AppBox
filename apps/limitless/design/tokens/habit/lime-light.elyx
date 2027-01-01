@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(LIME) light: MaterialKolor TonalSpot seeded from HabitColor.LIME.
+@context(habit="lime")
+file {}
+
+export limeLight = tokens : base.scheme {
+  primary: #4a662d,
+  onPrimary: .white,
+  primaryContainer: #cbeda5,
+  onPrimaryContainer: #334e17,
+  secondary: #57624a,
+  onSecondary: .white,
+  secondaryContainer: #dbe7c8,
+  onSecondaryContainer: #404a34,
+  tertiary: #386664,
+  onTertiary: .white,
+  tertiaryContainer: #bbece8,
+  onTertiaryContainer: #1f4e4c,
+  background: #f9faef,
+  onBackground: #1a1c16,
+  surface: #f9faef,
+  onSurface: #1a1c16,
+  surfaceVariant: #e1e4d5,
+  onSurfaceVariant: #44483d,
+  surfaceContainer: #edefe4,
+  surfaceContainerLow: #f3f5e9,
+  surfaceContainerHigh: #e8e9de,
+  surfaceContainerHighest: #e2e3d8,
+  surfaceContainerLowest: .white,
+  outline: #75796c,
+  outlineVariant: #c4c8ba,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #2f312a,
+  inverseOnSurface: #f0f2e6,
+  inversePrimary: #b0d18b,
+  surfaceTint: #4a662d,
+  surfaceBright: #f9faef,
+  surfaceDim: #d9dbd0,
+  scrim: .black,
+  habitSeed: #7cb342
+}

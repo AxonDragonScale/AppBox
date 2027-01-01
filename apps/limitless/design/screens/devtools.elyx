@@ -1,0 +1,274 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/storage.svg" as storageIcon
+import "icons/science.svg" as scienceIcon
+import "icons/dataset.svg" as datasetIcon
+import "icons/delete-sweep.svg" as deleteSweepIcon
+
+// Debug-only DevTools screen. Mirrors LimitlessDevTools' app-specific sections
+// (header, App Info, Test Data) on DevToolsSurface. DevToolsTheme pins the fixed
+// dark DevToolsColorScheme and default M3 Typography() (Roboto, not Kodchasan)
+// through the devtools="true" context. The shared built-in App Actions,
+// Diagnostics and host rows from :core:devtools are omitted.
+@with-context(devtools="true")
+export devtoolsScreen = frame {
+  doc: "Limitless Dev Tools on the fixed dark DevToolsTheme palette and Roboto Typography: header, App Info (Version 1.0 (1), Package) and Test Data actions.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.sm}
+  },
+  fill: colors.scheme.background,
+  padding: [40px, spacing.gap.xl, spacing.gap.xxl],
+  children: [
+    header,
+    appInfoSection,
+    appInfoItems,
+    testDataSection,
+    testDataItems
+  ],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
+    fill: .transparent,
+    padding-top: spacing.gap.sm,
+    padding-bottom: spacing.gap.sm,
+    children: [title, subtitle],
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Limitless Dev Tools",
+      font-size: typo.fontSize.headlineLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.headlineLarge
+    }
+
+    subtitle = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "Debug utilities for Limitless",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium
+    }
+  }
+
+  appInfoSection = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    padding-top: spacing.gap.lg,
+    padding-left: spacing.gap.xs,
+    padding-bottom: spacing.gap.sm,
+    children: [iconBox, sectionTitle],
+
+    iconBox = frame {
+      width: 28px,
+      height: 28px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.primary, opacity: 0.15},
+      corner-radius: 8px,
+      children: glyph
+    }
+
+    glyph = asset {
+      width: 16px,
+      height: 16px,
+      fill: colors.scheme.primary,
+      contents: storageIcon
+    }
+
+    sectionTitle = text {
+      fill: colors.scheme.onSurface,
+      contents: "App Info",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+  }
+
+  appInfoItems = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [versionRow, packageRow]
+  }
+
+  versionRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.scheme.surfaceContainerHigh,
+    corner-radius: metrics.radius.button,
+    padding: [14px, spacing.gap.lg],
+    children: [versionLabel, versionValue],
+
+    versionLabel = text {
+      fill: colors.scheme.onSurface,
+      contents: "Version",
+      font-size: typo.fontSize.bodyLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyLarge
+    }
+
+    versionValue = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "1.0 (1)",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium
+    }
+  }
+
+  packageRow = frame : versionRow {
+    versionLabel {
+      contents: "Package"
+    }
+
+    versionValue {
+      contents: "com.axondragonscale.limitless"
+    }
+  }
+
+  testDataSection = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    padding-top: spacing.gap.lg,
+    padding-left: spacing.gap.xs,
+    padding-bottom: spacing.gap.sm,
+    children: [scienceBox, scienceTitle],
+
+    scienceBox = frame {
+      width: 28px,
+      height: 28px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.primary, opacity: 0.15},
+      corner-radius: 8px,
+      children: scienceGlyph
+    }
+
+    scienceGlyph = asset {
+      width: 16px,
+      height: 16px,
+      fill: colors.scheme.primary,
+      contents: scienceIcon
+    }
+
+    scienceTitle = text {
+      fill: colors.scheme.onSurface,
+      contents: "Test Data",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+  }
+
+  testDataItems = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [seedRow, clearRow]
+  }
+
+  seedRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+    fill: colors.scheme.surfaceContainerHigh,
+    corner-radius: metrics.radius.button,
+    padding: [14px, spacing.gap.lg],
+    children: [seedIconBox, seedText],
+
+    seedIconBox = frame {
+      width: 36px,
+      height: 36px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: {color: colors.scheme.onSurface, opacity: 0.15},
+      corner-radius: 10px,
+      children: seedGlyph
+    }
+
+    seedGlyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.scheme.onSurface,
+      contents: datasetIcon
+    }
+
+    seedText = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column}},
+      fill: .transparent,
+      children: [seedTitle, seedSubtitle],
+
+      seedTitle = text {
+        fill: colors.scheme.onSurface,
+        contents: "Seed Sample Data",
+        font-size: typo.fontSize.bodyLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyLarge
+      }
+
+      seedSubtitle = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Create 7 habits with different records",
+        font-size: typo.fontSize.bodySmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodySmall
+      }
+    }
+  }
+
+  clearRow = frame : seedRow {
+    seedIconBox {
+      fill[0].color: colors.scheme.error,
+
+      seedGlyph {
+        fill[0].color: colors.scheme.error,
+        contents: deleteSweepIcon
+      }
+    }
+
+    seedText {
+      seedTitle {
+        fill[0].color: colors.scheme.error,
+        contents: "Clear All Habits"
+      }
+
+      seedSubtitle {
+        contents: "Delete all habits and their records"
+      }
+    }
+  }
+}

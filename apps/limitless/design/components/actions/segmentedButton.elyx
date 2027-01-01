@@ -1,0 +1,178 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/check.svg" as checkIcon
+
+// Single-choice segmented button row for the habit View preference. Adjacent
+// segments share square inner corners; the selected segment shows a check icon
+// before its label and uses the secondaryContainer fill.
+@variants(viewSegmentedMonth, viewSegmentedWeek)
+export viewSegmentedHeatMap = frame {
+  doc: "View segmented buttons with Heat Map selected: 40px tall, outer 12px corners, check icon and secondaryContainer fill.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 40px,
+  layout: {stack: {align-items: .stretch}},
+  fill: .transparent,
+  children: [heatMapSegment, monthSegment, weekSegment],
+
+  heatMapSegment = frame {
+    width: 100%,
+    height: 40px,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: colors.scheme.secondaryContainer,
+    border: colors.scheme.outline,
+    corner-radius: [metrics.radius.button, 0px, 0px, metrics.radius.button],
+    children: [heatMapCheck, heatMapLabel],
+
+    heatMapCheck = asset {
+      width: 18px,
+      height: 18px,
+      fill: colors.scheme.onSecondaryContainer,
+      contents: checkIcon
+    }
+
+    heatMapLabel = text {
+      fill: colors.scheme.onSecondaryContainer,
+      contents: "Heat Map",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelLarge
+    }
+  }
+
+  monthSegment = frame {
+    width: 100%,
+    height: 40px,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    border: colors.scheme.outline,
+    corner-radius: 0px,
+    children: [monthCheck, monthLabel],
+
+    monthCheck = asset {
+      width: 18px,
+      height: 18px,
+      display: .none,
+      fill: colors.scheme.onSecondaryContainer,
+      contents: checkIcon
+    }
+
+    monthLabel = text {
+      fill: colors.scheme.onSurface,
+      contents: "Month",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelLarge
+    }
+  }
+
+  weekSegment = frame {
+    width: 100%,
+    height: 40px,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    border: colors.scheme.outline,
+    corner-radius: [0px, metrics.radius.button, metrics.radius.button, 0px],
+    children: [weekCheck, weekLabel],
+
+    weekCheck = asset {
+      width: 18px,
+      height: 18px,
+      display: .none,
+      fill: colors.scheme.onSecondaryContainer,
+      contents: checkIcon
+    }
+
+    weekLabel = text {
+      fill: colors.scheme.onSurface,
+      contents: "Week",
+      font-size: typo.fontSize.labelLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.labelLarge
+    }
+  }
+}
+
+export viewSegmentedMonth = frame : viewSegmentedHeatMap {
+  doc: "View segmented buttons with Month selected.",
+  left: 0px,
+  top: 120px,
+
+  monthSegment {
+    fill[0].color: colors.scheme.secondaryContainer,
+
+    monthLabel {
+      fill[0].color: colors.scheme.onSecondaryContainer
+    }
+
+    monthCheck {
+      display: .visible
+    }
+  }
+
+  heatMapSegment {
+    fill[0].color: .transparent,
+
+    heatMapLabel {
+      fill[0].color: colors.scheme.onSurface
+    }
+
+    heatMapCheck {
+      display: .none
+    }
+  }
+}
+
+export viewSegmentedWeek = frame : viewSegmentedHeatMap {
+  doc: "View segmented buttons with Week selected.",
+  left: 0px,
+  top: 240px,
+
+  weekSegment {
+    fill[0].color: colors.scheme.secondaryContainer,
+
+    weekLabel {
+      fill[0].color: colors.scheme.onSecondaryContainer
+    }
+
+    weekCheck {
+      display: .visible
+    }
+  }
+
+  heatMapSegment {
+    fill[0].color: .transparent,
+
+    heatMapLabel {
+      fill[0].color: colors.scheme.onSurface
+    }
+
+    heatMapCheck {
+      display: .none
+    }
+  }
+}

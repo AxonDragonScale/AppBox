@@ -1,0 +1,130 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/circle.svg" as circleIcon
+import "icons/check-circle.svg" as checkCircleIcon
+
+// A goal progress card on the Habit screen: status icon, type label, value
+// and Material3's 4px linear progress indicator (active bar from the start,
+// transparent clearance before the secondaryContainer track, 4dp stop dot).
+@variants(goalStatusCardAchieved)
+export goalStatusCard = frame {
+  doc: "Goal card, in progress: Weekly Goal, 3 / 4, outlined status circle and a 75% primary bar with Material3's track clearance and stop dot.",
+  left: 0px,
+  top: 0px,
+  width: 380px,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: colors.scheme.surfaceContainer,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [headRow, progressTrack],
+
+  headRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [leftGroup, value],
+
+    leftGroup = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, label],
+
+      glyph = asset {
+        width: 18px,
+        height: 18px,
+        fill: colors.scheme.primary,
+        contents: circleIcon
+      }
+
+      label = text {
+        fill: opacity(colors.scheme.onSurface, 60%),
+        contents: "Weekly Goal",
+        font-size: typo.fontSize.labelLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelLarge
+      }
+    }
+
+    value = text {
+      fill: colors.scheme.onSurface,
+      contents: "3 / 4",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+  }
+
+  progressTrack = frame {
+    width: 100%,
+    height: 4px,
+    children: [progressFill, trackRest, stopDot],
+
+    progressFill = frame {
+      left: 0px,
+      top: 0px,
+      width: 75%,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+
+    trackRest = frame {
+      left: 267px,
+      top: 0px,
+      width: 81px,
+      height: 4px,
+      fill: colors.scheme.secondaryContainer,
+      corner-radius: metrics.radius.pill
+    }
+
+    stopDot = frame {
+      top: 0px,
+      right: 0px,
+      width: 4px,
+      height: 4px,
+      fill: colors.scheme.primary,
+      corner-radius: metrics.radius.pill
+    }
+  }
+}
+
+export goalStatusCardAchieved = frame : goalStatusCard {
+  doc: "Goal card, achieved: check-circle status icon, primary value and a full primary progress bar.",
+  left: 0px,
+  top: 180px,
+
+  headRow {
+    value {
+      fill[0].color: colors.scheme.primary,
+      contents: "3 / 1"
+    }
+
+    leftGroup {
+      glyph {
+        contents: checkCircleIcon
+      }
+
+      label {
+        contents: "Daily Goal"
+      }
+    }
+  }
+
+  progressTrack {
+    progressFill {
+      width: 100%
+    }
+
+    trackRest {
+      display: .none
+    }
+  }
+}

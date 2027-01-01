@@ -1,0 +1,127 @@
+// Habit seed colours and the five-level heat-map shades derived from them.
+// Mirrors `model/HabitColor.kt`: the 18 curated seeds are the only habit colours in the app.
+file {}
+
+export habitColors = tokens {
+  // HabitColor.RED
+  red: #d32f2f,
+  // HabitColor.ROSE
+  rose: #d81b60,
+  // HabitColor.PINK
+  pink: #ec407a,
+  // HabitColor.FUCHSIA
+  fuchsia: #ab47bc,
+  // HabitColor.PURPLE
+  purple: #7e57c2,
+  // HabitColor.VIOLET
+  violet: #5c6bc0,
+  // HabitColor.INDIGO
+  indigo: #3949ab,
+  // HabitColor.BLUE
+  blue: #1e88e5,
+  // HabitColor.SKY
+  sky: #039be5,
+  // HabitColor.CYAN
+  cyan: #00acc1,
+  // HabitColor.TEAL
+  teal: #00897b,
+  // HabitColor.GREEN
+  green: #43a047,
+  // HabitColor.LIME
+  lime: #7cb342,
+  // HabitColor.YELLOW
+  yellow: #f9a825,
+  // HabitColor.AMBER
+  amber: #ffb300,
+  // HabitColor.ORANGE
+  orange: #ef6c00,
+  // HabitColor.VERMILION
+  vermilion: #f4511e,
+  // HabitColor.BROWN
+  brown: #8d6e63
+}
+
+// `HabitColor.color` at the 0.25 / 0.50 / 0.75 / 1.0 levels used by heat-map cells,
+// month cells and week cells (`heatMapCellColor`).
+export habitShades = tokens {
+  red25: #d32f2f40,
+  red50: #d32f2f80,
+  red75: #d32f2fbf,
+  red100: #d32f2f,
+  rose25: #d81b6040,
+  rose50: #d81b6080,
+  rose75: #d81b60bf,
+  rose100: #d81b60,
+  pink25: #ec407a40,
+  pink50: #ec407a80,
+  pink75: #ec407abf,
+  pink100: #ec407a,
+  fuchsia25: #ab47bc40,
+  fuchsia50: #ab47bc80,
+  fuchsia75: #ab47bcbf,
+  fuchsia100: #ab47bc,
+  purple25: #7e57c240,
+  purple50: #7e57c280,
+  purple75: #7e57c2bf,
+  purple100: #7e57c2,
+  violet25: #5c6bc040,
+  violet50: #5c6bc080,
+  violet75: #5c6bc0bf,
+  violet100: #5c6bc0,
+  indigo25: #3949ab40,
+  indigo50: #3949ab80,
+  indigo75: #3949abbf,
+  indigo100: #3949ab,
+  blue25: #1e88e540,
+  blue50: #1e88e580,
+  blue75: #1e88e5bf,
+  blue100: #1e88e5,
+  sky25: #039be540,
+  sky50: #039be580,
+  sky75: #039be5bf,
+  sky100: #039be5,
+  cyan25: #00acc140,
+  cyan50: #00acc180,
+  cyan75: #00acc1bf,
+  cyan100: #00acc1,
+  teal25: #00897b40,
+  teal50: #00897b80,
+  teal75: #00897bbf,
+  teal100: #00897b,
+  green25: #43a04740,
+  green50: #43a04780,
+  green75: #43a047bf,
+  green100: #43a047,
+  lime25: #7cb34240,
+  lime50: #7cb34280,
+  lime75: #7cb342bf,
+  lime100: #7cb342,
+  yellow25: #f9a82540,
+  yellow50: #f9a82580,
+  yellow75: #f9a825bf,
+  yellow100: #f9a825,
+  amber25: #ffb30040,
+  amber50: #ffb30080,
+  amber75: #ffb300bf,
+  amber100: #ffb300,
+  orange25: #ef6c0040,
+  orange50: #ef6c0080,
+  orange75: #ef6c00bf,
+  orange100: #ef6c00,
+  vermilion25: #f4511e40,
+  vermilion50: #f4511e80,
+  vermilion75: #f4511ebf,
+  vermilion100: #f4511e,
+  brown25: #8d6e6340,
+  brown50: #8d6e6380,
+  brown75: #8d6e63bf,
+  brown100: #8d6e63
+}
+
+// Fixed status colours used directly in the Compose widgets, plus swatch contrast tint.
+export accents = tokens {
+  positive: #4caf50,
+  warning: #ffa726,
+  onSeedDark: .white,
+  onSeedLight: .black
+}

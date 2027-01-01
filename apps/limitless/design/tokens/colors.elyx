@@ -1,0 +1,130 @@
+// Limitless colour tokens.
+//
+// Context-free values are MaterialKolor's Monochrome scheme for seed Color.Black in light
+// (`LimitlessTheme`). `@context(appearance=dark)` selects the dark Monochrome scheme, and
+// `@context(habit=<name>)` selects the MaterialKolor TonalSpot scheme seeded by that habit's
+// `HabitColor` (`HabitTheme`), in light and dark. `habitSeed` is design-only: it resolves to the
+// raw habit seed inside a habit context (for heat maps, charts and rings that Compose tints with
+// `HabitColor.color`) and to the neutral primary elsewhere. `@context(devtools="true")` selects
+// the fixed dark DevToolsTheme palette.
+//
+// `canvas` is board-only and is never referenced inside a screen, block or component.
+import "tokens/colors-dark.elyx" as dark
+import "tokens/devtools-colors.elyx" as devtools
+import "tokens/habit/red-light.elyx" as redLight
+import "tokens/habit/red-dark.elyx" as redDark
+import "tokens/habit/rose-light.elyx" as roseLight
+import "tokens/habit/rose-dark.elyx" as roseDark
+import "tokens/habit/pink-light.elyx" as pinkLight
+import "tokens/habit/pink-dark.elyx" as pinkDark
+import "tokens/habit/fuchsia-light.elyx" as fuchsiaLight
+import "tokens/habit/fuchsia-dark.elyx" as fuchsiaDark
+import "tokens/habit/purple-light.elyx" as purpleLight
+import "tokens/habit/purple-dark.elyx" as purpleDark
+import "tokens/habit/violet-light.elyx" as violetLight
+import "tokens/habit/violet-dark.elyx" as violetDark
+import "tokens/habit/indigo-light.elyx" as indigoLight
+import "tokens/habit/indigo-dark.elyx" as indigoDark
+import "tokens/habit/blue-light.elyx" as blueLight
+import "tokens/habit/blue-dark.elyx" as blueDark
+import "tokens/habit/sky-light.elyx" as skyLight
+import "tokens/habit/sky-dark.elyx" as skyDark
+import "tokens/habit/cyan-light.elyx" as cyanLight
+import "tokens/habit/cyan-dark.elyx" as cyanDark
+import "tokens/habit/teal-light.elyx" as tealLight
+import "tokens/habit/teal-dark.elyx" as tealDark
+import "tokens/habit/green-light.elyx" as greenLight
+import "tokens/habit/green-dark.elyx" as greenDark
+import "tokens/habit/lime-light.elyx" as limeLight
+import "tokens/habit/lime-dark.elyx" as limeDark
+import "tokens/habit/yellow-light.elyx" as yellowLight
+import "tokens/habit/yellow-dark.elyx" as yellowDark
+import "tokens/habit/amber-light.elyx" as amberLight
+import "tokens/habit/amber-dark.elyx" as amberDark
+import "tokens/habit/orange-light.elyx" as orangeLight
+import "tokens/habit/orange-dark.elyx" as orangeDark
+import "tokens/habit/vermilion-light.elyx" as vermilionLight
+import "tokens/habit/vermilion-dark.elyx" as vermilionDark
+import "tokens/habit/brown-light.elyx" as brownLight
+import "tokens/habit/brown-dark.elyx" as brownDark
+
+@variants(
+  dark.darkScheme,
+  devtools.devtoolsScheme,
+  redLight.redLight,
+  redDark.redDark,
+  roseLight.roseLight,
+  roseDark.roseDark,
+  pinkLight.pinkLight,
+  pinkDark.pinkDark,
+  fuchsiaLight.fuchsiaLight,
+  fuchsiaDark.fuchsiaDark,
+  purpleLight.purpleLight,
+  purpleDark.purpleDark,
+  violetLight.violetLight,
+  violetDark.violetDark,
+  indigoLight.indigoLight,
+  indigoDark.indigoDark,
+  blueLight.blueLight,
+  blueDark.blueDark,
+  skyLight.skyLight,
+  skyDark.skyDark,
+  cyanLight.cyanLight,
+  cyanDark.cyanDark,
+  tealLight.tealLight,
+  tealDark.tealDark,
+  greenLight.greenLight,
+  greenDark.greenDark,
+  limeLight.limeLight,
+  limeDark.limeDark,
+  yellowLight.yellowLight,
+  yellowDark.yellowDark,
+  amberLight.amberLight,
+  amberDark.amberDark,
+  orangeLight.orangeLight,
+  orangeDark.orangeDark,
+  vermilionLight.vermilionLight,
+  vermilionDark.vermilionDark,
+  brownLight.brownLight,
+  brownDark.brownDark
+)
+export scheme = tokens {
+  canvas: #e3e3e3,
+  primary: .black,
+  onPrimary: #e2e2e2,
+  primaryContainer: #3b3b3b,
+  onPrimaryContainer: .white,
+  secondary: #5e5e5e,
+  onSecondary: .white,
+  secondaryContainer: #d4d4d4,
+  onSecondaryContainer: #1b1b1b,
+  tertiary: #3b3b3b,
+  onTertiary: #e2e2e2,
+  tertiaryContainer: #747474,
+  onTertiaryContainer: .white,
+  background: #f9f9f9,
+  onBackground: #1b1b1b,
+  surface: #f9f9f9,
+  onSurface: #1b1b1b,
+  surfaceVariant: #e2e2e2,
+  onSurfaceVariant: #474747,
+  surfaceContainer: #eeeeee,
+  surfaceContainerLow: #f3f3f3,
+  surfaceContainerHigh: #e8e8e8,
+  surfaceContainerHighest: #e2e2e2,
+  surfaceContainerLowest: .white,
+  outline: #777777,
+  outlineVariant: #c6c6c6,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #410002,
+  inverseSurface: #303030,
+  inverseOnSurface: #f1f1f1,
+  inversePrimary: #c6c6c6,
+  surfaceTint: #5e5e5e,
+  surfaceBright: #f9f9f9,
+  surfaceDim: #dadada,
+  scrim: .black,
+  habitSeed: .black
+}

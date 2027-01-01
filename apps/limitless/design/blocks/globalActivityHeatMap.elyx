@@ -1,0 +1,84 @@
+import "components/cards/statCard.elyx" as StatCard
+import "components/cards/heatMapGrid.elyx" as HeatMapGrid
+
+// GlobalActivityHeatMap from `ui/stats/widget/GlobalActivityHeatMap.kt`: the
+// same HeatMapGrid tinted with the theme primary colour, counting distinct
+// habits recorded per day. Empty and sparse states swap the grid variant.
+@variants(globalActivityHeatMapEmpty, globalActivityHeatMapSparse)
+export globalActivityHeatMap = frame : StatCard.statCard {
+  doc: "Global activity heat map, populated: primary-colour cells from the max-5 distinct-habits preview.",
+  left: 0px,
+  top: 0px,
+
+  titleRow {
+    title {
+      contents: "Activity"
+    }
+  }
+
+  body {
+    overrides: [insert(content, after = .nil)]
+  }
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column}},
+    fill: .transparent,
+    children: [gridData, gridEmpty, gridSparse],
+
+    gridData = frame : HeatMapGrid.heatMapGridPrimary {}
+
+    gridEmpty = frame : HeatMapGrid.heatMapGridPrimaryEmpty {
+      display: .none
+    }
+
+    gridSparse = frame : HeatMapGrid.heatMapGridPrimarySparse {
+      display: .none
+    }
+  }
+}
+
+export globalActivityHeatMapEmpty = frame : globalActivityHeatMap {
+  doc: "Global activity heat map, empty: no records yet, only today's outline remains.",
+  left: 0px,
+  top: 360px,
+
+  body {
+    content {
+      gridData {
+        display: .none
+      }
+
+      gridSparse {
+        display: .none
+      }
+
+      gridEmpty {
+        display: .visible
+      }
+    }
+  }
+}
+
+export globalActivityHeatMapSparse = frame : globalActivityHeatMap {
+  doc: "Global activity heat map, sparse: eight active days with 1–4 distinct habits.",
+  left: 0px,
+  top: 720px,
+
+  body {
+    content {
+      gridData {
+        display: .none
+      }
+
+      gridEmpty {
+        display: .none
+      }
+
+      gridSparse {
+        display: .visible
+      }
+    }
+  }
+}

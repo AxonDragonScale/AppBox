@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(SKY) light: MaterialKolor TonalSpot seeded from HabitColor.SKY.
+@context(habit="sky")
+file {}
+
+export skyLight = tokens : base.scheme {
+  primary: #2a638a,
+  onPrimary: .white,
+  primaryContainer: #cbe6ff,
+  onPrimaryContainer: #034b71,
+  secondary: #50606f,
+  onSecondary: .white,
+  secondaryContainer: #d4e4f6,
+  onSecondaryContainer: #394856,
+  tertiary: #66587b,
+  onTertiary: .white,
+  tertiaryContainer: #ecdcff,
+  onTertiaryContainer: #4e4162,
+  background: #f7f9ff,
+  onBackground: #181c20,
+  surface: #f7f9ff,
+  onSurface: #181c20,
+  surfaceVariant: #dee3ea,
+  onSurfaceVariant: #42474d,
+  surfaceContainer: #ebeef3,
+  surfaceContainerLow: #f1f4f9,
+  surfaceContainerHigh: #e6e8ee,
+  surfaceContainerHighest: #e0e3e8,
+  surfaceContainerLowest: .white,
+  outline: #72787e,
+  outlineVariant: #c1c7ce,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #2d3135,
+  inverseOnSurface: #eef1f6,
+  inversePrimary: #98ccf9,
+  surfaceTint: #2a638a,
+  surfaceBright: #f7f9ff,
+  surfaceDim: #d7dadf,
+  scrim: .black,
+  habitSeed: #039be5
+}

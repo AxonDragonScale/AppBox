@@ -1,0 +1,61 @@
+import "screens/home.elyx" as Home
+import "screens/recordSheet.elyx" as RecordSheet
+
+// Home route states: populated, empty, loading and the open record sheet, then
+// every RecordHabitSheet overlay state on the 80% scrim.
+file {}
+
+home = frame : Home.homeScreen {
+  left: 0px,
+  top: 0px
+}
+
+homeEmpty = frame : Home.homeEmpty {
+  left: 620px,
+  top: 0px
+}
+
+homeLoading = frame : Home.homeLoading {
+  left: 1240px,
+  top: 0px
+}
+
+homeRecordSheet = frame : Home.homeRecordSheet {
+  left: 1860px,
+  top: 0px
+}
+
+recordSheetDefault = frame : RecordSheet.recordSheetDefault {
+  left: 0px,
+  top: 1200px
+}
+
+recordSheetTime = frame : RecordSheet.recordSheetTime {
+  left: 620px,
+  top: 1200px
+}
+
+recordSheetDateTime = frame : RecordSheet.recordSheetDateTime {
+  left: 1240px,
+  top: 1200px
+}
+
+recordSheetFuture = frame : RecordSheet.recordSheetFuture {
+  left: 1860px,
+  top: 1200px
+}
+
+recordSheetEdit = frame : RecordSheet.recordSheetEdit {
+  left: 0px,
+  top: 2400px
+}
+
+recordSheetDeleteConfirm = frame : RecordSheet.recordSheetDeleteConfirm {
+  left: 620px,
+  top: 2400px
+}
+
+recordSheetTealEdit = frame : RecordSheet.recordSheetTealEdit {
+  left: 1240px,
+  top: 2400px
+}

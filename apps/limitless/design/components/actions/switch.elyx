@@ -1,0 +1,43 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// M3 Switch in its two states. Off uses the surfaceContainerHighest track and
+// outline thumb; On uses primary with the thumb at the end.
+@variants(switchOn)
+export switchOff = frame {
+  doc: "Switch off: 52×32 outlined track with a 16px outline thumb at the start.",
+  left: 0px,
+  top: 0px,
+  width: 52px,
+  height: 32px,
+  layout: {stack: {align-items: .center}},
+  fill: colors.scheme.surfaceContainerHighest,
+  border: colors.scheme.outline,
+  corner-radius: metrics.radius.pill,
+  padding: [0px, spacing.gap.sm],
+  children: thumb,
+
+  thumb = frame {
+    width: 16px,
+    height: 16px,
+    fill: colors.scheme.outline,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export switchOn = frame : switchOff {
+  doc: "Switch on: primary track and a 24px onPrimary thumb at the end.",
+  left: 0px,
+  top: 80px,
+  padding-left: spacing.gap.xs,
+  padding-right: spacing.gap.xs,
+  fill[0].color: colors.scheme.primary,
+  layout.stack.justify-content: .end,
+
+  thumb {
+    fill[0].color: colors.scheme.onPrimary,
+    width: 24px,
+    height: 24px
+  }
+}

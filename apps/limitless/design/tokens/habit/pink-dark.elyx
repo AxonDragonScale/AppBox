@@ -1,0 +1,46 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(PINK) dark: MaterialKolor TonalSpot seeded from HabitColor.PINK.
+@context(habit="pink", appearance="dark")
+file {}
+
+export pinkDark = tokens : base.scheme {
+  canvas: #0b0b0b,
+  primary: #ffb1c2,
+  onPrimary: #551d2d,
+  primaryContainer: #713343,
+  onPrimaryContainer: #ffd9df,
+  secondary: #e4bdc4,
+  onSecondary: #43292f,
+  secondaryContainer: #5b3f45,
+  onSecondaryContainer: #ffd9df,
+  tertiary: #ecbe91,
+  onTertiary: #462a09,
+  tertiaryContainer: #60401d,
+  onTertiaryContainer: #ffdcbd,
+  background: #191113,
+  onBackground: #efdee0,
+  surface: #191113,
+  onSurface: #efdee0,
+  surfaceVariant: #524346,
+  onSurfaceVariant: #d6c2c4,
+  surfaceContainer: #261d1f,
+  surfaceContainerLow: #22191b,
+  surfaceContainerHigh: #312829,
+  surfaceContainerHighest: #3c3234,
+  surfaceContainerLowest: #140c0e,
+  outline: #9e8c8f,
+  outlineVariant: #524346,
+  error: #ffb4ab,
+  onError: #690005,
+  errorContainer: #93000a,
+  onErrorContainer: #ffdad6,
+  inverseSurface: #efdee0,
+  inverseOnSurface: #382e30,
+  inversePrimary: #8d4a5a,
+  surfaceTint: #ffb1c2,
+  surfaceBright: #413738,
+  surfaceDim: #191113,
+  scrim: .black,
+  habitSeed: #ec407a
+}

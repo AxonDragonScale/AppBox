@@ -1,0 +1,45 @@
+import "tokens/colors.elyx" as base
+
+// HabitTheme(AMBER) light: MaterialKolor TonalSpot seeded from HabitColor.AMBER.
+@context(habit="amber")
+file {}
+
+export amberLight = tokens : base.scheme {
+  primary: #7d570d,
+  onPrimary: .white,
+  primaryContainer: #ffdeac,
+  onPrimaryContainer: #604100,
+  secondary: #6e5c40,
+  onSecondary: .white,
+  secondaryContainer: #f8dfbb,
+  onSecondaryContainer: #55442a,
+  tertiary: #4e6542,
+  onTertiary: .white,
+  tertiaryContainer: #d1eabf,
+  onTertiaryContainer: #374c2c,
+  background: #fff8f3,
+  onBackground: #201b13,
+  surface: #fff8f3,
+  onSurface: #201b13,
+  surfaceVariant: #efe0cf,
+  onSurfaceVariant: #4e4539,
+  surfaceContainer: #f8ecdf,
+  surfaceContainerLow: #fef2e5,
+  surfaceContainerHigh: #f2e6d9,
+  surfaceContainerHighest: #ece1d4,
+  surfaceContainerLowest: .white,
+  outline: #807567,
+  outlineVariant: #d2c4b4,
+  error: #ba1a1a,
+  onError: .white,
+  errorContainer: #ffdad6,
+  onErrorContainer: #93000a,
+  inverseSurface: #362f27,
+  inverseOnSurface: #fbefe2,
+  inversePrimary: #f0be6d,
+  surfaceTint: #7d570d,
+  surfaceBright: #fff8f3,
+  surfaceDim: #e4d8cc,
+  scrim: .black,
+  habitSeed: #ffb300
+}

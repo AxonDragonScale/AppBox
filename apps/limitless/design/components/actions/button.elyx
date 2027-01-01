@@ -1,0 +1,63 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+
+// M3 buttons used by the record sheet and dialogs: filled primary, disabled,
+// outlined quiet, and error-red destructive.
+@variants(buttonDisabled, outlinedButton, dangerButton)
+export button = frame {
+  doc: "Filled primary button: 48px tall, 12px corners, titleMedium label in onPrimary.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.scheme.primary,
+  corner-radius: metrics.radius.button,
+  children: label,
+
+  label = text {
+    fill: colors.scheme.onPrimary,
+    contents: "Record",
+    font-size: typo.fontSize.titleMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.titleMedium
+  }
+}
+
+export buttonDisabled = frame : button {
+  doc: "Disabled filled button: the container drops to 12% onSurface and the label to 38%.",
+  left: 0px,
+  top: 96px,
+  fill[0].color: opacity(colors.scheme.onSurface, 12%),
+
+  label {
+    fill[0].color: opacity(colors.scheme.onSurface, 38%)
+  }
+}
+
+export outlinedButton = frame : button {
+  doc: "Outlined quiet button: transparent with an outline border and primary label, used for Cancel.",
+  left: 0px,
+  top: 192px,
+  border[0].color: colors.scheme.outline,
+  fill[0].color: .transparent,
+
+  label {
+    fill[0].color: colors.scheme.primary,
+    contents: "Cancel"
+  }
+}
+
+export dangerButton = frame : button {
+  doc: "Destructive filled button: error container and onError label for Delete.",
+  left: 0px,
+  top: 288px,
+  fill[0].color: colors.scheme.error,
+
+  label {
+    fill[0].color: colors.scheme.onError,
+    contents: "Delete"
+  }
+}

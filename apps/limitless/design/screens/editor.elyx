@@ -1,0 +1,319 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "components/inputs/textField.elyx" as TextField
+import "icons/notes.svg" as notesIcon
+import "components/inputs/colorPicker.elyx" as ColorPicker
+import "icons/check.svg" as checkIcon
+import "components/actions/segmentedButton.elyx" as SegmentedButton
+import "blocks/goalsSection.elyx" as GoalsSection
+import "blocks/remindersSection.elyx" as RemindersSection
+import "icons/close.svg" as closeIcon
+import "icons/palette.svg" as paletteIcon
+import "icons/table-chart.svg" as tableChartIcon
+
+// Editor route (create / edit habit). Base is the edit preview for Meditation:
+// RED HabitTheme, filled fields, color picker, View segmented buttons, Daily 1
+// and Weekly 5 goals, and two reminders. Variants cover a blank create form
+// (PURPLE representative seed) and the missing-permission reminder state.
+@variants(editorCreate, editorPermissionsRequired)
+@with-context(habit="red")
+export editorScreen = frame {
+  doc: "Editor, edit Meditation: prefilled Name/Description, RED colour selected, Heat Map view, two goals and two reminders with the bottom Habit app bar.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [topDivider, scrollContent, appBar],
+
+  topDivider = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: opacity(colors.scheme.onBackground, 20%)
+  }
+
+  scrollContent = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    padding-bottom: spacing.gap.lg,
+    children: [fields, colorSection, viewSection, goalsWrap, remindersWrap],
+
+    fields = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      padding: [spacing.gap.lg, spacing.gap.md, spacing.gap.sm],
+      children: [nameFilled, descFilled, nameEmpty, descEmpty],
+
+      nameFilled = frame : TextField.textField {
+        width: 100%
+      }
+
+      descFilled = frame : TextField.textFieldMultiline {
+        width: 100%
+      }
+
+      nameEmpty = frame : TextField.textFieldEmpty {
+        width: 100%,
+        display: .none,
+
+        placeholder {
+          contents: "Name"
+        }
+      }
+
+      descEmpty = frame : TextField.textFieldEmpty {
+        width: 100%,
+        display: .none,
+
+        glyph {
+          contents: notesIcon
+        }
+
+        placeholder {
+          contents: "Description"
+        }
+      }
+    }
+
+    colorSection = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      padding: [spacing.gap.sm, spacing.gap.md],
+      children: [header, colorPickerRed, colorPickerPurple],
+
+      header = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [glyph, title],
+
+        glyph = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.scheme.primary,
+          contents: paletteIcon
+        }
+
+        title = text {
+          fill: colors.scheme.onSurface,
+          contents: "Color",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+      }
+
+      colorPickerRed = frame : ColorPicker.colorPicker {}
+
+      colorPickerPurple = frame : ColorPicker.colorPickerSelectedPurple {
+        display: .none
+      }
+    }
+
+    viewSection = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      padding: [spacing.gap.sm, spacing.gap.md],
+      children: [header, segmented],
+
+      header = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [glyph, title],
+
+        glyph = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.scheme.primary,
+          contents: tableChartIcon
+        }
+
+        title = text {
+          fill: colors.scheme.onSurface,
+          contents: "View",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+      }
+
+      segmented = frame : SegmentedButton.viewSegmentedHeatMap {
+        width: 100%
+      }
+    }
+
+    goalsWrap = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding-top: spacing.gap.sm,
+      children: [goalsTwo, goalsEmpty],
+
+      goalsTwo = frame : GoalsSection.goalsSectionTwo {}
+
+      goalsEmpty = frame : GoalsSection.goalsSection {
+        display: .none
+      }
+    }
+
+    remindersWrap = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding-top: spacing.gap.sm,
+      children: [remindersEditor, remindersEmpty, remindersPermissions],
+
+      remindersEditor = frame : RemindersSection.remindersSectionEditor {}
+
+      remindersEmpty = frame : RemindersSection.remindersSection {
+        display: .none
+      }
+
+      remindersPermissions = frame : RemindersSection.remindersSectionEditorPermissions {
+        display: .none
+      }
+    }
+  }
+
+  appBar = frame : AppBar.appBar {
+    width: 100%,
+
+    bar {
+      leftGroup {
+        leadingButton {
+          glyph {
+            contents: closeIcon
+          }
+        }
+
+        title {
+          contents: "Habit"
+        }
+      }
+
+      trailingSlot {
+        trailingButton1 {
+          glyph {
+            contents: checkIcon
+          }
+
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="purple")
+export editorCreate = frame : editorScreen {
+  doc: "Editor, new habit: empty Name and Description, PURPLE representative seed selected, Heat Map, empty goals and reminders, disabled Check.",
+  left: 620px,
+  top: 0px,
+
+  scrollContent {
+    fields {
+      nameFilled {
+        display: .none
+      }
+
+      descFilled {
+        display: .none
+      }
+
+      nameEmpty {
+        display: .visible
+      }
+
+      descEmpty {
+        display: .visible
+      }
+    }
+
+    colorSection {
+      colorPickerRed {
+        display: .none
+      }
+
+      colorPickerPurple {
+        display: .visible
+      }
+    }
+
+    goalsWrap {
+      goalsTwo {
+        display: .none
+      }
+
+      goalsEmpty {
+        display: .visible
+      }
+    }
+
+    remindersWrap {
+      remindersEditor {
+        display: .none
+      }
+
+      remindersEmpty {
+        display: .visible
+      }
+    }
+  }
+
+  appBar {
+    bar {
+      trailingSlot {
+        trailingButton1 {
+          glyph {
+            opacity: 0.38
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(habit="red")
+export editorPermissionsRequired = frame : editorScreen {
+  doc: "Editor, edit with missing permissions: notification and exact-alarm warning cards above the two reminder cards.",
+  left: 1240px,
+  top: 0px,
+
+  scrollContent {
+    remindersWrap {
+      remindersEditor {
+        display: .none
+      }
+
+      remindersPermissions {
+        display: .visible
+      }
+    }
+  }
+}
