@@ -4,12 +4,11 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.axondragonscale.limitless.LimitlessActivity
 import com.axondragonscale.limitless.R
+import com.axondragonscale.limitless.ui.AppIntents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,8 +26,6 @@ class ReminderNotificationManager(
         private const val CHANNEL_ID = "LIMITLESS_HABIT_REMINDERS_CHANNEL"
         private const val CHANNEL_NAME = "Habit Reminders"
         private const val CHANNEL_DESC = "Reminders for your tracked habits"
-
-        const val EXTRA_HABIT_ID = "extra_habit_id"
     }
 
     private val notificationManager = NotificationManagerCompat.from(context)
@@ -69,14 +66,11 @@ class ReminderNotificationManager(
     }
 
     /**
-     * Creates a PendingIntent that opens the app when the notification is tapped.
+     * Creates a PendingIntent that opens the habit screen when the notification is tapped.
      */
     private fun createContentIntent(habitId: Long): PendingIntent {
-        val intent = Intent(context, LimitlessActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_HABIT_ID, habitId)
-        }
-        val flags =  PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val intent = AppIntents.habit(context, habitId)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getActivity(context, habitId.toInt(), intent, flags)
     }
 

@@ -14,6 +14,7 @@ import com.axondragonscale.limitless.database.dao.GoalDao
 import com.axondragonscale.limitless.database.dao.HabitDao
 import com.axondragonscale.limitless.database.dao.RecordDao
 import com.axondragonscale.limitless.database.dao.ReminderDao
+import com.axondragonscale.limitless.widget.WidgetUpdater
 import org.koin.compose.koinInject
 
 /**
@@ -27,9 +28,10 @@ fun LimitlessDevTools(
     recordDao: RecordDao = koinInject(),
     reminderDao: ReminderDao = koinInject(),
     goalDao: GoalDao = koinInject(),
+    widgetUpdater: WidgetUpdater = koinInject(),
 ) {
-    val seeder = remember(habitDao, recordDao, reminderDao, goalDao) {
-        SampleDataSeeder(habitDao, recordDao, reminderDao, goalDao)
+    val seeder = remember(habitDao, recordDao, reminderDao, goalDao, widgetUpdater) {
+        SampleDataSeeder(habitDao, recordDao, reminderDao, goalDao, widgetUpdater)
     }
 
     DevToolsScreen(

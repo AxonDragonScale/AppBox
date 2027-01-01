@@ -14,6 +14,7 @@ import com.axondragonscale.limitless.database.entity.ReminderEntity
 import com.axondragonscale.limitless.database.view.HabitDayCountView
 import com.axondragonscale.limitless.database.view.HabitHourCountView
 import com.axondragonscale.limitless.model.HabitHeatMapData
+import com.axondragonscale.limitless.widget.WidgetUpdater
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
@@ -31,6 +32,7 @@ class LimitlessRepository(
     private val habitHourCountDao: HabitHourCountDao,
     private val reminderDao: ReminderDao,
     private val goalDao: GoalDao,
+    private val widgetUpdater: WidgetUpdater,
 ) {
 
     fun getHabits(): Flow<List<HabitEntity>> = habitDao.getHabits()
@@ -42,9 +44,15 @@ class LimitlessRepository(
 
     suspend fun getHabit(id: Long) = habitDao.getHabit(id)
 
+    suspend fun getHabitsOnce(): List<HabitEntity> = habitDao.getAllHabits()
+
     fun getHabitFlow(id: Long) = habitDao.getHabitFlow(id)
 
-    suspend fun saveHabit(habit: HabitEntity): Long = habitDao.upsert(habit)
+    suspend fun saveHabit(habit: HabitEntity): Long {
+        val id = habitDao.upsert(habit)
+        widgetUpdater.updateAll()
+        return id
+    }
 
     suspend fun getRecordsPaginated(habitId: Long, limit: Int, offset: Int): List<RecordEntity> =
         recordDao.getRecordsPaginated(habitId, limit, offset)
@@ -55,9 +63,15 @@ class LimitlessRepository(
     fun getRecordsForDate(habitId: Long, date: LocalDate): Flow<List<RecordEntity>> =
         recordDao.getRecordsForDate(habitId, date.toString())
 
-    suspend fun saveRecord(record: RecordEntity) = recordDao.upsert(record)
+    suspend fun saveRecord(record: RecordEntity) {
+        recordDao.upsert(record)
+        widgetUpdater.updateAll()
+    }
 
-    suspend fun deleteRecord(id: Long) = recordDao.delete(id)
+    suspend fun deleteRecord(id: Long) {
+        recordDao.delete(id)
+        widgetUpdater.updateAll()
+    }
 
     suspend fun recordHabitForDate(habitId: Long, date: LocalDate) {
         // Use noon to avoid timezone boundary issues
@@ -65,12 +79,16 @@ class LimitlessRepository(
             .toInstant(TimeZone.currentSystemDefault())
             .toEpochMilliseconds()
         recordDao.upsert(RecordEntity(habitId = habitId, timestamp = timestamp, message = ""))
+        widgetUpdater.updateAll()
     }
 
     suspend fun deleteLatestRecordForDate(habitId: Long, date: LocalDate) {
         val dateString = date.toString() // "YYYY-MM-DD"
         val record = recordDao.getMostRecentRecordForDate(habitId, dateString)
-        if (record != null) recordDao.delete(record.id)
+        if (record != null) {
+            recordDao.delete(record.id)
+            widgetUpdater.updateAll()
+        }
     }
 
     // MARK: Goals ---------------------------------------------------------------------------------
@@ -81,15 +99,31 @@ class LimitlessRepository(
     suspend fun getGoalsForHabitOnce(habitId: Long): List<GoalEntity> =
         goalDao.getGoalsForHabitOnce(habitId)
 
-    suspend fun saveGoal(goal: GoalEntity): Long = goalDao.upsert(goal)
+    suspend fun saveGoal(goal: GoalEntity): Long {
+        val id = goalDao.upsert(goal)
+        widgetUpdater.updateAll()
+        return id
+    }
 
-    suspend fun saveGoals(goals: List<GoalEntity>) = goalDao.upsertAll(goals)
+    suspend fun saveGoals(goals: List<GoalEntity>) {
+        goalDao.upsertAll(goals)
+        widgetUpdater.updateAll()
+    }
 
-    suspend fun deleteGoal(goalId: Long) = goalDao.delete(goalId)
+    suspend fun deleteGoal(goalId: Long) {
+        goalDao.delete(goalId)
+        widgetUpdater.updateAll()
+    }
 
-    suspend fun deleteGoals(goalIds: List<Long>) = goalDao.deleteByIds(goalIds)
+    suspend fun deleteGoals(goalIds: List<Long>) {
+        goalDao.deleteByIds(goalIds)
+        widgetUpdater.updateAll()
+    }
 
-    suspend fun deleteGoalsForHabit(habitId: Long) = goalDao.deleteAllForHabit(habitId)
+    suspend fun deleteGoalsForHabit(habitId: Long) {
+        goalDao.deleteAllForHabit(habitId)
+        widgetUpdater.updateAll()
+    }
 
     // MARK: Reminders -----------------------------------------------------------------------------
 
@@ -166,6 +200,19 @@ class LimitlessRepository(
         endDate: LocalDate
     ): Flow<List<HabitDayCountView>> =
         habitDayCountDao.getDayCountsForDateRange(habitId, startDate, endDate)
+
+    suspend fun getDayCountsForDateOnce(date: LocalDate): List<HabitDayCountView> =
+        habitDayCountDao.getDayCountsForDateOnce(date)
+
+    suspend fun getDayCountsForDateRangeOnce(
+        habitId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): List<HabitDayCountView> =
+        habitDayCountDao.getDayCountsForDateRangeOnce(habitId, startDate, endDate)
+
+    suspend fun getActiveDatesForHabitOnce(habitId: Long, endDate: LocalDate): List<LocalDate> =
+        habitDayCountDao.getActiveDatesUpTo(habitId, endDate)
 
     /**
      * Get heat map data for all habits.

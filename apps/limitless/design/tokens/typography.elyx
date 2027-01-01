@@ -15,8 +15,9 @@ use "fonts/kodchasan_semi_bold.ttf"
 use "fonts/kodchasan_semi_bold_italic.ttf"
 
 import "tokens/devtools-typography.elyx" as devtools
+import "tokens/widget-typography.elyx" as widget
 
-@variants(devtools.devtoolsFontFamily)
+@variants(devtools.devtoolsFontFamily, widget.widgetFontFamily)
 export fontFamily = tokens {
   main: "Kodchasan"
 }

@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun Home(
     modifier: Modifier = Modifier,
     navController: NavController,
+    openRecordHabitId: Long? = null,
+    onOpenRecordHabitConsumed: () -> Unit = {},
 ) {
     val vm: HomeVM = koinViewModel()
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -64,6 +67,8 @@ fun Home(
     Home(
         modifier = modifier,
         uiState = uiState,
+        openRecordHabitId = openRecordHabitId,
+        onOpenRecordHabitConsumed = onOpenRecordHabitConsumed,
         onEvent = { event ->
             when (event) {
                 is HomeUiEvent.NavigateToSettings -> navController.navigate(Route.Settings)
@@ -83,8 +88,18 @@ private fun Home(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onEvent: (HomeUiEvent) -> Unit,
+    openRecordHabitId: Long? = null,
+    onOpenRecordHabitConsumed: () -> Unit = {},
 ) {
     var selectedHabitData by remember { mutableStateOf<HabitHeatMapData?>(null) }
+
+    LaunchedEffect(openRecordHabitId, uiState.isLoading, uiState.habits) {
+        val habitId = openRecordHabitId ?: return@LaunchedEffect
+        if (uiState.isLoading) return@LaunchedEffect
+        val habitData = uiState.habits.firstOrNull { it.habit.id == habitId }
+        if (habitData != null) selectedHabitData = habitData
+        onOpenRecordHabitConsumed()
+    }
 
     selectedHabitData?.let { habitData ->
         RecordHabitSheet(

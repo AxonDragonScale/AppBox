@@ -1,0 +1,184 @@
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/widget.elyx" as widget
+import "components/widgets/widgetRecordButton.elyx" as WidgetRecordButton
+import "icons/circle.svg" as circleIcon
+import "icons/check-circle.svg" as checkCircleIcon
+
+// One habit row in the Today's Progress widget: status icon, habit name and a
+// trailing record action. Pending rows are full colour Medium; completed rows
+// sink below with a check-circle, Regular weight and 80% opacity, exactly as
+// the Stats TodayProgress list. Compact is for 2×2, large for 4×4.
+@variants(
+  widgetHabitRowCompleted,
+  widgetHabitRowCompact,
+  widgetHabitRowCompactCompleted,
+  widgetHabitRowLarge,
+  widgetHabitRowLargeCompleted
+)
+@with-context(widget="true")
+export widgetHabitRow = frame {
+  doc: "Today widget habit row, pending: 18px outline circle, name in habit colour, 32px record action; 34px minimum height.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: widget.size.rowMin,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 8px
+    }
+  },
+  fill: .transparent,
+  children: [leftGroup, recordAction],
+
+  leftGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    fill: .transparent,
+    children: [statusIcon, name],
+
+    statusIcon = asset {
+      width: widget.size.icon,
+      height: widget.size.icon,
+      fill: palette.habitColors.teal,
+      contents: circleIcon
+    }
+
+    name = text {
+      width: 100%,
+      fill: palette.habitColors.teal,
+      contents: "Meditation",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.bodyMedium
+    }
+  }
+
+  recordAction = frame : WidgetRecordButton.widgetRecordButton {
+    fill[0].color: palette.habitColors.teal,
+
+    glyph {
+      fill[0].color: palette.habitColors.teal
+    }
+  }
+}
+
+@with-context(widget="true")
+export widgetHabitRowCompleted = frame : widgetHabitRow {
+  doc: "Today widget habit row, completed: check-circle icon, Regular name at 80% opacity, record action still available.",
+  left: 0px,
+  top: 100px,
+
+  leftGroup {
+    statusIcon {
+      opacity: 0.8,
+      contents: checkCircleIcon
+    }
+
+    name {
+      opacity: 0.8,
+      font-style: typo.fontWeight.regular
+    }
+  }
+}
+
+@with-context(widget="true")
+export widgetHabitRowCompact = frame : widgetHabitRow {
+  doc: "Compact Today widget habit row for 2×2: 16px icon, bodySmall name, 30px minimum height.",
+  left: 0px,
+  top: 200px,
+  min-height: widget.size.rowCompact,
+
+  leftGroup {
+    statusIcon {
+      width: 16px,
+      height: 16px
+    }
+
+    layout.stack.item-gap: 6px,
+
+    name {
+      font-size: typo.fontSize.bodySmall,
+      line-height: typo.lineHeight.bodySmall
+    }
+  }
+}
+
+@with-context(widget="true")
+export widgetHabitRowCompactCompleted = frame : widgetHabitRow {
+  doc: "Compact Today widget habit row, completed: check-circle, Regular name at 80% opacity.",
+  left: 0px,
+  top: 300px,
+  min-height: widget.size.rowCompact,
+
+  leftGroup {
+    statusIcon {
+      width: 16px,
+      height: 16px,
+      opacity: 0.8,
+      contents: checkCircleIcon
+    }
+
+    name {
+      opacity: 0.8,
+      font-size: typo.fontSize.bodySmall,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodySmall
+    }
+
+    layout.stack.item-gap: 6px
+  }
+}
+
+@with-context(widget="true")
+export widgetHabitRowLarge = frame : widgetHabitRow {
+  doc: "Large Today widget habit row for 4×4: 20px icon, bodyLarge name, 44px minimum height.",
+  left: 0px,
+  top: 400px,
+  min-height: widget.size.rowLarge,
+
+  leftGroup {
+    statusIcon {
+      width: widget.size.iconLarge,
+      height: widget.size.iconLarge
+    }
+
+    layout.stack.item-gap: 10px,
+
+    name {
+      font-size: typo.fontSize.bodyLarge,
+      line-height: typo.lineHeight.bodyLarge
+    }
+  }
+}
+
+@with-context(widget="true")
+export widgetHabitRowLargeCompleted = frame : widgetHabitRow {
+  doc: "Large Today widget habit row, completed: check-circle icon, Regular bodyLarge name at 80% opacity.",
+  left: 0px,
+  top: 560px,
+  min-height: widget.size.rowLarge,
+
+  leftGroup {
+    statusIcon {
+      width: widget.size.iconLarge,
+      height: widget.size.iconLarge,
+      opacity: 0.8,
+      contents: checkCircleIcon
+    }
+
+    name {
+      opacity: 0.8,
+      font-size: typo.fontSize.bodyLarge,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyLarge
+    }
+
+    layout.stack.item-gap: 10px
+  }
+}

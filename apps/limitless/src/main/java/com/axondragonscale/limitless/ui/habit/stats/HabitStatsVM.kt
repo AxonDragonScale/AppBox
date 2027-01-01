@@ -10,6 +10,7 @@ import com.axondragonscale.limitless.database.entity.GoalEntity
 import com.axondragonscale.limitless.database.view.HabitDayCountView
 import com.axondragonscale.limitless.database.view.HabitHourCountView
 import com.axondragonscale.limitless.model.GoalType
+import com.axondragonscale.limitless.model.computeStreakCounts
 import com.axondragonscale.limitless.repository.LimitlessRepository
 import com.axondragonscale.limitless.ui.Route
 import com.axondragonscale.limitless.ui.habit.stats.model.DailyHistoryData
@@ -32,7 +33,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
-import kotlinx.datetime.plus
 
 /**
  * Created by Ronak Harkhani on 03/11/24
@@ -83,34 +83,8 @@ class HabitStatsVM(
     // region Streak Computation
 
     private fun computeStreaks(dayCounts: List<HabitDayCountView>, today: LocalDate): StreakData {
-        if (dayCounts.isEmpty()) return StreakData(currentStreak = 0, bestStreak = 0)
-
-        val activeDates = dayCounts.map { it.date }.sortedBy { it }
-
-        // Current streak: walk backwards from today
-        var currentStreak = 0
-        var date = today
-        val activeDatesSet = activeDates.toSet()
-        while (date in activeDatesSet) {
-            currentStreak++
-            date = date.minus(1, DateTimeUnit.DAY)
-        }
-
-        // Best streak: scan all dates chronologically
-        var bestStreak = 0
-        var runningStreak = 0
-        var previousDate: LocalDate? = null
-        for (d in activeDates.sorted()) {
-            runningStreak = if (previousDate != null && d == previousDate.plus(1, DateTimeUnit.DAY)) {
-                runningStreak + 1
-            } else {
-                1
-            }
-            if (runningStreak > bestStreak) bestStreak = runningStreak
-            previousDate = d
-        }
-
-        return StreakData(currentStreak = currentStreak, bestStreak = bestStreak)
+        val counts = computeStreakCounts(dayCounts.map { it.date }, today)
+        return StreakData(currentStreak = counts.current, bestStreak = counts.best)
     }
 
     // endregion

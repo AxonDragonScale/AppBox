@@ -52,5 +52,37 @@ interface HabitDayCountDao {
         endDate: LocalDate
     ): Flow<List<HabitDayCountView>>
 
+    /**
+     * One-shot day counts for a single date across all habits (widgets).
+     */
+    @Query("SELECT * FROM habit_day_count_view WHERE date = :date")
+    suspend fun getDayCountsForDateOnce(date: LocalDate): List<HabitDayCountView>
+
+    /**
+     * One-shot day counts for a habit within a date range (widgets).
+     */
+    @Query("""
+        SELECT * FROM habit_day_count_view
+        WHERE habitId = :habitId
+        AND date >= :startDate
+        AND date <= :endDate
+        ORDER BY date
+    """)
+    suspend fun getDayCountsForDateRangeOnce(
+        habitId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): List<HabitDayCountView>
+
+    /**
+     * Dates with at least one record for a habit up to [endDate], newest first.
+     */
+    @Query("""
+        SELECT date FROM habit_day_count_view
+        WHERE habitId = :habitId
+        AND date <= :endDate
+        ORDER BY date DESC
+    """)
+    suspend fun getActiveDatesUpTo(habitId: Long, endDate: LocalDate): List<LocalDate>
 
 }

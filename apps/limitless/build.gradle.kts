@@ -64,4 +64,7 @@ dependencies {
 
     // MaterialKolor
     implementation(libs.materialkolor)
+
+    // Glance widgets
+    implementation(libs.bundles.glance)
 }

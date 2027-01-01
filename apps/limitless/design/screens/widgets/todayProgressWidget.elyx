@@ -1,0 +1,709 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/widget.elyx" as widget
+import "components/widgets/widgetHabitRow.elyx" as HabitRow
+import "icons/add-circle.svg" as addCircleIcon
+import "icons/check-circle.svg" as checkCircleIcon
+import "components/widgets/widgetProgressBar.elyx" as ProgressBar
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "screens/habit.elyx" as Habit
+import "screens/stats.elyx" as Stats
+import "screens/home.elyx" as Home
+
+// Today's Progress home-screen widget (global). Mirrors the Stats
+// TodayProgress list: completed / total, a thin progress bar, pending habits
+// first in full habit colour and completed habits dimmed with a check-circle.
+// Widgets use the neutral Monochrome surface with habit-colour accents and
+// the platform/Roboto font under the widget="true" context. Light/dark come
+// from the tokens via --context appearance=dark. Every row opens its habit and
+// carries a trailing record action; the default behaviour is Quick record.
+@variants(todayProgressWidget4x2OpenSheet)
+@with-context(widget="true")
+export todayProgressWidget4x2 = frame {
+  doc: "Today's Progress widget, 4×2 partial (2 / 5): neutral surface, count and 40% bar, two pending rows with record actions and a +3 more overflow line; Quick record behaviour.",
+  left: 0px,
+  top: 0px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [header, progressBar, list],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    connections: {target: Stats.statsScreen, label: "Open Statistics"},
+    children: [title, count],
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Today's Progress",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.titleMedium
+    }
+
+    count = text {
+      fill: colors.scheme.onSurface,
+      contents: "2 / 5",
+      font-size: typo.fontSize.titleMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleMedium
+    }
+  }
+
+  progressBar = frame : ProgressBar.widgetProgressBar {
+    width: 100%
+  }
+
+  list = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    fill: .transparent,
+    children: [row1, row2, overflow],
+
+    row1 = frame : HabitRow.widgetHabitRow {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen
+    }
+
+    row2 = frame : HabitRow.widgetHabitRow {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.orange,
+
+        glyph {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.orange,
+          contents: "Exercise"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+    }
+
+    overflow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      padding: [4px, 0px, 0px, 26px],
+      connections: {target: Stats.statsScreen, label: "Open Statistics"},
+      children: overflowText,
+
+      overflowText = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "+3 more",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export todayProgressWidget4x2OpenSheet = frame : todayProgressWidget4x2 {
+  doc: "Today's Progress widget, 4×2 with Open record sheet behaviour: identical layout, each trailing record action opens RecordHabitSheet.",
+  left: 0px,
+  top: 260px
+}
+
+@with-context(widget="true")
+export todayProgressWidget2x2 = frame {
+  doc: "Today's Progress widget, 2×2 compact partial (2 / 5): compact header and bar, three compact pending rows with 32px record actions and a +2 more line; interactive at 2×2.",
+  left: 420px,
+  top: 0px,
+  width: widget.size.width2,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch,
+      item-gap: 8px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.paddingCompact,
+  children: [topGroup, list],
+
+  topGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    connections: {target: Stats.statsScreen, label: "Open Statistics"},
+    children: [header, progressBar],
+
+    header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [title, count],
+
+      title = text {
+        fill: colors.scheme.onSurface,
+        contents: "Today's Progress",
+        font-size: typo.fontSize.labelLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelLarge
+      }
+
+      count = text {
+        fill: colors.scheme.onSurface,
+        contents: "2 / 5",
+        font-size: typo.fontSize.labelLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.labelLarge
+      }
+    }
+
+    progressBar = frame : ProgressBar.widgetProgressBar {
+      width: 100%
+    }
+  }
+
+  list = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    fill: .transparent,
+    children: [row1, row2, row3, overflow],
+
+    row1 = frame : HabitRow.widgetHabitRowCompact {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen
+    }
+
+    row2 = frame : HabitRow.widgetHabitRowCompact {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.orange,
+
+        glyph {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.orange,
+          contents: "Exercise"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+    }
+
+    row3 = frame : HabitRow.widgetHabitRowCompact {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.purple,
+
+        glyph {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.purple,
+          contents: "Reading"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+    }
+
+    overflow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      padding: [2px, 0px, 0px, 22px],
+      connections: {target: Stats.statsScreen, label: "Open Statistics"},
+      children: overflowText,
+
+      overflowText = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "+2 more",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export todayProgressWidget4x4 = frame {
+  doc: "Today's Progress widget, 4×4 partial (2 / 5): three pending rows in full colour, a gap and two completed rows dimmed with check-circles; 48px rows and a 6px bar; Quick record behaviour.",
+  left: 0px,
+  top: 460px,
+  width: widget.size.width4,
+  height: widget.size.height4,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [header, progressBar, list],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    connections: {target: Stats.statsScreen, label: "Open Statistics"},
+    children: [title, count],
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Today's Progress",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleLarge
+    }
+
+    count = text {
+      fill: colors.scheme.onSurface,
+      contents: "2 / 5",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.titleLarge
+    }
+  }
+
+  progressBar = frame : ProgressBar.widgetProgressBar {
+    width: 100%,
+    height: 6px
+  }
+
+  list = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    fill: .transparent,
+    children: [pending1, pending2, pending3, spacer, done1, done2],
+
+    pending1 = frame : HabitRow.widgetHabitRowLarge {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen
+    }
+
+    pending2 = frame : HabitRow.widgetHabitRowLarge {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.orange,
+
+        glyph {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.orange,
+          contents: "Exercise"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+    }
+
+    pending3 = frame : HabitRow.widgetHabitRowLarge {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.purple,
+
+        glyph {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.purple,
+          contents: "Reading"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+    }
+
+    spacer = frame {
+      width: 100%,
+      height: 12px,
+      fill: .transparent
+    }
+
+    done1 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.blue,
+
+        glyph {
+          fill[0].color: palette.habitColors.blue
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.blue,
+          contents: "Journaling"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.blue
+        }
+      }
+    }
+
+    done2 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.sky,
+
+        glyph {
+          fill[0].color: palette.habitColors.sky
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.sky,
+          contents: "Cold Shower"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.sky
+        }
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export todayProgressWidgetAllDone = frame {
+  doc: "Today's Progress widget, 4×4 all done (4 / 4): completed rows dimmed with check-circles and a full bar, above the 'All done for today! 🎉' line.",
+  left: 0px,
+  top: 960px,
+  width: widget.size.width4,
+  height: widget.size.height4,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 14px}},
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [header, progressBar, list],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    connections: {target: Stats.statsScreen, label: "Open Statistics"},
+    children: [title, count],
+
+    title = text {
+      fill: colors.scheme.onSurface,
+      contents: "Today's Progress",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.titleLarge
+    }
+
+    count = text {
+      fill: colors.scheme.onSurface,
+      contents: "4 / 4",
+      font-size: typo.fontSize.titleLarge,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.titleLarge
+    }
+  }
+
+  progressBar = frame : ProgressBar.widgetProgressBar100 {
+    width: 100%,
+    height: 6px
+  }
+
+  list = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    fill: .transparent,
+    children: [done1, done2, done3, done4, allDone],
+
+    done1 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen
+    }
+
+    done2 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.orange,
+
+        glyph {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.orange,
+          contents: "Exercise"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.orange
+        }
+      }
+    }
+
+    done3 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.purple,
+
+        glyph {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.purple,
+          contents: "Reading"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.purple
+        }
+      }
+    }
+
+    done4 = frame : HabitRow.widgetHabitRowLargeCompleted {
+      connections[0].label: "Open habit",
+      connections[0].target: Habit.habitScreen,
+
+      recordAction {
+        fill[0].color: palette.habitColors.blue,
+
+        glyph {
+          fill[0].color: palette.habitColors.blue
+        }
+      }
+
+      leftGroup {
+        name {
+          fill[0].color: palette.habitColors.blue,
+          contents: "Journaling"
+        }
+
+        statusIcon {
+          fill[0].color: palette.habitColors.blue
+        }
+      }
+    }
+
+    allDone = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      fill: colors.scheme.surfaceContainerHighest,
+      corner-radius: metrics.radius.button,
+      padding: [10px, 12px],
+      children: [checkGlyph, allDoneText],
+
+      checkGlyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: colors.scheme.primary,
+        contents: checkCircleIcon
+      }
+
+      allDoneText = text {
+        fill: colors.scheme.primary,
+        contents: "All done for today! 🎉",
+        font-size: typo.fontSize.labelLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelLarge
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export todayProgressWidgetEmpty = frame {
+  doc: "Today's Progress widget, 4×2 empty: add-circle glyph, 'No habits yet' title, explanatory line and an Open Limitless action that deep-links Home.",
+  left: 620px,
+  top: 0px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 6px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  connections: {target: Home.homeScreen, label: "Open Limitless"},
+  children: [emptyIcon, emptyTitle, emptyBody, emptyAction],
+
+  emptyIcon = asset {
+    width: 32px,
+    height: 32px,
+    fill: opacity(colors.scheme.onSurfaceVariant, 60%),
+    contents: addCircleIcon
+  }
+
+  emptyTitle = text {
+    fill: colors.scheme.onSurface,
+    contents: "No habits yet",
+    font-size: typo.fontSize.titleMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.titleMedium
+  }
+
+  emptyBody = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Create a habit in Limitless to see today's progress.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium,
+    align: .center
+  }
+
+  emptyAction = text {
+    fill: colors.scheme.primary,
+    contents: "Open Limitless",
+    font-size: typo.fontSize.labelLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.labelLarge
+  }
+}
+
+@with-context(widget="true")
+export todayProgressWidgetLoading = frame {
+  doc: "Today's Progress widget, 4×2 loading: title header above a 32px spinner and 'Loading today's progress…' line.",
+  left: 620px,
+  top: 260px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .stretch,
+      item-gap: 12px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [header, loadingBody],
+
+  header = text {
+    fill: colors.scheme.onSurface,
+    contents: "Today's Progress",
+    font-size: typo.fontSize.titleMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.titleMedium
+  }
+
+  loadingBody = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    fill: .transparent,
+    children: [spinner, loadingText],
+
+    spinner = frame : Progress.progressIndicatorSmall {
+      width: 32px,
+      height: 32px
+    }
+
+    loadingText = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "Loading today's progress…",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium
+    }
+  }
+}

@@ -1,0 +1,52 @@
+import "tokens/habit-colors.elyx" as palette
+import "tokens/shape.elyx" as metrics
+import "icons/add-circle.svg" as addCircleIcon
+
+// Widget record action: a circular accent target with an add-circle glyph in
+// the habit colour. Default is 32px for list rows and compact widget headers;
+// compact is 28px, large is 40px for the 4×4 Single Habit header.
+@variants(widgetRecordButtonCompact, widgetRecordButtonLarge)
+export widgetRecordButton = frame {
+  doc: "Widget record action: 32×32 accent circle (habit colour at 15%) with a 20px add-circle glyph in the habit colour.",
+  left: 0px,
+  top: 0px,
+  width: 32px,
+  height: 32px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: {color: palette.habitColors.red, opacity: 0.15},
+  corner-radius: metrics.radius.pill,
+  children: glyph,
+
+  glyph = asset {
+    width: 20px,
+    height: 20px,
+    fill: palette.habitColors.red,
+    contents: addCircleIcon
+  }
+}
+
+export widgetRecordButtonCompact = frame : widgetRecordButton {
+  doc: "Compact 28×28 record action for dense 2×2 rows.",
+  left: 0px,
+  top: 80px,
+  width: 28px,
+  height: 28px,
+
+  glyph {
+    width: 18px,
+    height: 18px
+  }
+}
+
+export widgetRecordButtonLarge = frame : widgetRecordButton {
+  doc: "Large 40×40 record action for the 4×4 Single Habit header.",
+  left: 0px,
+  top: 160px,
+  width: 40px,
+  height: 40px,
+
+  glyph {
+    width: 24px,
+    height: 24px
+  }
+}

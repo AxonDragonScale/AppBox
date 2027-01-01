@@ -1,0 +1,11 @@
+import "tokens/typography.elyx" as base
+
+// Home-screen widgets render through Glance/RemoteViews with the platform
+// default typeface (Roboto on Android), never the app's Kodchasan. This mirrors
+// the DevTools platform-default override under the widget="true" context.
+@context(widget="true")
+file {}
+
+export widgetFontFamily = tokens : base.fontFamily {
+  main: "Roboto"
+}

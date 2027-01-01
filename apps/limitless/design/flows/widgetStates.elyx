@@ -1,0 +1,115 @@
+import "screens/widgets/todayProgressWidget.elyx" as TodayWidget
+import "screens/widgets/singleHabitWidget.elyx" as SingleHabitWidget
+
+// Widget state board: every Today's Progress and Single Habit widget size and
+// key state at light (13 states), plus four dark key states pinned with
+// appearance=dark. All 2×2 surfaces keep their interactive record and day-cell
+// actions; size variants are 2×2, 4×2 and 4×4. Connections are declared on the
+// widget action layers and shown on flows/widgetInteractions.elyx.
+file {}
+
+@with-context(widget="true")
+today4x2 = frame : TodayWidget.todayProgressWidget4x2 {
+  left: 260px,
+  top: 80px
+}
+
+@with-context(widget="true")
+today2x2 = frame : TodayWidget.todayProgressWidget2x2 {
+  left: 980px,
+  top: 80px
+}
+
+@with-context(widget="true")
+today4x4 = frame : TodayWidget.todayProgressWidget4x4 {
+  left: 1700px,
+  top: 80px
+}
+
+@with-context(widget="true")
+todayAllDone = frame : TodayWidget.todayProgressWidgetAllDone {
+  left: 2420px,
+  top: 80px
+}
+
+@with-context(widget="true")
+todayEmpty = frame : TodayWidget.todayProgressWidgetEmpty {
+  left: 260px,
+  top: 600px
+}
+
+@with-context(widget="true")
+todayLoading = frame : TodayWidget.todayProgressWidgetLoading {
+  left: 980px,
+  top: 600px
+}
+
+@with-context(widget="true")
+single4x2 = frame : SingleHabitWidget.singleHabitWidget4x2 {
+  left: 1700px,
+  top: 600px
+}
+
+@with-context(widget="true")
+single2x2 = frame : SingleHabitWidget.singleHabitWidget2x2 {
+  left: 2420px,
+  top: 600px
+}
+
+@with-context(widget="true")
+single4x4 = frame : SingleHabitWidget.singleHabitWidget4x4 {
+  left: 260px,
+  top: 1120px
+}
+
+@with-context(widget="true")
+single4x4NoGoal = frame : SingleHabitWidget.singleHabitWidget4x4NoGoal {
+  left: 980px,
+  top: 1120px
+}
+
+@with-context(widget="true")
+singleMissing = frame : SingleHabitWidget.singleHabitWidgetMissing {
+  left: 1700px,
+  top: 1120px
+}
+
+@with-context(widget="true")
+singleMissing2x2 = frame : SingleHabitWidget.singleHabitWidgetMissing2x2 {
+  left: 2420px,
+  top: 1120px
+}
+
+@with-context(widget="true")
+singleLoading = frame : SingleHabitWidget.singleHabitWidgetLoading {
+  left: 260px,
+  top: 1640px
+}
+
+@with-context(widget="true", appearance="dark")
+todayDark = frame : TodayWidget.todayProgressWidget4x2 {
+  doc: "Dark key state: Today's Progress 4×2 partial on the dark Monochrome tokens with the same habit accents.",
+  left: 260px,
+  top: 2160px
+}
+
+@with-context(widget="true", appearance="dark")
+todayEmptyDark = frame : TodayWidget.todayProgressWidgetEmpty {
+  doc: "Dark key state: Today's Progress 4×2 empty on the dark Monochrome tokens.",
+  left: 980px,
+  top: 2160px
+}
+
+@with-context(widget="true", appearance="dark")
+single4x2Dark = frame : SingleHabitWidget.singleHabitWidget4x2 {
+  doc: "Dark key state: Single Habit 4×2 on the dark Monochrome tokens with RED accents.",
+  left: 1700px,
+  top: 2160px
+}
+
+@with-context(widget="true", appearance="dark")
+single4x4Dark = frame : SingleHabitWidget.singleHabitWidget4x4 {
+  doc: "Dark key state: Single Habit 4×4 with Daily Goal card on the dark Monochrome tokens.",
+  left: 2420px,
+  top: 2160px
+}

@@ -1,0 +1,1088 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/widget.elyx" as widget
+import "components/widgets/widgetRecordButton.elyx" as WidgetRecordButton
+import "components/widgets/widgetProgressBar.elyx" as ProgressBar
+import "components/widgets/widgetDayCell.elyx" as DayCell
+import "components/actions/circularProgressIndicator.elyx" as Progress
+import "components/actions/textButton.elyx" as TextButton
+import "icons/warning.svg" as warningIcon
+import "icons/check-circle.svg" as checkCircleIcon
+import "screens/habit.elyx" as Habit
+import "screens/habitDay.elyx" as HabitDay
+import "screens/recordSheet.elyx" as RecordSheetScreen
+import "screens/home.elyx" as Home
+
+// Configurable Single Habit home-screen widget. Base is Meditation (RED):
+// 3 times today, a 14-day current streak and the trailing 7 days Fri 20 – Thu
+// 26 Feb 2026 (counts 1/2/3/1/4/2/3 → red 25/50/75/25/100/50/75%, today
+// outlined). 2×2 is compact and interactive, 4×2 adds the current streak,
+// 4×4 adds Daily Goal 3 / 1 progress. Widgets use the neutral Monochrome
+// surface, habit-colour accents and platform/Roboto text under widget="true".
+// Every day cell and the habit name/body deep-link into HabitDay / Habit; the
+// record action is Quick record by default and opens RecordHabitSheet in the
+// OpenSheet variant. Light/dark comes from tokens via --context appearance=dark.
+@variants(singleHabitWidget4x2OpenSheet)
+@with-context(widget="true")
+export singleHabitWidget4x2 = frame {
+  doc: "Single Habit widget, 4×2: RED Meditation accent dot and name, 3 times today, current streak 14 days and an interactive 7-day strip; Quick record behaviour.",
+  left: 0px,
+  top: 0px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch,
+      item-gap: 8px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [header, statsRow, weekStrip],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 8px
+      }
+    },
+    fill: .transparent,
+    children: [nameGroup, recordAction],
+
+    nameGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      fill: .transparent,
+      connections: {target: Habit.habitScreen, label: "Open habit"},
+      children: [accentDot, habitName],
+
+      accentDot = frame {
+        width: widget.size.dot,
+        height: widget.size.dot,
+        fill: palette.habitColors.red,
+        corner-radius: metrics.radius.pill
+      }
+
+      habitName = text {
+        width: 100%,
+        fill: colors.scheme.onSurface,
+        contents: "Meditation",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium
+      }
+    }
+
+    recordAction = frame : WidgetRecordButton.widgetRecordButton {}
+  }
+
+  statsRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .end}},
+    fill: .transparent,
+    children: [todayBlock, streakBlock],
+
+    todayBlock = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .end, item-gap: 6px}},
+      fill: .transparent,
+      children: [todayCount, todayUnit],
+
+      todayCount = text {
+        fill: palette.habitColors.red,
+        contents: "3",
+        font-size: typo.fontSize.titleLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.bold,
+        line-height: typo.lineHeight.titleLarge
+      }
+
+      todayUnit = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "times today",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+    }
+
+    streakBlock = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .end}},
+      fill: .transparent,
+      children: [streakLabel, streakValue],
+
+      streakLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Current streak",
+        font-size: typo.fontSize.labelSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelSmall
+      }
+
+      streakValue = text {
+        fill: palette.habitColors.red,
+        contents: "14 days",
+        font-size: typo.fontSize.titleSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleSmall
+      }
+    }
+  }
+
+  weekStrip = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    fill: .transparent,
+    children: [day0, day1, day2, day3, day4, day5, day6],
+
+    day0 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.25
+      }
+    }
+
+    day1 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.5,
+
+        dateText {
+          contents: "21"
+        }
+      }
+
+      letter {
+        contents: "S"
+      }
+    }
+
+    day2 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        dateText {
+          contents: "22"
+        }
+      }
+
+      letter {
+        contents: "S"
+      }
+    }
+
+    day3 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.25,
+
+        dateText {
+          contents: "23"
+        }
+      }
+
+      letter {
+        contents: "M"
+      }
+    }
+
+    day4 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        dateText {
+          contents: "24"
+        }
+
+        fill[0].opacity: 1
+      }
+
+      letter {
+        contents: "T"
+      }
+    }
+
+    day5 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.5,
+
+        dateText {
+          contents: "25"
+        }
+      }
+
+      letter {
+        contents: "W"
+      }
+    }
+
+    day6 = frame : DayCell.widgetDayCell {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        border[0].color: colors.scheme.onSurface,
+        border[0].width: 1.5px,
+
+        dateText {
+          contents: "26",
+          font-style: typo.fontWeight.bold
+        }
+      }
+
+      letter {
+        contents: "T"
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidget4x2OpenSheet = frame : singleHabitWidget4x2 {
+  doc: "Single Habit widget, 4×2 with Open record sheet behaviour: identical layout, the record action opens RecordHabitSheet.",
+  left: 0px,
+  top: 260px,
+
+  header {
+    recordAction {
+      connections[0].target: RecordSheetScreen.recordSheetDefault,
+      connections[0].label: "Record"
+    }
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidget2x2 = frame {
+  doc: "Single Habit widget, 2×2 compact: RED accent dot and name, large 3 times today count, record action and an interactive 7-day strip; Quick record behaviour.",
+  left: 420px,
+  top: 0px,
+  width: widget.size.width2,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch,
+      item-gap: 8px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.paddingCompact,
+  children: [header, todayBlock, weekStrip],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 6px
+      }
+    },
+    fill: .transparent,
+    children: [nameGroup, recordAction],
+
+    nameGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      fill: .transparent,
+      connections: {target: Habit.habitScreen, label: "Open habit"},
+      children: [accentDot, habitName],
+
+      accentDot = frame {
+        width: widget.size.dot,
+        height: widget.size.dot,
+        fill: palette.habitColors.red,
+        corner-radius: metrics.radius.pill
+      }
+
+      habitName = text {
+        width: 100%,
+        fill: colors.scheme.onSurface,
+        contents: "Meditation",
+        font-size: typo.fontSize.titleSmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleSmall
+      }
+    }
+
+    recordAction = frame : WidgetRecordButton.widgetRecordButton {}
+  }
+
+  todayBlock = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .end, item-gap: 6px}},
+    fill: .transparent,
+    children: [todayCount, todayUnit],
+
+    todayCount = text {
+      fill: palette.habitColors.red,
+      contents: "3",
+      font-size: typo.fontSize.displaySmall,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.bold,
+      line-height: typo.lineHeight.displaySmall
+    }
+
+    todayUnit = text {
+      fill: colors.scheme.onSurfaceVariant,
+      contents: "times today",
+      font-size: typo.fontSize.bodyMedium,
+      font-family: typo.fontFamily.main,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.bodyMedium
+    }
+  }
+
+  weekStrip = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between}},
+    fill: .transparent,
+    children: [day0, day1, day2, day3, day4, day5, day6],
+
+    day0 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.25
+      }
+    }
+
+    day1 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.5,
+
+        dateText {
+          contents: "21"
+        }
+      }
+
+      letter {
+        contents: "S"
+      }
+    }
+
+    day2 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        dateText {
+          contents: "22"
+        }
+      }
+
+      letter {
+        contents: "S"
+      }
+    }
+
+    day3 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.25,
+
+        dateText {
+          contents: "23"
+        }
+      }
+
+      letter {
+        contents: "M"
+      }
+    }
+
+    day4 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        dateText {
+          contents: "24"
+        }
+
+        fill[0].opacity: 1
+      }
+
+      letter {
+        contents: "T"
+      }
+    }
+
+    day5 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        fill[0].opacity: 0.5,
+
+        dateText {
+          contents: "25"
+        }
+      }
+
+      letter {
+        contents: "W"
+      }
+    }
+
+    day6 = frame : DayCell.widgetDayCellCompact {
+      connections[0].label: "Open day",
+      connections[0].target: HabitDay.habitDayScreen,
+
+      cell {
+        border[0].color: colors.scheme.onSurface,
+        border[0].width: 1.5px,
+
+        dateText {
+          contents: "26",
+          font-style: typo.fontWeight.bold
+        }
+      }
+
+      letter {
+        contents: "T"
+      }
+    }
+  }
+}
+
+@variants(singleHabitWidget4x4NoGoal)
+@with-context(widget="true")
+export singleHabitWidget4x4 = frame {
+  doc: "Single Habit widget, 4×4: RED Meditation header, 3 times today, 14-day current streak, 44px 7-day strip and a Daily Goal 3 / 1 card with a full red bar.",
+  left: 0px,
+  top: 520px,
+  width: widget.size.width4,
+  height: widget.size.height4,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch,
+      item-gap: 16px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.paddingLarge,
+  children: [header, statsRow, weekGroup, goal],
+
+  header = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 10px
+      }
+    },
+    fill: .transparent,
+    children: [nameGroup, recordAction],
+
+    nameGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: 10px}},
+      fill: .transparent,
+      connections: {target: Habit.habitScreen, label: "Open habit"},
+      children: [accentDot, habitName],
+
+      accentDot = frame {
+        width: widget.size.dotLarge,
+        height: widget.size.dotLarge,
+        fill: palette.habitColors.red,
+        corner-radius: metrics.radius.pill
+      }
+
+      habitName = text {
+        width: 100%,
+        fill: colors.scheme.onSurface,
+        contents: "Meditation",
+        font-size: typo.fontSize.titleLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleLarge
+      }
+    }
+
+    recordAction = frame : WidgetRecordButton.widgetRecordButtonLarge {}
+  }
+
+  statsRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .end}},
+    fill: .transparent,
+    children: [todayBlock, streakBlock],
+
+    todayBlock = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .end, item-gap: 6px}},
+      fill: .transparent,
+      children: [todayCount, todayUnit],
+
+      todayCount = text {
+        fill: palette.habitColors.red,
+        contents: "3",
+        font-size: typo.fontSize.displaySmall,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.bold,
+        line-height: typo.lineHeight.displaySmall
+      }
+
+      todayUnit = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "times today",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+    }
+
+    streakBlock = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .end}},
+      fill: .transparent,
+      children: [streakLabel, streakValue],
+
+      streakLabel = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Current streak",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      streakValue = text {
+        fill: palette.habitColors.red,
+        contents: "14 days",
+        font-size: typo.fontSize.titleMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.titleMedium
+      }
+    }
+  }
+
+  weekGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    fill: .transparent,
+    children: [weekHeader, weekStrip],
+
+    weekHeader = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [weekTitle, weekRange],
+
+      weekTitle = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Last 7 days",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.labelMedium
+      }
+
+      weekRange = text {
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Feb 20 – 26",
+        font-size: typo.fontSize.labelMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.labelMedium
+      }
+    }
+
+    weekStrip = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between}},
+      fill: .transparent,
+      children: [day0, day1, day2, day3, day4, day5, day6],
+
+      day0 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          fill[0].opacity: 0.25
+        }
+      }
+
+      day1 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          fill[0].opacity: 0.5,
+
+          dateText {
+            contents: "21"
+          }
+        }
+
+        letter {
+          contents: "S"
+        }
+      }
+
+      day2 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          dateText {
+            contents: "22"
+          }
+        }
+
+        letter {
+          contents: "S"
+        }
+      }
+
+      day3 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          fill[0].opacity: 0.25,
+
+          dateText {
+            contents: "23"
+          }
+        }
+
+        letter {
+          contents: "M"
+        }
+      }
+
+      day4 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          dateText {
+            contents: "24"
+          }
+
+          fill[0].opacity: 1
+        }
+
+        letter {
+          contents: "T"
+        }
+      }
+
+      day5 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          fill[0].opacity: 0.5,
+
+          dateText {
+            contents: "25"
+          }
+        }
+
+        letter {
+          contents: "W"
+        }
+      }
+
+      day6 = frame : DayCell.widgetDayCellLarge {
+        connections[0].label: "Open day",
+        connections[0].target: HabitDay.habitDayScreen,
+
+        cell {
+          border[0].color: colors.scheme.onSurface,
+          border[0].width: 1.5px,
+
+          dateText {
+            contents: "26",
+            font-style: typo.fontWeight.bold
+          }
+        }
+
+        letter {
+          contents: "T"
+        }
+      }
+    }
+  }
+
+  goal = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 10px}},
+    fill: colors.scheme.surfaceContainerHighest,
+    corner-radius: metrics.radius.button,
+    padding: [14px, 16px],
+    children: [goalHeader, goalBar],
+
+    goalHeader = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [goalLabelGroup, goalValue],
+
+      goalLabelGroup = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: .transparent,
+        children: [goalCheck, goalLabel],
+
+        goalCheck = asset {
+          width: 18px,
+          height: 18px,
+          fill: palette.habitColors.red,
+          contents: checkCircleIcon
+        }
+
+        goalLabel = text {
+          fill: colors.scheme.onSurface,
+          contents: "Daily Goal",
+          font-size: typo.fontSize.bodyMedium,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.bodyMedium
+        }
+      }
+
+      goalValue = text {
+        fill: palette.habitColors.red,
+        contents: "3 / 1",
+        font-size: typo.fontSize.bodyLarge,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.bodyLarge
+      }
+    }
+
+    goalBar = frame : ProgressBar.widgetProgressBar100 {
+      width: 100%,
+      height: 6px,
+
+      progressFill {
+        fill[0].color: palette.habitColors.red
+      }
+    }
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidget4x4NoGoal = frame : singleHabitWidget4x4 {
+  doc: "Single Habit widget, 4×4 with no daily goal: GREEN Reading with 0 times today, 0-day streak and an all-empty 7-day strip; the goal card is omitted.",
+  left: 0px,
+  top: 960px,
+
+  header {
+    nameGroup {
+      accentDot {
+        fill[0].color: palette.habitColors.green
+      }
+
+      habitName {
+        contents: "Reading"
+      }
+    }
+
+    recordAction {
+      fill[0].color: palette.habitColors.green,
+
+      glyph {
+        fill[0].color: palette.habitColors.green
+      }
+    }
+  }
+
+  statsRow {
+    todayBlock {
+      todayCount {
+        fill[0].color: palette.habitColors.green,
+        contents: "0"
+      }
+    }
+
+    streakBlock {
+      streakValue {
+        fill[0].color: palette.habitColors.green,
+        contents: "0 days"
+      }
+    }
+  }
+
+  weekGroup {
+    weekStrip {
+      day0 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day1 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day2 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day3 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day4 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day5 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+
+      day6 {
+        cell {
+          fill[0].color: colors.scheme.surfaceVariant,
+          fill[0].opacity: 0.5
+        }
+      }
+    }
+  }
+
+  goal {
+    display: .none
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidgetMissing = frame {
+  doc: "Single Habit widget, 4×2 missing habit: neutral warning icon, 'Habit not found' title, explanatory line and an Open Limitless action that deep-links Home.",
+  left: 620px,
+  top: 0px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 4px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [missingIcon, missingTitle, missingBody, missingAction],
+
+  missingIcon = asset {
+    width: 24px,
+    height: 24px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: warningIcon
+  }
+
+  missingTitle = text {
+    fill: colors.scheme.onSurface,
+    contents: "Habit not found",
+    font-size: typo.fontSize.titleMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.titleMedium
+  }
+
+  missingBody = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "This habit was deleted or is no longer available.",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium,
+    align: .center
+  }
+
+  missingAction = frame : TextButton.textButton {
+    connections[0].label: "Open Limitless",
+    connections[0].target: Home.homeScreen,
+
+    label {
+      contents: "Open Limitless"
+    }
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidgetMissing2x2 = frame {
+  doc: "Single Habit widget, 2×2 missing habit: compact warning triangle, 'Habit not found', short deleted line and Open Limitless action.",
+  left: 620px,
+  top: 260px,
+  width: widget.size.width2,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 2px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.paddingCompact,
+  children: [missingIcon, missingTitle, missingBody, missingAction],
+
+  missingIcon = asset {
+    width: 20px,
+    height: 20px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: warningIcon
+  }
+
+  missingTitle = text {
+    fill: colors.scheme.onSurface,
+    contents: "Habit not found",
+    font-size: typo.fontSize.titleSmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.titleSmall
+  }
+
+  missingBody = text {
+    width: 100%,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Habit was deleted.",
+    font-size: typo.fontSize.bodySmall,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodySmall,
+    align: .center
+  }
+
+  missingAction = frame : TextButton.textButton {
+    connections[0].label: "Open Limitless",
+    connections[0].target: Home.homeScreen,
+
+    label {
+      contents: "Open Limitless"
+    }
+  }
+}
+
+@with-context(widget="true")
+export singleHabitWidgetLoading = frame {
+  doc: "Single Habit widget, 4×2 loading: 32px spinner and 'Loading habit…' line on the neutral surface, with no name shown before data resolves.",
+  left: 620px,
+  top: 520px,
+  width: widget.size.width4,
+  height: widget.size.height2,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 8px
+    }
+  },
+  fill: colors.scheme.surfaceContainer,
+  border: {color: colors.scheme.outlineVariant, opacity: 0.5},
+  corner-radius: widget.radius.widget,
+  overflow: .clip,
+  padding: widget.size.padding,
+  children: [spinner, loadingText],
+
+  spinner = frame : Progress.progressIndicatorSmall {
+    width: 32px,
+    height: 32px
+  }
+
+  loadingText = text {
+    fill: colors.scheme.onSurfaceVariant,
+    contents: "Loading habit…",
+    font-size: typo.fontSize.bodyMedium,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyMedium
+  }
+}

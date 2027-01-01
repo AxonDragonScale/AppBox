@@ -18,6 +18,7 @@
         <activity
             android:name=".LimitlessActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Limitless">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -25,6 +26,48 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.Limitless" />
+
+        <receiver
+            android:name=".widget.TodayProgressWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_today_progress_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_progress_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SingleHabitWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_single_habit_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/single_habit_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WidgetUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".core.ReminderReceiver"

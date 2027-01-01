@@ -17,6 +17,7 @@ import com.axondragonscale.limitless.ui.habit.stats.HabitStatsVM
 import com.axondragonscale.limitless.ui.home.HomeVM
 import com.axondragonscale.limitless.ui.settings.SettingsVM
 import com.axondragonscale.limitless.ui.stats.StatsVM
+import com.axondragonscale.limitless.widget.WidgetUpdater
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -44,6 +45,9 @@ val LimitlessModule = module {
     // Reminders
     singleOf(::ReminderScheduler)
     singleOf(::ReminderNotificationManager)
+
+    // Widgets
+    singleOf(::WidgetUpdater)
 
     // ViewModel
     viewModelOf(::HomeVM)

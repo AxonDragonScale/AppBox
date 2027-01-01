@@ -1,0 +1,477 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/appBar.elyx" as AppBar
+import "components/actions/button.elyx" as Button
+import "components/cards/divider.elyx" as Divider
+import "components/widgets/widgetConfigOption.elyx" as WidgetConfigOption
+import "components/widgets/widgetHabitPickRow.elyx" as WidgetHabitPickRow
+import "screens/widgets/singleHabitWidget.elyx" as SingleHabitWidget
+
+// Compose-style configuration activity for the Single Habit widget: choose
+// the habit, record behaviour (Quick record default / Open record sheet) and
+// Save / Cancel. It is app UI (Kodchasan, LimitlessTheme), not a RemoteViews
+// widget. Save deep-links to the matching widget state on the interaction
+// board. Light/dark come from tokens.
+@variants(singleHabitWidgetConfigExercise, singleHabitWidgetConfigRecordSheet)
+export singleHabitWidgetConfig = frame {
+  doc: "Single habit widget config, default: Meditation selected in the habit list, Quick record selected, Cancel and Save buttons pinned at the bottom.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.scheme.background,
+  overflow: .clip,
+  children: [topArea, actionBar],
+
+  topArea = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [appBar, content],
+
+    appBar = frame : AppBar.appBarTop {
+      width: 100%,
+
+      bar {
+        leftGroup {
+          title {
+            contents: "Single habit widget"
+          }
+        }
+      }
+    }
+
+    content = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xl
+        }
+      },
+      fill: .transparent,
+      padding: [spacing.gap.lg, spacing.gap.lg, spacing.gap.xxl],
+      children: [intro, habitSection, recordSection],
+
+      intro = text {
+        width: 100%,
+        fill: colors.scheme.onSurfaceVariant,
+        contents: "Choose a habit and how the Single Habit widget records it.",
+        font-size: typo.fontSize.bodyMedium,
+        font-family: typo.fontFamily.main,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.bodyMedium
+      }
+
+      habitSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [habitTitle, habitCard],
+
+        habitTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Habit",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+
+        habitCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: colors.scheme.surfaceContainerLow,
+          border: colors.scheme.outlineVariant,
+          corner-radius: metrics.radius.card,
+          overflow: .clip,
+          children: [
+            meditationSelected,
+            meditationUnselected,
+            divider1,
+            exerciseSelected,
+            exerciseUnselected,
+            divider2,
+            readingSelected,
+            readingUnselected,
+            divider3,
+            journalingSelected,
+            journalingUnselected
+          ],
+
+          meditationSelected = frame : WidgetHabitPickRow.widgetHabitPickRowSelected {
+            dot {
+              fill[0].color: palette.habitColors.red
+            }
+
+            name {
+              contents: "Meditation"
+            }
+          }
+
+          meditationUnselected = frame : WidgetHabitPickRow.widgetHabitPickRow {
+            display: .none,
+
+            dot {
+              fill[0].color: palette.habitColors.red
+            }
+
+            name {
+              contents: "Meditation"
+            }
+          }
+
+          divider1 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            padding-left: spacing.gap.lg,
+            padding-right: spacing.gap.lg,
+            children: line1
+          }
+
+          line1 = frame : Divider.dividerStrong {}
+
+          exerciseSelected = frame : WidgetHabitPickRow.widgetHabitPickRowSelected {
+            display: .none,
+
+            dot {
+              fill[0].color: palette.habitColors.blue
+            }
+
+            name {
+              contents: "Exercise"
+            }
+          }
+
+          exerciseUnselected = frame : WidgetHabitPickRow.widgetHabitPickRow {
+            dot {
+              fill[0].color: palette.habitColors.blue
+            }
+
+            name {
+              contents: "Exercise"
+            }
+          }
+
+          divider2 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            padding-left: spacing.gap.lg,
+            padding-right: spacing.gap.lg,
+            children: line2
+          }
+
+          line2 = frame : Divider.dividerStrong {}
+
+          readingSelected = frame : WidgetHabitPickRow.widgetHabitPickRowSelected {
+            display: .none,
+
+            dot {
+              fill[0].color: palette.habitColors.green
+            }
+
+            name {
+              contents: "Reading"
+            }
+          }
+
+          readingUnselected = frame : WidgetHabitPickRow.widgetHabitPickRow {
+            dot {
+              fill[0].color: palette.habitColors.green
+            }
+
+            name {
+              contents: "Reading"
+            }
+          }
+
+          divider3 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            padding-left: spacing.gap.lg,
+            padding-right: spacing.gap.lg,
+            children: line3
+          }
+
+          line3 = frame : Divider.dividerStrong {}
+
+          journalingSelected = frame : WidgetHabitPickRow.widgetHabitPickRowSelected {
+            display: .none,
+
+            dot {
+              fill[0].color: palette.habitColors.purple
+            }
+
+            name {
+              contents: "Journaling"
+            }
+          }
+
+          journalingUnselected = frame : WidgetHabitPickRow.widgetHabitPickRow {
+            dot {
+              fill[0].color: palette.habitColors.purple
+            }
+
+            name {
+              contents: "Journaling"
+            }
+          }
+        }
+      }
+
+      recordSection = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [recordTitle, recordCard],
+
+        recordTitle = text {
+          fill: colors.scheme.onSurface,
+          contents: "Record action",
+          font-size: typo.fontSize.titleSmall,
+          font-family: typo.fontFamily.main,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.titleSmall
+        }
+
+        recordCard = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: colors.scheme.surfaceContainerLow,
+          border: colors.scheme.outlineVariant,
+          corner-radius: metrics.radius.card,
+          overflow: .clip,
+          children: [
+            quickSelected,
+            quickUnselected,
+            recordDivider,
+            sheetSelected,
+            sheetUnselected
+          ],
+
+          quickSelected = frame : WidgetConfigOption.widgetConfigOptionSelected {
+            textColumn {
+              title {
+                contents: "Quick record"
+              }
+
+              supporting {
+                contents: "Tap + on the widget to record one completion instantly."
+              }
+            }
+          }
+
+          quickUnselected = frame : WidgetConfigOption.widgetConfigOption {
+            display: .none,
+
+            textColumn {
+              title {
+                contents: "Quick record"
+              }
+
+              supporting {
+                contents: "Tap + on the widget to record one completion instantly."
+              }
+            }
+          }
+
+          recordDivider = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            padding-left: spacing.gap.lg,
+            padding-right: spacing.gap.lg,
+            children: line
+          }
+
+          line = frame : Divider.dividerStrong {}
+
+          sheetSelected = frame : WidgetConfigOption.widgetConfigOptionSelected {
+            display: .none,
+
+            textColumn {
+              title {
+                contents: "Open record sheet"
+              }
+
+              supporting {
+                contents: "Open the record sheet to choose date, time and note."
+              }
+            }
+          }
+
+          sheetUnselected = frame : WidgetConfigOption.widgetConfigOption {
+            textColumn {
+              title {
+                contents: "Open record sheet"
+              }
+
+              supporting {
+                contents: "Open the record sheet to choose date, time and note."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  actionBar = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.scheme.background,
+    children: [topDivider, actionsRow],
+
+    topDivider = frame {
+      width: 100%,
+      height: metrics.size.rule,
+      fill: opacity(colors.scheme.onBackground, 20%)
+    }
+
+    actionsRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: 12px
+        }
+      },
+      fill: .transparent,
+      padding: [spacing.gap.md, spacing.gap.lg, spacing.gap.lg],
+      children: [cancelButton, saveButton],
+
+      cancelButton = frame : Button.outlinedButton {
+        width: 184px,
+
+        label {
+          contents: "Cancel"
+        }
+      }
+
+      saveButton = frame : Button.button {
+        width: 184px,
+        connections[0].label: "Save",
+        connections[0].target: SingleHabitWidget.singleHabitWidget4x2,
+
+        label {
+          contents: "Save"
+        }
+      }
+    }
+  }
+}
+
+export singleHabitWidgetConfigExercise = frame : singleHabitWidgetConfig {
+  doc: "Single habit widget config, Exercise selected: BLUE Exercise row checked, Meditation unchecked, Quick record.",
+  left: 620px,
+  top: 0px,
+
+  actionBar {
+    actionsRow {
+      saveButton {
+        connections[0].target: SingleHabitWidget.singleHabitWidget4x2
+      }
+    }
+  }
+
+  topArea {
+    content {
+      habitSection {
+        habitCard {
+          meditationSelected {
+            display: .none
+          }
+
+          exerciseUnselected {
+            display: .none
+          }
+
+          meditationUnselected {
+            display: .visible
+          }
+
+          exerciseSelected {
+            display: .visible
+          }
+        }
+      }
+    }
+  }
+}
+
+export singleHabitWidgetConfigRecordSheet = frame : singleHabitWidgetConfig {
+  doc: "Single habit widget config, Open record sheet selected: Meditation selected, sheet option primary with checked radio.",
+  left: 1240px,
+  top: 0px,
+
+  actionBar {
+    actionsRow {
+      saveButton {
+        connections[0].target: SingleHabitWidget.singleHabitWidget4x2OpenSheet
+      }
+    }
+  }
+
+  topArea {
+    content {
+      recordSection {
+        recordCard {
+          quickSelected {
+            display: .none
+          }
+
+          sheetUnselected {
+            display: .none
+          }
+
+          quickUnselected {
+            display: .visible
+          }
+
+          sheetSelected {
+            display: .visible
+          }
+        }
+      }
+    }
+  }
+}

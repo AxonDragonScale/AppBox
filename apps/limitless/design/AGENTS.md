@@ -11,14 +11,18 @@ here. Tokens are generated from the same MaterialKolor 5.0.1 schemes the app use
 ```text
 tokens/        colour scheme (neutral Monochrome light/dark + 18 HabitTheme TonalSpot pairs
                + fixed DevTools dark palette), habit seed colours and heat-map shades,
-               Kodchasan type scale (+ DevTools default-font context), shape, spacing
+               Kodchasan type scale (+ DevTools and widget platform-font contexts), shape,
+               spacing, widget dimensions/densities
 foundations/   design-system.elyx: cover, colour roles, 18 habit seeds, type specimen, shape/spacing
-components/    actions/, cards/, feedback/, inputs/ — one Compose component family per file
+components/    actions/, cards/, feedback/, inputs/ — one Compose component family per file;
+               widgets/ — widget record button, habit row, day cell, progress bar and config rows
 blocks/        composed screen sections: habit cards' surfaces, stats widgets, history list,
                HabitCalendar, goals/reminders sections, RecordHabitSheet, day summary
 screens/       full route states, one file per route (home, habit, editor, habitDay, stats,
-               settings, devtools, recordSheet overlays)
-flows/         navigation overview plus homeStates, habitStates and statsSettingsStates boards
+               settings, devtools, recordSheet overlays); widgets/ — Today's Progress and
+               Single Habit widget states plus both per-widget configuration activities
+flows/         navigation overview plus homeStates, habitStates and statsSettingsStates boards;
+               widgetStates, widgetConfigStates and widgetInteractions boards
 fonts/         the 12 Kodchasan TTF variants copied from apps/limitless/src/main/res/font
 icons/         Material-style 24px SVGs, ring arcs, progress arc, GitHub mark and app leaf mark
 ```
@@ -57,14 +61,38 @@ one-way (`home` → `settings`/`stats`/`editor`/`habit`/`habitDay`/`recordSheet`
   its underlying Home list picks up the tint under the 80% scrim; the standalone
   `screens/recordSheet.elyx` overlays show every sheet state on a clean scrim. `habitNoGoals` is
   BLUE, `habitNoActivity` GREEN, `habitDay*` TEAL, `editorCreate` PURPLE, all other habit screens RED.
-- **Fonts are Kodchasan everywhere, except DevTools.** `tokens/typography.elyx` contains the 12
-  `use "fonts/…"` statements and the M3 type scale (display, headline, title, body, label tokens
-  plus micro/nano/pico for heat-map labels). Text always uses `typo.fontFamily.main` and
-  size/style/line-height tokens; never raw font sizes, style names or colours. The DevTools
-  screen is the typography exception: `DevToolsTheme` pins `typography = Typography()`, the
-  platform default (Roboto on Android), so `tokens/devtools-typography.elyx` overrides
-  `fontFamily.main` to `Roboto` under the same `devtools="true"` context. Roboto is not bundled in
-  `fonts/`, so renders fall back to the system sans face.
+- **Fonts are Kodchasan everywhere, except DevTools and home-screen widgets.**
+  `tokens/typography.elyx` contains the 12 `use "fonts/…"` statements and the M3 type scale
+  (display, headline, title, body, label tokens plus micro/nano/pico for heat-map labels). Text
+  always uses `typo.fontFamily.main` and size/style/line-height tokens; never raw font sizes,
+  style names or colours. DevTools and the widgets are the typography exceptions: `DevToolsTheme`
+  pins `typography = Typography()` (Roboto on Android) via `tokens/devtools-typography.elyx`
+  under `devtools="true"`; home-screen widgets use the platform system face (Roboto on Android)
+  via `tokens/widget-typography.elyx` under `widget="true"`, applied with
+  `@with-context(widget="true")` on every widget screen/top-level widget board instance. Their
+  config activities are app Compose UI and stay Kodchasan. Roboto is not bundled in `fonts/`, so
+  renders fall back to the system sans face.
+- **Home-screen widgets.** `screens/widgets/todayProgressWidget.elyx` and
+  `screens/widgets/singleHabitWidget.elyx` are launcher items at 2×2 (180×180), 4×2 (380×180)
+  and 4×4 (380×380), resizable, with `widget.size.*` / `widget.radius.*` tokens from
+  `tokens/widget.elyx`. Every size, including 2×2, is interactive: Today rows open the habit and
+  carry a trailing record action (record actions open RecordHabitSheet in the `*OpenSheet`
+  variants; Quick record is the default in config), overflow `+N more` and the header open Stats;
+  Single Habit name/body opens Habit, day cells open HabitDay, the record action follows the
+  record-behaviour setting, and the header action/tap targets match. The surface is the neutral
+  Monochrome `surfaceContainer` with habit-colour accents (`palette.habitColors.*`, shades from
+  `palette.habitColors` opacity or `palette.habitShades.*`), never a HabitTheme context. Widgets
+  always show real habit names. Single Habit covers 2×2, 4×2 (+ current streak), 4×4 (+ Daily
+  Goal card when present), no-goal, loading and missing/deleted fallback; Today covers partial,
+  all-done, empty, loading, overflow and record-sheet variants. Config activities live in
+  `screens/widgets/*WidgetConfig.elyx` as 412×915 Compose-style screens (habit picker, record
+  behaviour `Quick record` / `Open record sheet`, Cancel/Save) and use the normal app font.
+  `flows/widgetStates.elyx`, `flows/widgetConfigStates.elyx` and
+  `flows/widgetInteractions.elyx` place variants with 720px board steps; the interaction board
+  draws widget actions → Habit / HabitDay / Home / Stats / RecordHabitSheet and the launcher →
+  config → Save widget flow. Dark key states are also pinned on the state boards with
+  `@with-context(appearance="dark", widget="true")`; any state can also be rendered with
+  `--context appearance=dark`.
 - **Light and dark come from tokens.** Do not put raw colours (hex/rgb/rgba) in components,
   blocks, screens, foundations or flows. Use `colors.scheme.*`, `palette.habitColors.*`,
   `palette.habitShades.*`, `palette.accents.*`; use `opacity(token, 0.2)` or a fill map
@@ -148,6 +176,13 @@ one-way (`home` → `settings`/`stats`/`editor`/`habit`/`habitDay`/`recordSheet`
 - `TimeOfDayChart`, `WeeklyPatternChart`, `MonthlyTrendChart`, `TodayProgress` rings and streak
   cards are static layer drawings for the preview values, not data-bound charts (Elyx layers are
   fixed drawings; a data-driven chart would be a code component).
+- Widget sample data is likewise frozen to Thu 26 Feb 2026: Today's Progress mirrors the Stats
+  TodayProgress Partial preview (2 / 5: Meditation TEAL, Exercise ORANGE, Reading PURPLE pending;
+  Journaling BLUE, Cold Shower SKY completed; All Done uses 4 / 4), and Single Habit shows
+  Meditation RED 3 times today, current streak 14 days, 7-day counts 1/2/3/1/4/2/3 (red
+  25/50/75/25/100/50/75%) and Daily Goal 3 / 1; its no-goal state uses Reading GREEN 0 today,
+  0-day streak and an empty 7-day strip. Widgets are static layer designs; Glance/RemoteViews
+  behaviour (quick-record updates, overflow truncation, live loading) is represented by states.
 
 ## Checks
 

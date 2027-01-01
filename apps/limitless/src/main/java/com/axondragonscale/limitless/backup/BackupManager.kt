@@ -23,6 +23,7 @@ import com.axondragonscale.limitless.model.HabitView
 import com.axondragonscale.limitless.model.ReminderType
 import com.axondragonscale.limitless.model.UIAlign
 import com.axondragonscale.limitless.repository.AppPrefsRepository
+import com.axondragonscale.limitless.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
@@ -44,6 +45,7 @@ class BackupManager(
     private val goalDao: GoalDao,
     private val appPrefsRepository: AppPrefsRepository,
     private val reminderScheduler: ReminderScheduler,
+    private val widgetUpdater: WidgetUpdater,
 ) {
 
     private val json = Json {
@@ -116,6 +118,7 @@ class BackupManager(
 
             oldReminders.forEach { reminderScheduler.cancel(it.id, it.habitId) }
             reminders.forEach { reminderScheduler.schedule(it) }
+            widgetUpdater.updateAllAndAwait()
             Result.Success(Unit)
         } catch (e: Exception) {
             Result.Failure("Import failed: ${e.message ?: "invalid backup file"}")

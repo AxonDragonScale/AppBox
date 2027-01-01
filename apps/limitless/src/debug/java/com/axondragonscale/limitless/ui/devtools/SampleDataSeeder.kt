@@ -14,6 +14,7 @@ import com.axondragonscale.limitless.model.BitWeek
 import com.axondragonscale.limitless.model.GoalType
 import com.axondragonscale.limitless.model.HabitColor
 import com.axondragonscale.limitless.model.ReminderType
+import com.axondragonscale.limitless.widget.WidgetUpdater
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -44,6 +45,7 @@ class SampleDataSeeder(
     private val recordDao: RecordDao,
     private val reminderDao: ReminderDao,
     private val goalDao: GoalDao,
+    private val widgetUpdater: WidgetUpdater,
 ) {
 
     /**
@@ -51,6 +53,7 @@ class SampleDataSeeder(
      */
     suspend fun clearAll() {
         habitDao.clearAll()
+        widgetUpdater.updateAll()
     }
 
     /**
@@ -66,6 +69,7 @@ class SampleDataSeeder(
         seedHydration()
         seedColdShower()
         seedStretching()
+        widgetUpdater.updateAll()
     }
 
     // -------------------------------------------------------------------------

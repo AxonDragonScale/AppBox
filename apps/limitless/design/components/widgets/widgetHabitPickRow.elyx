@@ -1,0 +1,59 @@
+import "tokens/colors.elyx" as colors
+import "tokens/habit-colors.elyx" as palette
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "tokens/shape.elyx" as metrics
+import "icons/circle.svg" as circleIcon
+import "icons/radio-button-checked.svg" as radioCheckedIcon
+
+// Selectable habit row in the Single Habit widget configuration: habit colour
+// dot, name and trailing radio. Base is unselected; the selected variant turns
+// the trailing radio to the primary checked glyph.
+@variants(widgetHabitPickRowSelected)
+export widgetHabitPickRow = frame {
+  doc: "Habit picker row, unselected: 12px habit colour dot, bodyLarge name and outline radio.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 56px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+  fill: .transparent,
+  padding: [spacing.gap.sm, spacing.gap.lg],
+  children: [dot, name, radio],
+
+  dot = frame {
+    width: 12px,
+    height: 12px,
+    fill: palette.habitColors.red,
+    corner-radius: metrics.radius.pill
+  }
+
+  name = text {
+    width: 100%,
+    fill: colors.scheme.onSurface,
+    contents: "Meditation",
+    font-size: typo.fontSize.bodyLarge,
+    font-family: typo.fontFamily.main,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.bodyLarge
+  }
+
+  radio = asset {
+    width: 24px,
+    height: 24px,
+    fill: colors.scheme.onSurfaceVariant,
+    contents: circleIcon
+  }
+}
+
+export widgetHabitPickRowSelected = frame : widgetHabitPickRow {
+  doc: "Habit picker row, selected: primary checked radio; the dot keeps the habit's own colour.",
+  left: 0px,
+  top: 120px,
+
+  radio {
+    fill[0].color: colors.scheme.primary,
+    contents: radioCheckedIcon
+  }
+}
