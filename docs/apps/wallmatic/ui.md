@@ -82,6 +82,11 @@ type 36 / 28 / 22 / 20 / 16 / 14 / 11 / 10.
   area.
 - **Square everywhere**: buttons, images, switches, radios, tab segments, dialogs and sheets.
   No pills and no rounded cards.
+- **Adaptive and edge-to-edge**: content is capped at `maxContentWidth` (720 dp) and sheets at
+  `maxSheetWidth` (560 dp); grids use the selected 2–4 columns and widen up to 8 when the available
+  width fits more `minGridTileWidth` (160 dp) tiles. Screens pad for `safeDrawing` insets, overlays
+  add IME padding, and bottom sheets are height-bounded, scrollable and dismiss by dragging the
+  handle down past the threshold.
 
 ## Components
 
@@ -96,7 +101,7 @@ screens use instances.
 | `HomeLockTabs` | `Selected=Home` · `Selected=Lock` | 364 × 40, 1 px track, full-width 3 px ink underline flush with the bottom edge under the active label |
 | `IntervalPicker` | text `Value` | 364 × 76, 7 ticks, Custom action; tap or drag snaps to the nearest tick; the value reads `HR` for hours and `MIN` for minutes while the ticks stay `15m` … `24h` |
 | `AlbumCard` | text `Title` · `Subtitle`, optional target badge | 178 × 433; square image, caption below on a Paper plate; an active card carries a paper `HOME`, `LOCK` or `BOTH` badge over the image; a card with no cover shows the `EmptyPreview` mark centred on a Paper (`#F2EFE6`, not PaperHigh) 178 × 395 image area (48 dp paper square, 1 px RuleSoft border, 16 dp Primary dot) |
-| `WallpaperTile` | text `Index` | 178 × 395; paper index label with ink type on the image |
+| `WallpaperTile` | text `Index` | 178 × 395; paper index label with ink type on the image; shared `WallpaperPlate` renders through `WallpaperImage`, which has `LOADING` and retryable `COULDN'T LOAD` states (compact warning fallback on tiny thumbnails) |
 | `SettingsRow` | `Trailing=Switch` · `Chevron` · `Segmented`, text `Title`/`Subtitle` | 364 × 72 |
 | `Segmented` | — | 128 × 32, 2 / 3 / 4 grid size, full-width 3 px ink underline flush with the bottom edge under the active value |
 | `ThemeSegmented` | — | 128 × 32, sun / auto / moon, full-width 3 px ink underline flush with the bottom edge under the active icon |
@@ -106,7 +111,7 @@ screens use instances.
 | `Fab` | — | 56 dp, square, one primary action |
 | `AlbumRow` | `State=Selected` · `Unselected`, text `Title`/`Subtitle` | 364 × 72, square radio with a centred indicator |
 | `AlbumNameDialog` | text `Title` | 280 wide, square corners, paper; one dialog for every entry point — `New album`, empty field, helper, `CANCEL` / `CREATE` |
-| `ContextMenu` | `Menu=Album` · `Wallpaper`, album items vary with Mirror | 1 px row rules inset 16 dp from both edges, destructive row isolated; the album menu is `Rename` / `Set active` / `Delete` with Mirror on, and `Rename` / `Set Home` / `Set Lock` / `Delete` with it off, offering only the targets the album is not already active on; the wallpaper menu is `Set Home` / `Set Lock` / `Set Both` / `Adjust` / `Whitelist` or `Blacklist`, with `Adjust` after `Set Both`; no item carries an ellipsis; the album card above the menu sits its title and count on an 8 dp-inset Paper plate so they read over the scrim |
+| `ContextMenu` | `Menu=Album` · `Wallpaper`, album items vary with Mirror | 1 px row rules inset 16 dp from both edges, destructive row isolated; the album menu is `Rename` / `Set active` / `Delete` with Mirror on, and `Rename` / `Set Home` / `Set Lock` / `Delete` with it off, offering only the targets the album is not already active on; the wallpaper menu is `Set Home` / `Set Lock` / `Set Both` / `Adjust` / `Whitelist` or `Blacklist`, with `Adjust` after `Set Both`; the folder menu carries only `Delete`; no item carries an ellipsis; the album card above the menu sits its title and count on an 8 dp-inset Paper plate so they read over the scrim |
 
 Bottom sheets: the drag handle sits 16 dp below the sheet's top edge, and the sheet title starts 44 dp
 from the top (24 dp below the handle).
@@ -181,8 +186,17 @@ default.
 
 `ADJUST` switches this screen into edit in place; nothing is pushed. `DONE` writes the crop as a
 single-row `UPDATE`, re-applies it when the wallpaper is already showing, and returns the screen to
-view mode with the chrome visible — it does not pop. Back in edit mode drops the draft and returns
-to view; back in view mode pops. The top-bar back and the system back gesture share that rule.
+view mode with the chrome visible — it does not pop. While saving, `DONE` is disabled; a failed
+write keeps edit mode open with a snackbar, and a saved crop whose re-apply fails reports that in a
+snackbar. Back in edit mode with a dirty draft opens a `Discard changes?` confirmation (`Discard` /
+`Cancel`); a clean edit returns to view, and back in view mode pops. The top-bar back and the system
+back gesture share that rule. Edit mode keeps the screen on, and the viewport shows `LOADING` until
+the image resolves, timing out to a retryable error panel if it does not.
+
+Loading, load-error (`Retry`) and `WALLPAPER NOT FOUND` states render a paper state scaffold with a
+top bar back affordance. The editor and viewer also persist mode/draft crop (screen-level
+`rememberSaveable`, replayed through `WallpaperUiEvent.Restore`) and chrome visibility across
+process death, while dialog/menu targets and sheet fields use `rememberSaveable` too.
 
 The viewer opens with its chrome hidden; the editor opens with it visible. In both, chrome auto-hides
 3 s after the last interaction and returns on tap; in the editor it also hides as soon as a drag or
@@ -311,3 +325,34 @@ differs from what shipped.
   disabled state.
 - Folder has no empty frame; it uses the `EmptyState` master as an outlined card rather than a
   sentence.
+- Load failures on Home, Library, Album, Folder, Settings and the wallpaper screen render the shared
+  `ErrorState` (`COULDN'T LOAD`, a description and `Retry`) in place of the content; retry reloads.
+  The wallpaper screen also has dedicated loading and `WALLPAPER NOT FOUND` states, both with a top
+  bar back affordance, and image tiles/plates/viewport show their own loading, failure and retry
+  states. The frames have no error state apart from `17 · Home · update failed`.
+- The rename dialog confirms with `Save` (the New album dialog keeps `CREATE`).
+- One-shot outcomes use the shared square paper/ink `WallmaticSnackbarHost`: apply failures/skips
+  (`UpdateResultExt.errorMessage()`), save failures, album/folder add outcomes and delete failures,
+  and schedule-reconcile warnings. A successful apply stays silent. Applying or saving sets
+  `isApplying` / `isSaving` and disables the controls that would start another apply or save.
+- Destructive actions confirm in `WallmaticConfirmDialog` (a square paper dialog matching the New
+  album dialog): `Delete album` and `Delete folder` show what is removed from Wallmatic and note
+  that the files stay on the device, with `Cancel` / `Delete`. The folder context menu item reads
+  `Delete`, with no ellipsis. A dirty crop editor confirms with `Discard changes?` before leaving.
+- Wide layouts cap content at `maxContentWidth` and sheets at `maxSheetWidth`; Library, Album and
+  Folder widen their grid from the Grid Size preference when enough `minGridTileWidth` tiles fit,
+  and Home's preview scales between `120.dp` and `240.dp` while its content scrolls. Folder-card
+  headers stack at large font scales; context menus and the custom interval stepper adapt their
+  layout at large font scales.
+- Bottom sheets are height-bounded and scroll their content (`SelectAlbumSheet` is a `LazyColumn`;
+  the custom interval and add-wallpaper sheets scroll), with `safeDrawing` + IME padding and a drag
+  handle that dismisses on a downward drag. Scrimmed action overlays scroll when their content
+  overflows. `WallmaticSystemBars` lets a screen override status/navigation bar icon appearance;
+  the full-screen wallpaper viewer/editor uses it so icons follow the chrome paper vs full-bleed
+  image, while other screens inherit the theme's bar icons.
+- Dialog ids, menu targets, sheet inputs and the album-name field use `rememberSaveable`, and the
+  wallpaper screen restores its mode and draft crop after process death through
+  `WallpaperUiEvent.Restore`.
+- Accessibility and localization were not addressed in this pass: semantic labels, focus order,
+  touch-target auditing and string resources remain follow-up work — do not assume a full audit
+  exists.

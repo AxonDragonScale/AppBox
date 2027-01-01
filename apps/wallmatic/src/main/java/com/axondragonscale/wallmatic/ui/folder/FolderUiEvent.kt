@@ -12,4 +12,5 @@ sealed interface FolderUiEvent {
     data class BlacklistWallpaper(val wallpaper: Wallpaper) : FolderUiEvent
     data class WhitelistWallpaper(val wallpaper: Wallpaper) : FolderUiEvent
     data class SetWallpaper(val wallpaper: Wallpaper, val target: TargetScreen) : FolderUiEvent
+    data object RetryLoad : FolderUiEvent
 }

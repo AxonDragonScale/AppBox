@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,13 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.axondragonscale.wallmatic.database.entity.Wallpaper
 import com.axondragonscale.wallmatic.ui.theme.WallmaticTextStyles
 import com.axondragonscale.wallmatic.ui.theme.WallmaticTheme
@@ -49,12 +46,13 @@ fun AlbumRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .heightIn(min = 72.dp)
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,
                 onClick = onClick,
-            ),
+            )
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -65,11 +63,11 @@ fun AlbumRow(
         ) {
             val coverWallpaper = cover?.takeIf { it.uri.isNotBlank() }
             if (coverWallpaper != null) {
-                AsyncImage(
-                    model = wallpaperModel(uri = coverWallpaper.uri, crop = coverWallpaper.crop),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                WallpaperImage(
                     modifier = Modifier.fillMaxSize(),
+                    uri = coverWallpaper.uri,
+                    crop = coverWallpaper.crop,
+                    compact = true,
                 )
             }
         }
@@ -84,17 +82,15 @@ fun AlbumRow(
                     lineHeight = 21.sp,
                 ),
                 color = colors.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = WallmaticTextStyles.caption.copy(fontSize = 13.sp, lineHeight = 18.sp),
                 color = colors.inkMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
+
+        Spacer(modifier = Modifier.width(8.dp))
 
         Box(
             modifier = Modifier

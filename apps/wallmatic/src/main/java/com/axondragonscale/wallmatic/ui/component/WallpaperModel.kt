@@ -14,17 +14,26 @@ import com.axondragonscale.wallmatic.model.WallpaperCrop
 
 /**
  * The Coil model for a wallpaper preview: [uri] alone unless [crop] is a custom crop, in which
- * case the request carries the crop transformation.
+ * case the request carries the crop transformation. [retryKey] forces a fresh request on retry.
  */
 @Composable
-fun wallpaperModel(uri: String?, crop: WallpaperCrop = WallpaperCrop.Default): Any? {
-    if (uri.isNullOrBlank() || crop.isDefault) return uri
+fun wallpaperModel(
+    uri: String?,
+    crop: WallpaperCrop = WallpaperCrop.Default,
+    retryKey: Int = 0,
+): Any? {
+    if (uri.isNullOrBlank()) return uri
+    if (crop.isDefault && retryKey == 0) return uri
 
     val context = LocalPlatformContext.current
-    return remember(uri, crop) {
-        ImageRequest.Builder(context)
-            .data(uri)
-            .transformations(WallpaperCropTransformation(crop))
-            .build()
+    return remember(uri, crop, retryKey) {
+        val builder = ImageRequest.Builder(context).data(uri)
+        if (!crop.isDefault) {
+            builder.transformations(WallpaperCropTransformation(crop))
+        }
+        if (retryKey != 0) {
+            builder.memoryCacheKeyExtra("retry", retryKey.toString())
+        }
+        builder.build()
     }
 }

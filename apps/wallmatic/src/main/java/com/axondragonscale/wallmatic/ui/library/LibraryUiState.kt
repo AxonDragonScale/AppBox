@@ -11,6 +11,9 @@ data class LibraryUiState(
     val isLoading: Boolean = true,
     val albums: List<FullAlbum> = emptyList(),
     val config: WallmaticConfig = WallmaticConfig(),
+    val gridSize: Int = 2,
+    val error: String? = null,
+    val isApplying: Boolean = false,
 ) {
     fun targetLabelFor(albumId: Int): String? = config.activeLabelFor(albumId)
     fun targetsFor(albumId: Int): List<TargetScreen> = config.activatableTargetsFor(albumId)

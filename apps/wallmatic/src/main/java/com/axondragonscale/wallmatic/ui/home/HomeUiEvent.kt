@@ -10,6 +10,7 @@ sealed interface HomeUiEvent {
     data object CreateAlbumClick : HomeUiEvent
     data object CustomIntervalClick : HomeUiEvent
     data object SelectAlbumClick : HomeUiEvent
+    data object RetryLoad : HomeUiEvent
     data class AlbumSelected(val albumId: Int, val target: TargetScreen) : HomeUiEvent
     data class IntervalUpdated(val interval: Duration) : HomeUiEvent
     data class RetryUpdate(val target: TargetScreen) : HomeUiEvent

@@ -5,4 +5,5 @@ package com.axondragonscale.wallmatic.ui.library
  */
 sealed interface LibraryUiEffect {
     data class NavigateToAlbum(val albumId: Int): LibraryUiEffect
+    data class ShowMessage(val message: String) : LibraryUiEffect
 }

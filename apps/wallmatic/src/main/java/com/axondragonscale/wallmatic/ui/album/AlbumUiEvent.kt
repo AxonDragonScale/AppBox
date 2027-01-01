@@ -20,4 +20,5 @@ sealed interface AlbumUiEvent {
     data class BlacklistWallpaper(val wallpaper: Wallpaper) : AlbumUiEvent
     data class WhitelistWallpaper(val wallpaper: Wallpaper) : AlbumUiEvent
     data class SetActive(val target: TargetScreen) : AlbumUiEvent
+    data object RetryLoad : AlbumUiEvent
 }

@@ -36,4 +36,13 @@ object Dimens {
     val fabEndInset = 16.dp
     val fabBottomInset = 24.dp
     val gridBottomInset = 96.dp
+
+    /** Content stops widening past this on tablets and foldables. */
+    val maxContentWidth = 720.dp
+
+    /** Sheets stay readable on wide screens. */
+    val maxSheetWidth = 560.dp
+
+    /** Narrowest tile a grid may shrink to before it drops a column. */
+    val minGridTileWidth = 160.dp
 }

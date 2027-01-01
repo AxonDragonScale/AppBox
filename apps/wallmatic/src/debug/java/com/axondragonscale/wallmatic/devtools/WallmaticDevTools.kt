@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.devtools.DevToolsScreen
@@ -30,7 +31,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.util.Locale
-import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun WallmaticDevTools(
@@ -40,10 +40,12 @@ fun WallmaticDevTools(
     repository: WallmaticRepository = koinInject(),
     applier: WallpaperApplier = koinInject(),
 ) {
-    val fastCycle by configRepository.configFlow
-        .map { it.interval <= 1.minutes }
-        .distinctUntilChanged()
-        .collectAsStateWithLifecycle(initialValue = false)
+    val fastCycleFlow = remember(configRepository) {
+        configRepository.configFlow
+            .map { it.interval <= Interval.minimum }
+            .distinctUntilChanged()
+    }
+    val fastCycle by fastCycleFlow.collectAsStateWithLifecycle(initialValue = false)
 
     val cropReadout by produceState<CropReadout?>(initialValue = null) {
         configRepository.configFlow
@@ -91,12 +93,12 @@ fun WallmaticDevTools(
 
             toggle(
                 title = "Fast Auto-Cycle",
-                subtitle = "Use 1 minute interval instead of configured duration",
+                subtitle = "Use ${Interval.minimum.inWholeMinutes} minute interval instead of configured duration",
                 icon = Icons.Rounded.Timer,
                 checked = fastCycle,
             ) { enabled ->
                 CoroutineScope(Dispatchers.IO).launch {
-                    configRepository.setInterval(if (enabled) 1.minutes else Interval.default)
+                    configRepository.setInterval(if (enabled) Interval.minimum else Interval.default)
                     updateCoordinator.reschedule()
                 }
             }

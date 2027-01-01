@@ -3,21 +3,22 @@ package com.axondragonscale.wallmatic.ui.component
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,16 +48,27 @@ fun AlbumCard(
 ) {
     val colors = MaterialTheme.wallmatic
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (interactive) {
+                    Modifier.combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    )
+                } else {
+                    Modifier
+                }
+            ),
+    ) {
         WallpaperPlate(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(Dimens.TileAspectRatio),
             uri = cover?.uri,
             crop = cover?.crop ?: WallpaperCrop.Default,
-            interactive = interactive,
-            onClick = onClick,
-            onLongClick = onLongClick,
+            interactive = false,
         ) {
             if (cover?.uri.isNullOrBlank()) {
                 EmptyPreviewMark(modifier = Modifier.align(Alignment.Center))
@@ -67,10 +79,11 @@ fun AlbumCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .width(40.dp)
-                        .height(18.dp)
+                        .widthIn(min = 40.dp)
+                        .heightIn(min = 18.dp)
                         .background(colors.paper)
-                        .border(1.dp, colors.ink),
+                        .border(1.dp, colors.ink)
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -95,15 +108,11 @@ fun AlbumCard(
                 text = title,
                 style = WallmaticTextStyles.rowTitle,
                 color = colors.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = WallmaticTextStyles.caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
                 color = colors.inkMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

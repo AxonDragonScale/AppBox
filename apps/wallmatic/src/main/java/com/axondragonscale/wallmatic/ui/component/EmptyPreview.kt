@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,19 +75,20 @@ fun GuideStep(
 ) {
     Column(modifier = modifier) {
         Row(
-            modifier = Modifier.height(24.dp),
+            modifier = Modifier.heightIn(min = 24.dp).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = number,
                 style = WallmaticTextStyles.microStrong.copy(letterSpacing = 0.sp),
                 color = MaterialTheme.wallmatic.primary,
-                modifier = Modifier.width(24.dp),
+                modifier = Modifier.widthIn(min = 24.dp).padding(end = 4.dp),
             )
             Text(
                 text = text,
                 style = WallmaticTextStyles.caption.copy(fontSize = 11.sp, lineHeight = 16.sp),
                 color = MaterialTheme.wallmatic.ink,
+                modifier = Modifier.weight(1f),
             )
         }
         if (showRule) {

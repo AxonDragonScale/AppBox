@@ -33,6 +33,7 @@ fun StatusRow(
     detail: String,
     action: String,
     onAction: () -> Unit,
+    actionEnabled: Boolean = true,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalRule()
@@ -63,6 +64,7 @@ fun StatusRow(
             TextAction(
                 text = action,
                 onClick = onAction,
+                enabled = actionEnabled,
                 compact = true,
             )
         }

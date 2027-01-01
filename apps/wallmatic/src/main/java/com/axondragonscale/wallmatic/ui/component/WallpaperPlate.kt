@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.axondragonscale.wallmatic.model.WallpaperCrop
 import com.axondragonscale.wallmatic.ui.theme.wallmatic
 
@@ -48,11 +46,10 @@ fun WallpaperPlate(
             ),
     ) {
         if (!uri.isNullOrBlank()) {
-            AsyncImage(
-                model = wallpaperModel(uri = uri, crop = crop),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            WallpaperImage(
                 modifier = Modifier.fillMaxSize(),
+                uri = uri,
+                crop = crop,
             )
         }
         content()
