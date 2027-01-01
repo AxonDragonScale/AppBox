@@ -16,7 +16,7 @@ components/      actions/, cards/, guides/, feedback/, objects/, primitives/ —
                  (three-row pause radio list), Stepper, Switch, TickBox
   cards/         BreathingBand, ChoiceChip, DayToggle, DeskBodyCard (Body reset tile card), EyeBand,
                  HistoryDay, HydrationCard, OptionRow, PermissionRow, ReminderPreview, SettingsRow,
-                 StepperRow, TimeField, TimeRow, WeekDayRow, WeekPhaseBand, WindCard
+                 StepperRow, TimeField, TimeRow, WaterLogRow, WeekDayRow, WeekPhaseBand, WindCard
   guides/        NavBar, SessionHeader, SillLine, StepDots, SubPageHeader
   feedback/      Banner, EmptyState, Notification, Sheet, Snackbar
   objects/       the Windowsill kit: ObjectGlyph, GlassMeter, Lantern, Lamp, PoseGlyph, PoseFigure,
@@ -29,7 +29,7 @@ blocks/          composed sections: hoursCard (week list + variants), weekDayEdi
                  customTechniqueSheet, permissionsCard (two separate cards), permissionsSheet
                  (two separate cards), pauseSheet, discardSheet, clearHistorySheet, deleteDaySheet,
                  exportDataSheet, importDataSheet
-screens/         full 412×915 phone frames: Now (screens/today.elyx), Eye break, Breathing, Body
+screens/         full 412×915 phone frames: Now (screens/today.elyx), Eye breaks, Breathing, Body
                  reset routine (screens/deskRoutine.elyx), Wind-down, History, History day detail,
                  Settings, Schedule editor; onboarding/ for its steps
 flows/           seven boards with navigation connections: onboarding, today, sessions, navigation,
@@ -44,11 +44,13 @@ that graph one-way so connection targets stay easy to follow. `foundations` may 
 ## Naming
 
 User-visible copy uses **Now** for the page and tab, **Day / Evening / Night** for the day phases
-(the 18:00 seam stays fixed), **Reminders** for the per-day switch, and **Body reset** for the
-practice (routines: Neck and shoulders, Wrists and forearms, Jaw release, Stand and move). Internal
-symbol IDs such as `todayScreen`, `deskRoutine`, `deskBodyCard`, `workRow` and `quietRow` keep their
-older names; do not rename them unless a task asks. Calendar words like "today" and "tonight" stay
-natural in copy.
+(the 18:00 seam stays fixed), **Reminders** for the per-day switch, **Body reset** for the
+practice (routines: Neck and shoulders, Wrists and forearms, Jaw release, Stand and move),
+**Eye breaks** (plural everywhere, including the session title) and **Breathing** (the practice,
+sheet, History label and Now band heading; the band's action reads `Begin`; the Wind-down step is
+still the verb `Breathe`). Internal symbol IDs such as `todayScreen`, `deskRoutine`,
+`deskBodyCard`, `workRow` and `quietRow` keep their older names; do not rename them unless a task
+asks. Calendar words like "today" and "tonight" stay natural in copy.
 
 ## Windowsill
 
@@ -61,10 +63,13 @@ dusk. Each practice has its own instrument, never a shared progress bar:
   hairline.
 - **Body reset — Routine tile card**: 2×2 pebble tiles with pose glyphs (`Neck and shoulders`,
   `Wrists`, `Jaw`, `Stand and move`); the next routine carries a small Breath dot.
-- **Breathing — Lantern band**: the only BreathSoft band; paper lantern on the right, Begin pill,
-  optional `Scheduled 15:00` meta line.
+- **Breathing — Lantern band**: the only BreathSoft band, titled `Breathing`; paper lantern on the
+  right, `Begin` pill, optional state line (`Scheduled 15:00`, `Night until 08:00`, or `Done today
+  · 2 min` in the done-today variant; Begin stays available after a session).
 - **Wind-down — Lamp dusk card**: Wash card with lamp on a flat halo, header meta/time, three steps
-  on a rail; Done variant dims the lamp and checks the beads.
+  on a rail; Done variant dims the lamp and checks the beads. In the runner the Dim the lights tick
+  box stays hidden until that step is current, is checked in Complete, and is left empty in
+  Partial.
 - **Each widget header carries one quiet adjust control** (`AdjustButton`, 44×44 target with a
   36px circle — a deliberate, documented step under 48 so the headers stay calm) that opens that
   practice's own settings sheet over Now (`blocks/*SettingsSheet.elyx`). Its ring centre aligns
@@ -99,15 +104,22 @@ dusk. Each practice has its own instrument, never a shared progress bar:
   quiet Cancel. Base and Edit log carry title, amount and actions only, with no range/step note
   and no subtitle; the History variants keep their one contextual date line (`For Thu 12.`,
   `Thu 12 at 11:05.`). Do not add a parallel amount sheet.
-- **Water log sheet.** `blocks/hydrationLogSheet.elyx` carries the base four-log list (quiet
-  support `1.4 L of 2.0 L · four logs.`) and an empty variant whose list gives way to one plain
-  line `No water logged yet.` with no explanation and no zeroes; its title is `Water log`, Done
-  is pinned, and no note sits above Done.
+- **Water log sheet and one water log row.** `components/cards/waterLogRow.elyx` is the one logged
+  glass row, shared by `blocks/hydrationLogSheet.elyx` and History day detail: time (13 DM Mono
+  InkMuted) then amount (20/26 Medium DM Mono Ink), with 48×48 `Edit` and quiet `Delete` actions
+  separated by an 8px gap. The sheet carries the base four-log list (quiet support `1.4 L of 2.0 L
+  · four logs.`) and an empty variant whose list gives way to one plain line `No water logged yet.`
+  with no explanation and no zeroes; its title is `Water log`, Done is pinned, and no note sits
+  above Done.
 - **Permissions are one component family in two separate cards.** `PermissionRow` (off/on/blocked)
-  is shared by onboarding and the permissions sheet. `blocks/permissionsCard.elyx` lays out
+  is shared by onboarding and the permissions sheet, with state-aware reasons: Notifications Off
+  "Lets reminders appear on screen. Without it, reminders are scheduled but none appear." and On
+  "Reminders can appear on screen."; Alarms and reminders Not granted "Delivers reminders on time.
+  Without it, reminders may arrive a few minutes late." and Granted "Reminders arrive on time."
+  Never show "Without it" copy beside an On/Granted tag. `blocks/permissionsCard.elyx` lays out
   `notifCard` and `alarmsCard` as two separate flat cards (the Alarms card carries its
-  special-access note) with `footerNote` below both; `blocks/permissionsSheet.elyx` wraps the same
-  two cards with a primary `allow` and quiet `done`. Variants keep their names: card base plus
+  special-access note when not granted) with `footerNote` below both; `blocks/permissionsSheet.elyx`
+  wraps the same two cards with a primary `allow` and quiet `done`. Variants keep their names: card base plus
   `permissionsCardNotificationsOn`, `permissionsCardReady`, `permissionsCardBlocked`; sheet base
   plus `NotificationsOn`, `Blocked`, `NotificationsOff`, `Ready`. Now wires both-off,
   notifications-on, blocked and ready; Settings wires ready, notifications-off and
@@ -128,6 +140,20 @@ dusk. Each practice has its own instrument, never a shared progress bar:
   `dayTitle`, `remindersState` or `remindersHint`; `hoursCard` has no `headerHint`; onboarding
   Hours has no subtitle; the time picker hides its `support` layer in draft mode and has no
   `body.note` line under the steppers. Onboarding Hours and the Schedule editor both use it.
+- **Notification content is platform-agnostic.** `components/feedback/notification.elyx`
+  `practiceNotification` (and its five practice variants plus the Eye breaks second line) is the
+  Android RemoteViews content only: reminder line(s) and the 48px action row. It has no card fill,
+  border, corner radius, app-name/time eyebrow or glyph header, because the system owns the
+  notification container, app identity/small icon, clock and expand affordance. `systemNotification`
+  and its variants are clearly labelled preview-only wrappers that simulate the Android shell for
+  `flows/notifications.elyx` and the gallery; keep the content clean inside them. Onboarding's
+  `ReminderPreview` is likewise a static picture of the whole system notification.
+- **Sessions centre their stage.** Every session screen keeps `SessionHeader` top-left and wraps
+  its instrument in a `stage` frame (`min-height` fills the space to the pinned bar, stack
+  `justify-content: center`, auto height) so the stage is centred between header and bottom bar and
+  scrolls at 1.3× type instead of clipping. Body reset Complete rail matches the routine step count
+  (2 vs 3 beads, no trailing link) and shows one confirmation line in the header support
+  (`Recorded for today.`); a 3-step preview exists beside the 2-step Complete.
 - **Data export and import live in sheets too.** `blocks/exportDataSheet.elyx` and
   `blocks/importDataSheet.elyx` carry the info, transient, confirm, success-return and error states;
   Settings wires them, with outcome connections on the transient states and picker-cancel
@@ -142,9 +168,11 @@ dusk. Each practice has its own instrument, never a shared progress bar:
 
 - **Light and dark come from tokens.** `tokens/colors.elyx` holds the nine app colour roles —
   `ground`, `surface`, `ink`, `inkMuted`, `rule`, `ruleStrong`, `breath`, `breathSoft`, `wash` —
-  plus the theme-aware overlay `scrim` (ink at 35% in light as `#27231D59`, ground at 65% in dark
-  as `#171411A6`) and the board-only `canvas` colour, and imports the dark derivation in
-  `tokens/colors-dark.elyx` (`@context(appearance=dark)`). Draw a scrim as a full-bleed layer with
+  plus the paper lantern's two object tones (`paper`: Surface `#FAF6ED` in light, raised `#2A241D`
+  in dark; `paperRib`: `#D2CBBF` light, `#6B6052` dark), the theme-aware overlay `scrim` (ink at
+  35% in light as `#27231D59`, ground at 65% in dark as `#171411A6`) and the board-only `canvas`
+  colour, and imports the dark derivation in `tokens/colors-dark.elyx`
+  (`@context(appearance=dark)`). Draw a scrim as a full-bleed layer with
   `fill: colors.colors.scrim` at opacity 1. `canvas` is never used inside a screen or component. Do
   not put raw colours in components or screens. `foundations/design-system.elyx` is the one place
   that prints both palettes, the scrim row, the contrast table and the hex strings for reference.
@@ -194,8 +222,9 @@ dusk. Each practice has its own instrument, never a shared progress bar:
   returns are connections on those source layers too. Every actionable row/button has a real
   destination or is intentionally inert (e.g. Back faded on the first body reset step).
 - **Sub-pages outside the nav.** Sessions, the Schedule editor and History day detail are
-  full-screen pages outside the tab bar. Sessions keep content scrollable under a pinned bottom
-  action bar with 12px top air and 24px bottom safe area. The Schedule editor opens from Settings'
+  full-screen pages outside the tab bar. Sessions center their stage between the top-left header
+  and the pinned bottom action bar (12px top air, 24px bottom safe area), keeping an auto-height
+  min-height stage and scroll fallback at larger type. The Schedule editor opens from Settings'
   Schedule row, uses `SubPageHeader` at the top and a pinned Save bar at the bottom with a quiet
   `Unsaved changes` cue when dirty; Back with unsaved edits opens its per-draft discard sheet, and
   Back or Save returns to Settings with the Settings tab active. History day detail uses

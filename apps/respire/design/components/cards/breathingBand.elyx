@@ -6,15 +6,16 @@ import "components/objects/lantern.elyx" as Lantern
 import "components/actions/button.elyx" as Button
 import "components/actions/adjustButton.elyx" as AdjustButton
 
-// Breathing as a low lantern band: the only BreathSoft band on Now. Breathe,
-// the default duration and technique with the quiet adjust control, a Begin
-// pill, and the paper lantern on the right. The card lantern is still; the
-// session lantern is the one that breathes. stateNote stays hidden until a
-// Now state needs a truthful schedule line ("Scheduled 15:00", "Paused until
-// 16:00", "Night until 08:00"); it fits inside the lantern's height so the card
-// never grows.
+// Breathing as a low lantern band: the only BreathSoft band on Now. The band
+// uses the practice name Breathing; Begin is its one action. The default
+// duration and technique sit beside the quiet adjust control, a Begin pill, and
+// the paper lantern on the right. The card lantern is still; the session lantern
+// is the one that breathes. stateNote stays hidden until a Now state needs a
+// truthful line ("Scheduled 15:00", "Done today · 2 min", "Night until 08:00");
+// it fits inside the lantern's height so the card never grows.
+@variants(breathingBandDone)
 export breathingBand = frame : ShelfCard.shelfCardBreath {
-  doc: "Breathing lantern band on BreathSoft: header with Breathe title and quiet adjust control, then 2 min · 4-7-8, Inhale 4 · hold 7 · exhale 8 support, Begin pill and 64×68 paper lantern on the right. stateNote hides unless a schedule state sets it.",
+  doc: "Breathing lantern band on BreathSoft: header with Breathing title and quiet adjust control, then 2 min · 4-7-8, Inhale 4 · hold 7 · exhale 8 support, Begin pill and 64×68 paper lantern on the right. stateNote hides unless a state sets it; Done today · 2 min marks a completed session.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],
@@ -41,7 +42,7 @@ export breathingBand = frame : ShelfCard.shelfCardBreath {
 
       title = text {
         fill: colors.colors.ink,
-        contents: "Breathe",
+        contents: "Breathing",
         font-size: typo.fontSize.practice,
         font-family: typo.fontFamily.display,
         font-style: typo.fontWeight.medium,
@@ -116,6 +117,23 @@ export breathingBand = frame : ShelfCard.shelfCardBreath {
       }
 
       lantern = frame : Lantern.lanternBand {}
+    }
+  }
+}
+
+export breathingBandDone = frame : breathingBand {
+  doc: "Breathing done for today: stateNote reads Done today · 2 min above the pattern, while Begin and the adjust control stay available for another session.",
+  left: 0px,
+  top: 200px,
+
+  content {
+    band {
+      copy {
+        stateNote {
+          display: .visible,
+          contents: "Done today · 2 min"
+        }
+      }
     }
   }
 }

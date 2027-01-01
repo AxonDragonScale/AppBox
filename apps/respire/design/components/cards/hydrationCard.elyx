@@ -1,7 +1,6 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
-import "icons/chevronRight.svg" as chevronIcon
 import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/objects/glassMeter.elyx" as GlassMeter
 import "components/actions/quickAdd.elyx" as QuickAdd
@@ -11,12 +10,13 @@ import "components/actions/adjustButton.elyx" as AdjustButton
 // the left with actual water fill, the total in DM Mono beside it, and four
 // pebble quick-adds below. The quiet adjust control in the header opens the
 // Hydration settings sheet; logging stays on the pebbles. The glass and the
-// total open today's water log (the small chevron after the title is the cue).
-// The optional meta line carries a true state in words — "300 ml over" past the
-// goal, or the next reminder time while paused or in Night. No pace bar, no modal.
+// total open today's water log; the title carries no navigation chevron so the
+// adjust control stays the only header affordance. The optional meta line
+// carries a true state in words — "300 ml over" past the goal, or the next
+// window line in Night. No pace bar, no modal.
 @variants(hydrationCardComplete, hydrationCardOver)
 export hydrationCard = frame : ShelfCard.shelfCard {
-  doc: "Hydration glass shelf: glass 70% full on the left, 1.4 L of 2.0 L in DM Mono with a quiet chevron and the adjust control on the right, pebbles 250 / 500 / 750 ml and Custom below. The stats block and glass are the tap targets for today's log.",
+  doc: "Hydration glass shelf: glass 70% full on the left, 1.4 L of 2.0 L in DM Mono and the adjust control on the right, pebbles 250 / 500 / 750 ml and Custom below. The stats block and glass are the tap targets for today's log; the title has no chevron.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],
@@ -61,7 +61,7 @@ export hydrationCard = frame : ShelfCard.shelfCard {
           height: .auto,
           layout: {stack: {align-items: .center, item-gap: spacing.gap.xs}},
           fill: .transparent,
-          children: [title, logChevron],
+          children: title,
 
           title = text {
             fill: colors.colors.ink,
@@ -70,13 +70,6 @@ export hydrationCard = frame : ShelfCard.shelfCard {
             font-family: typo.fontFamily.display,
             font-style: typo.fontWeight.medium,
             line-height: typo.lineHeight.practice
-          }
-
-          logChevron = asset {
-            width: 18px,
-            height: 18px,
-            fill: colors.colors.inkMuted,
-            contents: chevronIcon
           }
         }
 

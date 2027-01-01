@@ -131,12 +131,14 @@ Reminders flag:
   tonight`, `Pause until I resume`); a quiet Cancel closes without changing anything. A pause is
   always visible — the header action
   reads `Resume` (tapping it resumes immediately), the banner and sill name when the pause ends or
-  that it lasts until resumed, and each widget's state line shows the same paused wording at full
-  contrast while manual actions still work.
+  that it lasts until resumed, and only the widgets whose next cue changes swap that cue for a
+  short paused line (`3 of 6 · paused`, `Paused · Wrists and forearms`, `21:30 · paused` while
+  Hydration and Breathing keep their normal lines); every manual action still works at full
+  contrast.
 - Now always shows the current phase and the next reminder, so the app is never silently doing
   nothing. In Night the sill swaps the day glyph for a moon and reads `Night · until 08:00` with a
-  calm note (`Night until 08:00. Every practice still works by hand.`); cards stay at full contrast
-  with state lines and do not fade.
+  calm note (`Every practice still works by hand.`); cards stay at full contrast with state lines
+  and do not fade.
 - Reminders respect system Do Not Disturb and are never exempted from it.
 
 ## Hydration
@@ -156,10 +158,12 @@ Reminders flag:
   - Logging shows a quiet `Water logged` snackbar with `Undo`; there is no modal or celebration.
   - Tapping the glass or total opens the day's water log sheet, titled `Water log`, with a quiet
     support line (`1.4 L of 2.0 L · four logs.` in the sample) and no note line above Done: each
-    logged glass lists its amount and time with `Edit` (reopens the shared amount sheet in `Edit
-    log` mode, primary `Save change`, no subtitle) and `Delete` (shows a `… log deleted` snackbar
-    with Undo); deleting every entry shows one plain `No water logged yet.` line with no
-    explanation and no zero.
+    logged glass is one shared `WaterLogRow` — time then amount in DM Mono (`09:20` data 13,
+    `500 ml` Title/mono 20/26 Medium) — with `Edit` (reopens the shared amount sheet in `Edit log`
+    mode, primary `Save change`, no subtitle) and quiet `Delete` (shows a `… log deleted` snackbar
+    with Undo), each a 48×48 target with an 8px gap; deleting every entry shows one plain
+    `No water logged yet.` line with no explanation and no zero. History day detail uses the same
+    `WaterLogRow` in the same order and type.
 - Going over the goal shows the excess plainly (`300 ml over` at 2.3 L of 2.0 L). There is no
   warning and no cap.
 - The day boundary is local midnight. Anything logged before midnight belongs to that day, including
@@ -187,6 +191,8 @@ Reminders flag:
   commented on.
 - Hydration and eye breaks share the pacing window but never collide: hydration yields to the eye
   break for its slot.
+- The practice display name is `Eye breaks` everywhere — Now band, settings sheet, session title,
+  History, notification preview and copy.
 
 ## Breathing
 
@@ -218,6 +224,11 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   boundary instead of animating continuously.
 - Starting a session takes one tap from Now or from a reminder. Sessions can also be scheduled at a
   fixed time — default off, one optional slot with its own time and technique.
+- The practice and Now band are named `Breathing` (Begin is its action); the title stays
+  `Breathing` everywhere — Now, settings sheet, History and copy.
+- After a session is recorded today, the Now band's state line reads `Done today · 2 min` while
+  Begin remains available for another session; the complete-day and over-goal Now states include
+  that line so `Evening · done for today` stays factual.
 - The defaults and the optional scheduled slot live in the Breathing widget's settings sheet on
   Now: default technique (default 4-7-8) as a six-chip grid (Box, 4-7-8, Coherent, Extended
   exhale, Physiological sigh, Custom), default duration (1 / 2 / 3 / 5 min, default 2 min),
@@ -247,6 +258,9 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   step's instruction; beads and `Step 2 of 3` show position. Back is faded and inert on the first
   step, Back repeats the previous move by hand, Next step advances by hand, and the last step's
   primary reads `Done` and records the routine into a shared Complete state (`Recorded for
+  today.`). The Complete state's bead rail matches the routine — two beads for Wrists and forearms /
+  Neck and shoulders, three for Jaw release / Stand and move, with no trailing hairline after the
+  last bead — and the confirmation line appears once in the header support (`Recorded for
   today.`).
 
 | Routine | Default length | Steps, in order |
@@ -278,9 +292,10 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   Breathing. The sheet has no support line and no technique footnote; its short day-end note reads
   "On shorter days, 30 min before day end."
 - Steps, in a fixed order, each skippable, shown as one full-screen runner with a steps card
-  (`Done` / `Now` / `Later` while running; `Done` / `Skipped` on the closing states, plus the
-  48px tick box for lights; the lights row carries no extra "Tick when done" note) and a quiet
-  `Not tonight` exit top-right:
+  (`Done` / `Now` / `Later` while running; `Done` / `Skipped` on the closing states) and a quiet
+  `Not tonight` exit top-right. The Dim the lights row carries a 48px tick box with no extra
+  "Tick when done" note; it is hidden until Dim the lights is the current step, checked in
+  Complete, and left empty in Partial:
   1. **Breathe** — the technique chosen for wind-down, default 4-7-8, 2 minutes; lantern stage
      with phase word/phase length, session clock and folio; primary `Start Neck and shoulders`.
   2. **Neck and shoulders** — the body reset instruction `Slow side tilt, shoulders drop.`,
@@ -293,10 +308,12 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   lights step's skip leads to a partial record). `Not tonight` leaves to Now without recording.
 - The sequence runs as one flow with a next step between them, so it is one interruption instead of
   three.
-- It is recorded as done when every step is done (complete state: `That's all for tonight.`,
-  all rows `Done`, tick box checked, dim lamp, `Recorded for tonight.`, one quiet `Done`); a partly
-  finished wind-down is recorded with the steps that were completed (partial state: undone/skipped
-  step reads `Skipped` with its box left empty, `Recorded for tonight.`, one quiet `Done`).
+- It is recorded as done when every step is done (complete state: header support `That's all for
+  tonight.`, all rows `Done`, tick box checked, dim lamp, `Recorded for tonight.`, one quiet
+  `Done`); a partly finished wind-down is recorded with the steps that were completed (partial
+  state: undone/skipped step reads `Skipped` with its box left empty, header support
+  `Recorded for tonight.` once with no second closing line, dim lamp, one quiet `Done`). The tick
+  box stays hidden until Dim the lights is the current step.
 - A missed wind-down is not offered again that night, but the sequence stays manually available from
   Now until Night ends.
 - While a wind-down is pending or running, interval reminders are suppressed — the whole point is
@@ -394,27 +411,30 @@ Each technique is timing, and nothing more: phases in seconds, in order.
     schedule is derived per weekday exactly as described in Phases: Day, Evening and Night.
 - **Permissions** — both permissions are asked for **up front** and both are optional. The step
   opens with "Each is optional. Together they decide whether reminders appear and arrive on
-  time." A sample reminder under the caption "A reminder looks like this." shows what
-  notifications unlock: `RESPIRE · NOW`, `14:20`, "Look at something 20 feet away for 20
-  seconds." and its quiet non-interactive ghost pills `Done` / `Snooze` / `Skip` — never buttons.
+  time." A static sample reminder under the caption "A reminder looks like this." pictures the whole
+  system notification — the simulated Android-owned header (`RESPIRE · NOW`, `14:20`) around the
+  content line "Look at something 20 feet away for 20 seconds." — with quiet non-interactive ghost
+  pills `Done` / `Snooze` / `Skip`, never buttons.
   The permissions block presents **two separate flat cards**, one per permission, with its plain
-  state tag (`Off`, `On`, `Not granted`, `Granted`) and one consequence line, followed by one
-  shared footer below both:
-  - **Notifications card** — "Lets reminders appear on screen. Without it, reminders are scheduled
-    but none appear."
-  - **Alarms and reminders card** — "Delivers reminders on time. Without it, reminders may arrive a
-    few minutes late." with the special-access note inside that card: "Android grants alarms and
-    reminders as special access, in its own settings screen." The note disappears once granted.
+  state tag (`Off`, `On`, `Not granted`, `Granted`) and one state-aware consequence line, followed
+  by one shared footer below both:
+  - **Notifications card** — `Off`: "Lets reminders appear on screen. Without it, reminders are
+    scheduled but none appear."; `On`: "Reminders can appear on screen."
+  - **Alarms and reminders card** — `Not granted`: "Delivers reminders on time. Without it,
+    reminders may arrive a few minutes late."; `Granted`: "Reminders arrive on time." The
+    special-access note sits inside that card: "Android grants alarms and reminders as special
+    access, in its own settings screen." The note disappears once granted.
   - **Footer below both cards** — "Without both, every practice still works by hand. Allow either
     later from Now or Settings." The screen also states "No internet permission. Nothing leaves the
     phone."
   - The one primary button names the single action it takes. **Allow notifications** asks for the
     notification permission; once that is granted the same step comes back as **Permissions ·
-    notifications on** — Notifications `On` in a BreathSoft tag — with **Allow alarms and
-    reminders**, which opens Android's Alarms & reminders special access screen. When both are
-    granted the step is **Ready**, intro "Reminders and alarms are on.", both tags `On` /
-    `Granted`, the special-access note gone, the footer reads "You can change either later in
-    Settings.", and the button is **Start**. A refusal leaves the same cards showing the real
+    notifications on** — Notifications `On` in a BreathSoft tag with the granted line "Reminders
+    can appear on screen." — with **Allow alarms and reminders**, which opens Android's Alarms &
+    reminders special access screen. When both are granted the step is **Ready**, intro "Reminders
+    and alarms are on.", both tags `On` / `Granted` with their granted lines "Reminders can appear
+    on screen." / "Reminders arrive on time.", the special-access note gone, the footer reads "You
+    can change either later in Settings.", and the button is **Start**. A refusal leaves the same cards showing the real
     states. If the notification request is refused twice, so Android will not show its dialog
     again, the notifications card reads `Off` with the hint "Android won't show the request again.
     Allow notifications in the app's settings." and the button becomes **Open notification
@@ -422,8 +442,9 @@ Each technique is timing, and nothing more: phases in seconds, in order.
     while still refusing leaves the same state. Returning from the Alarms & reminders screen
     without granting keeps that card `Not granted` and repeats the same ask. **Not now** ends
     onboarding at any point.
-- After onboarding the same names, states, reasons, separate cards and footer live in a permissions
-  sheet, reachable from Settings and from Now's banner; its primary button asks for whichever
+- After onboarding the same names, states, state-aware reasons (the granted lines `Reminders can
+  appear on screen.` / `Reminders arrive on time.` replace the "Without it" lines), separate cards
+  and footer live in a permissions sheet, reachable from Settings and from Now's banner; its primary button asks for whichever
   permission is still missing, and opens the matching system settings screen when the system will
   not show a dialog again. Its states are: both off (`Allow notifications`), notifications
   on/alarms missing (`Allow alarms and reminders`), notifications off/alarms granted (special-access
@@ -472,10 +493,15 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 - A reminder's actions are available from the notification without opening the app. Eye breaks,
   breathing, Body reset and wind-down carry Done, Snooze and Skip. Hydration replaces Done with
   quick-add amounts `250 ml` and `500 ml`, followed by Snooze and Skip, because logging a glass is
-  the answer. The eye-break notification carries the optional second line when it is on; the
+  the answer. The Eye breaks notification carries the optional second line when it is on; the
   wind-down reminder states the three steps as one imperative sentence ("Breathe, ease your neck
   and shoulders, then dim the lights."). Notification copy states what to do, not what you failed
   to do. Never a count of missed reminders.
+- **Android notification contract.** The system owns the notification shell: its container/card
+  shape, app identity and small icon, clock and expand affordance. Respire's RemoteViews content
+  supplies only the reminder line(s) and the 48px action row — no app-name/time eyebrow and no
+  second card shape inside the system card. Preview-only wrappers simulate the system header
+  around that content; they are not part of the RemoteViews layout.
 - A reminder that is tapped after its slot expired still opens the practice and records it at the
   time it was actually done.
 
@@ -812,7 +838,7 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | Last Body reset routine switched off | Prevented; at least one routine stays on, its switch is locked and faded at 38% with the inline row hint `20 s · last routine on` |
 | Time picker opened from onboarding or Schedule vs a practice sheet | Draft fields use the shared `timePickerSheet` with Cancel / Set and one context title per origin (`Monday · starts`, `Monday · ends`, `Monday · ends next day`, `Saturday · starts`, `Saturday · ends`) with no support line or 24-hour note; apply-on-tap fields use its Done variant with their quiet support line; both centre the Hour/Minute value in a fixed 72px box between − and + |
 | Water amount sheet from Custom (Log amount), Edit log, Add water or Edit water | One shared centred big-amount stepper sheet (50–2,000 ml in 50 ml steps); base `Log amount` and `Edit log` carry title, amount and actions only, with no range/step note and no subtitle, while `Add water` (support `For Thu 12.`) and `Edit water` (support `Thu 12 at 11:05.`) carry contextual date copy; primary names the action (Log 300 ml / Save change / Add water / Save), Cancel leaves the record untouched |
-| Pause chosen as 1 hour / Tonight / Until I resume | Three-row radio list (22px ring, 10px dot, hairline dividers, end-time meta `until 16:00` / `until 08:00`, none on Until I resume), selected row filled dot + Breath ring + SemiBold label; no support paragraph; the primary names the choice (Pause until 16:00 / Pause for tonight / Pause until I resume); Now banner, sill and widget state lines match; header/banner Resume resumes immediately and from a stacked paused state clears only the pause, leaving the remaining banner state |
+| Pause chosen as 1 hour / Tonight / Until I resume | Three-row radio list (22px ring, 10px dot, hairline dividers, end-time meta `until 16:00` / `until 08:00`, none on Until I resume), selected row filled dot + Breath ring + SemiBold label; no support paragraph; the primary names the choice (Pause until 16:00 / Pause for tonight / Pause until I resume); Now banner and sill name the pause, only Eye breaks (`3 of 6 · paused`), Body reset (`Paused · Wrists and forearms`) and Wind-down (`21:30 · paused`) swap their next cue, Hydration and Breathing stay clean, and manual actions remain available; header/banner Resume resumes immediately and from a stacked paused state clears only the pause, leaving the remaining banner state |
 | Several delivery banners true at once | Stack in priority order Notifications off → Paused → Do Not Disturb with 8px gaps; each is a 64px card; two or three scroll the column, keeping actions reachable and never overlapping the nav, snackbar or sheets |
 | Notification for hydration | Shows quick-adds 250 ml / 500 ml with Snooze and Skip; no separate Done |
 | Wind-down time changed in the Wind-down widget | Applies at that clock time every day whose hours include it; a day whose hours don't include it keeps wind-down 30 min before its own end; Done keeps the change |
@@ -836,7 +862,7 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | One permission granted in onboarding | The same cards show that row `On` and the button names the missing permission only |
 | Notification permission refused twice in onboarding | The Notifications card stays `Off` with the settings hint and the button becomes **Open notification settings** instead of a dialog the system will never show again |
 | Alarms & reminders screen left without granting | The card stays `Not granted` and **Allow alarms and reminders** opens the same screen again |
-| Hours step scrolled at larger type | Content scrolls between pinned heading/exit and pinned dots/Continue; the seven-day week list stays readable and each open inline editor grows downward; copy tray is self-contained with Continue hidden |
+| Hours step scrolled at larger type | Content scrolls between pinned heading/exit and a pinned Ground footer with a top hairline holding dots/Continue; the seven-day week list stays readable and each open inline editor grows downward; copy tray is self-contained with Continue hidden |
 | Day row tapped | Expands that day's tile in place into one inline editor (no separate inner card, no repeated day title); only one editor is open; tapping the open row again collapses back to the overview; the summary and Continue stay below |
 | Copy to other days used | Tray replaces the editor's fields in the same expanded tile, names open-day origin and selected target; copies only start/end ("Times only · reminders aren't copied"), Reminders switches stay as they were, Save/Continue still commits |
 | Scheduled breathing slot changed | Time field opens the shared picker; technique opens the scheduled technique picker; Done returns to the Breathing sheet with the new slot kept |
@@ -855,7 +881,7 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | History cleared | Everything is deleted, including armed reminders; nothing reappears |
 | History water corrected | Add/edit/delete water via the shared amount sheet and confirms; delete a practice entry or the whole day after a confirm; per-practice edit is deferred past v1 |
 | Hydration log edited or deleted today | Total updates in place; delete shows a snackbar with Undo; log empty state shows words, never zeroes |
-| Night on Now | Sill shows moon and `Night · until 08:00`; calm note says every practice still works by hand; cards stay at full contrast with state lines; nothing fades and nothing fires |
+| Night on Now | Sill shows moon and `Night · until 08:00`; calm note reads `Every practice still works by hand.`; cards stay at full contrast with state lines; nothing fades and nothing fires |
 | Export data with no records | Empty export sheet says the backup includes settings only; Water log and Practice history read `No entries yet.`; export stays available and produces a valid settings-only backup |
 | Export save picker cancelled or failed | Cancel returns to Settings with no message; a write failure deletes any partial file, shows `Couldn't save the backup`, and never shows `Export saved` |
 | Import file cancelled or invalid | Picker cancel returns to Settings unchanged; wrong, damaged or newer-version files show their own sheet saying `Nothing on this phone has changed.` with Choose another file / Done |

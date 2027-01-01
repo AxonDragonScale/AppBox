@@ -39,13 +39,13 @@ import "screens/today.elyx" as Today
   hoursFullDayEndPickerScreen
 )
 export hoursScreen = frame {
-  doc: "Onboarding 2 · Hours, overview of the default week: seven day rows with 09:00–22:00 and phase bands, Rest on Sat–Sun, Night and wind-down note, the What this sets summary and pinned dots and Continue.",
+  doc: "Onboarding 2 · Hours, overview of the default week: seven day rows with 09:00–22:00 and phase bands, Rest on Sat–Sun, Night and wind-down note, the What this sets summary above a pinned Ground footer with a top hairline, dots and Continue.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [heading, exit, content, dots, action, overlay],
+  children: [heading, exit, content, footer, dots, action, overlay],
 
   heading = text {
     left: 20px,
@@ -81,7 +81,7 @@ export hoursScreen = frame {
     left: 0px,
     top: 70px,
     width: 412px,
-    height: 714px,
+    height: 710px,
     layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
     fill: .transparent,
     overflow: .scroll,
@@ -101,6 +101,25 @@ export hoursScreen = frame {
 
     summary = frame : RhythmSummary.rhythmSummary {
       width: 100%
+    }
+  }
+
+  // Pinned footer matching the Schedule editor's Save bar: Ground plane and
+  // a top hairline keep the scrolling week list from cutting under the dots.
+  footer = frame {
+    left: 0px,
+    top: 780px,
+    width: 412px,
+    height: 135px,
+    fill: colors.colors.ground,
+    children: footerRule,
+
+    footerRule = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 1px,
+      fill: colors.colors.rule
     }
   }
 

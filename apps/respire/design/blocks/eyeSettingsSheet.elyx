@@ -7,7 +7,7 @@ import "components/cards/optionRow.elyx" as OptionRow
 import "components/cards/reminderPreview.elyx" as ReminderPreview
 import "components/actions/button.elyx" as Button
 
-// Eye-break settings in a bottom sheet over Now, reached from the window
+// Eye breaks settings in a bottom sheet over Now, reached from the window
 // band's adjust control. Interval and the optional second line; the main line
 // is always shown. A live ReminderPreview under the switch makes the Second
 // line switch visible: on shows both lines in the sample reminder, off shows

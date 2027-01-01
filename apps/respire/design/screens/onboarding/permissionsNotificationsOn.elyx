@@ -11,7 +11,7 @@ import "screens/today.elyx" as Today
 // The permissions step one grant in: notifications read On in a BreathSoft
 // tag, the alarms row is untouched, and the button names the missing ask.
 export permissionsNotificationsOnScreen = frame {
-  doc: "Onboarding 3 · Permissions, notifications on: Notifications card On, Alarms and reminders card Not granted with its consequence line and special-access note, Allow alarms and reminders.",
+  doc: "Onboarding 3 · Permissions, notifications on: Notifications card On with Reminders can appear on screen., Alarms and reminders card Not granted with its consequence line and special-access note, Allow alarms and reminders.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,

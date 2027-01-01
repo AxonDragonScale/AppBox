@@ -4,15 +4,15 @@ import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 
 /**
- * Every user setting, stored as one serialized value: a new setting is a field with a default, and
- * the defaults below are the ones the spec opens with.
+ * Every user setting, stored as one serialized value. A new setting is a field with a default and
+ * old JSON decodes through those defaults (unknown fields ignored by CommonJson).
  */
 @Serializable
 data class RespireSettings(
 
     // region Schedule
 
-    val schedule: Schedule = DayHours.Default.toSchedule(),
+    val timetable: Timetable = Timetable.Default,
 
     // endregion
 
@@ -32,16 +32,28 @@ data class RespireSettings(
 
     // region Breathing
 
+    val breathingTechnique: BreathingTechnique = BreathingTechnique.FourSevenEight,
+    val breathingMinutes: Int = 2,
     val breathingHaptics: Boolean = true,
     val breathingTone: Boolean = false,
-    val breathingMinutes: Int = 2,
-    val breathingSlot: LocalTime? = null,
+    val breathingSlotEnabled: Boolean = false,
+    val breathingSlotTime: LocalTime = LocalTime(15, 0),
+    val breathingSlotTechnique: BreathingTechnique = BreathingTechnique.Box,
+    val customTechniquePhases: List<BreathPhaseSpec> = CustomTechnique.DEFAULT_PHASES,
 
     // endregion
 
-    // region Desk body
+    // region Body reset
 
-    val deskIntervalMinutes: Int = 60,
+    val bodyResetIntervalMinutes: Int = 60,
+    val enabledRoutines: Set<DeskRoutine> = DeskRoutine.entries.toSet(),
+
+    // endregion
+
+    // region Wind-down
+
+    val windDownTime: LocalTime = LocalTime(21, 30),
+    val windDownTechnique: BreathingTechnique = BreathingTechnique.FourSevenEight,
 
     // endregion
 
@@ -51,4 +63,18 @@ data class RespireSettings(
     val reminderVibration: Boolean = true,
 
     // endregion
-)
+) {
+
+    /** Phases a session of [technique] runs with: built-in pattern or the stored custom phases. */
+    fun phasesFor(technique: BreathingTechnique): List<BreathPhaseSpec> =
+        technique.phases(customTechniquePhases)
+
+    /** The last body-reset routine cannot be switched off. */
+    fun canDisableRoutine(routine: DeskRoutine): Boolean = enabledRoutines.size > 1 || routine !in enabledRoutines
+
+    fun updateRoutine(routine: DeskRoutine, enabled: Boolean): RespireSettings {
+        if (!enabled && !canDisableRoutine(routine)) return this
+        val next = if (enabled) enabledRoutines + routine else enabledRoutines - routine
+        return if (next.isEmpty()) this else copy(enabledRoutines = next)
+    }
+}

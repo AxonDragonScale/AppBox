@@ -15,16 +15,16 @@ val MaterialTheme.respire: RespireColors
     @ReadOnlyComposable
     get() = LocalRespireColors.current
 
-/** Cards at 20, inner elements at 12, buttons at 16 — the radii the UI doc lays down. */
+/** Cards at 28, inner elements at 18, buttons and chips pills. */
 val RespireShapes = Shapes(
     extraSmall = RoundedCornerShape(Dimens.radiusInner),
-    small = RoundedCornerShape(Dimens.radiusButton),
+    small = RoundedCornerShape(Dimens.radiusInner),
     medium = RoundedCornerShape(Dimens.radiusCard),
     large = RoundedCornerShape(Dimens.radiusCard),
     extraLarge = RoundedCornerShape(Dimens.radiusCard),
 )
 
-/** What the design file calls a pill: buttons and chips at 999. */
+/** Buttons, chips and pebble tiles are fully round pills. */
 val PillShape = RoundedCornerShape(percent = 50)
 
 @Composable
@@ -45,8 +45,9 @@ fun RespireTheme(
 }
 
 /**
- * Every Material slot a stock dialog or picker can reach is pinned to the app's own palette, so no
- * default Material container or tint introduces a second colour beside Breath.
+ * Every Material slot a stock dialog or picker can reach is pinned to the palette, so no default
+ * Material container or tint introduces a second colour beside Breath. Scrim is the theme-aware
+ * token, never an ink fill with layer opacity.
  */
 private fun RespireColors.toColorScheme() = (if (isLight) lightColorScheme() else darkColorScheme()).copy(
     primary = breath,
@@ -59,23 +60,42 @@ private fun RespireColors.toColorScheme() = (if (isLight) lightColorScheme() els
     onSecondaryContainer = ink,
     tertiary = inkMuted,
     onTertiary = ground,
-    tertiaryContainer = breathSoft,
+    tertiaryContainer = wash,
     onTertiaryContainer = ink,
     background = ground,
     onBackground = ink,
     surface = surface,
     onSurface = ink,
-    surfaceVariant = ground,
+    surfaceVariant = wash,
     onSurfaceVariant = inkMuted,
     surfaceTint = surface,
+    surfaceBright = surface,
+    surfaceDim = ground,
     surfaceContainerLowest = surface,
     surfaceContainerLow = surface,
     surfaceContainer = surface,
     surfaceContainerHigh = surface,
-    surfaceContainerHighest = ground,
+    surfaceContainerHighest = wash,
     inverseSurface = ink,
     inverseOnSurface = ground,
-    outline = rule,
+    inversePrimary = breathSoft,
+    outline = ruleStrong,
     outlineVariant = rule,
-    scrim = ink,
+    scrim = scrim,
+    error = ink,
+    onError = ground,
+    errorContainer = surface,
+    onErrorContainer = ink,
+    primaryFixed = breathSoft,
+    primaryFixedDim = breathSoft,
+    onPrimaryFixed = ink,
+    onPrimaryFixedVariant = ink,
+    secondaryFixed = breathSoft,
+    secondaryFixedDim = breathSoft,
+    onSecondaryFixed = ink,
+    onSecondaryFixedVariant = ink,
+    tertiaryFixed = wash,
+    tertiaryFixedDim = wash,
+    onTertiaryFixed = ink,
+    onTertiaryFixedVariant = ink,
 )

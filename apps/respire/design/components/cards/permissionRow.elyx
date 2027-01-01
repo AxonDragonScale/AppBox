@@ -80,7 +80,7 @@ export permissionRow = frame {
 }
 
 export permissionRowOn = frame : permissionRow {
-  doc: "Permission on: the state tag moves to a BreathSoft pill with Breath text and a Breath outline, label and reason stay put.",
+  doc: "Permission on: the state tag moves to a BreathSoft pill with Breath text and a Breath outline, and the consequence line says what the granted state gives (Reminders can appear on screen.).",
   left: 0px,
   top: 140px,
 
@@ -94,6 +94,10 @@ export permissionRowOn = frame : permissionRow {
         contents: "On"
       }
     }
+  }
+
+  reason {
+    contents: "Reminders can appear on screen."
   }
 }
 

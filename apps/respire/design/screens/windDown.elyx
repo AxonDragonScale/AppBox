@@ -40,17 +40,8 @@ export windDownScreen = frame {
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
     overflow: .scroll,
-    padding: [20px, 20px, 186px],
-    children: [
-      header,
-      spacerTop,
-      stepsCard,
-      spacerMid,
-      breatheStage,
-      neckStage,
-      lightsStage,
-      completeStage
-    ],
+    padding: [20px, 20px, 161px],
+    children: [header, stage],
 
     header = frame : SessionHeader.sessionHeader {
       width: 100%,
@@ -68,420 +59,428 @@ export windDownScreen = frame {
       }
     }
 
-    spacerTop = frame {
-      width: 100%,
-      height: 12px,
-      fill: .transparent
-    }
-
-    stepsCard = frame : ShelfCard.shelfCard {
-      width: 100%,
-      overrides: [
-        insert(stepOne, after = .nil),
-        insert(ruleOne, after = stepOne),
-        insert(stepTwo, after = ruleOne),
-        insert(ruleTwo, after = stepTwo),
-        insert(stepThree, after = ruleTwo)
-      ],
-
-      stepOne = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 48px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [beadOne, copyOne, statusWrapOne],
-
-        beadOne = frame : StepBead.stepBeadCurrent {}
-
-        copyOne = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {direction: .column, align-items: .stretch}},
-          fill: .transparent,
-          children: [titleOne, detailOne],
-
-          titleOne = text {
-            width: 100%,
-            fill: colors.colors.ink,
-            contents: "Breathe",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.medium,
-            line-height: typo.lineHeight.body
-          }
-
-          detailOne = text {
-            width: 100%,
-            fill: colors.colors.inkMuted,
-            contents: "4-7-8 · 2 min",
-            font-size: typo.fontSize.micro,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.micro
-          }
-        }
-
-        statusWrapOne = frame {
-          width: 48px,
-          height: 48px,
-          layout: {stack: {justify-content: .end, align-items: .center}},
-          fill: .transparent,
-          children: statusOne,
-
-          statusOne = text {
-            fill: colors.colors.breath,
-            contents: "Now",
-            font-size: typo.fontSize.meta,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.semiBold,
-            line-height: typo.lineHeight.meta,
-            align: .right
-          }
-        }
-      }
-
-      ruleOne = frame {
-        width: 100%,
-        height: 1px,
-        fill: colors.colors.rule
-      }
-
-      stepTwo = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 48px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [beadTwo, copyTwo, statusWrapTwo],
-
-        beadTwo = frame : StepBead.stepBead {}
-
-        copyTwo = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {direction: .column, align-items: .stretch}},
-          fill: .transparent,
-          children: [titleTwo, detailTwo],
-
-          titleTwo = text {
-            width: 100%,
-            fill: colors.colors.ink,
-            contents: "Neck and shoulders",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.medium,
-            line-height: typo.lineHeight.body
-          }
-
-          detailTwo = text {
-            width: 100%,
-            fill: colors.colors.inkMuted,
-            contents: "30 s · body reset routine",
-            font-size: typo.fontSize.micro,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.micro
-          }
-        }
-
-        statusWrapTwo = frame {
-          width: 48px,
-          height: 48px,
-          layout: {stack: {justify-content: .end, align-items: .center}},
-          fill: .transparent,
-          children: statusTwo,
-
-          statusTwo = text {
-            fill: colors.colors.inkMuted,
-            contents: "Later",
-            font-size: typo.fontSize.meta,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.semiBold,
-            line-height: typo.lineHeight.meta,
-            align: .right
-          }
-        }
-      }
-
-      ruleTwo = frame {
-        width: 100%,
-        height: 1px,
-        fill: colors.colors.rule
-      }
-
-      stepThree = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 48px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [beadThree, copyThree, tickThree],
-
-        beadThree = frame : StepBead.stepBead {}
-
-        copyThree = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {direction: .column, align-items: .stretch}},
-          fill: .transparent,
-          children: [titleThree, detailThree],
-
-          titleThree = text {
-            width: 100%,
-            fill: colors.colors.ink,
-            contents: "Dim the lights",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.medium,
-            line-height: typo.lineHeight.body
-          }
-
-          detailThree = text {
-            width: 100%,
-            display: .none,
-            fill: colors.colors.inkMuted,
-            contents: "Done",
-            font-size: typo.fontSize.micro,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.micro
-          }
-        }
-
-        tickThree = frame : TickBox.tickBox {}
-      }
-    }
-
-    spacerMid = frame {
-      width: 100%,
-      height: 12px,
-      fill: .transparent
-    }
-
-    breatheStage = frame {
+    // The stage fills the space left under the header and centres the steps
+    // card with the current step's instrument; it grows and scrolls when type
+    // does instead of clipping.
+    stage = frame {
       width: 100%,
       height: .auto,
+      min-height: 654px,
       layout: {
         stack: {
           direction: .column,
+          justify-content: .center,
           align-items: .stretch,
-          item-gap: spacing.gap.xs
-        }
-      },
-      fill: .transparent,
-      children: [breatheLanternWrap, phaseRow, timer, folio],
-
-      breatheLanternWrap = frame {
-        width: 100%,
-        height: 252px,
-        layout: {stack: {justify-content: .center}},
-        fill: .transparent,
-        children: breatheLantern,
-
-        breatheLantern = frame : Lantern.lanternInhale {}
-      }
-
-      phaseRow = frame {
-        width: 100%,
-        height: .auto,
-        layout: {
-          stack: {
-            justify-content: .center,
-            align-items: .center,
-            item-gap: spacing.gap.xs
-          }
-        },
-        fill: .transparent,
-        children: [phaseWord, phaseSpan],
-
-        phaseWord = text {
-          fill: colors.colors.ink,
-          contents: "Inhale",
-          font-size: typo.fontSize.masthead,
-          font-family: typo.fontFamily.display,
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.masthead
-        }
-
-        phaseSpan = text {
-          fill: colors.colors.inkMuted,
-          contents: "· 4 s",
-          font-size: typo.fontSize.data,
-          font-family: typo.fontFamily.mono,
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.data,
-          font-features: .tabular-figures
-        }
-      }
-
-      timer = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "1:41",
-        font-size: typo.fontSize.timer,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.light,
-        line-height: typo.lineHeight.timer,
-        font-features: .tabular-figures,
-        align: .center
-      }
-
-      folio = text {
-        width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "1:41 left · cycle 2 of 6",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures,
-        align: .center
-      }
-    }
-
-    neckStage = frame {
-      width: 100%,
-      height: .auto,
-      display: .none,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .stretch,
-          item-gap: spacing.gap.xs
-        }
-      },
-      fill: .transparent,
-      children: [neckFigureWrap, neckLine, neckTimer, neckFolio],
-
-      neckFigureWrap = frame {
-        width: 100%,
-        height: 184px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: .transparent,
-        children: neckFigure,
-
-        neckFigure = frame : PoseFigure.poseFigure {}
-      }
-
-      neckLine = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "Slow side tilt, shoulders drop.",
-        font-size: typo.fontSize.body,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.body,
-        align: .center
-      }
-
-      neckTimer = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "0:15",
-        font-size: typo.fontSize.timer,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.light,
-        line-height: typo.lineHeight.timer,
-        font-features: .tabular-figures,
-        align: .center
-      }
-
-      neckFolio = text {
-        width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "Step 1 of 2 · 30 s",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures,
-        align: .center
-      }
-    }
-
-    lightsStage = frame {
-      width: 100%,
-      height: .auto,
-      display: .none,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .stretch,
-          item-gap: spacing.gap.sm
-        }
-      },
-      fill: .transparent,
-      padding: [12px, 0px, 0px],
-      children: [lightsLampWrap, lightsText, lightsHint],
-
-      lightsLampWrap = frame {
-        width: 100%,
-        height: 152px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: .transparent,
-        children: lightsLamp,
-
-        lightsLamp = frame : Lamp.lampFigure {}
-      }
-
-      lightsText = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "Turn on the phone's warm light or bedtime mode and lower the room lights.",
-        font-size: typo.fontSize.body,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.body,
-        align: .center
-      }
-
-      lightsHint = text {
-        width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "Then tick Dim the lights above.",
-        font-size: typo.fontSize.micro,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro,
-        align: .center
-      }
-    }
-
-    completeStage = frame {
-      width: 100%,
-      height: .auto,
-      display: .none,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .center,
           item-gap: spacing.gap.md
         }
       },
       fill: .transparent,
-      padding: [36px, 0px, 0px],
-      children: [doneLampWrap, doneLine],
+      children: [stepsCard, breatheStage, neckStage, lightsStage, completeStage],
 
-      doneLampWrap = frame {
+      stepsCard = frame : ShelfCard.shelfCard {
         width: 100%,
-        height: 152px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: .transparent,
-        children: doneLamp,
+        overrides: [
+          insert(stepOne, after = .nil),
+          insert(ruleOne, after = stepOne),
+          insert(stepTwo, after = ruleOne),
+          insert(ruleTwo, after = stepTwo),
+          insert(stepThree, after = ruleTwo)
+        ],
 
-        doneLamp = frame : Lamp.lampFigureDim {}
+        stepOne = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 48px,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [beadOne, copyOne, statusWrapOne],
+
+          beadOne = frame : StepBead.stepBeadCurrent {}
+
+          copyOne = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [titleOne, detailOne],
+
+            titleOne = text {
+              width: 100%,
+              fill: colors.colors.ink,
+              contents: "Breathe",
+              font-size: typo.fontSize.body,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.body
+            }
+
+            detailOne = text {
+              width: 100%,
+              fill: colors.colors.inkMuted,
+              contents: "4-7-8 · 2 min",
+              font-size: typo.fontSize.micro,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.micro
+            }
+          }
+
+          statusWrapOne = frame {
+            width: 48px,
+            height: 48px,
+            layout: {stack: {justify-content: .end, align-items: .center}},
+            fill: .transparent,
+            children: statusOne,
+
+            statusOne = text {
+              fill: colors.colors.breath,
+              contents: "Now",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta,
+              align: .right
+            }
+          }
+        }
+
+        ruleOne = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
+        stepTwo = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 48px,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [beadTwo, copyTwo, statusWrapTwo],
+
+          beadTwo = frame : StepBead.stepBead {}
+
+          copyTwo = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [titleTwo, detailTwo],
+
+            titleTwo = text {
+              width: 100%,
+              fill: colors.colors.ink,
+              contents: "Neck and shoulders",
+              font-size: typo.fontSize.body,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.body
+            }
+
+            detailTwo = text {
+              width: 100%,
+              fill: colors.colors.inkMuted,
+              contents: "30 s · body reset routine",
+              font-size: typo.fontSize.micro,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.micro
+            }
+          }
+
+          statusWrapTwo = frame {
+            width: 48px,
+            height: 48px,
+            layout: {stack: {justify-content: .end, align-items: .center}},
+            fill: .transparent,
+            children: statusTwo,
+
+            statusTwo = text {
+              fill: colors.colors.inkMuted,
+              contents: "Later",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta,
+              align: .right
+            }
+          }
+        }
+
+        ruleTwo = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
+        stepThree = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 48px,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [beadThree, copyThree, tickThree],
+
+          beadThree = frame : StepBead.stepBead {}
+
+          copyThree = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [titleThree, detailThree],
+
+            titleThree = text {
+              width: 100%,
+              fill: colors.colors.ink,
+              contents: "Dim the lights",
+              font-size: typo.fontSize.body,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.body
+            }
+
+            detailThree = text {
+              width: 100%,
+              display: .none,
+              fill: colors.colors.inkMuted,
+              contents: "Done",
+              font-size: typo.fontSize.micro,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.micro
+            }
+          }
+
+          tickThree = frame : TickBox.tickBox {
+            display: .none
+          }
+        }
       }
 
-      doneLine = text {
+      breatheStage = frame {
         width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "Recorded for tonight.",
-        font-size: typo.fontSize.meta,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.meta,
-        align: .center
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [breatheLanternWrap, phaseRow, timer, folio],
+
+        breatheLanternWrap = frame {
+          width: 100%,
+          height: 252px,
+          layout: {stack: {justify-content: .center}},
+          fill: .transparent,
+          children: breatheLantern,
+
+          breatheLantern = frame : Lantern.lanternInhale {}
+        }
+
+        phaseRow = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: spacing.gap.xs
+            }
+          },
+          fill: .transparent,
+          children: [phaseWord, phaseSpan],
+
+          phaseWord = text {
+            fill: colors.colors.ink,
+            contents: "Inhale",
+            font-size: typo.fontSize.masthead,
+            font-family: typo.fontFamily.display,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.masthead
+          }
+
+          phaseSpan = text {
+            fill: colors.colors.inkMuted,
+            contents: "· 4 s",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+
+        timer = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "1:41",
+          font-size: typo.fontSize.timer,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.light,
+          line-height: typo.lineHeight.timer,
+          font-features: .tabular-figures,
+          align: .center
+        }
+
+        folio = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "1:41 left · cycle 2 of 6",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures,
+          align: .center
+        }
+      }
+
+      neckStage = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [neckFigureWrap, neckLine, neckTimer, neckFolio],
+
+        neckFigureWrap = frame {
+          width: 100%,
+          height: 184px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: neckFigure,
+
+          neckFigure = frame : PoseFigure.poseFigure {}
+        }
+
+        neckLine = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Slow side tilt, shoulders drop.",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body,
+          align: .center
+        }
+
+        neckTimer = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "0:15",
+          font-size: typo.fontSize.timer,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.light,
+          line-height: typo.lineHeight.timer,
+          font-features: .tabular-figures,
+          align: .center
+        }
+
+        neckFolio = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Step 1 of 2 · 30 s",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures,
+          align: .center
+        }
+      }
+
+      lightsStage = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        padding: [12px, 0px, 0px],
+        children: [lightsLampWrap, lightsText, lightsHint],
+
+        lightsLampWrap = frame {
+          width: 100%,
+          height: 152px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: lightsLamp,
+
+          lightsLamp = frame : Lamp.lampFigure {}
+        }
+
+        lightsText = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Turn on the phone's warm light or bedtime mode and lower the room lights.",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body,
+          align: .center
+        }
+
+        lightsHint = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Then tick Dim the lights above.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .center
+        }
+      }
+
+      completeStage = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: spacing.gap.md
+          }
+        },
+        fill: .transparent,
+        children: [doneLampWrap, doneLine],
+
+        doneLampWrap = frame {
+          width: 100%,
+          height: 152px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: doneLamp,
+
+          doneLamp = frame : Lamp.lampFigureDim {}
+        }
+
+        doneLine = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Recorded for tonight.",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta,
+          align: .center
+        }
       }
     }
   }
@@ -594,38 +593,40 @@ export windDownNeck = frame : windDownScreen {
   }
 
   content {
-    stepsCard {
-      stepTwo {
-        statusWrapTwo {
-          statusTwo {
-            fill[0].color: colors.colors.breath,
-            contents: "Now"
+    stage {
+      stepsCard {
+        stepTwo {
+          statusWrapTwo {
+            statusTwo {
+              fill[0].color: colors.colors.breath,
+              contents: "Now"
+            }
           }
+
+          @with-variant(StepBead.stepBeadCurrent)
+          beadTwo {}
         }
 
-        @with-variant(StepBead.stepBeadCurrent)
-        beadTwo {}
-      }
-
-      stepOne {
-        statusWrapOne {
-          statusOne {
-            fill[0].color: colors.colors.inkMuted,
-            contents: "Done"
+        stepOne {
+          statusWrapOne {
+            statusOne {
+              fill[0].color: colors.colors.inkMuted,
+              contents: "Done"
+            }
           }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadOne {}
         }
-
-        @with-variant(StepBead.stepBeadDone)
-        beadOne {}
       }
-    }
 
-    breatheStage {
-      display: .none
-    }
+      breatheStage {
+        display: .none
+      }
 
-    neckStage {
-      display: .visible
+      neckStage {
+        display: .visible
+      }
     }
   }
 }
@@ -653,41 +654,47 @@ export windDownLights = frame : windDownScreen {
   }
 
   content {
-    breatheStage {
-      display: .none
-    }
-
-    lightsStage {
-      display: .visible
-    }
-
-    stepsCard {
-      stepThree {
-        @with-variant(StepBead.stepBeadCurrent)
-        beadThree {}
+    stage {
+      breatheStage {
+        display: .none
       }
 
-      stepTwo {
-        statusWrapTwo {
-          statusTwo {
-            contents: "Done"
-          }
-        }
-
-        @with-variant(StepBead.stepBeadDone)
-        beadTwo {}
+      lightsStage {
+        display: .visible
       }
 
-      stepOne {
-        statusWrapOne {
-          statusOne {
-            fill[0].color: colors.colors.inkMuted,
-            contents: "Done"
+      stepsCard {
+        stepThree {
+          tickThree {
+            display: .visible
           }
+
+          @with-variant(StepBead.stepBeadCurrent)
+          beadThree {}
         }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadOne {}
+        stepTwo {
+          statusWrapTwo {
+            statusTwo {
+              contents: "Done"
+            }
+          }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadTwo {}
+        }
+
+        stepOne {
+          statusWrapOne {
+            statusOne {
+              fill[0].color: colors.colors.inkMuted,
+              contents: "Done"
+            }
+          }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadOne {}
+        }
       }
     }
   }
@@ -721,50 +728,54 @@ export windDownComplete = frame : windDownScreen {
   }
 
   content {
-    breatheStage {
-      display: .none
-    }
+    stage {
+      breatheStage {
+        display: .none
+      }
 
-    completeStage {
-      display: .visible
-    }
+      completeStage {
+        display: .visible
+      }
 
-    stepsCard {
-      stepThree {
-        @with-variant(TickBox.checkedTickBox)
-        tickThree {}
-
-        copyThree {
-          detailThree {
+      stepsCard {
+        stepThree {
+          @with-variant(TickBox.checkedTickBox)
+          tickThree {
             display: .visible
           }
-        }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadThree {}
-      }
-
-      stepTwo {
-        statusWrapTwo {
-          statusTwo {
-            contents: "Done"
+          copyThree {
+            detailThree {
+              display: .visible
+            }
           }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadThree {}
         }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadTwo {}
-      }
-
-      stepOne {
-        statusWrapOne {
-          statusOne {
-            fill[0].color: colors.colors.inkMuted,
-            contents: "Done"
+        stepTwo {
+          statusWrapTwo {
+            statusTwo {
+              contents: "Done"
+            }
           }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadTwo {}
         }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadOne {}
+        stepOne {
+          statusWrapOne {
+            statusOne {
+              fill[0].color: colors.colors.inkMuted,
+              contents: "Done"
+            }
+          }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadOne {}
+        }
       }
     }
 
@@ -804,49 +815,55 @@ export windDownPartial = frame : windDownScreen {
   }
 
   content {
-    completeStage {
-      doneLine {
+    stage {
+      completeStage {
+        doneLine {
+          display: .none
+        }
+
+        display: .visible
+      }
+
+      breatheStage {
         display: .none
       }
 
-      display: .visible
-    }
+      stepsCard {
+        stepThree {
+          copyThree {
+            detailThree {
+              contents: "Skipped",
+              display: .visible
+            }
+          }
 
-    breatheStage {
-      display: .none
-    }
-
-    stepsCard {
-      stepThree {
-        copyThree {
-          detailThree {
-            contents: "Skipped",
+          tickThree {
             display: .visible
           }
         }
-      }
 
-      stepTwo {
-        statusWrapTwo {
-          statusTwo {
-            contents: "Done"
+        stepTwo {
+          statusWrapTwo {
+            statusTwo {
+              contents: "Done"
+            }
           }
+
+          @with-variant(StepBead.stepBeadDone)
+          beadTwo {}
         }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadTwo {}
-      }
-
-      stepOne {
-        statusWrapOne {
-          statusOne {
-            fill[0].color: colors.colors.inkMuted,
-            contents: "Done"
+        stepOne {
+          statusWrapOne {
+            statusOne {
+              fill[0].color: colors.colors.inkMuted,
+              contents: "Done"
+            }
           }
-        }
 
-        @with-variant(StepBead.stepBeadDone)
-        beadOne {}
+          @with-variant(StepBead.stepBeadDone)
+          beadOne {}
+        }
       }
     }
 

@@ -103,7 +103,7 @@ export permissionsCard = frame {
 }
 
 export permissionsCardNotificationsOn = frame : permissionsCard {
-  doc: "Notifications card On in a BreathSoft tag; Alarms card still Not granted with its reason and special-access note; footer unchanged.",
+  doc: "Notifications card On in a BreathSoft tag with the granted line Reminders can appear on screen.; Alarms card still Not granted with its reason and special-access note; footer unchanged.",
   left: 0px,
   top: 420px,
 
@@ -114,7 +114,7 @@ export permissionsCardNotificationsOn = frame : permissionsCard {
 }
 
 export permissionsCardReady = frame : permissionsCard {
-  doc: "Both cards ready: Notifications On and Alarms and reminders Granted in BreathSoft tags; the special-access note is gone from the alarms card and the footer says either can change later in Settings.",
+  doc: "Both cards ready: Notifications On and Alarms and reminders Granted in BreathSoft tags with granted lines Reminders can appear on screen. and Reminders arrive on time.; the special-access note is gone and the footer says either can change later in Settings.",
   left: 0px,
   top: 800px,
 
@@ -125,6 +125,10 @@ export permissionsCardReady = frame : permissionsCard {
 
     @with-variant(PermissionRow.permissionRowOn)
     alarmsRow {
+      reason {
+        contents: "Reminders arrive on time."
+      }
+
       head {
         status {
           statusLabel {

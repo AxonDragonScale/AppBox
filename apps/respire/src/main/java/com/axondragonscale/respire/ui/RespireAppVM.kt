@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * First run shows onboarding, every later launch the tab shell. Null is the one frame before the
- * stored flag has been read — the screen stays on the ground colour rather than flashing Today.
+ * stored flag has been read — the screen stays on the ground colour rather than flashing Now.
  */
 class RespireAppVM(prefsRepository: RespirePrefsRepository) : ViewModel() {
 

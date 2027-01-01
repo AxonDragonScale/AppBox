@@ -4,13 +4,16 @@ import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/objects/objectGlyph.elyx" as ObjectGlyph
 
-// The notification is where most of Respire is used, so it is drawn as a real
-// flat card: one object glyph, one line of what to do now, then the actions.
-// Every action is a 48px target inside a wrapping row so four actions still fit
-// one line at default type and wrap instead of clipping when type grows.
+// Android notification contract: the system owns the notification container —
+// its Surface card shape, app identity/small icon, clock and expand affordance.
+// Respire's RemoteViews content supplies only the reminder line(s) and the
+// action row, so it stays platform-agnostic and is never wrapped in a second
+// app-name/time card. The `systemNotification` wrapper below is a clearly
+// labelled preview shell that simulates the Android chrome for flows and the
+// gallery; it is not part of the app's notification layout.
 //
-// Copy decisions for the docs pass:
-// - Eye break carries the same optional second line as the sheet and session.
+// Copy decisions:
+// - Eye breaks carries the same optional second line as the sheet and session.
 // - Hydration swaps Done for its quick-add amounts (250 ml, 500 ml) and keeps
 //   Snooze and Skip; a separate Done would be ambiguous when every quick add
 //   already answers the reminder.
@@ -23,7 +26,7 @@ import "components/objects/objectGlyph.elyx" as ObjectGlyph
   windDownNotification
 )
 export practiceNotification = frame {
-  doc: "Eye-break notification: Window glyph, RESPIRE · NOW eyebrow, reminder line, and three 48px actions — Done, Snooze, Skip. An optional second line stays hidden unless the instance enables it.",
+  doc: "Platform-agnostic notification content (Android RemoteViews): Eye breaks reminder line, optional hidden second line, and three 48px actions — Done, Snooze, Skip. No container, app name, icon or clock; the system shell owns those.",
   left: 0px,
   top: 0px,
   width: 372px,
@@ -31,49 +34,8 @@ export practiceNotification = frame {
   layout: {
     stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
   },
-  fill: colors.colors.surface,
-  border: colors.colors.rule,
-  corner-radius: metrics.radius.card,
-  padding: spacing.gap.lg,
-  children: [head, body, secondLine, actions],
-
-  head = frame {
-    width: 100%,
-    height: .auto,
-    layout: {stack: {justify-content: .space-between, align-items: .center}},
-    fill: .transparent,
-    children: [identity, time],
-
-    identity = frame {
-      width: .auto,
-      height: .auto,
-      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
-      fill: .transparent,
-      children: [glyph, eyebrow],
-
-      glyph = frame : ObjectGlyph.objectGlyph {}
-
-      eyebrow = text {
-        fill: colors.colors.inkMuted,
-        contents: "RESPIRE · NOW",
-        font-size: typo.fontSize.label,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.semiBold,
-        line-height: typo.lineHeight.label,
-        letter-spacing: typo.letterSpacing.label
-      }
-    }
-
-    time = text {
-      fill: colors.colors.inkMuted,
-      contents: "14:20",
-      font-size: typo.fontSize.data,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.data,
-      font-features: .tabular-figures
-    }
-  }
+  fill: .transparent,
+  children: [body, secondLine, actions],
 
   body = text {
     width: 100%,
@@ -192,7 +154,7 @@ export practiceNotification = frame {
 }
 
 export eyeSecondLineNotification = frame : practiceNotification {
-  doc: "Eye-break notification with the optional second line on: the arm's-length sentence follows the first line, matching the Eye breaks sheet and session.",
+  doc: "Eye breaks notification content with the optional second line on: the arm's-length sentence follows the first line, matching the Eye breaks sheet and session. Still content only — no shell chrome.",
   left: 0px,
   top: 220px,
 
@@ -202,7 +164,7 @@ export eyeSecondLineNotification = frame : practiceNotification {
 }
 
 export waterNotification = frame : practiceNotification {
-  doc: "Hydration notification: Glass glyph at 15:00, reminder line, then quick-add amounts 250 ml (Breath) and 500 ml (outlined) followed by outlined Snooze and quiet Skip in one wrapping row. Quick adds replace Done — logging a glass is the answer.",
+  doc: "Hydration notification content: reminder line, then quick-add amounts 250 ml (Breath) and 500 ml (outlined) followed by outlined Snooze and quiet Skip in one wrapping row. Quick adds replace Done — logging a glass is the answer.",
   left: 0px,
   top: 440px,
 
@@ -227,8 +189,125 @@ export waterNotification = frame : practiceNotification {
   body {
     contents: "Time for a glass of water."
   }
+}
 
-  head {
+export breathingNotification = frame : practiceNotification {
+  doc: "Breathing notification content: the two-minute reminder and the same Done, Snooze, Skip actions. No shell chrome.",
+  left: 0px,
+  top: 660px,
+
+  body {
+    contents: "Breathe for 2 minutes."
+  }
+}
+
+export deskNotification = frame : practiceNotification {
+  doc: "Body reset notification content: the routine waiting with its length and the same Done, Snooze, Skip actions. No shell chrome.",
+  left: 0px,
+  top: 880px,
+
+  body {
+    contents: "Neck and shoulders, 30 seconds."
+  }
+}
+
+export windDownNotification = frame : practiceNotification {
+  doc: "Wind-down notification content: the three steps as one imperative sentence — Breathe, ease your neck and shoulders, then dim the lights. — and the same Done, Snooze, Skip actions. No shell chrome.",
+  left: 0px,
+  top: 1100px,
+
+  body {
+    contents: "Breathe, ease your neck and shoulders, then dim the lights."
+  }
+}
+
+// Preview-only wrapper: simulates the Android notification shell so flows and
+// previews read like a real notification without duplicating chrome inside the
+// RemoteViews content. The shell owns the Surface card, glyph, app line and
+// clock; content stays platform-agnostic. Never used as app notification UI.
+@variants(
+  systemEyeSecondLineNotification,
+  systemWaterNotification,
+  systemBreathingNotification,
+  systemDeskNotification,
+  systemWindDownNotification
+)
+export systemNotification = frame {
+  doc: "Simulated Android notification shell (preview only): system-owned Surface card, practice glyph, RESPIRE · NOW line and 14:20 clock above the platform-agnostic Eye breaks content. The system owns this chrome on device.",
+  left: 0px,
+  top: 1320px,
+  width: 372px,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [systemHeader, content],
+
+  systemHeader = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [identity, time],
+
+    identity = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, eyebrow],
+
+      glyph = frame : ObjectGlyph.objectGlyph {}
+
+      eyebrow = text {
+        fill: colors.colors.inkMuted,
+        contents: "RESPIRE · NOW",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+    }
+
+    time = text {
+      fill: colors.colors.inkMuted,
+      contents: "14:20",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+  }
+
+  content = frame : practiceNotification {
+    width: 100%
+  }
+}
+
+export systemEyeSecondLineNotification = frame : systemNotification {
+  doc: "Simulated system shell around Eye breaks reminder with the optional second line on: the shell supplies card, icon, app line and 14:20; content supplies both sentences and Done / Snooze / Skip.",
+  left: 0px,
+  top: 1540px,
+
+  @with-variant(eyeSecondLineNotification)
+  content {}
+}
+
+export systemWaterNotification = frame : systemNotification {
+  doc: "Simulated system shell around the hydration reminder: glass glyph at 15:00 in the system header, Time for a glass of water., then 250 ml, 500 ml, Snooze and Skip.",
+  left: 0px,
+  top: 1760px,
+
+  @with-variant(waterNotification)
+  content {}
+
+  systemHeader {
     time {
       contents: "15:00"
     }
@@ -240,16 +319,15 @@ export waterNotification = frame : practiceNotification {
   }
 }
 
-export breathingNotification = frame : practiceNotification {
-  doc: "Breathing notification: Lantern glyph at 16:00, the two-minute reminder and the same Done, Snooze, Skip actions.",
+export systemBreathingNotification = frame : systemNotification {
+  doc: "Simulated system shell around the breathing reminder: lantern glyph at 16:00 in the system header, Breathe for 2 minutes. and the same three actions.",
   left: 0px,
-  top: 660px,
+  top: 1980px,
 
-  body {
-    contents: "Breathe for 2 minutes."
-  }
+  @with-variant(breathingNotification)
+  content {}
 
-  head {
+  systemHeader {
     time {
       contents: "16:00"
     }
@@ -261,16 +339,15 @@ export breathingNotification = frame : practiceNotification {
   }
 }
 
-export deskNotification = frame : practiceNotification {
-  doc: "Body reset notification: Figure glyph at 15:00, the routine waiting with its length and the same actions.",
+export systemDeskNotification = frame : systemNotification {
+  doc: "Simulated system shell around the Body reset reminder: figure glyph at 15:00 in the system header, Neck and shoulders, 30 seconds. and the same three actions.",
   left: 0px,
-  top: 880px,
+  top: 2200px,
 
-  body {
-    contents: "Neck and shoulders, 30 seconds."
-  }
+  @with-variant(deskNotification)
+  content {}
 
-  head {
+  systemHeader {
     time {
       contents: "15:00"
     }
@@ -282,16 +359,15 @@ export deskNotification = frame : practiceNotification {
   }
 }
 
-export windDownNotification = frame : practiceNotification {
-  doc: "Wind-down notification: Lamp glyph at 21:30, the three steps as one imperative sentence — Breathe, ease your neck and shoulders, then dim the lights. — and the same actions.",
+export systemWindDownNotification = frame : systemNotification {
+  doc: "Simulated system shell around the wind-down reminder: lamp glyph at 21:30 in the system header and the three steps as one imperative sentence with the same three actions.",
   left: 0px,
-  top: 1100px,
+  top: 2420px,
 
-  body {
-    contents: "Breathe, ease your neck and shoulders, then dim the lights."
-  }
+  @with-variant(windDownNotification)
+  content {}
 
-  head {
+  systemHeader {
     time {
       contents: "21:30"
     }

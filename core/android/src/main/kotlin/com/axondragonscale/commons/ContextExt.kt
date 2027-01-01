@@ -39,6 +39,18 @@ val Context.canPostNotifications: Boolean
         true
     }
 
+/** Whether the system's Do Not Disturb / interruption filter is suppressing notifications. */
+val Context.isDoNotDisturbOn: Boolean
+    get() = notificationManager?.let { manager ->
+        catching { manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL }
+            .getOrDefault(false)
+    } ?: false
+
+fun Context.openDoNotDisturbSettings() {
+    val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+    startActivity(intent)
+}
+
 fun Context.openAppSettings() {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", packageName, null)

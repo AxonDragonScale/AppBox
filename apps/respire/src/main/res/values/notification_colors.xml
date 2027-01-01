@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Windowsill light palette for RemoteViews content; the system owns the notification shell. -->
+    <color name="respire_notification_ink">#27231D</color>
+    <color name="respire_notification_ink_muted">#635B4F</color>
+    <color name="respire_notification_ground">#EFE7DA</color>
+    <color name="respire_notification_surface">#FAF6ED</color>
+    <color name="respire_notification_breath">#2C655D</color>
+    <color name="respire_notification_on_breath">#EFE7DA</color>
+    <color name="respire_notification_rule_strong">#877C6A</color>
+</resources>

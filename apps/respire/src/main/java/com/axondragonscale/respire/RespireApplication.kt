@@ -1,6 +1,7 @@
 package com.axondragonscale.respire
 
 import android.app.Application
+import com.axondragonscale.commons.AppInfo
 import com.axondragonscale.respire.di.RespireModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -10,6 +11,7 @@ class RespireApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppInfo.init(this)
         startKoin {
             androidLogger()
             androidContext(this@RespireApplication)

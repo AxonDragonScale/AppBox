@@ -4,13 +4,16 @@ import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/objects/objectGlyph.elyx" as ObjectGlyph
 
-// A static sample of an eye-break reminder, so the notification permission
-// has something concrete to point at. The action words sit inside faint ghost
-// pills that match the notification layout, but without a RuleStrong outline
-// or solid Breath fill — no control cues, so the sample never reads as tappable.
+// A static sample of the whole system-rendered eye-breaks reminder, so the
+// notification permission has something concrete to point at. Like the
+// preview-only system shell in components/feedback/notification.elyx, this
+// card simulates the Android-owned container, app line and time; the action
+// words sit inside faint ghost pills that match the content row, but without a
+// RuleStrong outline or solid Breath fill — no control cues, so the sample never
+// reads as tappable.
 @variants(reminderPreviewSecondLine)
 export reminderPreview = frame {
-  doc: "Reminder preview: a static eye-break notification card with Window glyph, RESPIRE · NOW, 14:20, reminder line and faint non-interactive ghost pills for Done, Snooze and Skip (tonal BreathSoft, hairline Rule, plain text).",
+  doc: "Reminder preview: a static sample of the whole system notification (simulated Android shell: Surface card, Window glyph, RESPIRE · NOW, 14:20) with the Eye breaks content line and faint non-interactive ghost pills for Done, Snooze and Skip (tonal BreathSoft, hairline Rule, plain text).",
   left: 0px,
   top: 0px,
   width: 372px,
@@ -154,7 +157,7 @@ export reminderPreview = frame {
 }
 
 export reminderPreviewSecondLine = frame : reminderPreview {
-  doc: "Reminder preview with the optional eye-break second line: the same card adds Then sit back to arm's length from the screen. under the first reminder line.",
+  doc: "Reminder preview with the optional Eye breaks second line: the same simulated system card adds Then sit back to arm's length from the screen. under the first reminder line.",
   left: 0px,
   top: 280px,
 

@@ -13,11 +13,13 @@ import "screens/windDown.elyx" as WindDown
 // routine — Wrists and forearms, Neck and shoulders, Jaw release, Stand and
 // move — with Back / Next step / Done between steps and a shared Complete;
 // wind-down runs Breathe, Neck and shoulders, Dim the lights, then Complete or
-// a partial record, with Not tonight leaving to Now.
+// a partial record, with Not tonight leaving to Now. Body reset Complete is
+// shown for both a 2-step routine and a 3-step routine.
 // Row one: Now, eye breaks, breathing phases.
 // Row two: breathing results, wrists and neck routines.
 // Row three: jaw and stand routines, complete, wind-down runner start.
 // Row four: wind-down steps, complete and partial.
+// Row four also carries the 3-step routine Complete beside wind-down partial.
 // Row five: breathing resumed from pause, back at Hold 1:30.
 file {
   draw-connections: .true
@@ -150,5 +152,10 @@ windDownComplete = frame : WindDown.windDownComplete {
 
 windDownPartial = frame : WindDown.windDownPartial {
   left: 1860px,
+  top: 3369px
+}
+
+deskRoutineCompleteThreeStep = frame : DeskRoutine.deskRoutineCompleteThreeStep {
+  left: 2480px,
   top: 3369px
 }

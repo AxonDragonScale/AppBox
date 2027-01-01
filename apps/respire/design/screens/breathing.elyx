@@ -40,18 +40,8 @@ export breathingScreen = frame {
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
     overflow: .scroll,
-    padding: [20px, 20px, 176px],
-    children: [
-      header,
-      spacerOne,
-      lanternWrap,
-      spacerTwo,
-      phaseRow,
-      timer,
-      folio,
-      gapSmall,
-      hint
-    ],
+    padding: [20px, 20px, 105px],
+    children: [header, stage],
 
     header = frame : SessionHeader.sessionHeader {
       width: 100%,
@@ -69,100 +59,112 @@ export breathingScreen = frame {
       }
     }
 
-    spacerOne = frame {
-      width: 100%,
-      height: 24px,
-      fill: .transparent
-    }
-
-    lanternWrap = frame {
-      width: 100%,
-      height: 252px,
-      layout: {stack: {justify-content: .center}},
-      fill: .transparent,
-      children: lantern,
-
-      lantern = frame : Lantern.lanternInhale {}
-    }
-
-    spacerTwo = frame {
-      width: 100%,
-      height: 16px,
-      fill: .transparent
-    }
-
-    phaseRow = frame {
+    // The stage fills the space left under the header and centres the
+    // lantern and clock between the top-left header and the pinned bar; it
+    // grows and scrolls at larger type instead of clipping.
+    stage = frame {
       width: 100%,
       height: .auto,
+      min-height: 710px,
       layout: {
         stack: {
+          direction: .column,
           justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.gap.xs
+          align-items: .stretch
         }
       },
       fill: .transparent,
-      children: [phaseWord, phaseSpan],
+      children: [lanternWrap, spacerTwo, phaseRow, timer, folio, gapSmall, hint],
 
-      phaseWord = text {
-        fill: colors.colors.ink,
-        contents: "Inhale",
-        font-size: typo.fontSize.masthead,
-        font-family: typo.fontFamily.display,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.masthead
+      lanternWrap = frame {
+        width: 100%,
+        height: 252px,
+        layout: {stack: {justify-content: .center}},
+        fill: .transparent,
+        children: lantern,
+
+        lantern = frame : Lantern.lanternInhale {}
       }
 
-      phaseSpan = text {
+      spacerTwo = frame {
+        width: 100%,
+        height: 16px,
+        fill: .transparent
+      }
+
+      phaseRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [phaseWord, phaseSpan],
+
+        phaseWord = text {
+          fill: colors.colors.ink,
+          contents: "Inhale",
+          font-size: typo.fontSize.masthead,
+          font-family: typo.fontFamily.display,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.masthead
+        }
+
+        phaseSpan = text {
+          fill: colors.colors.inkMuted,
+          contents: "· 4 s",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+      }
+
+      timer = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "1:41",
+        font-size: typo.fontSize.timer,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.timer,
+        font-features: .tabular-figures,
+        align: .center
+      }
+
+      folio = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "· 4 s",
+        contents: "1:41 left · cycle 2 of 6",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
+        font-features: .tabular-figures,
+        align: .center
       }
-    }
 
-    timer = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "1:41",
-      font-size: typo.fontSize.timer,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.light,
-      line-height: typo.lineHeight.timer,
-      font-features: .tabular-figures,
-      align: .center
-    }
+      gapSmall = frame {
+        width: 100%,
+        height: 12px,
+        fill: .transparent
+      }
 
-    folio = text {
-      width: 100%,
-      fill: colors.colors.inkMuted,
-      contents: "1:41 left · cycle 2 of 6",
-      font-size: typo.fontSize.data,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.data,
-      font-features: .tabular-figures,
-      align: .center
-    }
-
-    gapSmall = frame {
-      width: 100%,
-      height: 12px,
-      fill: .transparent
-    }
-
-    hint = text {
-      width: 100%,
-      fill: colors.colors.inkMuted,
-      contents: "Paced by haptics. Screen off is fine.",
-      font-size: typo.fontSize.micro,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro,
-      align: .center
+      hint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Paced by haptics. Screen off is fine.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro,
+        align: .center
+      }
     }
   }
 
@@ -226,27 +228,29 @@ export breathingHold = frame : breathingScreen {
   top: 0px,
 
   content {
-    folio {
-      contents: "1:37 left · cycle 2 of 6"
-    }
-
-    timer {
-      contents: "1:37"
-    }
-
-    phaseRow {
-      phaseSpan {
-        contents: "· 7 s"
+    stage {
+      folio {
+        contents: "1:37 left · cycle 2 of 6"
       }
 
-      phaseWord {
-        contents: "Hold"
+      timer {
+        contents: "1:37"
       }
-    }
 
-    lanternWrap {
-      @with-variant(Lantern.lantern)
-      lantern {}
+      phaseRow {
+        phaseSpan {
+          contents: "· 7 s"
+        }
+
+        phaseWord {
+          contents: "Hold"
+        }
+      }
+
+      lanternWrap {
+        @with-variant(Lantern.lantern)
+        lantern {}
+      }
     }
   }
 }
@@ -257,27 +261,29 @@ export breathingExhale = frame : breathingScreen {
   top: 0px,
 
   content {
-    folio {
-      contents: "1:30 left · cycle 2 of 6"
-    }
-
-    timer {
-      contents: "1:30"
-    }
-
-    phaseRow {
-      phaseSpan {
-        contents: "· 8 s"
+    stage {
+      folio {
+        contents: "1:30 left · cycle 2 of 6"
       }
 
-      phaseWord {
-        contents: "Exhale"
+      timer {
+        contents: "1:30"
       }
-    }
 
-    lanternWrap {
-      @with-variant(Lantern.lanternExhale)
-      lantern {}
+      phaseRow {
+        phaseSpan {
+          contents: "· 8 s"
+        }
+
+        phaseWord {
+          contents: "Exhale"
+        }
+      }
+
+      lanternWrap {
+        @with-variant(Lantern.lanternExhale)
+        lantern {}
+      }
     }
   }
 }
@@ -288,32 +294,34 @@ export breathingPaused = frame : breathingScreen {
   top: 0px,
 
   content {
-    timer {
-      fill[0].color: colors.colors.inkMuted,
-      contents: "1:30"
-    }
+    stage {
+      timer {
+        fill[0].color: colors.colors.inkMuted,
+        contents: "1:30"
+      }
 
-    hint {
-      display: .none
-    }
-
-    phaseRow {
-      phaseSpan {
+      hint {
         display: .none
       }
 
-      phaseWord {
-        contents: "Paused"
+      phaseRow {
+        phaseSpan {
+          display: .none
+        }
+
+        phaseWord {
+          contents: "Paused"
+        }
       }
-    }
 
-    folio {
-      contents: "Held for 5 minutes."
-    }
+      folio {
+        contents: "Held for 5 minutes."
+      }
 
-    lanternWrap {
-      @with-variant(Lantern.lantern)
-      lantern {}
+      lanternWrap {
+        @with-variant(Lantern.lantern)
+        lantern {}
+      }
     }
   }
 
@@ -332,27 +340,29 @@ export breathingPausedResumed = frame : breathingScreen {
   top: 0px,
 
   content {
-    folio {
-      contents: "1:30 left · cycle 2 of 6"
-    }
-
-    timer {
-      contents: "1:30"
-    }
-
-    phaseRow {
-      phaseSpan {
-        contents: "· 7 s"
+    stage {
+      folio {
+        contents: "1:30 left · cycle 2 of 6"
       }
 
-      phaseWord {
-        contents: "Hold"
+      timer {
+        contents: "1:30"
       }
-    }
 
-    lanternWrap {
-      @with-variant(Lantern.lantern)
-      lantern {}
+      phaseRow {
+        phaseSpan {
+          contents: "· 7 s"
+        }
+
+        phaseWord {
+          contents: "Hold"
+        }
+      }
+
+      lanternWrap {
+        @with-variant(Lantern.lantern)
+        lantern {}
+      }
     }
   }
 }
@@ -376,31 +386,33 @@ export breathingComplete = frame : breathingScreen {
   }
 
   content {
-    hint {
-      display: .none
-    }
-
-    timer {
-      display: .none
-    }
-
-    phaseRow {
-      phaseSpan {
+    stage {
+      hint {
         display: .none
       }
 
-      phaseWord {
-        contents: "Complete"
+      timer {
+        display: .none
       }
-    }
 
-    folio {
-      contents: "2 min · 6 cycles recorded"
-    }
+      phaseRow {
+        phaseSpan {
+          display: .none
+        }
 
-    lanternWrap {
-      @with-variant(Lantern.lantern)
-      lantern {}
+        phaseWord {
+          contents: "Complete"
+        }
+      }
+
+      folio {
+        contents: "2 min · 6 cycles recorded"
+      }
+
+      lanternWrap {
+        @with-variant(Lantern.lantern)
+        lantern {}
+      }
     }
   }
 }
@@ -424,31 +436,33 @@ export breathingEndedEarly = frame : breathingScreen {
   }
 
   content {
-    hint {
-      display: .none
-    }
-
-    timer {
-      display: .none
-    }
-
-    phaseRow {
-      phaseSpan {
+    stage {
+      hint {
         display: .none
       }
 
-      phaseWord {
-        contents: "Ended"
+      timer {
+        display: .none
       }
-    }
 
-    folio {
-      contents: "1:12 recorded"
-    }
+      phaseRow {
+        phaseSpan {
+          display: .none
+        }
 
-    lanternWrap {
-      @with-variant(Lantern.lanternExhale)
-      lantern {}
+        phaseWord {
+          contents: "Ended"
+        }
+      }
+
+      folio {
+        contents: "1:12 recorded"
+      }
+
+      lanternWrap {
+        @with-variant(Lantern.lanternExhale)
+        lantern {}
+      }
     }
   }
 }

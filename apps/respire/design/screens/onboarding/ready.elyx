@@ -12,7 +12,7 @@ import "screens/today.elyx" as Today
 // is gone, the footer says either can change later in Settings, and Start opens
 // Now clean with no banner.
 export readyScreen = frame {
-  doc: "Onboarding 3 · Ready: intro says reminders and alarms are on, both cards On / Granted, the special-access note hidden, footer says either changes later in Settings, Start opens Now clean.",
+  doc: "Onboarding 3 · Ready: intro says reminders and alarms are on, both cards On / Granted with granted reasons Reminders can appear on screen. / Reminders arrive on time., the special-access note hidden, footer says either changes later in Settings, Start opens Now clean.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,

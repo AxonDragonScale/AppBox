@@ -8,7 +8,7 @@ import "tokens/shape.elyx" as metrics
 // BreathSoft band in both themes.
 @variants(lanternInhale, lanternExhale)
 export lantern = frame {
-  doc: "Lantern at hold, session size: wide Surface paper body 180×144 with 2px Breath outline and five subtle RuleStrong ribs between Wash caps, wider than the paper. Swells on inhale, holds, settles on exhale.",
+  doc: "Lantern at hold, session size: wide paper body 180×144 (paper tone: Surface in light, raised #2A241D in dark) with 2px Breath outline and five subtle paperRib ribs between Wash caps, wider than the paper. Swells on inhale, holds, settles on exhale.",
   left: 0px,
   top: 0px,
   width: 240px,
@@ -50,7 +50,7 @@ export lantern = frame {
     top: 62px,
     width: 180px,
     height: 144px,
-    fill: colors.colors.surface,
+    fill: colors.colors.paper,
     border: {color: colors.colors.breath, width: 2px},
     type: .rect,
     corner-radius: 54px
@@ -61,8 +61,7 @@ export lantern = frame {
     top: 93px,
     width: 1px,
     height: 82px,
-    opacity: 0.35,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -71,8 +70,7 @@ export lantern = frame {
     top: 82px,
     width: 1px,
     height: 104px,
-    opacity: 0.35,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -81,8 +79,7 @@ export lantern = frame {
     top: 77px,
     width: 1px,
     height: 114px,
-    opacity: 0.35,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -91,8 +88,7 @@ export lantern = frame {
     top: 82px,
     width: 1px,
     height: 104px,
-    opacity: 0.35,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -101,8 +97,7 @@ export lantern = frame {
     top: 93px,
     width: 1px,
     height: 82px,
-    opacity: 0.35,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -243,7 +238,7 @@ export lanternExhale = frame : lantern {
 
 // Compact lantern for the breathing band on Now.
 export lanternBand = frame {
-  doc: "Band lantern, 64×68: the same wide paper lantern with a 54×44 Surface body, 2px Breath outline, three RuleStrong ribs and caps 60 wide over Wash; static, for the BreathSoft band.",
+  doc: "Band lantern, 64×68: the same wide paper lantern with a 54×44 paper body, 2px Breath outline, three paperRib ribs and caps 60 wide over Wash; static, for the BreathSoft band.",
   left: 0px,
   top: 420px,
   width: 64px,
@@ -283,7 +278,7 @@ export lanternBand = frame {
     top: 15px,
     width: 54px,
     height: 44px,
-    fill: colors.colors.surface,
+    fill: colors.colors.paper,
     border: {color: colors.colors.breath, width: 2px},
     type: .rect,
     corner-radius: 16px
@@ -294,8 +289,7 @@ export lanternBand = frame {
     top: 25px,
     width: 1px,
     height: 24px,
-    opacity: 0.4,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -304,8 +298,7 @@ export lanternBand = frame {
     top: 21px,
     width: 1px,
     height: 32px,
-    opacity: 0.4,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 
@@ -314,8 +307,7 @@ export lanternBand = frame {
     top: 25px,
     width: 1px,
     height: 24px,
-    opacity: 0.4,
-    fill: colors.colors.ruleStrong,
+    fill: colors.colors.paperRib,
     corner-radius: metrics.radius.pill
   }
 

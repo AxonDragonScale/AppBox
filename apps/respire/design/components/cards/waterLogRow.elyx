@@ -1,0 +1,101 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+
+// One logged glass, shared by the Water log sheet on Now and History day
+// detail. Time and amount sit inline in the same order and type on both
+// surfaces (time 13 DM Mono InkWuted, amount 20/26 DM Mono Medium Ink); Edit
+// and quiet Delete are 48×48 targets with an 8px gap so the row never cramps.
+export waterLogRow = frame {
+  doc: "One water log row: 09:20 in DM Mono 13 InkWuted beside 500 ml in DM Mono 20 Medium Ink, with 48×48 Edit (Ink) and quiet Delete (InkWuted) actions separated by 8px.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 56px,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: spacing.gap.sm
+    }
+  },
+  fill: .transparent,
+  children: [copy, actions],
+
+  copy = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [time, amount],
+
+    time = text {
+      fill: colors.colors.inkMuted,
+      contents: "09:20",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+
+    amount = text {
+      fill: colors.colors.ink,
+      contents: "500 ml",
+      font-size: typo.fontSize.title,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.title,
+      font-features: .tabular-figures
+    }
+  }
+
+  actions = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [edit, delete],
+
+    edit = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 48px,
+      min-height: 48px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      padding: [0px, spacing.gap.md],
+      children: editLabel,
+
+      editLabel = text {
+        fill: colors.colors.ink,
+        contents: "Edit",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+    }
+
+    delete = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 48px,
+      min-height: 48px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      padding: [0px, spacing.gap.md],
+      children: deleteLabel,
+
+      deleteLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Delete",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+    }
+  }
+}

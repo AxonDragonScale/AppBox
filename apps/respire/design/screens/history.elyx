@@ -407,7 +407,7 @@ export historyScreen = frame {
 }
 
 export historyEmpty = frame : historyScreen {
-  doc: "History with nothing recorded yet: the list gives way to one plain line, one explanation and a quiet Go to Now action, balanced in the content area with no zeroes, no illustration and the same pinned History nav.",
+  doc: "History with nothing recorded yet: the list gives way to one plain left-aligned line, one explanation and a quiet Go to Now action, vertically balanced in the content area with no zeroes, no illustration and the same pinned History nav.",
   left: 620px,
   top: 0px,
 

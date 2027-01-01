@@ -1,9 +1,10 @@
 package com.axondragonscale.respire.ui.onboarding
 
-import com.axondragonscale.respire.model.DayHours
 import com.axondragonscale.respire.permission.ReminderPermission
+import com.axondragonscale.respire.permission.ReminderPermissionState
+import com.axondragonscale.respire.ui.week.WeekEditorState
 
-/** The three questions first run asks; the permissions step has two result states of its own. */
+/** The three questions first run asks; the permissions step has its own result states. */
 enum class OnboardingStep {
     Welcome,
     Hours,
@@ -16,13 +17,10 @@ enum class OnboardingStep {
 
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.Welcome,
-    val day: DayHours = DayHours.Default,
-    val granted: Set<ReminderPermission> = emptySet(),
+    val week: WeekEditorState = WeekEditorState(),
+    val permissions: ReminderPermissionState = ReminderPermissionState(),
     val notificationsAsked: Boolean = false,
 ) {
-
-    /** The first grant still missing — the one the permissions step asks for next. */
-    val missing: ReminderPermission? get() = ReminderPermission.entries.firstOrNull { it !in granted }
-
-    val ready: Boolean get() = missing == null
+    val missing: ReminderPermission? get() = permissions.missing
+    val ready: Boolean get() = permissions.ready
 }

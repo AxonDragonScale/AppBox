@@ -45,8 +45,8 @@ import "screens/settings.elyx" as Settings
 // peek above the nav at default type; two or three push the cards down and the
 // column scrolls, so nothing clips or overlaps the nav, snackbar or sheets.
 // Every state keeps text and controls at full AA contrast: Night and
-// pause are told by copy and by each widget's state line, never by fading a
-// whole card.
+// pause are told by the banner, the sill and a short paused line only where a
+// widget's next cue changes, never by fading a whole card.
 //
 // Overlays share one full-bleed scrim (colors.scrim at opacity 1) and one
 // bottom sheet area. Logging water opens a sheet or shows a quiet Undo
@@ -196,7 +196,7 @@ export todayScreen = frame {
         quietNote = text {
           width: 100%,
           fill: colors.colors.inkMuted,
-          contents: "Night until 08:00. Every practice still works by hand.",
+          contents: "Every practice still works by hand.",
           font-size: typo.fontSize.meta,
           font-family: typo.fontFamily.body,
           font-style: typo.fontWeight.regular,
@@ -520,13 +520,13 @@ export todayScreen = frame {
           entries {
             entry1 {
               row1 {
-                actions1 {
-                  edit1 {
+                actions {
+                  edit {
                     connections[0].target: todayHydrationLogEdit,
                     connections[0].label: "Edit"
                   }
 
-                  delete1 {
+                  delete {
                     connections[0].target: todayLogDeleted,
                     connections[0].label: "Delete"
                   }
@@ -536,13 +536,13 @@ export todayScreen = frame {
 
             entry2 {
               row2 {
-                actions2 {
-                  edit2 {
+                actions {
+                  edit {
                     connections[0].target: todayHydrationLogEdit,
                     connections[0].label: "Edit"
                   }
 
-                  delete2 {
+                  delete {
                     connections[0].target: todayLogDeleted,
                     connections[0].label: "Delete"
                   }
@@ -552,13 +552,13 @@ export todayScreen = frame {
 
             entry3 {
               row3 {
-                actions3 {
-                  edit3 {
+                actions {
+                  edit {
                     connections[0].target: todayHydrationLogEdit,
                     connections[0].label: "Edit"
                   }
 
-                  delete3 {
+                  delete {
                     connections[0].target: todayLogDeleted,
                     connections[0].label: "Delete"
                   }
@@ -568,13 +568,13 @@ export todayScreen = frame {
 
             entry4 {
               row4 {
-                actions4 {
-                  edit4 {
+                actions {
+                  edit {
                     connections[0].target: todayHydrationLogEdit,
                     connections[0].label: "Edit"
                   }
 
-                  delete4 {
+                  delete {
                     connections[0].target: todayLogDeleted,
                     connections[0].label: "Delete"
                   }
@@ -682,7 +682,7 @@ export todayDoNotDisturb = frame : todayScreen {
 }
 
 export todayPaused = frame : todayScreen {
-  doc: "Now paused for 1 hour (until 16:00): one 64px banner reads Paused until 16:00 with Reason Every practice still works by hand. and Resume; sill names the pause, header reads Resume, and every widget's state line reads Paused until 16:00 at full contrast while still usable by hand.",
+  doc: "Now paused for 1 hour (until 16:00): one 64px banner reads Paused until 16:00 with Reason Every practice still works by hand. and Resume; sill names the pause, header reads Resume, and only the widgets whose next cue changes name pause briefly — Eye breaks 3 of 6 · paused, Body reset Paused · Wrists and forearms, Wind-down 21:30 · paused — while Hydration and Breathing stay clean and all manual actions still work.",
   left: 2460px,
   top: 0px,
 
@@ -721,23 +721,8 @@ export todayPaused = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 16:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -748,20 +733,7 @@ export todayPaused = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 16:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -774,7 +746,7 @@ export todayPaused = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 16:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -803,7 +775,7 @@ export todayPaused = frame : todayScreen {
 }
 
 export todayPausedTonight = frame : todayScreen {
-  doc: "Now paused for tonight (from 15:00 until tomorrow 08:00): the 64px banner reads Paused until tomorrow 08:00 with its reason line and Resume, sill reads Day · paused until tomorrow 08:00, and each widget's state line says Paused until 08:00 at full contrast.",
+  doc: "Now paused for tonight (from 15:00 until tomorrow 08:00): the 64px banner reads Paused until tomorrow 08:00 with its reason line and Resume, sill reads Day · paused until tomorrow 08:00, with only Eye breaks, Body reset and Wind-down showing a short paused line instead of their next time, and all manual actions still working.",
   left: 3280px,
   top: 0px,
 
@@ -842,23 +814,8 @@ export todayPausedTonight = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 08:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 08:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -869,20 +826,7 @@ export todayPausedTonight = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 08:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 08:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -895,7 +839,7 @@ export todayPausedTonight = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 08:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -932,7 +876,7 @@ export todayPausedTonight = frame : todayScreen {
 }
 
 export todayPausedUntilResumed = frame : todayScreen {
-  doc: "Now paused until Resume is tapped: the 64px banner reads Paused until you resume with its reason line and Resume, sill reads Day · paused until you resume, and each widget's state line says Paused until you resume, all at full contrast with manual actions working.",
+  doc: "Now paused until Resume is tapped: the 64px banner reads Paused until you resume with its reason line and Resume, sill reads Day · paused until you resume, with only Eye breaks, Body reset and Wind-down showing a short paused line instead of their next time, and all manual actions still working.",
   left: 4100px,
   top: 0px,
 
@@ -971,23 +915,8 @@ export todayPausedUntilResumed = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until you resume"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until you resume",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -998,20 +927,7 @@ export todayPausedUntilResumed = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until you resume"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until you resume",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -1024,7 +940,7 @@ export todayPausedUntilResumed = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until you resume"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -1700,7 +1616,7 @@ export todayWindCustomTechnique = frame : todayScreen {
 }
 
 export todayBreathingScheduled = frame : todayScreen {
-  doc: "Now with a daily scheduled breathing session turned on: the Breathe band shows its default 2 min · 4-7-8 and a schedule line reading Scheduled 15:00 on the BreathSoft band; Begin still starts immediately.",
+  doc: "Now with a daily scheduled breathing session turned on: the Breathing band shows its default 2 min · 4-7-8 and a schedule line reading Scheduled 15:00 on the BreathSoft band; Begin still starts immediately.",
   left: 3280px,
   top: 2200px,
 
@@ -1725,7 +1641,7 @@ export todayBreathingScheduled = frame : todayScreen {
 }
 
 export todayEvening = frame : todayScreen {
-  doc: "Now in Evening: sill reads Evening · next 21:30, Wind-down leads the sill (first card, lit lamp, 21:30), then Hydration, Breathe, and the two daytime practices stated only in words: Eye breaks Back tomorrow 09:20 with the day's beads filled, Body reset Back tomorrow 10:00 with no next-routine dot. Tiles and pebbles still work by hand.",
+  doc: "Now in Evening: sill reads Evening · next 21:30, Wind-down leads the sill (first card, lit lamp, 21:30), then Hydration, Breathing, and the two daytime practices stated only in words: Eye breaks Back tomorrow 09:20 with the day's beads filled, Body reset Back tomorrow 10:00 with no next-routine dot. Tiles and pebbles still work by hand.",
   left: 0px,
   top: 2200px,
 
@@ -1783,7 +1699,7 @@ export todayEvening = frame : todayScreen {
 }
 
 export todayQuietHours = frame : todayScreen {
-  doc: "Now in Night: sill swaps the sun for a moon and reads Night · until 08:00, a calm note says Night until 08:00. Every practice still works by hand, and cards stay at full contrast — Wind-down (done for tonight) leads, Hydration Back at 09:00, Breathe Night until 08:00, Eye breaks Back at 09:20, Body reset Back at 10:00. Nothing fires.",
+  doc: "Now in Night: sill swaps the sun for a moon and reads Night · until 08:00, a calm note says Every practice still works by hand., and cards stay at full contrast — Wind-down (done for tonight) leads, Hydration Back at 09:00, Breathing Night until 08:00, Eye breaks Back at 09:20, Body reset Back at 10:00. Nothing fires.",
   left: 820px,
   top: 2200px,
 
@@ -1882,7 +1798,7 @@ export todayQuietHours = frame : todayScreen {
 }
 
 export todayComplete = frame : todayScreen {
-  doc: "Now at the end of a completed day: sill reads Evening · done for today, Wind-down leads with Done for tonight (dim lamp, all beads checked), Hydration is at its goal — 2.0 L of 2.0 L beside the full glass — Eye breaks read Back tomorrow 09:20 with all six beads filled, Body reset Back tomorrow 10:00, Breathe at its default. Plain, no celebration.",
+  doc: "Now at the end of a completed day: sill reads Evening · done for today, Wind-down leads with Done for tonight (dim lamp, all beads checked), Hydration is at its goal — 2.0 L of 2.0 L beside the full glass — Eye breaks read Back tomorrow 09:20 with all six beads filled, Body reset Back tomorrow 10:00, and Breathing shows Done today · 2 min with Begin still available. Plain, no celebration.",
   left: 1640px,
   top: 2200px,
 
@@ -1927,6 +1843,9 @@ export todayComplete = frame : todayScreen {
           }
         }
 
+        @with-variant(BreathingBand.breathingBandDone)
+        breathCard {}
+
         hydration {
           content {
             topRow {
@@ -1960,7 +1879,7 @@ export todayComplete = frame : todayScreen {
 }
 
 export todayOverGoal = frame : todayScreen {
-  doc: "Now past the water goal at day's end: the full glass and 2.3 L of 2.0 L sit beside a plain meta line reading 300 ml over — no warning, no cap, no colour — with Wind-down done, Eye breaks filled and Back tomorrow 09:20, Body reset Back tomorrow 10:00.",
+  doc: "Now past the water goal at day's end: the full glass and 2.3 L of 2.0 L sit beside a plain meta line reading 300 ml over — no warning, no cap, no colour — with Wind-down done, Eye breaks filled and Back tomorrow 09:20, Body reset Back tomorrow 10:00 and Breathing Done today · 2 min, so Evening · done for today stays factual.",
   left: 2460px,
   top: 2200px,
 
@@ -2004,6 +1923,9 @@ export todayOverGoal = frame : todayScreen {
             }
           }
         }
+
+        @with-variant(BreathingBand.breathingBandDone)
+        breathCard {}
 
         hydration {
           content {
@@ -2079,7 +2001,7 @@ export todayNotificationsOffDnd = frame : todayScreen {
 }
 
 export todayPausedNotificationsOff = frame : todayScreen {
-  doc: "Now paused until 16:00 with notifications also off: two 64px banners stack in priority order — Notifications off (Turn on) first, then Paused until 16:00 (Resume) — with an 8px gap in the scrolling column; header and sill read Resume and paused, and widget state lines name the pause.",
+  doc: "Now paused until 16:00 with notifications also off: two 64px banners stack in priority order — Notifications off (Turn on) first, then Paused until 16:00 (Resume) — with an 8px gap in the scrolling column; header and sill read Resume and paused; Eye breaks, Body reset and Wind-down show short paused lines in place of their next time, while Hydration and Breathing stay clean and manual actions still work.",
   left: 0px,
   top: 7700px,
 
@@ -2137,23 +2059,8 @@ export todayPausedNotificationsOff = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 16:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -2164,20 +2071,7 @@ export todayPausedNotificationsOff = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 16:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -2190,7 +2084,7 @@ export todayPausedNotificationsOff = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 16:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -2211,7 +2105,7 @@ export todayPausedNotificationsOff = frame : todayScreen {
 }
 
 export todayPausedDnd = frame : todayScreen {
-  doc: "Now paused until 16:00 with Do Not Disturb also on: two 64px banners stack in priority order — Paused until 16:00 (Resume) first, then Do Not Disturb is on (Open settings) — with an 8px gap in the scrolling column; header, sill and widget state lines still name the pause.",
+  doc: "Now paused until 16:00 with Do Not Disturb also on: two 64px banners stack in priority order — Paused until 16:00 (Resume) first, then Do Not Disturb is on (Open settings) — with an 8px gap in the scrolling column; header and sill name the pause; Eye breaks, Body reset and Wind-down swap only their next-time meta for a short paused line, while Hydration and Breathing stay unchanged and all manual actions still work.",
   left: 820px,
   top: 7700px,
 
@@ -2269,23 +2163,8 @@ export todayPausedDnd = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 16:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -2296,20 +2175,7 @@ export todayPausedDnd = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 16:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -2322,7 +2188,7 @@ export todayPausedDnd = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 16:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -2343,7 +2209,7 @@ export todayPausedDnd = frame : todayScreen {
 }
 
 export todayPausedNotificationsOffDnd = frame : todayScreen {
-  doc: "Now with all three banners at once: Notifications off (Turn on), Paused until 16:00 (Resume) and Do Not Disturb is on (Open settings) stack 8px apart in priority order above the cards; the column scrolls, so nothing clips or overlaps the pinned nav, and every card stays at full contrast with its paused state line.",
+  doc: "Now with all three banners at once: Notifications off (Turn on), Paused until 16:00 (Resume) and Do Not Disturb is on (Open settings) stack 8px apart in priority order above the cards; the column scrolls, so nothing clips or overlaps the pinned nav, and every card stays at full contrast with its manual actions working and the places where pause changes the next cue marked in words.",
   left: 1640px,
   top: 7700px,
 
@@ -2405,23 +2271,8 @@ export todayPausedNotificationsOffDnd = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 16:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -2432,20 +2283,7 @@ export todayPausedNotificationsOffDnd = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 16:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -2458,7 +2296,7 @@ export todayPausedNotificationsOffDnd = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 16:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }
@@ -2599,7 +2437,7 @@ export todayQuietHoursBanners = frame : todayScreen {
 
 @with-context(appearance="dark")
 export todayBannersDark = frame : todayScreen {
-  doc: "Now in dark appearance with all three banners stacked — Notifications off, Paused until 16:00 and Do Not Disturb is on — showing the same 64px cards, typography and spacing from dark tokens on the dark ground, with the column scrolling under the pinned nav.",
+  doc: "Now in dark appearance with all three banners stacked — Notifications off, Paused until 16:00 and Do Not Disturb is on — showing the same 64px cards, typography and spacing from dark tokens on the dark ground, with only the short paused lines on Eye breaks, Body reset and Wind-down and the column scrolling under the pinned nav.",
   left: 3280px,
   top: 7700px,
 
@@ -2661,23 +2499,8 @@ export todayBannersDark = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
+                  contents: "Paused · Wrists and forearms"
                 }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Paused until 16:00",
-                  display: .visible
-                }
-
-                layout.stack.item-gap: 0
               }
             }
           }
@@ -2688,20 +2511,7 @@ export todayBannersDark = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Paused until 16:00"
-                }
-              }
-            }
-          }
-        }
-
-        breathCard {
-          content {
-            band {
-              copy {
-                stateNote {
-                  contents: "Paused until 16:00",
-                  display: .visible
+                  contents: "3 of 6 · paused"
                 }
               }
             }
@@ -2714,7 +2524,7 @@ export todayBannersDark = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "Paused until 16:00"
+                    contents: "21:30 · paused"
                   }
                 }
               }

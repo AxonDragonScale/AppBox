@@ -14,7 +14,7 @@ import "screens/today.elyx" as Today
 // Eye breaks sheet: when on, both sentences sit in the header block.
 @variants(eyeBreakSecondLine)
 export eyeBreakScreen = frame {
-  doc: "Eye break session: 20 · 20 · 20 caps, Eye break title and instruction, a taller 336px window panel with strengthened horizon, far point and 20 beads (8 retired hollow rings, 12 filled Breath remaining), Look away, 0:12 timer, early-finish note and pinned Done above the 24px safe area.",
+  doc: "Eye breaks session: 20 · 20 · 20 caps, Eye breaks title and instruction, a centred 336px window panel with horizon, far point and 20 beads (8 retired hollow rings, 12 filled Breath remaining), Look away, 0:12 timer, early-finish note and pinned Done above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -30,22 +30,12 @@ export eyeBreakScreen = frame {
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
     overflow: .scroll,
-    padding: [20px, 20px, 176px],
+    padding: [20px, 20px, 105px],
     connections: {
       target: Today.todayScreen,
       label: "Tap anywhere · finish early"
     },
-    children: [
-      header,
-      secondLine,
-      gapOne,
-      windowScene,
-      gapTwo,
-      state,
-      timer,
-      gapThree,
-      note
-    ],
+    children: [header, secondLine, stage],
 
     header = frame : SessionHeader.sessionHeader {
       width: 100%,
@@ -55,7 +45,7 @@ export eyeBreakScreen = frame {
       }
 
       title {
-        contents: "Eye break"
+        contents: "Eye breaks"
       }
 
       support {
@@ -74,278 +64,296 @@ export eyeBreakScreen = frame {
       line-height: typo.lineHeight.body
     }
 
-    gapOne = frame {
+    // The stage fills the space left under the header and centres the window
+    // and countdown between the top-left header and the pinned bottom bar. It
+    // grows and scrolls at larger type instead of clipping.
+    stage = frame {
       width: 100%,
-      height: 16px,
-      fill: .transparent
-    }
+      height: .auto,
+      min-height: 710px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .stretch
+        }
+      },
+      fill: .transparent,
+      children: [gapOne, windowScene, gapTwo, state, timer, gapThree, note],
 
-    windowScene = frame : ShelfCard.shelfCard {
-      width: 100%,
-      height: 336px,
-      overflow: .clip,
-      padding-top: 0px,
-      padding-left: 0px,
-      padding-bottom: 0px,
-      padding-right: 0px,
-      overrides: [insert(scene, after = .nil)],
+      gapOne = frame {
+        width: 100%,
+        height: 16px,
+        fill: .transparent
+      }
 
-      scene = frame {
+      windowScene = frame : ShelfCard.shelfCard {
         width: 100%,
         height: 336px,
-        fill: .transparent,
-        children: [land, horizon, farPoint, beads],
+        overflow: .clip,
+        padding-top: 0px,
+        padding-left: 0px,
+        padding-bottom: 0px,
+        padding-right: 0px,
+        overrides: [insert(scene, after = .nil)],
 
-        land = frame {
-          left: 0px,
-          bottom: 0px,
-          width: 372px,
-          height: 104px,
-          fill: colors.colors.wash
-        }
-
-        horizon = frame {
-          left: 0px,
-          bottom: 104px,
-          width: 372px,
-          height: 2px,
-          fill: colors.colors.inkMuted
-        }
-
-        farPoint = shape {
-          left: 272px,
-          top: 148px,
-          width: 6px,
-          height: 6px,
-          fill: colors.colors.breath,
-          type: .ellipse
-        }
-
-        beads = frame {
-          left: 50px,
-          bottom: 22px,
-          width: .auto,
-          height: 6px,
-          layout: {stack: {align-items: .center, item-gap: 8px}},
+        scene = frame {
+          width: 100%,
+          height: 336px,
           fill: .transparent,
-          children: [
-            bead01,
-            bead02,
-            bead03,
-            bead04,
-            bead05,
-            bead06,
-            bead07,
-            bead08,
-            bead09,
-            bead10,
-            bead11,
-            bead12,
-            bead13,
-            bead14,
-            bead15,
-            bead16,
-            bead17,
-            bead18,
-            bead19,
-            bead20
-          ],
+          children: [land, horizon, farPoint, beads],
 
-          bead01 = shape {
+          land = frame {
+            left: 0px,
+            bottom: 0px,
+            width: 372px,
+            height: 104px,
+            fill: colors.colors.wash
+          }
+
+          horizon = frame {
+            left: 0px,
+            bottom: 104px,
+            width: 372px,
+            height: 2px,
+            fill: colors.colors.inkMuted
+          }
+
+          farPoint = shape {
+            left: 272px,
+            top: 148px,
             width: 6px,
             height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          beads = frame {
+            left: 50px,
+            bottom: 22px,
+            width: .auto,
+            height: 6px,
+            layout: {stack: {align-items: .center, item-gap: 8px}},
             fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            children: [
+              bead01,
+              bead02,
+              bead03,
+              bead04,
+              bead05,
+              bead06,
+              bead07,
+              bead08,
+              bead09,
+              bead10,
+              bead11,
+              bead12,
+              bead13,
+              bead14,
+              bead15,
+              bead16,
+              bead17,
+              bead18,
+              bead19,
+              bead20
+            ],
 
-          bead02 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead01 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead03 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead02 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead04 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead03 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead05 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead04 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead06 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead05 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead07 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead06 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead08 = shape {
-            width: 6px,
-            height: 6px,
-            fill: .transparent,
-            border: {color: colors.colors.ruleStrong, width: 1.5px},
-            type: .ellipse
-          }
+            bead07 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead09 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead08 = shape {
+              width: 6px,
+              height: 6px,
+              fill: .transparent,
+              border: {color: colors.colors.ruleStrong, width: 1.5px},
+              type: .ellipse
+            }
 
-          bead10 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead09 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead11 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead10 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead12 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead11 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead13 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead12 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead14 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead13 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead15 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead14 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead16 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead15 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead17 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead16 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead18 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead17 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead19 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
-          }
+            bead18 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
 
-          bead20 = shape {
-            width: 6px,
-            height: 6px,
-            fill: colors.colors.breath,
-            type: .ellipse
+            bead19 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
+
+            bead20 = shape {
+              width: 6px,
+              height: 6px,
+              fill: colors.colors.breath,
+              type: .ellipse
+            }
           }
         }
       }
-    }
 
-    gapTwo = frame {
-      width: 100%,
-      height: 28px,
-      fill: .transparent
-    }
+      gapTwo = frame {
+        width: 100%,
+        height: 28px,
+        fill: .transparent
+      }
 
-    state = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "Look away",
-      font-size: typo.fontSize.practice,
-      font-family: typo.fontFamily.display,
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.practice,
-      align: .center
-    }
+      state = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Look away",
+        font-size: typo.fontSize.practice,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.practice,
+        align: .center
+      }
 
-    timer = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "0:12",
-      font-size: typo.fontSize.timer,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.light,
-      line-height: typo.lineHeight.timer,
-      font-features: .tabular-figures,
-      align: .center
-    }
+      timer = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "0:12",
+        font-size: typo.fontSize.timer,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.timer,
+        font-features: .tabular-figures,
+        align: .center
+      }
 
-    gapThree = frame {
-      width: 100%,
-      height: 8px,
-      fill: .transparent
-    }
+      gapThree = frame {
+        width: 100%,
+        height: 8px,
+        fill: .transparent
+      }
 
-    note = text {
-      width: 100%,
-      fill: colors.colors.inkMuted,
-      contents: "Tap anywhere to finish early. It still counts.",
-      font-size: typo.fontSize.meta,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.meta,
-      align: .center
+      note = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Tap anywhere to finish early. It still counts.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta,
+        align: .center
+      }
     }
   }
 
@@ -387,11 +395,15 @@ export eyeBreakScreen = frame {
 }
 
 export eyeBreakSecondLine = frame : eyeBreakScreen {
-  doc: "Eye break session with the optional second line on: the header block carries both reminder sentences and the window, timer and pinned Done stay put.",
+  doc: "Eye breaks session with the optional second line on: the header block carries both reminder sentences and the centred window, timer and pinned Done stay balanced.",
   left: 620px,
   top: 0px,
 
   content {
+    stage {
+      min-height: 688px
+    }
+
     secondLine {
       display: .visible
     }

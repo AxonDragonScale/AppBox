@@ -38,7 +38,10 @@ a Body reset routine tile card, a paper lantern, and a dusk lamp. User-visible n
 
 - **One `colors` token group, with a `Dark` alternative on the `appearance` axis.** Nine roles:
   `ground`, `surface`, `ink`, `inkMuted`, `rule`, `ruleStrong`, `breath`, `breathSoft` and one
-  neutral `wash` (dusk card, lantern caps, sills, window arch). In addition, a theme-aware `scrim`
+  neutral `wash` (dusk card, lantern caps, sills, window arch). The paper lantern adds two object
+  tones — `paper` (Surface `#FAF6ED` in light, raised `#2A241D` in dark) and `paperRib` (`#D2CBBF`
+  / `#6B6052`) — so its body reads as a raised paper object in dark while light stays unchanged.
+  In addition, a theme-aware `scrim`
   overlay token carries its own alpha as 8-digit hex — `#27231D59` (ink at 35%) in light and
   `#171411A6` (ground at 65%) in dark — and a board-only `canvas` background (`#E2D7C6` /
   `#0F0D0A`). `ruleStrong` is the neutral for interactive control outlines and state marks on
@@ -52,9 +55,9 @@ a Body reset routine tile card, a paper lantern, and a dusk lamp. User-visible n
 - **Screens are composed from instances** — shelf cards, glass meter, window glyph, pose tiles,
   lantern, lamp, buttons, banners, permission rows with state tags, the week day rows with their
   phase ribbons, the inline day editor and time fields, copy-target day toggles, the quiet adjust
-  control, stepper, choice chips, stepper and time rows, sheet switch/value rows, reminder
-  preview, settings rows (value, switch, chevron and summary entry), back control and sub-page
-  header, history days, the nav bar, sheets and their controls. Editing a master updates every
+  control, stepper, choice chips, stepper and time rows, shared `WaterLogRow` entries, sheet
+  switch/value rows, reminder preview, settings rows (value, switch, chevron and summary entry),
+  back control and sub-page header, history days, the nav bar, sheets and their controls. Editing a master updates every
   screen that uses it. Only layout wrappers, bespoke copy blocks and one-off marks (wind-down step
   rows, onboarding positioning) stay as plain frames.
 - **Copy and numbers are per-instance overrides.** Visual states are variants on the component
@@ -67,9 +70,11 @@ a Body reset routine tile card, a paper lantern, and a dusk lamp. User-visible n
   resume as a three-row radio list, `PauseSheet` Tonight/Until I resume, `Settings`
   schedule-saved/notifications-off/exact-alarms-off/dark/export/import states, `Banner`
   permission/Do Not Disturb/compact, `Snackbar` status/action, `NavBar` active tab,
-  `HydrationCard` base/complete/over, `EyeBand` base/done, `WindCard` base/done, `Notification`
-  practice variants, `HistoryDay` recorded/blank, `Now` notifications/do-not-disturb/paused/
-  overlays/evening/night/complete/over-goal/multi-banner/etc., `BreathingSettingsSheet`
+  `HydrationCard` base/complete/over, `EyeBand` base/done, `BreathingBand` base/done,
+  `WindCard` base/done, `Notification` platform-agnostic practice content plus preview-only
+  `systemNotification` shell variants, `HistoryDay` recorded/blank, `Now` notifications/do-not-disturb/paused/
+  overlays/evening/night/complete/over-goal/multi-banner/etc. (complete and over-goal use
+  `BreathingBand`'s done state), `BreathingSettingsSheet`
   scheduled/custom, `HoursCard` base/Monday/by-day/copy/weekend/edge/edit variants, `Schedule`
   overview/day-edit/by-day/copy/weekend/edge/discard/dark). Instances override the text they
   carry. Component docs carry the default state; screens carry the real copy.
@@ -123,6 +128,8 @@ Light and dark, following the system. Two palettes, one accent, nine roles plus 
 | Accent — Breath | `#2C655D` | `#83C9B7` |
 | BreathSoft (breathing band, water fill, current step bead, next eye bead, On / Granted tag, preview ghost pills) | `#D9E6DD` | `#1A3833` |
 | Wash (neutral wash plane: dusk card, lantern caps, sills, window arch, eye-break land) | `#E7DDCC` | `#2A241D` |
+| Paper (paper lantern body) | `#FAF6ED` (same as Surface) | `#2A241D` (raised paper) |
+| Paper rib (paper lantern ribs) | `#D2CBBF` (old 35% RuleStrong on Surface) | `#6B6052` |
 | Scrim (sheet overlays, 8-digit alpha) | `#27231D59` (ink 35%) | `#171411A6` (ground 65%) |
 | Canvas (board only) | `#E2D7C6` | `#0F0D0A` |
 
@@ -155,7 +162,8 @@ weight and line height.
 |---|---|---|
 | Masthead — 34 / 38 Regular | Fraunces | `Respire`, screen headings, onboarding headings, breathing phase word |
 | Practice title — 26 / 30 Medium | Fraunces | Card titles, session titles, onboarding hero line, sheet titles |
-| Title — 20 / 26 Medium | Fraunces | Small headings: empty-state title; water-log row amounts and the Wind-down sheet's `TimeRow` use Title on DM Mono |
+| Title — 20 / 26 Medium | Fraunces | Small headings: empty-state title |
+| Title · mono — 20 / 26 Medium, tabular | DM Mono | Water-log row amounts and the Wind-down sheet's `TimeRow` |
 | Clock — 32 / 36 Light, tabular | DM Mono | Time values in Hours fields and the 24-hour time picker |
 | Water total — 40 / 44 Light, tabular | DM Mono | Now's hydration total; big amount sheet value |
 | Timer — 52 / 56 Light, tabular | DM Mono | Session countdowns |
@@ -166,9 +174,11 @@ weight and line height.
 | Data — 13 / 18 Regular, tabular | DM Mono | Counts, next times, history values, timer folio |
 
 - The Wind-down card title uses **Practice title** (26 / 30 Medium Fraunces), not Title. The
-  water-log row amounts use DM Mono 20 / 26 Medium (the Title size on the mono face), as does the
-  Wind-down sheet's `TimeRow`; inline `TimeField` values and the picker readout use Clock 32 / 36
-  Light.
+  shared `WaterLogRow` pairs a 13 / 18 DM Mono time in InkMuted with a 20 / 26 Medium DM Mono
+  amount in Ink and 13 / 18 SemiBold DM Sans `Edit` / quiet `Delete` actions; the Wind-down
+  sheet's `TimeRow` uses the same Title · mono 20 / 26 Medium. Inline `TimeField` values and the
+  picker readout use Clock 32 / 36 Light. The foundations board prints all three specimens
+  (Title · mono, Clock and Water log row).
 - The lantern carries the breathing rhythm; the phase word is in Fraunces, the timer in DM Mono,
   and cycle info is a small DM Mono folio.
 - **Typography floor:** no text is set below 12. Labels and micro sit at 12 / 16; body is 15 / 22.
@@ -194,11 +204,13 @@ weight and line height.
   with more air, not a second column.
 - Three destinations on the top-level nav: **Now**, **History**, **Settings**. Bottom nav sits on
   ground with a hairline top rule, plain labels and a short Breath underline under the active tab.
-- Sessions are full-screen and outside the nav: eye break, breathing, Body reset routine,
-  wind-down. Back or Done leaves one; nothing else is reachable while it runs. Session content
-  columns scroll under a pinned bottom action bar that keeps **24px of bottom safe area** above
-  the gesture inset. History day detail and the Schedule editor are full-screen sub-pages outside
-  the nav, with Back to their parent (History or Settings).
+- Sessions are full-screen and outside the nav: Eye breaks, Breathing, Body reset routine,
+  Wind-down. Back or Done leaves one; nothing else is reachable while it runs. Every session keeps
+  its `SessionHeader` top-left and centres its stage in the space between the header and the pinned
+  bottom action bar (which keeps **24px of bottom safe area** above the gesture inset); the stage
+  uses an auto-height minimum and the column scrolls when 1.3× type grows past the viewport, so
+  nothing clips. History day detail and the Schedule editor are full-screen sub-pages outside the
+  nav, with Back to their parent (History or Settings).
 - The Schedule editor is a full-screen sub-page outside the nav, pushed from Settings' Schedule
   row: a sub-page header with a 48dp back control and the Fraunces title, a scrollable column, and
   a pinned bottom bar with one primary Save. It edits the weekly day timetable and Reminders only;
@@ -244,7 +256,7 @@ practice has its own object instrument rather than a generic card.
 | `ShelfCard` | The shared flat card shell: Surface, 1px Rule border, 28px corners, 16px padding. Variants `Wash` (dusk) and `Breath` (breathing band). No shadow |
 | `ObjectGlyph` | Object kit in small neutral form — variants `Glass`, `Window`, `Lantern`, `Lamp`, `Figure`; used in history rows and notification headers |
 | `GlassMeter` | The 60×88 glass with a 2px RuleStrong rim, actual water fill in BreathSoft and a 2px Breath meniscus. Variants Empty, Half, `Logged` (1.7 L), Full. Only the glass shows a real amount |
-| `Lantern` | The paper lantern built from folded ellipse layers; the only object that breathes. Session variants `Inhale` (216×172 widest), base Hold (180×144), `Exhale` (144×116 narrowest) — phase, not progress; reduced motion snaps between them. `lanternBand` is the static 64×68 lantern for the Now band |
+| `Lantern` | The paper lantern built from folded ellipse layers with `paper` and `paperRib` tones (light stays Surface with the old subtle ribs; dark raises to `#2A241D` with `#6B6052` ribs so it reads as paper on dark ground); the only object that breathes. Session variants `Inhale` (216×172 widest), base Hold (180×144), `Exhale` (144×116 narrowest) — phase, not progress; reduced motion snaps between them. `lanternBand` is the static 64×68 lantern for the Now band |
 | `Lamp` | The dusk lamp on a flat neutral halo disc. `lampObject` (72px halo) for the Now wash card, `lampFigure` (140px halo) for the session, `Dim` variants where halo drops to Wash and the lamp to InkMuted (neutral crossfade) |
 | `WindowGlyph` | The 44×52 arched window glyph with horizon and a tiny far Ink point, used on the eye-break band and sessions |
 | `PoseGlyph`, `PoseFigure` | Tiny 26px and large 184px line-art pose figures with a static movement arc, variants Neck, Wrists, Jaw, Stand |
@@ -253,10 +265,10 @@ practice has its own object instrument rather than a generic card.
 | `StepBead` | 18px state marker: later (empty RuleStrong ring), current (BreathSoft fill, 2px Breath ring + 6px dot), done (Breath fill + Ground check). Shape, check and words also change, never colour alone |
 | `TickBox` | 48px touch target around a 26px 8px-radius RuleStrong outlined box for the dim-lights step; `Checked` variant fills Breath with a Ground check |
 | `AdjustButton` | The quiet adjust affordance in each Now widget header: a 44×44 touch target (deliberate deviation below 48dp so headers stay calm) with a 36px Ground circle outlined in RuleStrong and an 18px InkMuted sliders glyph. Opens that practice's settings sheet; spoken label names the practice |
-| `HydrationCard` | Now's glass shelf: glass on the left, `1.4 L` of `2.0 L` in DM Mono with a quiet chevron and the adjust control in the header, four pebble quick-adds below (250 / 500 / 750 ml and Custom); glass and totals open the Water log sheet. `Complete` shows 2.0 L; `Over` shows 2.3 L of 2.0 L with a plain meta line `300 ml over` and no warning, cap or colour |
+| `HydrationCard` | Now's glass shelf: glass on the left, `1.4 L` of `2.0 L` in DM Mono and the adjust control in the header (no title chevron; the adjust control is the only header affordance), four pebble quick-adds below (250 / 500 / 750 ml and Custom); glass and totals open the Water log sheet. `Complete` shows 2.0 L; `Over` shows 2.3 L of 2.0 L with a plain meta line `300 ml over` and no warning, cap or colour |
 | `EyeBand` | Now's low window band: 44×52 window glyph, `Eye breaks`, `3 of 6 · next 14:20`, quiet adjust control at right, and six 10px sill beads on a hairline — taken beads filled RuleStrong, the next in BreathSoft with a Breath ring and dot, ahead beads hollow RuleStrong rings. `Done` reads `6 of 6 · Done for today` with every bead filled |
 | `DeskBodyCard` | Now's Body reset tile card (internal name): header `Body reset` over `Next 15:00 · Wrists and forearms` beside the quiet adjust control, then a 2×2 grid of four `PebbleTile`s (`Neck and shoulders`, `Wrists`, `Jaw`, `Stand and move`); the next routine's tile carries a small Breath dot |
-| `BreathingBand` | Now's only BreathSoft band: header with `Breathe` and the quiet adjust control, then `2 min · 4-7-8` (and an optional schedule line `Scheduled 15:00`), support `Inhale 4 · hold 7 · exhale 8`, a `Begin` pill and the compact paper lantern on the right |
+| `BreathingBand` | Now's only BreathSoft band: header with `Breathing` and the quiet adjust control, then `2 min · 4-7-8` (and an optional state line — `Scheduled 15:00`, `Night until 08:00`, or `Done today · 2 min` in the `Done` variant), support `Inhale 4 · hold 7 · exhale 8`, a `Begin` pill and the compact paper lantern on the right. Begin stays available after a recorded session |
 | `WindCard` | Now's wash dusk card: 76px lamp object on its Surface halo, header with practice-size `Wind-down` over a `21:30` meta line and the quiet adjust control top-right, three steps on a vertical rail with step beads — `Breathe`, `Neck and shoulders`, `Dim the lights`. `Done` variant dims the lamp to InkMuted on Wash, checks all beads, and reads `Done for tonight` in the header meta; no extra row word or `Tick when done` |
 | `Stepper` | A 48px-minimum value stepper: outlined − and + 48px targets around a fixed 96px centred DM Mono value column (tabular, `align: center`) that holds values such as 2,000 ml and 120 min at 1.3× type without clipping. Variants `Min` / `Max` fade the unavailable target to 38% while keeping its 48px footprint; the time picker overrides the box to a fixed 72px for Hour and Minute |
 | `StepperRow` | Labelled stepper row inside a practice sheet: label left, `Stepper` right, Rule hairline under, 48px minimum height |
@@ -277,12 +289,13 @@ practice has its own object instrument rather than a generic card.
 | `HistoryDay` | One row in the history card: recorded variant has an Ink 15 SemiBold date header and a quiet 20px chevron, then labeled lines — 20×20 neutral object glyph, muted practice label (`Water`, `Eye breaks`, `Body resets`, `Breathing`, `Wind-down`), right-aligned Ink DM Mono 13 value (`1.9 of 2.0 L`, `5 of 6`, `3 of 4`, `6 min`, `Done`), 6px between lines and 16px vertical padding. Only recorded lines render; blank variant is only a muted date and `Nothing recorded`, with no chevron, glyphs or zeroes |
 | `SettingsRow`, `Switch`, `SegmentedChoice` | The standard settings vocabulary. `SettingsRow` variants by trailing chevron / value / switch on / switch off, plus `summarySettingsRow` for Schedule (label, day-group lines in DM Mono, Reminders note, chevron). `Switch` off track uses RuleStrong, on track Breath. `SegmentedChoice` is not a mode toggle: it is a three-row radio list — 52px-minimum rows separated by Rule hairlines, each with a 22px radio ring (1.5px outline), a 10px dot, the choice name and its quiet DM Mono end-time meta (`until 16:00`, `until 08:00`; `Until I resume` has no meta). The selected row carries a Breath ring and filled dot plus SemiBold label; unselected rows keep an empty RuleStrong ring and regular Ink, with no pill outline or fill, so state reads by shape and weight as well as colour |
 | `Banner` | One reason and one fix on Now: a calm 64px Surface card (18px radius, Rule border, generous 16px horizontal padding, 8px vertical padding) with title, quieter reason line and one 48px Breath text action. Base is the Notifications-off reason with `Turn on`; `bannerSettings` names system Do Not Disturb with `Open settings`; `bannerCompact` hides the reason line for a title-only state. Banners stack on Now in priority order with 8px gaps, never red |
-| `PermissionRow` | One permission as a need: name, a plain state tag (`Off`, `On`, `Not granted`, `Granted`), the reason in the app's own words, and an optional hint. Views `Off` (Ground tag with Rule outline), `On` (BreathSoft tag with Breath text and outline) and `Blocked` (still Off, hint shown in Ink). Shared by onboarding and the permissions sheet; Settings keeps its one-line state in `SettingsRow` |
+| `PermissionRow` | One permission as a need: name, a plain state tag (`Off`, `On`, `Not granted`, `Granted`), a state-aware reason in the app's own words, and an optional hint. Off notifications: "Lets reminders appear on screen. Without it, reminders are scheduled but none appear."; On: "Reminders can appear on screen."; alarms Not granted: "Delivers reminders on time. Without it, reminders may arrive a few minutes late."; Granted: "Reminders arrive on time." Views `Off` (Ground tag with Rule outline), `On` (BreathSoft tag with Breath text and outline) and `Blocked` (still Off, hint shown in Ink). Shared by onboarding and the permissions sheet; Settings keeps its one-line state in `SettingsRow` |
 | `Sheet` | 28px flat Surface with 1px Rule border, 20px padding, a 32×4 handle and a Fraunces title; contents inserted by the screen or block. Used by all bottom sheets |
 | `EmptyState` | One Fraunces 20 line and one muted explanation on Ground. No illustration |
-| `Notification` | The launcher notification card: per-practice object glyph, `RESPIRE · NOW`, reminder line, optional eye-break second line, and 48px actions inside a wrapping row. Variants eye (Done / Snooze / Skip), eye second line, hydration, breathing, Body reset and wind-down; hydration uses quick-add amounts 250 ml and 500 ml plus Snooze and Skip — no separate Done |
+| `WaterLogRow` | One logged glass shared by the Water log sheet and History day detail: time then amount in DM Mono (`09:20` 13 / 18 InkMuted, `500 ml` 20 / 26 Medium Ink), with 48×48 `Edit` (Ink) and quiet `Delete` (InkMuted) actions separated by an 8px gap |
+| `Notification` | Platform-agnostic Android RemoteViews content: reminder line, optional Eye breaks second line, and 48px actions inside a wrapping row — no app-name/time eyebrow, icon or outer card shape, because the system notification shell owns those. Variants Eye breaks (Done / Snooze / Skip), Eye breaks second line, hydration, Breathing, Body reset and Wind-down; hydration uses quick-add amounts 250 ml and 500 ml plus Snooze and Skip — no separate Done. `systemNotification` and its variants are clearly labelled preview-only wrappers that simulate the system shell (Surface card, glyph, `RESPIRE · NOW`, time) for flows and previews |
 | `DayToggle` | One copy-target day in the week copy tray: a 48×48 tile (no tray width override) with the short day name; unselected outlined on Ground in Medium InkMuted, selected Breath-filled with a SemiBold Ground label and a 4px Ground dot |
-| `ReminderPreview` | Static sample eye-break notification: Window glyph, `RESPIRE · NOW`, `14:20`, reminder line and quiet non-interactive ghost pills `Done · Snooze · Skip` (BreathSoft tonal fill, hairline Rule). `SecondLine` variant adds "Then sit back to arm's length from the screen." |
+| `ReminderPreview` | Static sample of the whole system-rendered Eye breaks notification (simulated Android shell: Surface card, Window glyph, `RESPIRE · NOW`, `14:20`), reminder line and quiet non-interactive ghost pills `Done · Snooze · Skip` (BreathSoft tonal fill, hairline Rule). `SecondLine` variant adds "Then sit back to arm's length from the screen." |
 
 Retired with Windowsill: the generic `PracticeCard` and its progress bar, `PaceBar`, the 280px
 `BreathGuide` circle, `ModePill`, the old practice step card, the retired same/different toggle,
@@ -301,10 +314,11 @@ plus their own instrument; `windDownScreen` is the one wind-down sequence.
 `foundations/design-system.elyx` is the visible reference board, rendered into the canonical
 previews: the cover; **Colour** with a light panel and a dark panel on dark ground (so the dark
 tokens are seen on their real plane), every role row including the `scrim` row and board-only
-`canvas` note, and the **Contrast pairs · WCAG AA** table with measured light/dark ratios against
-Ground, Surface, Wash and BreathSoft; **Typography** with specimens for Masthead, Practice title,
-Title, Body, Body strong, Label, Timer, Water total, Data, Meta and Micro (face, size/line height,
-weight and tabular note); **Shape, surface and motion** with radii, tonal planes, the 4-point
+`canvas` note, a paper-tone note for the lantern's `paper`/`paperRib`, and the **Contrast pairs ·
+WCAG AA** table with measured light/dark ratios against Ground, Surface, Wash and BreathSoft; **Typography** with specimens for Masthead, Practice title,
+Title, Title · mono (TimeRow / water amount), Clock, Body, Body strong, Label, Timer, Water total,
+Data, Water log row, Meta and Micro (face, size/line height, weight and tabular note); **Shape,
+surface and motion** with radii, tonal planes, the 4-point
 spacing ladder and motion/reduced-motion rules; and the **App icon** with the 512 master, adaptive
 light/dark foregrounds and monochrome ring. Icons are the SVG line glyphs in `icons/`.
 
@@ -344,8 +358,10 @@ is never shown again.
    phone." The paper lantern (Hold, session size) stands on a soft Wash sill between that block
    and the dots. Button **Continue**.
 2. **Hours** — heading `Hours`, `Skip` at top-right, no supporting subtitle.
-   The content column scrolls between the pinned heading/exit and the pinned dots and Continue, so
-   the week card and the summary never clip at larger type. The step is always one calm **week
+   The content column scrolls between the pinned heading/exit and a pinned footer holding the
+   dots and Continue; the footer sits on a Ground plane with a 1px Rule top hairline (matching the
+   Schedule editor's pinned Save bar), so the week card and summary never cut under the dots or
+   clip at larger type. The step is always one calm **week
    list** of seven day rows — there is no same/different segmented control and no day-chip strip.
    The screen has states inside the one step:
    - **Default week overview** (`hoursScreen`): a flat shelf card headed `Week` (no `Tap a day to
@@ -423,11 +439,12 @@ is never shown again.
    non-interactive ghost pills `Done` / `Snooze` / `Skip`. Then **two separate flat cards**, one per
    permission, with their own state tags and one consequence line each:
    - **Notifications card** — `Off` — "Lets reminders appear on screen. Without it, reminders are
-     scheduled but none appear."
+     scheduled but none appear."; once granted it reads `On` with "Reminders can appear on screen."
    - **Alarms and reminders card** — `Not granted` — "Delivers reminders on time. Without it,
-     reminders may arrive a few minutes late." with the quieter special-access note *inside the
-     alarms card*: "Android grants alarms and reminders as special access, in its own settings
-     screen."
+     reminders may arrive a few minutes late."; once granted it reads `Granted` with "Reminders
+     arrive on time." The quieter special-access note sits *inside the alarms card*: "Android
+     grants alarms and reminders as special access, in its own settings screen." and disappears
+     once granted.
 
    One shared footer sits below both cards: "Without both, every practice still works by hand.
    Allow either later from Now or Settings." Below the cards a quiet line states "No internet
@@ -435,16 +452,18 @@ is never shown again.
    is the action. Button **Allow notifications** asks for exactly the permission it names.
 4. **Permissions · notifications on** — after the system dialog is allowed: same heading, intro,
    preview and cards, but the Notifications tag is `On` (a BreathSoft pill with Breath text and
-   outline) and the button becomes **Allow alarms and reminders**, which opens Android's Alarms &
-   reminders special access screen. The alarms reason, special-access note and footer stay.
+   outline), its reason reads "Reminders can appear on screen.", and the button becomes **Allow
+   alarms and reminders**, which opens Android's Alarms & reminders special access screen. The
+   alarms Not granted reason, special-access note and footer stay.
 5. **Permissions · blocked** — after the notification request is refused twice: the same heading,
    intro, preview and cards, with the Notifications card still `Off` and Ink hint "Android won't
    show the request again. Allow notifications in the app's settings." The button becomes **Open
    notification settings**; allowing it there advances to the next missing ask, or Ready when both
    are granted.
 6. **Ready** — both tags `On` and `Granted`, heading `Ready`, intro "Reminders and alarms are on.",
-   the same preview and cards in the same place, no exit, and **Start**. The special-access note is
-   gone from the alarms card and the footer reads "You can change either later in Settings." A
+   the same preview and cards in the same place, reasons "Reminders can appear on screen." and
+   "Reminders arrive on time.", no exit, and **Start**. The special-access note is gone from the
+   alarms card and the footer reads "You can change either later in Settings." A
    refusal leaves the step on the same cards with the real states showing; **Not now** ends
    onboarding at any point, and the banner on Now carries the reason from then on. Onboarding is
    never shown again.
@@ -466,7 +485,10 @@ missed.
   `Open settings` opens the system screen in question.
   - Notifications off: `Reminders can't appear yet` / `Notifications are off.` — **Turn on**
   - Paused: `Paused until 16:00` (or `…tomorrow 08:00` / `…you resume`) / `Every practice still
-    works by hand.` — **Resume**
+    works by hand.` — **Resume**. The banner and sill carry the pause end; only Eye breaks
+    (`3 of 6 · paused`), Body reset (`Paused · Wrists and forearms`) and Wind-down
+    (`21:30 · paused`) swap their next cue, while Hydration and Breathing stay clean and manual
+    actions still work.
   - Do Not Disturb on: `Do Not Disturb is on` / `Reminders stay silent until it ends.` — **Open
     settings**
 - **Permissions sheet** — a bottom sheet over Now or Settings, over the theme-aware scrim. Title
@@ -476,11 +498,13 @@ missed.
   settings screen when the system will not show a dialog again), and a quiet **Done**. Same rule
   as onboarding: no per-row buttons or switches; one action asks for one permission. States:
   both off (`Allow notifications`); notifications on, alarms missing (`Allow alarms and
-  reminders`); notifications off but alarms granted (special-access note hidden, footer says
-  "Every practice still works by hand. Allow notifications here or in the app's settings.",
+  reminders`, Notifications reason "Reminders can appear on screen."); notifications off but
+  alarms granted (Alarms reason "Reminders arrive on time.", special-access note hidden, footer
+  says "Every practice still works by hand. Allow notifications here or in the app's settings.",
   action `Allow notifications`); notifications blocked (`Open notification settings`, hint
-  shown); both on (`On` / `Granted`, no primary ask, footer "Reminders and alarms are on. You can
-  change either later in Settings.").
+  shown); both on (`On` / `Granted`, reasons "Reminders can appear on screen." / "Reminders
+  arrive on time.", no primary ask, footer "Reminders and alarms are on. You can change either
+  later in Settings.").
 - The rows and their copy are the same in onboarding and the sheet; Settings keeps the one-line
   state per permission in its Reminders card, and every state of that row opens the permissions
   sheet. Now's banner stack is the only place the reason appears unprompted. Onboarding asks both
@@ -507,20 +531,23 @@ One scrollable column on warm ground at 412×915, 20px side margins (372px conte
    nav at default type; two or three push the cards down and the column scrolls, so nothing clips
    or overlaps the pinned nav, snackbar or sheets. `Paused` states name when the pause ends
    (`Paused until 16:00`, `Paused until tomorrow 08:00`, `Paused until you resume`) with
-   `Resume`. Multi-banner states exist for Notifications off + Do Not Disturb, Notifications off +
+   `Resume`. The banner and sill carry the pause end; only Eye breaks (`3 of 6 · paused`), Body
+   reset (`Paused · Wrists and forearms`) and Wind-down (`21:30 · paused`) swap their next cue for
+   a short paused line while Hydration and Breathing stay clean, and every manual action stays
+   available at full contrast. Multi-banner states exist for Notifications off + Do Not Disturb, Notifications off +
    Paused, Paused + Do Not Disturb, all three at once, Night with Notifications off + Do Not
    Disturb, and a dark all-three preview. On those stacked paused states, both the header
    `Resume` and the banner `Resume` clear only the pause and land on the remaining banner state:
    Notifications off, Do Not Disturb, Notifications off + Do Not Disturb, or clean Now when
    paused alone.
 3. **Hydration — Glass shelf.** Full-width airy shelf card: tall 60×88 glass on the left with
-   actual water fill in BreathSoft and a 2px Breath meniscus; on the right `Hydration` with a
-   quiet chevron, `1.4 L` in DM Mono over `of 2.0 L`, and the quiet adjust control at the card's
+   actual water fill in BreathSoft and a 2px Breath meniscus; on the right `Hydration` with no
+   title chevron, `1.4 L` in DM Mono over `of 2.0 L`, and the quiet adjust control at the card's
    top-right; below, four pebble quick-adds (`250 ml`, `500 ml`, `750 ml`, `Custom`). Glass and
    total open the **Water log** sheet (`Water log` title, quiet support `1.4 L of 2.0 L · four
-   logs.`, four entries with `Edit` and `Delete`, `Done`, no note line above Done); the log's
-   empty state gives way to one plain line `No water logged yet.` with no explanation and no
-   zeroes. Quick adds log in place and show the quiet `Snackbar` (`Water logged` with 48px
+   logs.`, four shared `WaterLogRow` entries — time then amount in DM Mono, 48×48 `Edit` and
+   quiet `Delete` actions with an 8px gap — `Done`, no note line above Done); the log's empty
+   state gives way to one plain line `No water logged yet.` with no explanation and no zeroes. Quick adds log in place and show the quiet `Snackbar` (`Water logged` with 48px
    `Undo`); `Custom` opens the shared amount sheet (`Log amount`, 300 ml centred between − and +,
    `Log 300 ml`, `Cancel`, no range/step note or subtitle); editing a log opens the same sheet as
    `Edit log` (`Save change`, no subtitle); deleting shows `400 ml log deleted` with `Undo`. No
@@ -528,17 +555,18 @@ One scrollable column on warm ground at 412×915, 20px side margins (372px conte
 4. **Eye breaks — Window band.** Low wide card: arched window glyph with horizon and far point on
    the left; `Eye breaks`, `3 of 6 · next 14:20` and the quiet adjust control at right; six
    RuleStrong/Breath sill beads on a hairline (taken filled, next ring + dot, ahead hollow rings).
-   No progress bar. The whole band opens the eye-break session.
+   No progress bar. The whole band opens the Eye breaks session.
 5. **Body reset — Routine tile card.** Header `Body reset` over `Next 15:00 · Wrists and
    forearms` beside the quiet adjust control at top-right; a 2×2 grid of four 48px-minimum pebble
    tiles, each with its tiny pose glyph and label: `Neck and shoulders`, `Wrists`, `Jaw`, `Stand
    and move`. The next routine's tile carries a small Breath dot. Tapping a tile starts that
    routine.
-6. **Breathing — Lantern band.** The only BreathSoft band on Now: header `Breathe` with the quiet
-   adjust control at top-right; below, `2 min · 4-7-8` (plus `Scheduled 15:00` when the scheduled
-   session is on) and support `Inhale 4 · hold 7 · exhale 8` on the left with a `Begin` pill, and
-   the static paper lantern on the right. Starting opens the breathing session, where the lantern
-   is the one that breathes.
+6. **Breathing — Lantern band.** The only BreathSoft band on Now: header `Breathing` with the
+   quiet adjust control at top-right; below, `2 min · 4-7-8` (plus a state line: `Scheduled 15:00`
+   when the scheduled session is on, `Night until 08:00` in Night, or `Done today · 2 min` after a
+   session recorded today) and support `Inhale 4 · hold 7 · exhale 8` on the left with a `Begin`
+   pill, and the static paper lantern on the right. Starting opens the Breathing session, where
+   the lantern is the one that breathes; Begin remains available after a done-today session.
 7. **Wind-down — Lamp dusk card.** `wash` panel: lamp object on a flat neutral halo disc at left;
    header practice-size `Wind-down` over the `21:30` meta line and the quiet adjust control at the
    top-right; three steps on a vertical rail with step beads — `Breathe`, `Neck and shoulders`,
@@ -549,17 +577,19 @@ One scrollable column on warm ground at 412×915, 20px side margins (372px conte
    `Settings`, and a short Breath underline under the active tab.
 
 Variants of Now also show **Evening** (`Evening · next 21:30` on the sill, Wind-down leading the
-cards with lit lamp, Hydration, Breathe, and the two daytime practices stated in words: Eye breaks
-`Back tomorrow 09:20` with the day's beads filled, Body reset `Back tomorrow 10:00` with no next
-dot — no fading), **Night** (`Night · until 08:00` with a moon glyph on the sill, a calm note
-`Night until 08:00. Every practice still works by hand.`, cards kept at full contrast with state
-lines: Wind-down done for tonight leading, Hydration `Back at 09:00`, Breathe `Night until
-08:00`, Eye breaks `Back at 09:20`, Body reset `Back at 10:00`; nothing fires), **Complete**
-(`Evening · done for today`, Wind-down done, Hydration 2.0 L of 2.0 L with full glass, Eye breaks
-`Back tomorrow 09:20` with all six beads filled, Body reset `Back tomorrow 10:00`), **Over goal**
-(2.3 L of 2.0 L with plain `300 ml over`), **Breathing scheduled** (`Scheduled 15:00`), **Paused**
-for 1 hour, tonight, or until Resume (banner, sill, widget state lines at full contrast; manual
-actions still work), the **Pause sheet** with `1 hour` / `Tonight` / `Until I resume` selected
+cards with lit lamp, Hydration, Breathing, and the two daytime practices stated in words: Eye
+breaks `Back tomorrow 09:20` with the day's beads filled, Body reset `Back tomorrow 10:00` with no
+next dot — no fading), **Night** (`Night · until 08:00` with a moon glyph on the sill, the calm
+note `Every practice still works by hand.`, cards kept at full contrast with state lines:
+Wind-down done for tonight leading, Hydration `Back at 09:00`, Breathing `Night until 08:00`, Eye
+breaks `Back at 09:20`, Body reset `Back at 10:00`; nothing fires), **Complete** (`Evening · done
+for today`, Wind-down done, Hydration 2.0 L of 2.0 L with full glass, Breathing `Done today · 2
+min` with Begin still available, Eye breaks `Back tomorrow 09:20` with all six beads filled, Body
+reset `Back tomorrow 10:00`), **Over goal** (2.3 L of 2.0 L with plain `300 ml over`, same
+done-today states so the sill stays factual), **Breathing scheduled** (`Scheduled 15:00`),
+**Paused** for 1 hour, tonight, or until Resume (banner and sill carry the pause; only Eye
+breaks, Body reset and Wind-down swap their next cue for a short paused line; manual actions still
+work), the **Pause sheet** with `1 hour` / `Tonight` / `Until I resume` selected
 in a three-row radio list (22px ring, 10px dot, hairline dividers; meta `until 16:00` /
 `until 08:00`, none on `Until I resume`; the selected row carries the filled dot and SemiBold
 label; no support paragraph sits above the list) while the primary CTA names the choice: `Pause
@@ -670,16 +700,18 @@ are not reminders.
   primary names the action (`Log 300 ml`, `Save change`, `Add water`, `Save`) and Cancel is
   quiet. No parallel amount sheet.
 - **Water log** — `blocks/hydrationLogSheet.elyx` is the `Water log` sheet (support `1.4 L of 2.0
-  L · four logs.`, four entries with time, amount, Edit and Delete; `Done`, no note line above
-  Done) with an empty variant whose list gives way to one plain line `No water logged yet.` and
-  no support line.
+  L · four logs.`, four shared `WaterLogRow` entries — time then amount in DM Mono, 48×48 `Edit`
+  and quiet `Delete` actions separated by 8px — `Done`, no note line above Done) with an empty
+  variant whose list gives way to one plain line `No water logged yet.` and no support line.
 
-### Sessions — eye break, breathing, Body reset routine, wind-down
+### Sessions — Eye breaks, Breathing, Body reset routine, Wind-down
 
 All sessions sit full-screen outside the nav and share the `SessionHeader` top-left block, but
-each practice has its own instrument instead of the old shared circle. Each scrolls under a pinned
-action bar with 12px top air and 24px bottom safe area; the action bar is the main way out
-(wind-down also offers a quiet `Not tonight` top-right while running).
+each practice has its own instrument instead of the old shared circle. Each keeps the header
+top-left and centres its stage in the space between the header and a pinned action bar (12px top
+air, 24px bottom safe area); the stage uses an auto-height minimum and the column scrolls when
+1.3× type grows past the viewport, so nothing clips. The action bar is the main way out
+(Wind-down also offers a quiet `Not tonight` top-right while running).
 
 1. **Top-left block**: the session's caps eyebrow (`20 · 20 · 20`, `BREATHING`, `BODY RESET`,
    `21:30`), the Fraunces practice title (26 Medium) directly under it, then one supporting line
@@ -688,7 +720,7 @@ action bar with 12px top air and 24px bottom safe area; the action bar is the ma
    as quiet text.
 2. **The instrument** differs by practice:
 
-- **Eye break — the window.** A 336px-tall window panel with a horizon line (2px InkMuted), a flat
+- **Eye breaks — the window.** A 336px-tall window panel with a horizon line (2px InkMuted), a flat
   Wash ground plane and one tiny far Breath point. Twenty 6px beads sit along the sill at the
   bottom and retire one per second: remaining beads are filled Breath dots and retired beads are
   hollow RuleStrong rings. Below: `Look away` in Fraunces, the countdown `0:12` in DM Mono 52
@@ -721,15 +753,17 @@ action bar with 12px top air and 24px bottom safe area; the action bar is the ma
     go.`
   - `Stand and move` — 3 steps: `Stand up.` → `Walk a few steps.` → `Roll your shoulders.`
   Each routine has a shared `Complete` state: header `BODY RESET` / `Complete` / `Recorded for
-  today.`, a done bead rail and `Routine recorded for today.`, and one quiet full-width `Done`
-  back to Now. Steps auto-advance on the timer with the same haptic tick; Next/Back repeat the
-  move by hand.
+  today.` as the single confirmation line, a done bead rail matching the routine (two beads for
+  Wrists and forearms / Neck and shoulders, three for Jaw release / Stand and move, with no
+  trailing hairline after the last bead), and one quiet full-width `Done` back to Now. Steps
+  auto-advance on the timer with the same haptic tick; Next/Back repeat the move by hand.
 - **Wind-down — the runner.** Full-screen sequence with the same `SessionHeader` (`21:30` caps,
   title `Wind-down`, support `Three steps. Skip any of them.`), a steps card with status words
-  (`Done`, `Now`, `Later` while running; `Done` / `Skipped` on the closing states) and the 48px
-  tick box aligned right, then the current step's stage. A quiet `Not tonight` sits top-right on
-  running states and leaves to Now without finishing (`Done` is the only exit on complete states).
-  Steps in order:
+  (`Done`, `Now`, `Later` while running; `Done` / `Skipped` on the closing states) and the Dim the
+  lights row's 48px tick box aligned right — hidden during Breathe and Neck and shoulders, shown
+  when Dim the lights is current, checked in Complete and left empty in Partial — then the
+  current step's stage. A quiet `Not tonight` sits top-right on running states and leaves to Now
+  without finishing (`Done` is the only exit on complete states). Steps in order:
   1. **Breathe** — `4-7-8 · 2 min`, the inhaling lantern stage with phase word `Inhale · 4 s`,
      session timer `1:41` and folio `1:41 left · cycle 2 of 6`; bar offers `Skip this step` over
      primary `Start Neck and shoulders`.
@@ -761,13 +795,14 @@ action bar with 12px top air and 24px bottom safe area; the action bar is the ma
   plain minutes for breathing, and `Done` for wind-down.
 - **Blank days** stay genuinely blank: just the muted date and `Nothing recorded` — no glyphs, no
   lines, no chevron, no zeroes, no colour for a bad day. The empty state (nothing recorded at all)
-  centres one plain line, one explanation and a quiet `Go to Now` action, with the pinned History
-  nav; no illustration and no zeroes.
+  shows one plain left-aligned line, one explanation and a quiet `Go to Now` action, vertically
+  balanced in the content area with the pinned History nav; no illustration and no zeroes.
 - Every recorded row opens **History day detail** (`screens/historyDay.elyx`) — a full-screen
   sub-page outside the nav with a `SubPageHeader` back control to History, a date title (sample
   `Thu 12`), support "What was recorded that day.", and a scrollable column. Water section: `WATER`
-  label with `1.9 of 2.0 L`, a card of logged glasses (time and amount) each with quiet `Edit` and
-  `Delete`, then `Add water`. Editing or adding opens the shared `waterAmountSheet` (big centred
+  label with `1.9 of 2.0 L`, a card of shared `WaterLogRow`s (time then amount in DM Mono, 48×48
+  `Edit` and quiet `Delete` actions with 8px gap — identical to the Water log sheet), then `Add
+  water`. Editing or adding opens the shared `waterAmountSheet` (big centred
   amount stepper, 50–2,000 ml in 50 ml steps, contextual date support for the day, quiet Cancel
   and Add water / Save) over the scrim; deleting
   a glass asks `Delete this glass?` (primary `Delete glass`, quiet `Keep it`). Editing or adding
@@ -945,26 +980,32 @@ local pill in the `SCHEDULE` header, not the `Snackbar` component, and the edito
 
 ### The notification
 
-- This is where most of the app is actually used, so it is a designed surface, not an afterthought:
-  the same flat 28px Surface card with a 1px Rule border, a per-practice `ObjectGlyph`, the
-  `RESPIRE · NOW` caps eyebrow and DM Mono time, one reminder line, an optional second eye-break
-  line, and 48px actions in a wrapping row. It is instantiated in `components/feedback/notification.elyx`
-  and placed with connections on `flows/notifications.elyx` alongside its destination screens and
-  a dark preview of the eye second-line card.
-- Five variants plus the eye second-line option: eye break (window, `14:20`, "Look at something 20
-  feet away for 20 seconds."), eye second line (adds "Then sit back to arm's length from the
-  screen."), hydration (glass, `15:00`, "Time for a glass of water."), breathing (lantern,
-  `16:00`, "Breathe for 2 minutes."), Body reset (figure, `15:00`, "Neck and shoulders, 30
-  seconds.") and wind-down (lamp, `21:30`, "Breathe, ease your neck and shoulders, then dim the
-  lights."). The reminder line says what to do; it is not copied from a Now card.
-- Actions per variant: eye, breathing, Body reset and wind-down show `Done`, outlined `Snooze`,
-  quiet `Skip`. Hydration shows quick-add amounts `250 ml` (primary) and `500 ml` (outlined)
-  followed by outlined `Snooze` and quiet `Skip` — quick-adds replace `Done`, because logging a
-  glass is the answer. Never a count of missed reminders.
-- Flow destinations: eye Done / tap → its session countdown (base or second line); breathing Done
-  / tap → breathing session; Body reset Done / tap → Neck and shoulders routine; wind-down Done /
-  tap → wind-down runner; hydration quick-adds → Now logged with Undo snackbar; Snooze and Skip
-  for every variant return to Now. The flow board keeps at least 208px screen gutters.
+- **Android contract:** the system owns the notification container — its Surface card shape, app
+  identity/small icon, clock and expand affordance. Respire's RemoteViews content
+  (`components/feedback/notification.elyx` `practiceNotification`) supplies only the reminder
+  line, an optional second Eye breaks line, and the 48px action row in a wrapping column; it
+  carries no app-name/time eyebrow, per-practice glyph header or outer card shape, so nothing
+  doubles up or clips inside the real system notification. `systemNotification` and its variants
+  are clearly labelled preview-only wrappers that simulate the system shell (Surface card, glyph,
+  `RESPIRE · NOW`, time) for `flows/notifications.elyx` and the gallery; they are not the app's
+  notification layout. Onboarding's `ReminderPreview` is likewise a static picture of the whole
+  system notification, not RemoteViews content.
+- Five content variants plus the Eye breaks second-line option: Eye breaks (`14:20`, "Look at
+  something 20 feet away for 20 seconds."), Eye breaks second line (adds "Then sit back to arm's
+  length from the screen."), hydration (glass, `15:00`, "Time for a glass of water."), Breathing
+  (lantern, `16:00`, "Breathe for 2 minutes."), Body reset (figure, `15:00`, "Neck and shoulders,
+  30 seconds.") and Wind-down (lamp, `21:30`, "Breathe, ease your neck and shoulders, then dim the
+  lights."). The preview shell supplies the per-practice glyph and time in its system header; the
+  reminder line says what to do and is not copied from a Now card.
+- Actions per variant: Eye breaks, Breathing, Body reset and Wind-down show `Done`, outlined
+  `Snooze`, quiet `Skip`. Hydration shows quick-add amounts `250 ml` (primary) and `500 ml`
+  (outlined) followed by outlined `Snooze` and quiet `Skip` — quick-adds replace `Done`, because
+  logging a glass is the answer. Never a count of missed reminders.
+- Flow destinations: Eye breaks Done / tap → its session countdown (base or second line);
+  Breathing Done / tap → Breathing session; Body reset Done / tap → Neck and shoulders routine;
+  Wind-down Done / tap → Wind-down runner; hydration quick-adds → Now logged with Undo snackbar;
+  Snooze and Skip for every variant return to Now. The flow board keeps at least 208px screen
+  gutters.
 
 ### Flows
 
@@ -985,9 +1026,10 @@ Seven boards in `flows/`, each with `draw-connections: .true` and connections de
   Do Not Disturb, Notifications off + Paused, Paused + Do Not Disturb, all three, Night with
   Notifications off + Do Not Disturb). Dark and dark triple-banner previews are top-level in
   `screens/today.elyx`.
-- `sessions.elyx` — eye break base and second line; breathing Inhale/Hold/Exhale/Paused/Resumed
+- `sessions.elyx` — Eye breaks base and second line; Breathing Inhale/Hold/Exhale/Paused/Resumed
   (Hold 1:30)/Complete/Ended early; Body reset routines Wrists step 1/2, Neck step 1/2, Jaw steps
-  1/2/3, Stand steps 1/2/3 and Complete; wind-down Breathe/Neck/Lights/Complete/Partial.
+  1/2/3, Stand steps 1/2/3 plus Complete for a 2-step routine and a 3-step routine; Wind-down
+  Breathe/Neck/Lights/Complete/Partial.
 - `navigation.elyx` — Now, History, Settings; History empty; History day detail for each recorded
   row (Thu 12, Wed 11, Tue 10, Mon 09, Fri 06, Thu 05) and its add/edit water, delete
   glass/practice/day overlays; Schedule editor. Tab labels read Now / History / Settings.
@@ -1003,8 +1045,10 @@ Seven boards in `flows/`, each with `draw-connections: .true` and connections de
 - `practiceConfig.elyx` — Now, the Hydration/Eye/Body reset/Breathing/Wind-down sheets and bound
   states (max, second line off, locked, scheduled, custom), time pickers, technique pickers,
   Custom technique three and four phases, and Wind-down custom.
-- `notifications.elyx` — the five reminder cards + eye second-line + dark preview, wired to Now,
-  Now logged, eye break sessions, breathing, Body reset Neck routine and wind-down.
+- `notifications.elyx` — the five reminder preview shells + Eye breaks second line + dark preview,
+  each wrapping the platform-agnostic notification content in the labelled simulated system shell
+  and wired to Now, Now logged, Eye breaks sessions, Breathing, Body reset Neck routine and
+  Wind-down.
 
 Flow boards keep at least 208px gutters (620px column pitch) and 300px clear beside right-hand
 items with docs; every board is rendered into the canonical `respire-previews/` gallery.
@@ -1068,11 +1112,11 @@ items with docs; every board is rendered into the canonical `respire-previews/` 
   (thumb position on Breath track vs start on RuleStrong, plus the row's `Rest` word on off days)
   with no `On` / `Off` text; the copy tray names its origin and target and its selected days carry
   the dot and fill.
-- Every action that exists in the app also exists in the notification with a screen reader.
+- Every action that exists in the app also exists in the notification with a screen reader; notification RemoteViews content exposes the reminder line and action labels while the system supplies the container and header semantics.
 - **Contrast verified in both palettes (see foundations board):** body/secondary/action text meets
   WCAG AA on every plane it appears on — light ink 11.61–14.48:1, muted 4.97–6.20:1, breath
   4.99–6.23:1; dark ink 10.41–15.08:1, muted 4.79–6.93:1, breath 6.64–9.61:1; primary button
-  labels 5.47:1 light and 9.61:1 dark. Rule borders are decorative and never the only cue for
+  labels 6.23:1 light (cream #FAF6ED on Breath #2C655D) and 9.61:1 dark. Rule borders are decorative and never the only cue for
   meaning; `ruleStrong` control outlines and state marks clear 3:1 against Ground, Surface, Wash
   and BreathSoft in both palettes (light 3.05–3.80:1; dark 3.31–4.80:1).
 - State is never colour alone; dark mode derives every plane from `appearance=dark`; no raw hex in
@@ -1082,15 +1126,15 @@ items with docs; every board is rendered into the canonical `respire-previews/` 
 
 | State | How it reads |
 |---|---|
-| Night | Sill swaps the day glyph for a moon and reads `Night · until 08:00`; a calm note says `Night until 08:00. Every practice still works by hand.`; cards stay at full contrast with state lines (`Back at 09:00`, `Back at 09:20`, `Back at 10:00`, `Night until 08:00`) and Wind-down (done for tonight) leads; nothing fires |
+| Night | Sill swaps the day glyph for a moon and reads `Night · until 08:00`; the calm note reads `Every practice still works by hand.`; cards stay at full contrast with state lines (`Back at 09:00`, `Back at 09:20`, `Back at 10:00`, `Night until 08:00`) and Wind-down (done for tonight) leads; nothing fires |
 | Evening | The sill reads `Evening · next 21:30`; Wind-down leads the column; daytime practices say `Back tomorrow …` in words; same windowsill cards stay in place |
-| Paused | A 64px banner naming when it ends (`Paused until 16:00` / `Paused until tomorrow 08:00` / `Paused until you resume`) in the banner stack, header action reads `Resume` and resumes immediately, the sill line names the pause, each widget state line reads paused at full contrast, and the pause sheet shows the three choices as a radio list with end-time meta and no support paragraph, the primary naming the choice (`Pause until 16:00` / `Pause for tonight` / `Pause until I resume`). Resume from a stacked paused state clears only the pause: Paused + Notifications off → Notifications off, Paused + Do Not Disturb → Do Not Disturb, all three → Notifications off + Do Not Disturb, paused alone → clean Now |
+| Paused | A 64px banner naming when it ends (`Paused until 16:00` / `Paused until tomorrow 08:00` / `Paused until you resume`) in the banner stack, header action reads `Resume` and resumes immediately, the sill line names the pause, only Eye breaks (`3 of 6 · paused`), Body reset (`Paused · Wrists and forearms`) and Wind-down (`21:30 · paused`) swap their next cue for a short paused line while Hydration and Breathing stay clean, and every manual action still works at full contrast; the pause sheet shows the three choices as a radio list with end-time meta and no support paragraph, the primary naming the choice (`Pause until 16:00` / `Pause for tonight` / `Pause until I resume`). Resume from a stacked paused state clears only the pause: Paused + Notifications off → Notifications off, Paused + Do Not Disturb → Do Not Disturb, all three → Notifications off + Do Not Disturb, paused alone → clean Now |
 | Notifications off | The 64px `Banner` on Now in the stack with **Turn on**; the same row in the permissions sheet and Settings, where the row reads `Off` with a chevron to the permissions sheet/system screen |
 | Exact alarms not granted | The permission row and Settings say it in plain words — "Reminders may arrive a few minutes late"; the app keeps working, inexactly |
 | Do Not Disturb on | The 64px `Banner` in the stack names it as the reason reminders are silent — the app's own state is not blamed — with `Open settings` |
 | Multiple banners | Notifications off → Paused → Do Not Disturb stack vertically with 8px gaps above the cards inside the scrolling column; two or three push cards down and nothing clips or overlaps the nav, snackbar or sheets |
 | Permission just granted | The banner disappears on return; there is no "you're all set" celebration |
-| Both permissions granted in onboarding | The step returns as **Ready** with both cards `On` / `Granted`, intro "Reminders and alarms are on.", footer naming Settings, and **Start**; Now opens with no banner |
+| Both permissions granted in onboarding | The step returns as **Ready** with both cards `On` / `Granted`, reasons "Reminders can appear on screen." / "Reminders arrive on time.", intro "Reminders and alarms are on.", footer naming Settings, and **Start**; Now opens with no banner |
 | Notification permission refused twice | The Notifications card stays `Off` with the settings hint and the button becomes **Open notification settings**; no red, no scolding |
 | Different hours by day | The seven-day week list shows each day's start–end, `Rest` tag and phase ribbon; the summary groups days with the same derived times, honest about Mon–Fri vs Sat–Sun with a phase bar per group |
 | Rest day (Reminders off) | No Day window or interval reminders; Evening, wind-down and Night still follow that day's times; the summary says `no reminders` / `Sat–Sun no reminders`; the row carries `Rest` and the editor's Reminders switch sits off with no extra hint line |

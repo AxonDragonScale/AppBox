@@ -1,7 +1,10 @@
 import "tokens/colors-dark.elyx" as dark
 
 // Windowsill palette: nine roles (ground, surface, ink, inkMuted, rule,
-// ruleStrong, breath, breathSoft, wash) plus a theme-aware scrim for overlays.
+// ruleStrong, breath, breathSoft, wash), the paper lantern's two object tones
+// (paper, paperRib — Surface / its old 35% rib composite in light, raised Wash
+// in dark) and a theme-aware scrim for overlays. paperRib in dark is already
+// composited so the lantern ribs read on the raised dark paper.
 // ruleStrong outlines controls and state marks on Ground, Surface, Wash and
 // BreathSoft; canvas is board-only and never used inside a screen or component.
 // Scrim carries its own alpha (8-digit hex); draw it as a full-bleed layer at
@@ -18,5 +21,7 @@ export colors = tokens {
   breath: #2c655d,
   breathSoft: #d9e6dd,
   wash: #e7ddcc,
+  paper: #faf6ed,
+  paperRib: #d2cbbf,
   scrim: #27231d59
 }

@@ -14,5 +14,7 @@ export darkColors = tokens : base.colors {
   breath: #83c9b7,
   breathSoft: #1a3833,
   wash: #2a241d,
+  paper: #2a241d,
+  paperRib: #6b6052,
   scrim: #171411a6
 }

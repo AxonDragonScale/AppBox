@@ -13,7 +13,7 @@ import "components/actions/adjustButton.elyx" as AdjustButton
 // identical dots — the count line names the same state in words.
 @variants(eyeBandDone)
 export eyeBand = frame : ShelfCard.shelfCard {
-  doc: "Eye-break window band: 44×52 arched window glyph, Eye breaks title, 3 of 6 · next 14:20, quiet adjust control at right, and six 10px sill beads on a hairline — three taken (filled RuleStrong), the next in Breath, two hollow rings ahead.",
+  doc: "Eye breaks window band: 44×52 arched window glyph, Eye breaks title, 3 of 6 · next 14:20, quiet adjust control at right, and six 10px sill beads on a hairline — three taken (filled RuleStrong), the next in Breath, two hollow rings ahead.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],

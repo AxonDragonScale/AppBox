@@ -73,7 +73,7 @@ export colour = frame {
   },
   fill: colors.colors.ground,
   padding: 64px,
-  children: [heading, intro, panels, contrastTable],
+  children: [heading, intro, panels, contrastTable, paperNote],
 
   heading = text {
     fill: colors.colors.ink,
@@ -1737,12 +1737,22 @@ export colour = frame {
       }
     }
   }
+
+  paperNote = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "The paper lantern adds two object tones beside the nine roles: paper (#FAF6ED light / #2A241D dark, Surface in light and raised paper in dark) and paperRib (#D2CBBF / #6B6052), so its body and ribs stay legible in dark while light is unchanged.",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
 }
 
 export typography = frame {
-  doc: "Typography: Fraunces for mastheads and practice titles, DM Sans for body and UI, DM Mono for numbers, timers and metadata. Labels are caps +0.06em; timers and totals are tabular.",
+  doc: "Typography: Fraunces for mastheads and practice titles, DM Sans for body and UI, DM Mono for numbers, timers and metadata — incl. Clock 32/36, mono Title 20/26 and the water-log row. Labels are caps +0.06em; numerals are tabular.",
   left: 0px,
-  top: 1304px,
+  top: 1352px,
   width: 1000px,
   height: .auto,
   layout: {
@@ -1780,6 +1790,8 @@ export typography = frame {
       row1,
       row2,
       rowTitle,
+      rowMonoTitle,
+      rowClock,
       row3,
       row4,
       rowMeta,
@@ -1787,7 +1799,8 @@ export typography = frame {
       rowMicro,
       row6,
       row7,
-      row8
+      row8,
+      rowWaterLog
     ]
   }
 
@@ -1888,6 +1901,194 @@ export typography = frame {
       font-family: "Fraunces",
       font-style: "Medium",
       line-height: 1.1538
+    }
+  }
+
+  rowMonoTitle = frame {
+    width: 100%,
+    height: 60px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaMonoTitle, specimenMonoTitle],
+
+    metaMonoTitle = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameMonoTitle, specMonoTitle],
+
+      nameMonoTitle = text {
+        fill: colors.colors.ink,
+        contents: "Title · mono",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specMonoTitle = text {
+        fill: colors.colors.inkMuted,
+        contents: "20 Medium · 26 · tabular · DM Mono",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenMonoTitle = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "21:30",
+      font-size: 20,
+      font-family: "DM Mono",
+      font-style: "Medium",
+      line-height: 1.3,
+      font-features: .tabular-figures
+    }
+  }
+
+  rowClock = frame {
+    width: 100%,
+    height: 66px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaClock, specimenClock],
+
+    metaClock = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameClock, specClock],
+
+      nameClock = text {
+        fill: colors.colors.ink,
+        contents: "Clock",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specClock = text {
+        fill: colors.colors.inkMuted,
+        contents: "32 Light · 36 · tabular · DM Mono",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenClock = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "09:00",
+      font-size: 32,
+      font-family: "DM Mono",
+      font-style: "Light",
+      line-height: 1.125,
+      font-features: .tabular-figures
+    }
+  }
+
+  rowWaterLog = frame {
+    width: 100%,
+    height: 68px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaWaterLog, specimenWaterLog],
+
+    metaWaterLog = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameWaterLog, specWaterLog],
+
+      nameWaterLog = text {
+        fill: colors.colors.ink,
+        contents: "Water log row",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specWaterLog = text {
+        fill: colors.colors.inkMuted,
+        contents: "13 Data / 20 Medium · DM Mono + 13 SemiBold · DM Sans",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenWaterLog = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [sampleTime, sampleAmount, sampleEdit, sampleDelete],
+
+      sampleTime = text {
+        fill: colors.colors.inkMuted,
+        contents: "09:20",
+        font-size: 13,
+        font-family: "DM Mono",
+        font-style: "Regular",
+        line-height: 1.3846,
+        font-features: .tabular-figures
+      }
+
+      sampleAmount = text {
+        fill: colors.colors.ink,
+        contents: "500 ml",
+        font-size: 20,
+        font-family: "DM Mono",
+        font-style: "Medium",
+        line-height: 1.3,
+        font-features: .tabular-figures
+      }
+
+      sampleEdit = text {
+        fill: colors.colors.ink,
+        contents: "Edit",
+        font-size: 13,
+        font-family: "DM Sans",
+        font-style: "SemiBold",
+        line-height: 1.3846
+      }
+
+      sampleDelete = text {
+        fill: colors.colors.inkMuted,
+        contents: "Delete",
+        font-size: 13,
+        font-family: "DM Sans",
+        font-style: "SemiBold",
+        line-height: 1.3846
+      }
     }
   }
 
@@ -2359,7 +2560,7 @@ export typography = frame {
 export shapeAndMotion = frame {
   doc: "Shape, surface and motion: 28px cards with 1px rules, 18px inner shapes, pill buttons and pebbles; flat tonal planes with no shadow; damped 240–280ms settle, one breathing lantern, reduced-motion snap.",
   left: 0px,
-  top: 2262px,
+  top: 2504px,
   width: 1000px,
   height: 765px,
   layout: {
@@ -2954,7 +3155,7 @@ export shapeAndMotion = frame {
 export appIcon = frame {
   doc: "App icon: the Respire ring on a soft BreathSoft ground — brand continuity recoloured to the Windowsill tokens. 512 master with the 128, 64 and 32 ladder.",
   left: 0px,
-  top: 3027px,
+  top: 3269px,
   width: 1000px,
   height: .auto,
   layout: {

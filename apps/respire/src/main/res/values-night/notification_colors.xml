@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Windowsill dark palette for RemoteViews content. -->
+    <color name="respire_notification_ink">#F0E8DA</color>
+    <color name="respire_notification_ink_muted">#A89E8C</color>
+    <color name="respire_notification_ground">#171411</color>
+    <color name="respire_notification_surface">#221E19</color>
+    <color name="respire_notification_breath">#83C9B7</color>
+    <color name="respire_notification_on_breath">#171411</color>
+    <color name="respire_notification_rule_strong">#8C8170</color>
+</resources>

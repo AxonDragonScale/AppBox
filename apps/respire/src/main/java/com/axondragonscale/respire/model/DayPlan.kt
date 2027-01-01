@@ -1,31 +1,73 @@
 package com.axondragonscale.respire.model
 
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /** One reminder on the clock: the practice it is for and when it fires. */
 data class ReminderSlot(val kind: PracticeKind, val at: LocalDateTime)
 
+/** A local date-time range, half-open [start, end). */
+data class LocalSpan(val start: LocalDateTime, val end: LocalDateTime) {
+    val isPositive: Boolean get() = end > start
+    fun contains(at: LocalDateTime): Boolean = at >= start && at < end
+}
+
 /**
- * The settings read through the clock: the mode running now, the slots a day holds and the next
- * reminder after any moment. Quiet hours suppress every slot inside them; a window with no days or
- * no time fires nothing.
+ * The settings read through the clock: the phase running now, the slots a day holds and the next
+ * reminder after any moment. Pure and local-time based.
  */
-class DayPlan(private val settings: RespireSettings) {
+class DayPlan(val settings: RespireSettings) {
 
-    private val schedule: Schedule = settings.schedule
+    val schedule: Schedule = Schedule(settings.timetable, settings.windDownTime)
 
-    /** The mode at this local moment, or null when no window covers it. */
-    fun modeAt(at: LocalDateTime): Mode? = schedule.modeAt(at.dayOfWeek.toWeekday(), at.time)
+    fun rhythm(date: LocalDate): WeekdayRhythm = schedule.rhythm(date)
 
-    /** [date]'s slots for one practice, in order, quiet hours excluded. */
-    fun slotsOn(date: LocalDate, kind: PracticeKind): List<LocalDateTime> =
-        slotTimes(date, kind).filterNot { isQuiet(it) }
+    /** The phase at [at], or null outside all three. */
+    fun modeAt(at: LocalDateTime): Mode? = schedule.modeAt(at)
+
+    fun daySpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).day
+
+    fun eveningSpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).evening
+
+    fun nightSpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).night
+
+    /** The effective wind-down moment for [date]'s sequence. */
+    fun windDownAt(date: LocalDate): LocalDateTime = schedule.rhythm(date).windDownAt(date)
+
+    /** The day's own hours (start to end), regardless of Reminders; hydration pacing runs in it. */
+    fun pacingWindow(date: LocalDate): LocalSpan {
+        val day = settings.timetable[Weekday.of(date)]
+        val start = LocalDateTime(date, day.start)
+        return LocalSpan(start, start.plusMinutesLocal(day.lengthMinutes))
+    }
+
+    /** The goal amount that would be on pace at [at], or null when [at] is outside the window. */
+    fun pacingTargetMl(date: LocalDate, goalMl: Int, at: LocalDateTime): Int? {
+        val window = pacingWindow(date)
+        if (!window.contains(at)) return null
+        val total = minutesBetween(window.start, window.end)
+        if (total <= 0) return goalMl
+        val elapsed = minutesBetween(window.start, at)
+        return (goalMl.toLong() * elapsed / total).toInt()
+    }
+
+    /** [date]'s slots for one practice, in order, with Night wins applied. */
+    fun slotsOn(date: LocalDate, kind: PracticeKind): List<LocalDateTime> = when (kind) {
+        PracticeKind.EYE_BREAK -> intervalSlots(date, settings.eyeBreakIntervalMinutes)
+        PracticeKind.DESK_BODY -> intervalSlots(date, settings.bodyResetIntervalMinutes)
+        PracticeKind.BREATHING -> if (!settings.breathingSlotEnabled) {
+            emptyList()
+        } else {
+            listOf(LocalDateTime(date, settings.breathingSlotTime))
+                .filter { modeAt(it) != Mode.NIGHT }
+        }
+        PracticeKind.WIND_DOWN -> listOf(windDownAt(date)).filter { modeAt(it) != Mode.NIGHT }
+        PracticeKind.HYDRATION -> emptyList()
+    }
 
     /** Every slot [date] holds, in time order. */
     fun slotsOn(date: LocalDate): List<ReminderSlot> =
@@ -33,48 +75,49 @@ class DayPlan(private val settings: RespireSettings) {
             .flatMap { kind -> slotsOn(date, kind).map { ReminderSlot(kind, it) } }
             .sortedBy { it.at }
 
-    /** The next reminder strictly after [at]; a week ahead is enough to reach any weekday window. */
-    fun nextAfter(at: LocalDateTime): ReminderSlot? =
-        (0..DAYS_AHEAD).asSequence()
-            .flatMap { slotsOn(at.date.plus(it, DateTimeUnit.DAY)).asSequence() }
-            .firstOrNull { it.at > at }
-
-    /** The routine a desk slot rotates to: consecutive slots never land on the same one. */
-    fun deskRoutine(slotIndex: Int): DeskRoutine =
-        DeskRoutine.entries[slotIndex.mod(DeskRoutine.entries.size)]
-
-    private fun slotTimes(date: LocalDate, kind: PracticeKind): List<LocalDateTime> = when (kind) {
-        PracticeKind.EYE_BREAK -> schedule.work.everyOn(date, settings.eyeBreakIntervalMinutes)
-        PracticeKind.DESK_BODY -> schedule.work.everyOn(date, settings.deskIntervalMinutes)
-        PracticeKind.BREATHING -> listOfNotNull(settings.breathingSlot).map { date.atTime(it) }
-        PracticeKind.WIND_DOWN -> listOf(schedule.windDown)
-            .filter { schedule.evening.contains(date.dayOfWeek.toWeekday(), it) }
-            .map { date.atTime(it) }
+    /** The next reminder strictly after [at]; a week ahead reaches any weekday window. */
+    fun nextAfter(at: LocalDateTime): ReminderSlot? {
+        val from = at.date.minus(1, DateTimeUnit.DAY)
+        var best: ReminderSlot? = null
+        for (offset in 0..(DAYS_AHEAD + 1)) {
+            val date = from.plus(offset, DateTimeUnit.DAY)
+            slotsOn(date).forEach { slot ->
+                val current = best
+                if (slot.at > at && (current == null || slot.at < current.at)) best = slot
+            }
+        }
+        return best
     }
 
-    private fun isQuiet(at: LocalDateTime): Boolean =
-        schedule.quietHours.contains(at.dayOfWeek.toWeekday(), at.time)
+    /** The routine a body-reset slot rotates to, skipping disabled routines. */
+    fun deskRoutine(slotIndex: Int): DeskRoutine {
+        val rotation = DeskRoutine.rotation(settings.enabledRoutines)
+        return rotation[slotIndex.mod(rotation.size)]
+    }
+
+    /** The routine a specific body-reset slot on [date] lands on, or null if it is not a slot. */
+    fun deskRoutineFor(date: LocalDate, slot: LocalDateTime): DeskRoutine? {
+        val index = slotsOn(date, PracticeKind.DESK_BODY).indexOf(slot)
+        return if (index >= 0) deskRoutine(index) else null
+    }
+
+    private fun intervalSlots(date: LocalDate, intervalMinutes: Int): List<LocalDateTime> {
+        val span = daySpan(date) ?: return emptyList()
+        if (span.isEmpty || intervalMinutes <= 0) return emptyList()
+        val base = LocalDateTime(date, LocalTime(0, 0)).plusMinutesLocal(span.startOffsetMinutes)
+        return (0 until span.lengthMinutes step intervalMinutes)
+            .map { base.plusMinutesLocal(it) }
+            .filter { modeAt(it) != Mode.NIGHT }
+    }
 
     companion object {
         private const val DAYS_AHEAD = 7
     }
 }
 
-/**
- * The times [date]'s window fires on, every [intervalMinutes] from its start and never at its end;
- * a window past midnight runs into the next morning, so its later slots carry that date.
- */
-private fun DayWindow.everyOn(date: LocalDate, intervalMinutes: Int): List<LocalDateTime> {
-    if (isEmpty || date.dayOfWeek.toWeekday() !in days || intervalMinutes <= 0) return emptyList()
-    val from = start.minutesOfDay()
-    return (0 until lengthMinutes step intervalMinutes).map { offset ->
-        val total = from + offset
-        LocalDateTime(
-            date.plus(total / MINUTES_PER_DAY, DateTimeUnit.DAY),
-            LocalTime((total % MINUTES_PER_DAY) / 60, total % 60),
-        )
-    }
+private fun minutesBetween(from: LocalDateTime, to: LocalDateTime): Int {
+    val days = (to.date.toEpochDays() - from.date.toEpochDays()).toInt()
+    val startMin = from.time.minutesOfDay()
+    val endMin = to.time.minutesOfDay()
+    return days * MINUTES_PER_DAY + (endMin - startMin)
 }
-
-/** `kotlinx.datetime`'s week runs Monday first, the order [Weekday] declares. */
-private fun DayOfWeek.toWeekday(): Weekday = Weekday.entries[ordinal]

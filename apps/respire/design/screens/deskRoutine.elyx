@@ -29,7 +29,7 @@ import "screens/today.elyx" as Today
   deskRoutineComplete
 )
 export deskRoutineScreen = frame {
-  doc: "Body reset routine session, Wrists and forearms step 2 of 2: BODY RESET caps, title Wrists and forearms, support Stretch each finger back for four seconds., wrists pose figure, two beads (done, current), Step 2 of 2, 0:15 timer, quiet Back and primary Done above the 24px safe area.",
+  doc: "Body reset routine session, Wrists and forearms step 2 of 2: BODY RESET caps, title Wrists and forearms, support Stretch each finger back for four seconds., wrists pose figure, two beads (done, current) with no trailing link, Step 2 of 2, 0:15 timer, stage centred between header and bottom bar, quiet Back and primary Done above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -45,18 +45,8 @@ export deskRoutineScreen = frame {
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
     overflow: .scroll,
-    padding: [20px, 20px, 176px],
-    children: [
-      header,
-      spacerOne,
-      figureWrap,
-      spacerTwo,
-      beads,
-      stateGap,
-      state,
-      timer,
-      completeBlock
-    ],
+    padding: [20px, 20px, 105px],
+    children: [header, stage],
 
     header = frame : SessionHeader.sessionHeader {
       width: 100%,
@@ -74,106 +64,49 @@ export deskRoutineScreen = frame {
       }
     }
 
-    spacerOne = frame {
-      width: 100%,
-      height: 24px,
-      fill: .transparent
-    }
-
-    figureWrap = frame {
-      width: 100%,
-      height: 184px,
-      layout: {stack: {justify-content: .center, align-items: .center}},
-      fill: .transparent,
-      children: figure,
-
-      figure = frame : PoseFigure.poseFigureWrists {}
-    }
-
-    spacerTwo = frame {
-      width: 100%,
-      height: 20px,
-      fill: .transparent
-    }
-
-    beads = frame {
-      width: 100%,
-      height: 18px,
-      layout: {
-        stack: {justify-content: .center, align-items: .center, item-gap: 10px}
-      },
-      fill: .transparent,
-      children: [beadOne, linkOne, beadTwo, linkTwo, beadThree],
-
-      beadOne = frame : StepBead.stepBeadDone {}
-
-      linkOne = frame {
-        width: 22px,
-        height: 1px,
-        fill: colors.colors.rule
-      }
-
-      beadTwo = frame : StepBead.stepBeadCurrent {}
-
-      linkTwo = frame {
-        width: 22px,
-        height: 1px,
-        fill: colors.colors.rule
-      }
-
-      beadThree = frame : StepBead.stepBead {
-        display: .none
-      }
-    }
-
-    stateGap = frame {
-      width: 100%,
-      height: 14px,
-      fill: .transparent
-    }
-
-    state = text {
-      width: 100%,
-      fill: colors.colors.inkMuted,
-      contents: "Step 2 of 2",
-      font-size: typo.fontSize.data,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.data,
-      font-features: .tabular-figures,
-      align: .center
-    }
-
-    timer = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "0:15",
-      font-size: typo.fontSize.timer,
-      font-family: typo.fontFamily.mono,
-      font-style: typo.fontWeight.light,
-      line-height: typo.lineHeight.timer,
-      font-features: .tabular-figures,
-      align: .center
-    }
-
-    completeBlock = frame {
+    // The stage fills the space left under the header and centres its
+    // instrument; when 1.3× type grows past the viewport it expands and the
+    // column scrolls instead of clipping.
+    stage = frame {
       width: 100%,
       height: .auto,
-      display: .none,
+      min-height: 710px,
       layout: {
         stack: {
           direction: .column,
           justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.gap.md
+          align-items: .stretch
         }
       },
       fill: .transparent,
-      padding: [72px, 0px, 0px],
-      children: [doneRail, doneNote],
+      children: [
+        figureWrap,
+        spacerTwo,
+        beads,
+        stateGap,
+        state,
+        timer,
+        completeBlock
+      ],
 
-      doneRail = frame {
-        width: .auto,
+      figureWrap = frame {
+        width: 100%,
+        height: 184px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: figure,
+
+        figure = frame : PoseFigure.poseFigureWrists {}
+      }
+
+      spacerTwo = frame {
+        width: 100%,
+        height: 20px,
+        fill: .transparent
+      }
+
+      beads = frame {
+        width: 100%,
         height: 18px,
         layout: {
           stack: {
@@ -183,36 +116,108 @@ export deskRoutineScreen = frame {
           }
         },
         fill: .transparent,
-        children: [doneOne, doneLink, doneTwo, doneLinkTwo, doneThree],
+        children: [beadOne, linkOne, beadTwo, linkTwo, beadThree],
 
-        doneOne = frame : StepBead.stepBeadDone {}
+        beadOne = frame : StepBead.stepBeadDone {}
 
-        doneLink = frame {
+        linkOne = frame {
           width: 22px,
           height: 1px,
           fill: colors.colors.rule
         }
 
-        doneTwo = frame : StepBead.stepBeadDone {}
+        beadTwo = frame : StepBead.stepBeadCurrent {}
 
-        doneLinkTwo = frame {
+        linkTwo = frame {
           width: 22px,
           height: 1px,
+          display: .none,
           fill: colors.colors.rule
         }
 
-        doneThree = frame : StepBead.stepBeadDone {}
+        beadThree = frame : StepBead.stepBead {
+          display: .none
+        }
       }
 
-      doneNote = text {
+      stateGap = frame {
+        width: 100%,
+        height: 14px,
+        fill: .transparent
+      }
+
+      state = text {
         width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Routine recorded for today.",
-        font-size: typo.fontSize.meta,
-        font-family: typo.fontFamily.body,
+        contents: "Step 2 of 2",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.meta,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures,
         align: .center
+      }
+
+      timer = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "0:15",
+        font-size: typo.fontSize.timer,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.timer,
+        font-features: .tabular-figures,
+        align: .center
+      }
+
+      completeBlock = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {
+          stack: {
+            direction: .column,
+            justify-content: .center,
+            align-items: .center
+          }
+        },
+        fill: .transparent,
+        children: doneRail,
+
+        doneRail = frame {
+          width: .auto,
+          height: 18px,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 10px
+            }
+          },
+          fill: .transparent,
+          children: [doneOne, doneLink, doneTwo, doneLinkTwo, doneThree],
+
+          doneOne = frame : StepBead.stepBeadDone {}
+
+          doneLink = frame {
+            width: 22px,
+            height: 1px,
+            fill: colors.colors.rule
+          }
+
+          doneTwo = frame : StepBead.stepBeadDone {}
+
+          doneLinkTwo = frame {
+            width: 22px,
+            height: 1px,
+            display: .none,
+            fill: colors.colors.rule
+          }
+
+          doneThree = frame : StepBead.stepBeadDone {
+            display: .none
+          }
+        }
       }
     }
   }
@@ -305,16 +310,18 @@ export deskRoutineStepOne = frame : deskRoutineScreen {
   }
 
   content {
-    state {
-      contents: "Step 1 of 2"
-    }
+    stage {
+      state {
+        contents: "Step 1 of 2"
+      }
 
-    beads {
-      @with-variant(StepBead.stepBead)
-      beadTwo {}
+      beads {
+        @with-variant(StepBead.stepBead)
+        beadTwo {}
 
-      @with-variant(StepBead.stepBeadCurrent)
-      beadOne {}
+        @with-variant(StepBead.stepBeadCurrent)
+        beadOne {}
+      }
     }
 
     header {
@@ -351,21 +358,23 @@ export deskRoutineNeck = frame : deskRoutineScreen {
   }
 
   content {
-    state {
-      contents: "Step 1 of 2"
-    }
+    stage {
+      state {
+        contents: "Step 1 of 2"
+      }
 
-    beads {
-      @with-variant(StepBead.stepBead)
-      beadTwo {}
+      beads {
+        @with-variant(StepBead.stepBead)
+        beadTwo {}
 
-      @with-variant(StepBead.stepBeadCurrent)
-      beadOne {}
-    }
+        @with-variant(StepBead.stepBeadCurrent)
+        beadOne {}
+      }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigure)
-      figure {}
+      figureWrap {
+        @with-variant(PoseFigure.poseFigure)
+        figure {}
+      }
     }
 
     header {
@@ -396,9 +405,11 @@ export deskRoutineNeckLast = frame : deskRoutineScreen {
   }
 
   content {
-    figureWrap {
-      @with-variant(PoseFigure.poseFigure)
-      figure {}
+    stage {
+      figureWrap {
+        @with-variant(PoseFigure.poseFigure)
+        figure {}
+      }
     }
 
     header {
@@ -439,29 +450,35 @@ export deskRoutineJaw = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:07"
-    }
-
-    state {
-      contents: "Step 1 of 3"
-    }
-
-    beads {
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:07"
       }
 
-      @with-variant(StepBead.stepBead)
-      beadTwo {}
+      state {
+        contents: "Step 1 of 3"
+      }
 
-      @with-variant(StepBead.stepBeadCurrent)
-      beadOne {}
-    }
+      beads {
+        beadThree {
+          display: .visible
+        }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureJaw)
-      figure {}
+        linkTwo {
+          display: .visible
+        }
+
+        @with-variant(StepBead.stepBead)
+        beadTwo {}
+
+        @with-variant(StepBead.stepBeadCurrent)
+        beadOne {}
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureJaw)
+        figure {}
+      }
     }
 
     header {
@@ -501,23 +518,29 @@ export deskRoutineJawTwo = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:07"
-    }
-
-    state {
-      contents: "Step 2 of 3"
-    }
-
-    beads {
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:07"
       }
-    }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureJaw)
-      figure {}
+      state {
+        contents: "Step 2 of 3"
+      }
+
+      beads {
+        beadThree {
+          display: .visible
+        }
+
+        linkTwo {
+          display: .visible
+        }
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureJaw)
+        figure {}
+      }
     }
 
     header {
@@ -548,27 +571,33 @@ export deskRoutineJawLast = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:06"
-    }
-
-    state {
-      contents: "Step 3 of 3"
-    }
-
-    beads {
-      @with-variant(StepBead.stepBeadCurrent)
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:06"
       }
 
-      @with-variant(StepBead.stepBeadDone)
-      beadTwo {}
-    }
+      state {
+        contents: "Step 3 of 3"
+      }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureJaw)
-      figure {}
+      beads {
+        @with-variant(StepBead.stepBeadCurrent)
+        beadThree {
+          display: .visible
+        }
+
+        linkTwo {
+          display: .visible
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadTwo {}
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureJaw)
+        figure {}
+      }
     }
 
     header {
@@ -609,29 +638,35 @@ export deskRoutineStand = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:20"
-    }
-
-    state {
-      contents: "Step 1 of 3"
-    }
-
-    beads {
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:20"
       }
 
-      @with-variant(StepBead.stepBead)
-      beadTwo {}
+      state {
+        contents: "Step 1 of 3"
+      }
 
-      @with-variant(StepBead.stepBeadCurrent)
-      beadOne {}
-    }
+      beads {
+        beadThree {
+          display: .visible
+        }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureStand)
-      figure {}
+        linkTwo {
+          display: .visible
+        }
+
+        @with-variant(StepBead.stepBead)
+        beadTwo {}
+
+        @with-variant(StepBead.stepBeadCurrent)
+        beadOne {}
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureStand)
+        figure {}
+      }
     }
 
     header {
@@ -671,23 +706,29 @@ export deskRoutineStandTwo = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:20"
-    }
-
-    state {
-      contents: "Step 2 of 3"
-    }
-
-    beads {
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:20"
       }
-    }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureStand)
-      figure {}
+      state {
+        contents: "Step 2 of 3"
+      }
+
+      beads {
+        beadThree {
+          display: .visible
+        }
+
+        linkTwo {
+          display: .visible
+        }
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureStand)
+        figure {}
+      }
     }
 
     header {
@@ -718,27 +759,33 @@ export deskRoutineStandLast = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      contents: "0:20"
-    }
-
-    state {
-      contents: "Step 3 of 3"
-    }
-
-    beads {
-      @with-variant(StepBead.stepBeadCurrent)
-      beadThree {
-        display: .visible
+    stage {
+      timer {
+        contents: "0:20"
       }
 
-      @with-variant(StepBead.stepBeadDone)
-      beadTwo {}
-    }
+      state {
+        contents: "Step 3 of 3"
+      }
 
-    figureWrap {
-      @with-variant(PoseFigure.poseFigureStand)
-      figure {}
+      beads {
+        @with-variant(StepBead.stepBeadCurrent)
+        beadThree {
+          display: .visible
+        }
+
+        linkTwo {
+          display: .visible
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadTwo {}
+      }
+
+      figureWrap {
+        @with-variant(PoseFigure.poseFigureStand)
+        figure {}
+      }
     }
 
     header {
@@ -753,8 +800,9 @@ export deskRoutineStandLast = frame : deskRoutineScreen {
   }
 }
 
+@variants(deskRoutineCompleteThreeStep)
 export deskRoutineComplete = frame : deskRoutineScreen {
-  doc: "Body reset routine complete: header reads BODY RESET / Complete / Recorded for today., the pose and timer step aside for a done bead rail and the line Routine recorded for today., and one quiet full-width Done returns to Now.",
+  doc: "Body reset 2-step routine complete (Wrists and forearms or Neck and shoulders): header reads BODY RESET / Complete / Recorded for today. once, the pose and timer step aside for a two-bead done rail with no trailing link, and one quiet full-width Done returns to Now.",
   left: 1860px,
   top: 1123px,
 
@@ -775,28 +823,34 @@ export deskRoutineComplete = frame : deskRoutineScreen {
   }
 
   content {
-    timer {
-      display: .none
-    }
+    stage {
+      timer {
+        display: .none
+      }
 
-    state {
-      display: .none
-    }
+      state {
+        display: .none
+      }
 
-    stateGap {
-      display: .none
-    }
+      stateGap {
+        display: .none
+      }
 
-    beads {
-      display: .none
-    }
+      beads {
+        display: .none
+      }
 
-    spacerTwo {
-      display: .none
-    }
+      spacerTwo {
+        display: .none
+      }
 
-    figureWrap {
-      display: .none
+      figureWrap {
+        display: .none
+      }
+
+      completeBlock {
+        display: .visible
+      }
     }
 
     header {
@@ -808,9 +862,27 @@ export deskRoutineComplete = frame : deskRoutineScreen {
         contents: "Complete"
       }
     }
+  }
+}
 
-    completeBlock {
-      display: .visible
+export deskRoutineCompleteThreeStep = frame : deskRoutineComplete {
+  doc: "Body reset 3-step routine complete (Jaw release or Stand and move): the same Complete header and single Recorded for today. line with a three-bead done rail, no trailing link after the last bead, and one quiet full-width Done.",
+  left: 2480px,
+  top: 3369px,
+
+  content {
+    stage {
+      completeBlock {
+        doneRail {
+          doneLinkTwo {
+            display: .visible
+          }
+
+          doneThree {
+            display: .visible
+          }
+        }
+      }
     }
   }
 }

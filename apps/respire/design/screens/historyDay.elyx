@@ -7,6 +7,7 @@ import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/actions/button.elyx" as Button
 import "blocks/waterAmountSheet.elyx" as WaterAmountSheet
 import "blocks/deleteDaySheet.elyx" as DeleteDaySheet
+import "components/cards/waterLogRow.elyx" as WaterLogRow
 import "screens/history.elyx" as History
 
 // History day detail and correction, pushed from a History row. It is a
@@ -113,100 +114,16 @@ export historyDayScreen = frame {
         insert(logThree, after = ruleTwo)
       ],
 
-      logOne = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 56px,
-        layout: {
-          stack: {
-            justify-content: .space-between,
-            align-items: .center,
-            item-gap: spacing.gap.sm
-          }
-        },
-        fill: .transparent,
-        children: [logOneCopy, logOneActions],
-
-        logOneCopy = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-          fill: .transparent,
-          children: [timeOne, amountOne],
-
-          timeOne = text {
-            fill: colors.colors.inkMuted,
-            contents: "09:20",
-            font-size: typo.fontSize.data,
-            font-family: typo.fontFamily.mono,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.data,
-            font-features: .tabular-figures
+      logOne = frame : WaterLogRow.waterLogRow {
+        actions {
+          delete {
+            connections[0].target: historyDayDeleteWaterScreen,
+            connections[0].label: "Delete 09:20 glass"
           }
 
-          amountOne = text {
-            fill: colors.colors.ink,
-            contents: "500 ml",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.body
-          }
-        }
-
-        logOneActions = frame {
-          width: .auto,
-          height: .auto,
-          layout: {stack: {align-items: .center}},
-          fill: .transparent,
-          children: [editOne, removeOne],
-
-          editOne = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayEditWaterScreen,
-              label: "Edit 09:20 glass"
-            },
-            children: editOneLabel,
-
-            editOneLabel = text {
-              fill: colors.colors.ink,
-              contents: "Edit",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
-          }
-
-          removeOne = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayDeleteWaterScreen,
-              label: "Delete 09:20 glass"
-            },
-            children: removeOneLabel,
-
-            removeOneLabel = text {
-              fill: colors.colors.inkMuted,
-              contents: "Delete",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
+          edit {
+            connections[0].target: historyDayEditWaterScreen,
+            connections[0].label: "Edit 09:20 glass"
           }
         }
       }
@@ -217,100 +134,26 @@ export historyDayScreen = frame {
         fill: colors.colors.rule
       }
 
-      logTwo = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 56px,
-        layout: {
-          stack: {
-            justify-content: .space-between,
-            align-items: .center,
-            item-gap: spacing.gap.sm
-          }
-        },
-        fill: .transparent,
-        children: [logTwoCopy, logTwoActions],
-
-        logTwoCopy = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-          fill: .transparent,
-          children: [timeTwo, amountTwo],
-
-          timeTwo = text {
-            fill: colors.colors.inkMuted,
-            contents: "11:05",
-            font-size: typo.fontSize.data,
-            font-family: typo.fontFamily.mono,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.data,
-            font-features: .tabular-figures
+      logTwo = frame : WaterLogRow.waterLogRow {
+        actions {
+          delete {
+            connections[0].target: historyDayDeleteWaterScreen,
+            connections[0].label: "Delete 11:05 glass"
           }
 
-          amountTwo = text {
-            fill: colors.colors.ink,
-            contents: "650 ml",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.body
+          edit {
+            connections[0].target: historyDayEditWaterScreen,
+            connections[0].label: "Edit 11:05 glass"
           }
         }
 
-        logTwoActions = frame {
-          width: .auto,
-          height: .auto,
-          layout: {stack: {align-items: .center}},
-          fill: .transparent,
-          children: [editTwo, removeTwo],
-
-          editTwo = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayEditWaterScreen,
-              label: "Edit 11:05 glass"
-            },
-            children: editTwoLabel,
-
-            editTwoLabel = text {
-              fill: colors.colors.ink,
-              contents: "Edit",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
+        copy {
+          amount {
+            contents: "650 ml"
           }
 
-          removeTwo = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayDeleteWaterScreen,
-              label: "Delete 11:05 glass"
-            },
-            children: removeTwoLabel,
-
-            removeTwoLabel = text {
-              fill: colors.colors.inkMuted,
-              contents: "Delete",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
+          time {
+            contents: "11:05"
           }
         }
       }
@@ -321,100 +164,26 @@ export historyDayScreen = frame {
         fill: colors.colors.rule
       }
 
-      logThree = frame {
-        width: 100%,
-        height: .auto,
-        min-height: 56px,
-        layout: {
-          stack: {
-            justify-content: .space-between,
-            align-items: .center,
-            item-gap: spacing.gap.sm
-          }
-        },
-        fill: .transparent,
-        children: [logThreeCopy, logThreeActions],
-
-        logThreeCopy = frame {
-          width: 100%,
-          height: .auto,
-          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-          fill: .transparent,
-          children: [timeThree, amountThree],
-
-          timeThree = text {
-            fill: colors.colors.inkMuted,
-            contents: "14:10",
-            font-size: typo.fontSize.data,
-            font-family: typo.fontFamily.mono,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.data,
-            font-features: .tabular-figures
+      logThree = frame : WaterLogRow.waterLogRow {
+        actions {
+          delete {
+            connections[0].target: historyDayDeleteWaterScreen,
+            connections[0].label: "Delete 14:10 glass"
           }
 
-          amountThree = text {
-            fill: colors.colors.ink,
-            contents: "750 ml",
-            font-size: typo.fontSize.body,
-            font-family: typo.fontFamily.body,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.body
+          edit {
+            connections[0].target: historyDayEditWaterScreen,
+            connections[0].label: "Edit 14:10 glass"
           }
         }
 
-        logThreeActions = frame {
-          width: .auto,
-          height: .auto,
-          layout: {stack: {align-items: .center}},
-          fill: .transparent,
-          children: [editThree, removeThree],
-
-          editThree = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayEditWaterScreen,
-              label: "Edit 14:10 glass"
-            },
-            children: editThreeLabel,
-
-            editThreeLabel = text {
-              fill: colors.colors.ink,
-              contents: "Edit",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
+        copy {
+          amount {
+            contents: "750 ml"
           }
 
-          removeThree = frame {
-            width: .auto,
-            height: .auto,
-            min-width: 48px,
-            min-height: 48px,
-            layout: {stack: {justify-content: .center, align-items: .center}},
-            fill: .transparent,
-            padding: [0px, spacing.gap.sm],
-            connections: {
-              target: historyDayDeleteWaterScreen,
-              label: "Delete 14:10 glass"
-            },
-            children: removeThreeLabel,
-
-            removeThreeLabel = text {
-              fill: colors.colors.inkMuted,
-              contents: "Delete",
-              font-size: typo.fontSize.meta,
-              font-family: typo.fontFamily.body,
-              font-style: typo.fontWeight.semiBold,
-              line-height: typo.lineHeight.meta
-            }
+          time {
+            contents: "14:10"
           }
         }
       }
@@ -997,24 +766,24 @@ export historyDayWed11Screen = frame : historyDayScreen {
 
     waterCard {
       logOne {
-        logOneCopy {
-          amountOne {
+        copy {
+          amount {
             contents: "400 ml"
           }
         }
       }
 
       logTwo {
-        logTwoCopy {
-          amountTwo {
+        copy {
+          amount {
             contents: "300 ml"
           }
         }
       }
 
       logThree {
-        logThreeCopy {
-          amountThree {
+        copy {
+          amount {
             contents: "500 ml"
           }
         }
@@ -1083,24 +852,24 @@ export historyDayTue10Screen = frame : historyDayScreen {
 
     waterCard {
       logOne {
-        logOneCopy {
-          amountOne {
+        copy {
+          amount {
             contents: "600 ml"
           }
         }
       }
 
       logTwo {
-        logTwoCopy {
-          amountTwo {
+        copy {
+          amount {
             contents: "700 ml"
           }
         }
       }
 
       logThree {
-        logThreeCopy {
-          amountThree {
+        copy {
+          amount {
             contents: "800 ml"
           }
         }
@@ -1209,24 +978,24 @@ export historyDayMon09Screen = frame : historyDayScreen {
 
     waterCard {
       logOne {
-        logOneCopy {
-          amountOne {
+        copy {
+          amount {
             contents: "400 ml"
           }
         }
       }
 
       logTwo {
-        logTwoCopy {
-          amountTwo {
+        copy {
+          amount {
             contents: "500 ml"
           }
         }
       }
 
       logThree {
-        logThreeCopy {
-          amountThree {
+        copy {
+          amount {
             contents: "700 ml"
           }
         }
@@ -1323,24 +1092,24 @@ export historyDayFri06Screen = frame : historyDayScreen {
 
     waterCard {
       logOne {
-        logOneCopy {
-          amountOne {
+        copy {
+          amount {
             contents: "400 ml"
           }
         }
       }
 
       logTwo {
-        logTwoCopy {
-          amountTwo {
+        copy {
+          amount {
             contents: "600 ml"
           }
         }
       }
 
       logThree {
-        logThreeCopy {
-          amountThree {
+        copy {
+          amount {
             contents: "800 ml"
           }
         }
@@ -1429,24 +1198,24 @@ export historyDayThu05Screen = frame : historyDayScreen {
 
     waterCard {
       logOne {
-        logOneCopy {
-          amountOne {
+        copy {
+          amount {
             contents: "400 ml"
           }
         }
       }
 
       logTwo {
-        logTwoCopy {
-          amountTwo {
+        copy {
+          amount {
             contents: "500 ml"
           }
         }
       }
 
       logThree {
-        logThreeCopy {
-          amountThree {
+        copy {
+          amount {
             contents: "600 ml"
           }
         }

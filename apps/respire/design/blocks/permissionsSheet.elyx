@@ -139,7 +139,7 @@ export permissionsSheet = frame : Sheet.sheet {
 }
 
 export permissionsSheetNotificationsOn = frame : permissionsSheet {
-  doc: "Permissions sheet with notifications on: Notifications card On, Alarms and reminders card still Not granted with its note, and the one action Allow alarms and reminders.",
+  doc: "Permissions sheet with notifications on: Notifications card On with Reminders can appear on screen., Alarms and reminders card still Not granted with its note, and the one action Allow alarms and reminders.",
   left: 0px,
   top: 560px,
 
@@ -177,7 +177,7 @@ export permissionsSheetBlocked = frame : permissionsSheet {
 }
 
 export permissionsSheetNotificationsOff = frame : permissionsSheet {
-  doc: "Permissions sheet with notifications off but alarms granted: Notifications Off card, Alarms Granted card without its special-access note, and Allow notifications as the one action.",
+  doc: "Permissions sheet with notifications off but alarms granted: Notifications Off card, Alarms Granted card with Reminders arrive on time. and no special-access note, and Allow notifications as the one action.",
   left: 0px,
   top: 1680px,
 
@@ -189,6 +189,10 @@ export permissionsSheetNotificationsOff = frame : permissionsSheet {
 
       @with-variant(PermissionRow.permissionRowOn)
       alarmsRow {
+        reason {
+          contents: "Reminders arrive on time."
+        }
+
         head {
           status {
             statusLabel {
@@ -206,7 +210,7 @@ export permissionsSheetNotificationsOff = frame : permissionsSheet {
 }
 
 export permissionsSheetReady = frame : permissionsSheet {
-  doc: "Permissions sheet when both are granted: Notifications On and Alarms and reminders Granted in their own cards, notes hidden, footer says either can change later in Settings, no primary ask and only Done.",
+  doc: "Permissions sheet when both are granted: Notifications On with Reminders can appear on screen., Alarms and reminders Granted with Reminders arrive on time., notes hidden, footer says either can change later in Settings, no primary ask and only Done.",
   left: 0px,
   top: 2240px,
 
@@ -222,6 +226,10 @@ export permissionsSheetReady = frame : permissionsSheet {
 
       @with-variant(PermissionRow.permissionRowOn)
       alarmsRow {
+        reason {
+          contents: "Reminders arrive on time."
+        }
+
         head {
           status {
             statusLabel {
