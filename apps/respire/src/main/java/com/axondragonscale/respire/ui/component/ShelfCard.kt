@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.respire.ui.theme.Dimens
@@ -27,6 +28,8 @@ fun ShelfCard(
     modifier: Modifier = Modifier,
     tone: ShelfTone = ShelfTone.Surface,
     onClick: (() -> Unit)? = null,
+    role: Role? = null,
+    onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.respire
@@ -41,7 +44,11 @@ fun ShelfCard(
         .clip(shape)
         .background(fill)
         .border(Dimens.rule, colors.rule, shape)
-    val interactive = if (onClick != null) base.clickable(onClick = onClick) else base
+    val interactive = if (onClick != null) {
+        base.clickable(onClickLabel = onClickLabel, role = role, onClick = onClick)
+    } else {
+        base
+    }
 
     Column(
         modifier = interactive.padding(16.dp),

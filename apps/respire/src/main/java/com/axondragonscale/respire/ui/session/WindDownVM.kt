@@ -14,7 +14,6 @@ import com.axondragonscale.respire.model.DayPlan
 import com.axondragonscale.respire.model.DeskRoutine
 import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.PracticeOutcome
-import com.axondragonscale.respire.model.formatBreathSeconds
 import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespirePrefsRepository
 import com.axondragonscale.respire.ui.component.LanternPhase
@@ -42,6 +41,7 @@ sealed interface WindDownUiEvent {
     data object Skip : WindDownUiEvent
     data object Primary : WindDownUiEvent
     data class SetLightsTicked(val ticked: Boolean) : WindDownUiEvent
+    data object Cancel : WindDownUiEvent
     data object Done : WindDownUiEvent
 }
 
@@ -50,9 +50,11 @@ sealed interface WindDownUiEffect {
 }
 
 data class WindDownUiState(
+    val loading: Boolean = false,
     val timeLabel: String = "21:30",
     val techniqueLabel: String = "4-7-8",
     val techniquePattern: String = "Inhale 4 · hold 7 · exhale 8",
+    val breatheDurationLabel: String = "2 min",
     val step: WindStep = WindStep.Breathe,
     val closing: WindClosing? = null,
     val breatheDone: Boolean = false,
@@ -64,10 +66,11 @@ data class WindDownUiState(
     val lightsTicked: Boolean = false,
     val breathePhaseLabel: String = "Inhale",
     val breathePhaseSecondsLabel: String? = "4",
-    val breathePhaseSeconds: Double? = 4.0,
+    val breathePhaseRemainingSeconds: Double? = 4.0,
+    val breathePhaseProgress: Float = 0f,
     val breatheLanternPhase: LanternPhase = LanternPhase.Inhale,
     val breatheRemainingSeconds: Int = 120,
-    val breatheFolio: String = "2:00 left · cycle 1 of 6",
+    val breatheFolio: String = "Breathe remaining · cycle 1 of 6",
     val neckSubStep: Int = 0,
     val neckSecondsRemaining: Int = 15,
 )
@@ -77,7 +80,7 @@ class WindDownVM(
     private val practiceRepository: PracticeRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(WindDownUiState())
+    private val _uiState = MutableStateFlow(WindDownUiState(loading = true))
     val uiState: StateFlow<WindDownUiState> = _uiState.asStateFlow()
 
     private val _feedback = MutableSharedFlow<SessionFeedback>(extraBufferCapacity = 16)
@@ -112,11 +115,13 @@ class WindDownVM(
     private var timerJob: Job? = null
     private var recordJob: Job? = null
     private var recorded = false
+    private var cancelled = false
     private val startedAt = TimeSource.Monotonic.markNow()
 
     init {
         viewModelScope.launch {
             val settings = prefsRepository.currentSettings()
+            if (cancelled) return@launch
             val technique = settings.windDownTechnique
             val customPhases = settings.customTechniquePhases
             val loadedPhases = technique.phases(customPhases).ifEmpty { listOf(BreathPhaseSpec(BreathPhase.Inhale, 4.0)) }
@@ -130,7 +135,7 @@ class WindDownVM(
             }
             remainingMs = totalMs
             phaseIndex = 0
-            phaseRemainingMs = phaseDurationMs(phases[0])
+            phaseRemainingMs = breathPhaseDurationMs(phases[0])
             hapticsEnabled = settings.breathingHaptics
             toneEnabled = settings.breathingTone
             if (toneEnabled) {
@@ -138,7 +143,7 @@ class WindDownVM(
                     .getSuccessResultOrNull()
             }
             val now = LocalDateTime.now()
-            val timeLabel = DayPlan(settings).windDownAt(now.date).time.formatHourMinute()
+            val timeLabel = DayPlan(settings).windDownAt(now).time.formatHourMinute()
             initialised = true
             step = WindStep.Breathe
             neckSteps = DeskRoutine.NeckAndShoulders.steps
@@ -146,6 +151,7 @@ class WindDownVM(
                 timeLabel = timeLabel,
                 techniqueLabel = technique.label,
                 techniquePattern = technique.pattern(customPhases),
+                breatheDurationLabel = durationLabel(totalMs),
             )
             publishBreathe()
             emitTick()
@@ -157,6 +163,7 @@ class WindDownVM(
         WindDownUiEvent.Skip -> skipStep()
         WindDownUiEvent.Primary -> primaryAction()
         is WindDownUiEvent.SetLightsTicked -> setLightsTicked(event.ticked)
+        WindDownUiEvent.Cancel -> cancel()
         WindDownUiEvent.Done -> finishAndExit()
     }
 
@@ -164,7 +171,7 @@ class WindDownVM(
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             var last = TimeSource.Monotonic.markNow()
-            while (isActive && closing == null && step != WindStep.Lights) {
+            while (isActive && !cancelled && closing == null && step != WindStep.Lights) {
                 delay(TICK_MS)
                 val delta = last.elapsedNow().inWholeMilliseconds
                 last = TimeSource.Monotonic.markNow()
@@ -193,7 +200,7 @@ class WindDownVM(
             }
             if (phaseRemainingMs <= 0) {
                 phaseIndex = (phaseIndex + 1) % phases.size
-                phaseRemainingMs = phaseDurationMs(phases[phaseIndex])
+                phaseRemainingMs = breathPhaseDurationMs(phases[phaseIndex])
                 emitTick()
             }
         }
@@ -234,22 +241,25 @@ class WindDownVM(
 
     private fun publishBreathe() {
         if (!initialised) return
-        val phase = phases[phaseIndex]
-        val remainingSeconds = ((remainingMs + 999) / 1000).toInt().coerceAtLeast(0)
-        val elapsedMs = (totalMs - remainingMs).coerceAtLeast(0)
-        val currentCycle = ((elapsedMs / cycleMs).toInt() + 1).coerceIn(1, cycles)
+        val frame = breathFrame(
+            phases = phases,
+            phaseIndex = phaseIndex,
+            phaseRemainingMs = phaseRemainingMs,
+            remainingMs = remainingMs,
+            totalMs = totalMs,
+            cycleMs = cycleMs,
+            cycles = cycles,
+            folioPrefix = "Breathe remaining",
+        )
         _uiState.value = _uiState.value.copy(
             step = WindStep.Breathe,
-            breathePhaseLabel = phase.phase.label,
-            breathePhaseSecondsLabel = formatBreathSeconds(phase.seconds),
-            breathePhaseSeconds = phase.seconds,
-            breatheLanternPhase = when (phase.phase) {
-                BreathPhase.Inhale -> LanternPhase.Inhale
-                BreathPhase.Hold -> LanternPhase.Hold
-                BreathPhase.Exhale -> LanternPhase.Exhale
-            },
-            breatheRemainingSeconds = remainingSeconds,
-            breatheFolio = "${formatTimer(remainingSeconds)} left · cycle $currentCycle of $cycles",
+            breathePhaseLabel = frame.phaseLabel,
+            breathePhaseSecondsLabel = frame.phaseSecondsLabel,
+            breathePhaseRemainingSeconds = frame.phaseRemainingSeconds,
+            breathePhaseProgress = frame.phaseProgress,
+            breatheLanternPhase = frame.lanternPhase,
+            breatheRemainingSeconds = frame.remainingSeconds,
+            breatheFolio = frame.folio,
             breatheDone = breatheDone,
             breatheSkipped = breatheSkipped,
             neckDone = neckDone,
@@ -383,6 +393,13 @@ class WindDownVM(
         }
     }
 
+    private fun cancel() {
+        if (closing != null || cancelled) return
+        cancelled = true
+        timerJob?.cancel()
+        viewModelScope.launch { effectChannel.send(WindDownUiEffect.Exit) }
+    }
+
     private fun finishAndExit() = viewModelScope.launch {
         recordJob?.join()
         effectChannel.send(WindDownUiEffect.Exit)
@@ -394,9 +411,6 @@ class WindDownVM(
             this.catching { tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, TONE_MS) }
         }
     }
-
-    private fun phaseDurationMs(spec: BreathPhaseSpec): Long =
-        (spec.seconds * 1000.0).roundToLong().coerceAtLeast(1L)
 
     override fun onCleared() {
         timerJob?.cancel()

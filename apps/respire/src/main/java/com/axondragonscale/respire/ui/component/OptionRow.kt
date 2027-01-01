@@ -42,7 +42,7 @@ fun OptionRow(
                 .heightIn(min = 48.dp)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -97,27 +97,71 @@ fun OptionRowValue(
     showRule: Boolean = true,
 ) {
     val colors = MaterialTheme.respire
-    OptionRow(
-        modifier = modifier,
-        label = label,
-        hint = hint,
-        showRule = showRule,
-        onClick = onClick,
-        trailing = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+    val largeFont = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+    if (largeFont) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(text = value, style = RespireTextStyles.data, color = colors.inkMuted)
-                Icon(
-                    imageVector = RespireIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = colors.inkMuted,
-                    modifier = Modifier.size(20.dp),
-                )
+                Text(text = label, style = RespireTextStyles.body, color = colors.ink)
+                if (hint != null) {
+                    Text(text = hint, style = RespireTextStyles.micro, color = colors.inkMuted)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = value,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = RespireIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = colors.inkMuted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
-        },
-    )
+            if (showRule) HorizontalDivider(color = colors.rule, thickness = Dimens.rule)
+        }
+    } else {
+        OptionRow(
+            modifier = modifier,
+            label = label,
+            hint = hint,
+            showRule = showRule,
+            onClick = onClick,
+            trailing = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = value,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Icon(
+                        imageVector = RespireIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = colors.inkMuted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            },
+        )
+    }
 }
 
 @Preview(showBackground = true, widthDp = 380)

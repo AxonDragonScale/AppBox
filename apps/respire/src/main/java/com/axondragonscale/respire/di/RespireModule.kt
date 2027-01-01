@@ -16,7 +16,6 @@ import com.axondragonscale.respire.ui.session.BodyResetVM
 import com.axondragonscale.respire.ui.session.BreathingVM
 import com.axondragonscale.respire.ui.session.EyeBreakVM
 import com.axondragonscale.respire.ui.session.WindDownVM
-import com.axondragonscale.respire.ui.settings.SettingsNoticeStore
 import com.axondragonscale.respire.ui.settings.SettingsVM
 import com.axondragonscale.respire.ui.settings.schedule.ScheduleEditorVM
 import com.axondragonscale.respire.ui.today.TodayVM
@@ -44,7 +43,6 @@ val RespireModule = module {
     singleOf(::ReminderScheduler)
     singleOf(::ReminderPermissions)
     singleOf(::BackupService)
-    singleOf(::SettingsNoticeStore)
 
     // ViewModels
     viewModelOf(::RespireAppVM)
@@ -64,7 +62,6 @@ val RespireModule = module {
         ScheduleEditorVM(
             prefsRepository = get(),
             reminderScheduler = get(),
-            noticeStore = get(),
         )
     }
     viewModelOf(::EyeBreakVM)

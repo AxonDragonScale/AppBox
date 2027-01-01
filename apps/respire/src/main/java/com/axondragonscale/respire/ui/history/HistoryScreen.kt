@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,13 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.respire.ui.component.EmptyState
 import com.axondragonscale.respire.ui.component.ObjectGlyph
 import com.axondragonscale.respire.ui.component.ObjectKind
-import com.axondragonscale.respire.ui.component.QuietButton
 import com.axondragonscale.respire.ui.component.RespireIcons
 import com.axondragonscale.respire.ui.theme.Dimens
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
@@ -140,10 +140,9 @@ private fun EmptyHistory(
             body = "Your days will appear here once you log water or finish a session.",
         )
         Spacer(Modifier.height(Spacing.lg))
-        QuietButton(
+        HistoryActionButton(
             label = "Go to Now",
             onClick = onGoToNow,
-            modifier = Modifier.width(160.dp),
         )
     }
 }
@@ -230,18 +229,31 @@ private fun HistoryMetricRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1.3f),
         ) {
             ObjectGlyph(kind = metric.glyph)
-            Text(text = metric.label, style = RespireTextStyles.meta, color = colors.inkMuted)
+            HistoryFittedText(
+                text = metric.label,
+                style = RespireTextStyles.meta,
+                color = colors.inkMuted,
+                modifier = Modifier.weight(1f),
+                minFontSize = 9.sp,
+            )
         }
-        Text(text = metric.value, style = RespireTextStyles.data, color = colors.ink)
+        HistoryFittedText(
+            text = metric.value,
+            style = RespireTextStyles.data,
+            color = colors.ink,
+            modifier = Modifier.weight(1f),
+            minFontSize = 8.sp,
+            textAlign = TextAlign.End,
+        )
     }
 }
 

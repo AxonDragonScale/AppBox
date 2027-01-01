@@ -5,8 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,18 +93,20 @@ private fun TimePickerSheetContent(
         actions = {
             if (mode == TimePickerMode.Draft) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     QuietButton(
                         label = "Cancel",
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     PrimaryButton(
                         label = "Set",
                         onClick = { onConfirm(time) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             } else {
@@ -154,8 +159,8 @@ private fun TimePickerDraftPreview() {
             contentAlignment = Alignment.BottomCenter,
         ) {
             TimePickerSheetContent(
-                title = "Monday · starts",
-                initialTime = LocalTime(9, 0),
+                title = "Every day · starts",
+                initialTime = LocalTime(8, 0),
                 mode = TimePickerMode.Draft,
                 support = null,
                 onDismiss = {},
@@ -179,9 +184,9 @@ private fun TimePickerApplyPreview() {
         ) {
             TimePickerSheetContent(
                 title = "Wind-down time",
-                initialTime = LocalTime(21, 30),
+                initialTime = LocalTime(23, 30),
                 mode = TimePickerMode.ApplyOnTap,
-                support = "When the evening sequence starts.",
+                support = "When the wind-down sequence starts.",
                 onDismiss = {},
                 onConfirm = {},
             )

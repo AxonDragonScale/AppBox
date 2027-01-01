@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalTime
 data class ScheduleEditorUiState(
     val loaded: Boolean = false,
     val savedTimetable: Timetable = Timetable.Default,
-    val windDownTime: LocalTime = LocalTime(21, 30),
+    val windDownOverride: LocalTime? = null,
     val week: WeekEditorState = WeekEditorState(),
     val showDiscard: Boolean = false,
 ) {

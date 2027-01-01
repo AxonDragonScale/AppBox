@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.axondragonscale.respire.devtools.RespireDevTools
 import com.axondragonscale.respire.reminder.ReminderScheduler
 import com.axondragonscale.respire.ui.component.RespireTabBar
 import com.axondragonscale.respire.ui.component.Tab
@@ -153,13 +154,19 @@ private fun RespireShell(
                     )
                 }
                 entry<Route.Settings> {
-                    SettingsScreen(onOpenSchedule = { backStack.add(Route.ScheduleEditor) })
+                    SettingsScreen(
+                        onOpenSchedule = { backStack.add(Route.ScheduleEditor) },
+                        onOpenDevTools = { backStack.add(Route.DevTools) },
+                    )
                 }
                 entry<Route.ScheduleEditor> {
                     ScheduleEditorScreen(
                         onBack = { backStack.removeLastOrNull() },
                         onSaved = { backStack.removeLastOrNull() },
                     )
+                }
+                entry<Route.DevTools> {
+                    RespireDevTools()
                 }
                 entry<Route.EyeBreak> {
                     EyeBreakScreen(onExit = { backStack.removeLastOrNull() })

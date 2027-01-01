@@ -7,16 +7,16 @@ import "components/actions/quickAdd.elyx" as QuickAdd
 import "components/actions/adjustButton.elyx" as AdjustButton
 
 // Now's glass shelf: the one object that shows a real amount. A tall glass on
-// the left with actual water fill, the total in DM Mono beside it, and four
-// pebble quick-adds below. The quiet adjust control in the header opens the
-// Hydration settings sheet; logging stays on the pebbles. The glass and the
-// total open today's water log; the title carries no navigation chevron so the
-// adjust control stays the only header affordance. The optional meta line
-// carries a true state in words — "300 ml over" past the goal, or the next
-// window line in Night. No pace bar, no modal.
+// the left with actual water fill, and a fixed two-line stats column on the
+// right — total in DM Mono above the goal — so neither line can wrap. The
+// quiet adjust control sits in the top-right title slot without narrowing the
+// number column; logging stays on the four pebble quick-adds below. The glass
+// and the stats open today's water log; the title carries no navigation
+// chevron so the adjust control stays the only header affordance. Every state
+// keeps the same card shape: no excess line over the goal, no meta line.
 @variants(hydrationCardComplete, hydrationCardOver)
 export hydrationCard = frame : ShelfCard.shelfCard {
-  doc: "Hydration glass shelf: glass 70% full on the left, 1.4 L of 2.0 L in DM Mono and the adjust control on the right, pebbles 250 / 500 / 750 ml and Custom below. The stats block and glass are the tap targets for today's log; the title has no chevron.",
+  doc: "Hydration glass shelf: glass 70% full on the left, Hydration above the fixed two-line stats 1.4 L / of 2.0 L in DM Mono, and pebbles 250 / 500 / 750 ml and Custom below. The adjust control overlays only the title slot; the stats keep the full column beside the glass. Glass and stats open today's log; the title has no chevron.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],
@@ -42,6 +42,9 @@ export hydrationCard = frame : ShelfCard.shelfCard {
       children: [glass, stats, adjust],
 
       adjust = frame : AdjustButton.adjustButton {
+        ignore-stack: .true,
+        right: 0px,
+        top: 0px,
         transform: [1, 0, 0, 0, 1, -7]
       }
 
@@ -54,14 +57,15 @@ export hydrationCard = frame : ShelfCard.shelfCard {
           stack: {direction: .column, align-items: .stretch, item-gap: 2px}
         },
         fill: .transparent,
-        children: [titleRow, totalRow, meta],
+        children: [titleRow, totalRow, goal],
 
         titleRow = frame {
           width: 100%,
           height: .auto,
-          layout: {stack: {align-items: .center, item-gap: spacing.gap.xs}},
+          padding-right: 44px,
+          layout: {stack: {align-items: .center}},
           fill: .transparent,
-          children: title,
+          children: [title],
 
           title = text {
             fill: colors.colors.ink,
@@ -76,18 +80,12 @@ export hydrationCard = frame : ShelfCard.shelfCard {
         totalRow = frame {
           width: 100%,
           height: .auto,
-          layout: {
-            stack: {
-              align-items: .end,
-              item-gap: spacing.gap.sm,
-              wrap: .true,
-              line-gap: 2px
-            }
-          },
+          layout: {stack: {direction: .column, align-items: .stretch}},
           fill: .transparent,
-          children: [total, goal],
+          children: [total],
 
           total = text {
+            width: 100%,
             fill: colors.colors.ink,
             contents: "1.4 L",
             font-size: typo.fontSize.total,
@@ -96,26 +94,16 @@ export hydrationCard = frame : ShelfCard.shelfCard {
             line-height: typo.lineHeight.total,
             font-features: .tabular-figures
           }
-
-          goal = text {
-            fill: colors.colors.inkMuted,
-            contents: "of 2.0 L",
-            font-size: typo.fontSize.data,
-            font-family: typo.fontFamily.mono,
-            font-style: typo.fontWeight.regular,
-            line-height: typo.lineHeight.data
-          }
         }
 
-        meta = text {
+        goal = text {
           width: 100%,
-          display: .none,
           fill: colors.colors.inkMuted,
-          contents: "300 ml over",
+          contents: "of 2.0 L",
           font-size: typo.fontSize.data,
           font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: 1.2,
+          line-height: typo.lineHeight.data,
           font-features: .tabular-figures
         }
       }
@@ -128,7 +116,7 @@ export hydrationCard = frame : ShelfCard.shelfCard {
 }
 
 export hydrationCardComplete = frame : hydrationCard {
-  doc: "Hydration at the goal: glass full to 2.0 L and the total reads 2.0 L of 2.0 L. Plain, no celebration and no warning.",
+  doc: "Hydration at the goal: glass full to 2.0 L and the total reads 2.0 L / of 2.0 L on the same two fixed lines. Plain, no celebration and no warning.",
   left: 0px,
   top: 260px,
 
@@ -149,7 +137,7 @@ export hydrationCardComplete = frame : hydrationCard {
 }
 
 export hydrationCardOver = frame : hydrationCard {
-  doc: "Hydration past the goal: 2.3 L of 2.0 L beside the full glass and a plain meta line reading 300 ml over. No warning, no cap, no colour.",
+  doc: "Hydration past the goal: 2.3 L / of 2.0 L beside the full glass, same two-line stats and card shape as every other state. No excess line, warning, cap or colour.",
   left: 0px,
   top: 520px,
 
@@ -160,10 +148,6 @@ export hydrationCardOver = frame : hydrationCard {
           total {
             contents: "2.3 L"
           }
-        }
-
-        meta {
-          display: .visible
         }
       }
 

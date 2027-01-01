@@ -6,9 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -17,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -48,22 +52,36 @@ internal fun TechniqueGrid(
     rowGap: Dp = 8.dp,
 ) {
     val techniques = BreathingTechnique.entries
+    val singleColumn = LocalDensity.current.fontScale >= 1.3f
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(rowGap),
     ) {
-        techniques.chunked(2).forEach { rowItems ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                rowItems.forEach { technique ->
-                    ChoiceChip(
-                        label = technique.label,
-                        selected = selected == technique,
-                        onClick = { onSelect(technique) },
-                        modifier = Modifier.weight(1f),
-                    )
+        if (singleColumn) {
+            techniques.forEach { technique ->
+                ChoiceChip(
+                    label = technique.label,
+                    selected = selected == technique,
+                    onClick = { onSelect(technique) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        } else {
+            techniques.chunked(2).forEach { rowItems ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowItems.forEach { technique ->
+                        ChoiceChip(
+                            label = technique.label,
+                            selected = selected == technique,
+                            onClick = { onSelect(technique) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
                 }
             }
         }
@@ -235,8 +253,9 @@ private fun PhaseActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clickable(role = Role.Button, onClick = onClick),
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -247,7 +266,12 @@ private fun PhaseActionRow(
             modifier = Modifier.size(18.dp),
         )
         androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
-        Text(text = label, style = RespireTextStyles.bodyMedium, color = colors.ink)
+        Text(
+            text = label,
+            style = RespireTextStyles.bodyMedium,
+            color = colors.ink,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
 }
 

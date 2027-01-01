@@ -6,19 +6,24 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.axondragonscale.respire.ui.component.ObjectGlyph
 import com.axondragonscale.respire.ui.component.ObjectKind
 import com.axondragonscale.respire.ui.theme.Dimens
@@ -31,6 +36,7 @@ import com.axondragonscale.respire.ui.theme.respire
  * A static picture of the whole system Eye breaks notification: simulated Android shell header,
  * reminder line and quiet non-interactive ghost pills for Done / Snooze / Skip.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReminderPreview(
     modifier: Modifier = Modifier,
@@ -50,10 +56,11 @@ fun ReminderPreview(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -62,12 +69,23 @@ fun ReminderPreview(
                     text = "RESPIRE · NOW",
                     style = RespireTextStyles.label,
                     color = colors.inkMuted,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 8.sp,
+                        maxFontSize = RespireTextStyles.label.fontSize,
+                        stepSize = 0.25.sp,
+                    ),
                 )
             }
             Text(
                 text = "14:20",
                 style = RespireTextStyles.data,
                 color = colors.inkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -84,23 +102,25 @@ fun ReminderPreview(
                 )
             }
         }
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             GhostPill(label = "Done", filled = true)
             GhostPill(label = "Snooze")
             Box(
                 modifier = Modifier
-                    .height(36.dp)
-                    .padding(horizontal = 8.dp),
+                    .heightIn(min = 36.dp)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "Skip",
                     style = RespireTextStyles.metaMedium,
                     color = colors.inkMuted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -117,17 +137,19 @@ private fun GhostPill(
 
     Box(
         modifier = modifier
-            .height(36.dp)
+            .heightIn(min = 36.dp)
             .clip(PillShape)
             .background(if (filled) colors.breathSoft else colors.surface)
             .then(if (filled) Modifier else Modifier.border(Dimens.rule, colors.rule, PillShape))
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = RespireTextStyles.metaMedium,
             color = if (filled) colors.breath else colors.inkMuted,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

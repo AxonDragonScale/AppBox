@@ -3,6 +3,7 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/sessionExit.elyx" as SessionExit
 import "components/objects/poseFigure.elyx" as PoseFigure
 import "components/primitives/stepBead.elyx" as StepBead
 import "components/actions/button.elyx" as Button
@@ -25,17 +26,26 @@ import "screens/today.elyx" as Today
   deskRoutineJawLast,
   deskRoutineStand,
   deskRoutineStandTwo,
-  deskRoutineStandLast,
-  deskRoutineComplete
+  deskRoutineStandLast
 )
 export deskRoutineScreen = frame {
-  doc: "Body reset routine session, Wrists and forearms step 2 of 2: BODY RESET caps, title Wrists and forearms, support Stretch each finger back for four seconds., wrists pose figure, two beads (done, current) with no trailing link, Step 2 of 2, 0:15 timer, stage centred between header and bottom bar, quiet Back and primary Done above the 24px safe area.",
+  doc: "Body reset routine session, Wrists and forearms step 2 of 2: BODY RESET caps, title Wrists and forearms, quiet Cancel top-right (cancels without recording), support Stretch each finger back for four seconds., wrists pose figure, two beads (done, current) with no trailing link, Step 2 of 2, 0:15 timer, stage centred between header and bottom bar, quiet Back and primary Done (records once and exits to Now) above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [content, actionBar],
+  children: [content, exit, actionBar],
+
+  exit = frame : SessionExit.sessionExit {
+    left: 300px,
+    top: 8px,
+    connections: {target: Today.todayScreen, label: "Cancel"},
+
+    label {
+      contents: "Cancel"
+    }
+  },
 
   content = frame {
     left: 0px,
@@ -85,8 +95,7 @@ export deskRoutineScreen = frame {
         beads,
         stateGap,
         state,
-        timer,
-        completeBlock
+        timer
       ],
 
       figureWrap = frame {
@@ -170,61 +179,12 @@ export deskRoutineScreen = frame {
         align: .center
       }
 
-      completeBlock = frame {
-        width: 100%,
-        height: .auto,
-        display: .none,
-        layout: {
-          stack: {
-            direction: .column,
-            justify-content: .center,
-            align-items: .center
-          }
-        },
-        fill: .transparent,
-        children: doneRail,
-
-        doneRail = frame {
-          width: .auto,
-          height: 18px,
-          layout: {
-            stack: {
-              justify-content: .center,
-              align-items: .center,
-              item-gap: 10px
-            }
-          },
-          fill: .transparent,
-          children: [doneOne, doneLink, doneTwo, doneLinkTwo, doneThree],
-
-          doneOne = frame : StepBead.stepBeadDone {}
-
-          doneLink = frame {
-            width: 22px,
-            height: 1px,
-            fill: colors.colors.rule
-          }
-
-          doneTwo = frame : StepBead.stepBeadDone {}
-
-          doneLinkTwo = frame {
-            width: 22px,
-            height: 1px,
-            display: .none,
-            fill: colors.colors.rule
-          }
-
-          doneThree = frame : StepBead.stepBeadDone {
-            display: .none
-          }
-        }
-      }
     }
   }
 
   // Pinned bottom bar: hairline rule, 12px top air, 24px bottom safe area above
-  // the gesture inset. Back and Next step are 180px each; Done on completion
-  // spans the full 372px with Back hidden.
+  // the gesture inset. Back and Next step are 180px each; on the last step the
+  // primary reads Done and exits to Now after recording the routine once.
   actionBar = frame {
     left: 0px,
     bottom: 0px,
@@ -273,7 +233,7 @@ export deskRoutineScreen = frame {
         next = frame : Button.primaryButton {
           width: 180px,
           connections[0].label: "Done",
-          connections[0].target: deskRoutineComplete,
+          connections[0].target: Today.todayScreen,
 
           label {
             contents: "Done"
@@ -390,7 +350,7 @@ export deskRoutineNeck = frame : deskRoutineScreen {
 }
 
 export deskRoutineNeckLast = frame : deskRoutineScreen {
-  doc: "Neck and shoulders, step 2 of 2: support Drop your shoulders., done and current beads, Back returns to step 1 and the primary reads Done, recording the routine.",
+  doc: "Neck and shoulders, step 2 of 2: support Drop your shoulders., done and current beads, Back returns to step 1 and the primary reads Done, recording the routine once and exiting straight to Now; no completion screen.",
   left: 1860px,
   top: 0px,
 
@@ -556,7 +516,7 @@ export deskRoutineJawTwo = frame : deskRoutineScreen {
 }
 
 export deskRoutineJawLast = frame : deskRoutineScreen {
-  doc: "Jaw release, step 3 of 3: support Hold, then let go., done/done/current beads, timer 0:06, Back to step 2 and primary Done recording the routine.",
+  doc: "Jaw release, step 3 of 3: support Hold, then let go., done/done/current beads, timer 0:06, Back to step 2 and primary Done recording the routine once and exiting straight to Now; no completion screen.",
   left: 3720px,
   top: 0px,
 
@@ -744,7 +704,7 @@ export deskRoutineStandTwo = frame : deskRoutineScreen {
 }
 
 export deskRoutineStandLast = frame : deskRoutineScreen {
-  doc: "Stand and move, step 3 of 3: support Roll your shoulders., done/done/current beads, timer 0:20, Back to step 2 and primary Done recording the routine.",
+  doc: "Stand and move, step 3 of 3: support Roll your shoulders., done/done/current beads, timer 0:20, Back to step 2 and primary Done recording the routine once and exiting straight to Now; no completion screen.",
   left: 1240px,
   top: 1123px,
 
@@ -800,89 +760,3 @@ export deskRoutineStandLast = frame : deskRoutineScreen {
   }
 }
 
-@variants(deskRoutineCompleteThreeStep)
-export deskRoutineComplete = frame : deskRoutineScreen {
-  doc: "Body reset 2-step routine complete (Wrists and forearms or Neck and shoulders): header reads BODY RESET / Complete / Recorded for today. once, the pose and timer step aside for a two-bead done rail with no trailing link, and one quiet full-width Done returns to Now.",
-  left: 1860px,
-  top: 1123px,
-
-  actionBar {
-    barInner {
-      actions {
-        @with-variant(Button.quietButton)
-        next {
-          connections[0].target: Today.todayScreen,
-          width: 100%
-        }
-
-        back {
-          display: .none
-        }
-      }
-    }
-  }
-
-  content {
-    stage {
-      timer {
-        display: .none
-      }
-
-      state {
-        display: .none
-      }
-
-      stateGap {
-        display: .none
-      }
-
-      beads {
-        display: .none
-      }
-
-      spacerTwo {
-        display: .none
-      }
-
-      figureWrap {
-        display: .none
-      }
-
-      completeBlock {
-        display: .visible
-      }
-    }
-
-    header {
-      support {
-        contents: "Recorded for today."
-      }
-
-      title {
-        contents: "Complete"
-      }
-    }
-  }
-}
-
-export deskRoutineCompleteThreeStep = frame : deskRoutineComplete {
-  doc: "Body reset 3-step routine complete (Jaw release or Stand and move): the same Complete header and single Recorded for today. line with a three-bead done rail, no trailing link after the last bead, and one quiet full-width Done.",
-  left: 2480px,
-  top: 3369px,
-
-  content {
-    stage {
-      completeBlock {
-        doneRail {
-          doneLinkTwo {
-            display: .visible
-          }
-
-          doneThree {
-            display: .visible
-          }
-        }
-      }
-    }
-  }
-}

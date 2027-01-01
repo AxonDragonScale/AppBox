@@ -7,13 +7,13 @@ import "components/primitives/stepBead.elyx" as StepBead
 import "components/actions/adjustButton.elyx" as AdjustButton
 
 // Wind-down as a wash dusk card: lamp object on a flat neutral halo at left,
-// Wind-down and 21:30 on the left with the quiet adjust control top-right,
+// Wind-down and 23:30 on the left with the quiet adjust control top-right,
 // and three steps marked by beads. The adjust control opens Wind-down settings
 // (time and breathing technique); the dim-lights step is a plain label, with
 // completion shown by the checked beads and dimmed lamp, never an extra word.
 @variants(windCardDone)
 export windCard = frame : ShelfCard.shelfCardWash {
-  doc: "Wind-down lamp card on Wash: 76px lamp object with Surface halo at left; header with practice-size Wind-down over a 21:30 meta line and the quiet adjust control top-right; three step beads — Breathe, Neck and shoulders, Dim the lights.",
+  doc: "Wind-down lamp card on Wash: 76px lamp object with Surface halo at left; header with practice-size Wind-down over a 23:30 meta line and the quiet adjust control top-right; three step beads — Breathe, Neck and shoulders, Dim the lights.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],
@@ -63,7 +63,7 @@ export windCard = frame : ShelfCard.shelfCardWash {
 
           meta = text {
             fill: colors.colors.inkMuted,
-            contents: "21:30",
+            contents: "23:30",
             font-size: typo.fontSize.data,
             font-family: typo.fontFamily.mono,
             font-style: typo.fontWeight.regular,

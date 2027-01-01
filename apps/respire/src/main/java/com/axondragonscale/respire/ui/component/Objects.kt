@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -195,22 +197,56 @@ private fun geometryFor(phase: LanternPhase): LanternGeometry = when (phase) {
     )
 }
 
+private fun lerp(start: Float, stop: Float, fraction: Float): Float =
+    start + (stop - start) * fraction
+
+/** Geometry for continuous breathing: 0 is Exhale minimum, 1 is Inhale/Hold maximum. */
+private fun breathingGeometry(progress: Float): LanternGeometry {
+    val t = progress.coerceIn(0f, 1f)
+    val min = geometryFor(LanternPhase.Exhale)
+    val max = geometryFor(LanternPhase.Inhale)
+    return LanternGeometry(
+        cordTop = lerp(min.cordTop, max.cordTop, t),
+        topCapLeft = lerp(min.topCapLeft, max.topCapLeft, t),
+        topCapTop = lerp(min.topCapTop, max.topCapTop, t),
+        topCapWidth = lerp(min.topCapWidth, max.topCapWidth, t),
+        paperLeft = lerp(min.paperLeft, max.paperLeft, t),
+        paperTop = lerp(min.paperTop, max.paperTop, t),
+        paperWidth = lerp(min.paperWidth, max.paperWidth, t),
+        paperHeight = lerp(min.paperHeight, max.paperHeight, t),
+        paperRadius = lerp(min.paperRadius, max.paperRadius, t),
+        bottomCapTop = lerp(min.bottomCapTop, max.bottomCapTop, t),
+        ribs = min.ribs.zip(max.ribs).map { (from, to) ->
+            Triple(
+                lerp(from.first, to.first, t),
+                lerp(from.second, to.second, t),
+                lerp(from.third, to.third, t),
+            )
+        },
+    )
+}
+
 /**
  * Session paper lantern: wide ribbed paper body with Wash caps and Breath outline. Phase changes
- * the fixed size (Inhale widest, Hold, Exhale narrowest); dark mode uses the raised paper tokens.
+ * the fixed size (Inhale widest, Hold neutral sample, Exhale narrowest); [sizeProgress] instead
+ * morphs the body continuously from Exhale (0) to Inhale (1) without scaling strokes or caps.
+ * Dark mode uses the raised paper tokens.
  */
 @Composable
 fun Lantern(
     modifier: Modifier = Modifier,
     phase: LanternPhase = LanternPhase.Hold,
     scale: Float = 1f,
+    sizeProgress: Float? = null,
 ) {
     val colors = MaterialTheme.respire
-    val geometry = geometryFor(phase)
-    val widthDp: Dp = 240.dp * scale
-    val heightDp: Dp = 252.dp * scale
+    val geometry = if (sizeProgress != null) breathingGeometry(sizeProgress) else geometryFor(phase)
 
-    Canvas(modifier = modifier.size(widthDp, heightDp)) {
+    Canvas(
+        modifier = modifier
+            .widthIn(max = 240.dp * scale)
+            .aspectRatio(240f / 252f),
+    ) {
         val u = size.width / 240f
         // cord
         drawRoundRect(

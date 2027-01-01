@@ -3,19 +3,20 @@ import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
 import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/objects/lantern.elyx" as Lantern
-import "components/actions/button.elyx" as Button
 import "components/actions/adjustButton.elyx" as AdjustButton
 
 // Breathing as a low lantern band: the only BreathSoft band on Now. The band
-// uses the practice name Breathing; Begin is its one action. The default
-// duration and technique sit beside the quiet adjust control, a Begin pill, and
-// the paper lantern on the right. The card lantern is still; the session lantern
-// is the one that breathes. stateNote stays hidden until a Now state needs a
-// truthful line ("Scheduled 15:00", "Done today · 2 min", "Night until 08:00");
-// it fits inside the lantern's height so the card never grows.
+// uses the practice name Breathing and, like every other Now widget, the whole
+// band is the tap target that starts the session — there is no separate Begin
+// button. The quiet adjust control intercepts its own tap to open the settings
+// sheet. The default duration and technique sit at the left and the paper
+// lantern at the right; the card lantern is still, the session lantern is the
+// one that breathes. stateNote stays hidden until a Now state needs a truthful
+// line ("Scheduled 15:00", "Done today · 2 min", "Night until 07:00"); it fits
+// inside the lantern's height so the card never grows.
 @variants(breathingBandDone)
 export breathingBand = frame : ShelfCard.shelfCardBreath {
-  doc: "Breathing lantern band on BreathSoft: header with Breathing title and quiet adjust control, then 2 min · 4-7-8, Inhale 4 · hold 7 · exhale 8 support, Begin pill and 64×68 paper lantern on the right. stateNote hides unless a state sets it; Done today · 2 min marks a completed session.",
+  doc: "Breathing lantern band on BreathSoft: header with Breathing title and quiet adjust control that intercepts its own tap; the whole band is the tap target that starts Breathing. Left: 2 min · 4-7-8 and Inhale 4 · hold 7 · exhale 8 support; right: 64×68 paper lantern. No Begin button. stateNote hides unless a state sets it; Done today · 2 min marks a completed session.",
   left: 0px,
   top: 0px,
   overrides: [insert(content, after = .nil)],
@@ -59,7 +60,7 @@ export breathingBand = frame : ShelfCard.shelfCardBreath {
       height: .auto,
       layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
       fill: .transparent,
-      children: [copy, begin, lantern],
+      children: [copy, lantern],
 
       copy = frame {
         width: 100%,
@@ -103,18 +104,6 @@ export breathingBand = frame : ShelfCard.shelfCardBreath {
         }
       }
 
-      begin = frame : Button.primaryButton {
-        width: 80px,
-        height: 48px,
-        padding-top: 0px,
-        padding-left: spacing.gap.md,
-        padding-bottom: 0px,
-        padding-right: spacing.gap.md,
-
-        label {
-          contents: "Begin"
-        }
-      }
 
       lantern = frame : Lantern.lanternBand {}
     }
@@ -122,7 +111,7 @@ export breathingBand = frame : ShelfCard.shelfCardBreath {
 }
 
 export breathingBandDone = frame : breathingBand {
-  doc: "Breathing done for today: stateNote reads Done today · 2 min above the pattern, while Begin and the adjust control stay available for another session.",
+  doc: "Breathing done for today: stateNote reads Done today · 2 min above the pattern, while the whole band still starts another session and the adjust control still opens settings.",
   left: 0px,
   top: 200px,
 

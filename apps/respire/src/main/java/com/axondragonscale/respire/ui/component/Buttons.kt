@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,10 +16,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.axondragonscale.respire.ui.theme.Dimens
 import com.axondragonscale.respire.ui.theme.PillShape
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
@@ -50,12 +57,12 @@ fun PrimaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimens.touchTarget)
+            .heightIn(min = Dimens.touchTarget)
             .alpha(if (enabled) 1f else 0.38f)
             .clip(PillShape)
             .background(colors.breath)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, style = RespireTextStyles.bodyStrong, color = colors.ground, textAlign = TextAlign.Center)
@@ -75,13 +82,13 @@ fun QuietButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimens.touchTarget)
+            .heightIn(min = Dimens.touchTarget)
             .alpha(if (enabled) 1f else 0.38f)
             .clip(PillShape)
             .background(colors.surface)
             .border(Dimens.rule, colors.ruleStrong, PillShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, style = RespireTextStyles.bodyStrong, color = colors.ink, textAlign = TextAlign.Center)
@@ -156,8 +163,13 @@ fun PebbleButton(
     label: String,
     onClick: () -> Unit,
     muted: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    singleLine: Boolean = false,
 ) {
     val colors = MaterialTheme.respire
+    val labelStyle = RespireTextStyles.data.copy(fontWeight = FontWeight.Medium)
+    var wrapped by remember(label, singleLine) { mutableStateOf(false) }
+    val oneLine = singleLine && !wrapped
 
     Box(
         modifier = modifier
@@ -166,14 +178,28 @@ fun PebbleButton(
             .background(colors.ground)
             .border(Dimens.rule, colors.ruleStrong, PillShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(contentPadding),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            style = RespireTextStyles.dataMedium,
+            style = labelStyle,
             color = if (muted) colors.inkMuted else colors.ink,
             textAlign = TextAlign.Center,
+            maxLines = if (oneLine) 1 else Int.MAX_VALUE,
+            softWrap = !oneLine,
+            autoSize = if (oneLine) {
+                TextAutoSize.StepBased(
+                    minFontSize = 12.sp,
+                    maxFontSize = labelStyle.fontSize,
+                    stepSize = 0.5.sp,
+                )
+            } else {
+                null
+            },
+            onTextLayout = { result ->
+                if (oneLine && result.hasVisualOverflow) wrapped = true
+            },
         )
     }
 }

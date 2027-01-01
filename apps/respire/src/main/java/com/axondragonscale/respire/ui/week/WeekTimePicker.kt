@@ -8,7 +8,7 @@ import com.axondragonscale.respire.ui.component.sheet.TimePickerSheet
 import kotlinx.datetime.LocalTime
 
 /**
- * The shared draft 24-hour picker over a week day editor: one origin title, Cancel / Set, and no
+ * The shared draft 24-hour picker over a week field: one origin title, Cancel / Set, and no
  * support line or 24-hour note.
  */
 @Composable

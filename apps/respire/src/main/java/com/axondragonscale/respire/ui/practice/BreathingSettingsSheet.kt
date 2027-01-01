@@ -7,8 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -73,6 +77,7 @@ internal fun BreathingSettingsSheetContent(
     val colors = MaterialTheme.respire
     val technique = settings.breathingTechnique
     val customPhases = settings.customTechniquePhases
+    val largeFont = LocalDensity.current.fontScale >= 1.3f
 
     Sheet(
         modifier = modifier,
@@ -104,17 +109,42 @@ internal fun BreathingSettingsSheetContent(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(text = "DEFAULT DURATION", style = RespireTextStyles.label, color = colors.inkMuted)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    BreathingDurations.forEach { minutes ->
-                        ChoiceChip(
-                            label = "$minutes min",
-                            selected = settings.breathingMinutes == minutes,
-                            onClick = { onSettingsChange { it.copy(breathingMinutes = minutes) } },
-                            modifier = Modifier.weight(1f),
-                        )
+                if (largeFont) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BreathingDurations.chunked(2).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                rowItems.forEach { minutes ->
+                                    ChoiceChip(
+                                        label = "$minutes min",
+                                        selected = settings.breathingMinutes == minutes,
+                                        onClick = { onSettingsChange { it.copy(breathingMinutes = minutes) } },
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BreathingDurations.forEach { minutes ->
+                            ChoiceChip(
+                                label = "$minutes min",
+                                selected = settings.breathingMinutes == minutes,
+                                onClick = { onSettingsChange { it.copy(breathingMinutes = minutes) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
@@ -139,24 +169,48 @@ internal fun BreathingSettingsSheetContent(
                     showRule = false,
                 )
                 if (settings.breathingSlotEnabled) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CompactField(
-                            modifier = Modifier.weight(1f),
-                            caption = "TIME",
-                            value = settings.breathingSlotTime.formatHourMinute(),
-                            monospace = true,
-                            onClick = onOpenTimePicker,
-                        )
-                        CompactField(
-                            modifier = Modifier.weight(1f),
-                            caption = "TECHNIQUE",
-                            value = settings.breathingSlotTechnique.label,
-                            monospace = false,
-                            onClick = onOpenTechniquePicker,
-                        )
+                    if (largeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            CompactField(
+                                modifier = Modifier.fillMaxWidth(),
+                                caption = "TIME",
+                                value = settings.breathingSlotTime.formatHourMinute(),
+                                monospace = true,
+                                onClick = onOpenTimePicker,
+                            )
+                            CompactField(
+                                modifier = Modifier.fillMaxWidth(),
+                                caption = "TECHNIQUE",
+                                value = settings.breathingSlotTechnique.label,
+                                monospace = false,
+                                onClick = onOpenTechniquePicker,
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            CompactField(
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                caption = "TIME",
+                                value = settings.breathingSlotTime.formatHourMinute(),
+                                monospace = true,
+                                onClick = onOpenTimePicker,
+                            )
+                            CompactField(
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                caption = "TECHNIQUE",
+                                value = settings.breathingSlotTechnique.label,
+                                monospace = false,
+                                onClick = onOpenTechniquePicker,
+                            )
+                        }
                     }
                 }
             }
@@ -186,13 +240,15 @@ private fun CompactField(
         Text(text = caption, style = RespireTextStyles.label, color = colors.inkMuted)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = value,
                 style = if (monospace) RespireTextStyles.dataMedium else RespireTextStyles.bodyMedium,
                 color = colors.ink,
+                maxLines = 2,
+                modifier = Modifier.weight(1f),
             )
             Icon(
                 imageVector = RespireIcons.ChevronRight,

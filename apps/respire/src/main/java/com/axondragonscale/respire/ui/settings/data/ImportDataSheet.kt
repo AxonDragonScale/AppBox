@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.respire.ui.component.PrimaryButton
@@ -90,7 +91,12 @@ fun ImportReadingSheet(
             actions = null,
         ) {
             SettingsInfoCard {
-                Text(text = fileName, style = RespireTextStyles.data, color = colors.ink)
+                FittedDataText(
+                    text = fileName,
+                    style = RespireTextStyles.data,
+                    color = colors.ink,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Text(
                 text = "Checking the file before anything changes.",
@@ -145,7 +151,12 @@ private fun ImportConfirmSheetContent(
         SettingsInfoCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(text = sheet.fileName, style = RespireTextStyles.data, color = colors.ink)
+                    FittedDataText(
+                        text = sheet.fileName,
+                        style = RespireTextStyles.data,
+                        color = colors.ink,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Text(text = sheet.meta, style = RespireTextStyles.micro, color = colors.inkMuted)
                 }
                 HorizontalDivider(color = colors.rule, thickness = Dimens.rule)
@@ -176,20 +187,46 @@ private fun ImportConfirmSheetContent(
 @Composable
 private fun CountLine(label: String, value: String) {
     val colors = MaterialTheme.respire
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 28.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = RespireTextStyles.body,
-            color = colors.ink,
-            modifier = Modifier.weight(1f),
-        )
-        Text(text = value, style = RespireTextStyles.data, color = colors.ink)
+    val stacked = LocalDensity.current.fontScale >= 1.4f
+    if (stacked) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 28.dp)
+                .padding(vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            Text(text = label, style = RespireTextStyles.body, color = colors.ink)
+            Text(
+                text = value,
+                style = RespireTextStyles.data,
+                color = colors.ink,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 28.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = RespireTextStyles.body,
+                color = colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = value,
+                style = RespireTextStyles.data,
+                color = colors.ink,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

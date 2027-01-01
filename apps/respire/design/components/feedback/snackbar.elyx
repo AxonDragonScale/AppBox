@@ -8,7 +8,7 @@ import "tokens/spacing.elyx" as spacing
 // the title; Now hydration uses the Action variant for Undo.
 @variants(snackbarAction)
 export snackbar = frame {
-  doc: "Quiet status pill: flat Surface, 1px Rule border, 18px corners, 48px minimum height and one short ink line such as Schedule saved. Action stays hidden on this default.",
+  doc: "Quiet status pill: flat Surface, 1px Rule border, 18px corners, 48px minimum height and one short ink line such as Water logged. Action stays hidden on this default.",
   left: 0px,
   top: 0px,
   width: 372px,
@@ -30,7 +30,7 @@ export snackbar = frame {
   message = text {
     width: 100%,
     fill: colors.colors.ink,
-    contents: "Schedule saved",
+    contents: "Water logged",
     font-size: typo.fontSize.body,
     font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,

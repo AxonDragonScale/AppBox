@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.respire.ui.theme.Dimens
@@ -38,35 +39,80 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.respire
+    val largeFont = LocalDensity.current.fontScale >= 1.4f
+    val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = RespireTextStyles.body,
-                color = colors.ink,
-                modifier = Modifier.weight(1f),
-            )
-            if (trailing != null) {
-                trailing()
-            } else if (value != null) {
-                Text(text = value, style = RespireTextStyles.data, color = colors.inkMuted)
-            }
-            if (showChevron) {
-                Icon(
-                    imageVector = RespireIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = colors.inkMuted,
-                    modifier = Modifier.size(20.dp),
+        if (largeFont && value != null && trailing == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 55.dp)
+                    .then(clickModifier)
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = label,
+                    style = RespireTextStyles.body,
+                    color = colors.ink,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = value,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (showChevron) {
+                        Icon(
+                            imageVector = RespireIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.inkMuted,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 55.dp)
+                    .then(clickModifier),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = RespireTextStyles.body,
+                    color = colors.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                if (trailing != null) {
+                    trailing()
+                } else if (value != null) {
+                    Text(
+                        text = value,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                if (showChevron) {
+                    Icon(
+                        imageVector = RespireIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = colors.inkMuted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
         if (showRule) HorizontalDivider(color = colors.rule, thickness = Dimens.rule)
@@ -159,8 +205,7 @@ private fun SettingsRowPreview() {
         Column(modifier = Modifier.padding(16.dp)) {
             SettingsSummaryRow(
                 label = "Schedule",
-                lines = listOf("Every day 09:00–22:00"),
-                note = "Reminders Mon–Fri",
+                lines = listOf("Every day 08:00–00:00 next day"),
                 onClick = {},
             )
             SettingsSwitchRow(label = "Sound", checked = true, onCheckedChange = {})

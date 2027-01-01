@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -40,36 +41,33 @@ fun PermissionRow(
 ) {
     val colors = MaterialTheme.respire
     val tagShape = PillShape
+    val largeFont = LocalDensity.current.fontScale >= 1.5f
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = RespireTextStyles.body,
-                color = colors.ink,
-                modifier = Modifier.weight(1f),
-            )
-            Box(
-                modifier = Modifier
-                    .height(24.dp)
-                    .clip(tagShape)
-                    .background(if (granted) colors.breathSoft else colors.ground)
-                    .border(1.dp, if (granted) colors.breath else colors.rule, tagShape)
-                    .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.Center,
+        if (largeFont) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(text = label, style = RespireTextStyles.body, color = colors.ink)
+                PermissionStatusTag(status = status, granted = granted)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = status,
-                    style = RespireTextStyles.label.copy(letterSpacing = 0.sp),
-                    color = if (granted) colors.breath else colors.inkMuted,
+                    text = label,
+                    style = RespireTextStyles.body,
+                    color = colors.ink,
+                    modifier = Modifier.weight(1f),
                 )
+                PermissionStatusTag(status = status, granted = granted)
             }
         }
         Text(text = reason, style = RespireTextStyles.micro, color = colors.inkMuted)
@@ -80,6 +78,29 @@ fun PermissionRow(
                 color = if (hintStrong) colors.ink else colors.inkMuted,
             )
         }
+    }
+}
+
+@Composable
+private fun PermissionStatusTag(
+    status: String,
+    granted: Boolean,
+) {
+    val colors = MaterialTheme.respire
+    Box(
+        modifier = Modifier
+            .heightIn(min = 24.dp)
+            .clip(PillShape)
+            .background(if (granted) colors.breathSoft else colors.ground)
+            .border(1.dp, if (granted) colors.breath else colors.rule, PillShape)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = status,
+            style = RespireTextStyles.label.copy(letterSpacing = 0.sp),
+            color = if (granted) colors.breath else colors.inkMuted,
+        )
     }
 }
 

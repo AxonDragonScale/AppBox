@@ -2,6 +2,7 @@ package com.axondragonscale.respire.ui.component
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.axondragonscale.respire.ui.theme.Dimens
@@ -113,6 +116,36 @@ fun SessionHeader(
             Text(text = support, style = RespireTextStyles.body, color = colors.inkMuted)
         }
     }
+}
+
+/** Quiet text action: 48dp touch target, no fill, body-medium label. */
+@Composable
+fun QuietTextAction(
+    modifier: Modifier = Modifier,
+    label: String,
+    onClick: () -> Unit,
+    color: Color = MaterialTheme.respire.inkMuted,
+) {
+    Box(
+        modifier = modifier
+            .heightIn(min = Dimens.touchTarget)
+            .clip(PillShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = label, style = RespireTextStyles.bodyMedium, color = color)
+    }
+}
+
+/** Shared quiet top-right session exit: cancels without recording; no confirm dialog. */
+@Composable
+fun SessionExit(
+    modifier: Modifier = Modifier,
+    label: String,
+    onClick: () -> Unit,
+) {
+    QuietTextAction(modifier = modifier, label = label, onClick = onClick)
 }
 
 /** Full-screen sub-page header: 48dp back control at left, Fraunces masthead and quiet support. */

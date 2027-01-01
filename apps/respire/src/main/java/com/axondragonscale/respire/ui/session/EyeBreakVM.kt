@@ -6,6 +6,7 @@ import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.PracticeOutcome
 import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespirePrefsRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,7 @@ import kotlin.time.TimeSource
 
 sealed interface EyeBreakUiEvent {
     data object Finish : EyeBreakUiEvent
+    data object Cancel : EyeBreakUiEvent
 }
 
 sealed interface EyeBreakUiEffect {
@@ -30,7 +32,6 @@ sealed interface EyeBreakUiEffect {
 data class EyeBreakUiState(
     val secondLineEnabled: Boolean = true,
     val remainingSeconds: Int = 20,
-    val finished: Boolean = false,
 )
 
 class EyeBreakVM(
@@ -45,7 +46,8 @@ class EyeBreakVM(
     val uiEffect = effectChannel.receiveAsFlow()
 
     private val started = TimeSource.Monotonic.markNow()
-    private var recorded = false
+    private var loopJob: Job? = null
+    private var terminal = false
 
     init {
         viewModelScope.launch {
@@ -54,8 +56,8 @@ class EyeBreakVM(
                 .distinctUntilChanged()
                 .collect { enabled -> _uiState.value = _uiState.value.copy(secondLineEnabled = enabled) }
         }
-        viewModelScope.launch {
-            while (isActive && !recorded) {
+        loopJob = viewModelScope.launch {
+            while (isActive && !terminal) {
                 val elapsedMs = started.elapsedNow().inWholeMilliseconds
                 val elapsedSeconds = (elapsedMs / 1000).toInt().coerceIn(0, TOTAL_SECONDS)
                 val remaining = TOTAL_SECONDS - elapsedSeconds
@@ -73,6 +75,7 @@ class EyeBreakVM(
 
     fun onEvent(event: EyeBreakUiEvent): Any = when (event) {
         EyeBreakUiEvent.Finish -> finish(seconds = elapsedSeconds())
+        EyeBreakUiEvent.Cancel -> cancel()
     }
 
     private fun elapsedSeconds(): Int {
@@ -81,9 +84,9 @@ class EyeBreakVM(
     }
 
     private fun finish(seconds: Int) {
-        if (recorded) return
-        recorded = true
-        _uiState.value = _uiState.value.copy(finished = true)
+        if (terminal) return
+        terminal = true
+        loopJob?.cancel()
         viewModelScope.launch {
             practiceRepository.record(
                 kind = PracticeKind.EYE_BREAK,
@@ -93,6 +96,13 @@ class EyeBreakVM(
             )
             effectChannel.send(EyeBreakUiEffect.Exit)
         }
+    }
+
+    private fun cancel() {
+        if (terminal) return
+        terminal = true
+        loopJob?.cancel()
+        viewModelScope.launch { effectChannel.send(EyeBreakUiEffect.Exit) }
     }
 
     companion object {

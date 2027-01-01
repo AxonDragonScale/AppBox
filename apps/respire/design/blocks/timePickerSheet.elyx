@@ -25,7 +25,7 @@ import "components/actions/button.elyx" as Button
   timePickerSheetScheduled
 )
 export timePickerSheet = frame : Sheet.sheet {
-  doc: "Shared 24-hour time picker at 09:00 in draft mode: one title, DM Mono 32 Light readout, Hour 09 and Minute 00 48px stepper rows with fixed 72px centred values, quiet Cancel and primary Set.",
+  doc: "Shared 24-hour time picker at 08:00 in draft mode: one title, DM Mono 32 Light readout, Hour 08 and Minute 00 48px stepper rows with fixed 72px centred values, quiet Cancel and primary Set.",
   left: 0px,
   top: 0px,
   layout.stack.item-gap: spacing.gap.md,
@@ -37,7 +37,7 @@ export timePickerSheet = frame : Sheet.sheet {
   ],
 
   title {
-    contents: "Day starts"
+    contents: "Every day · starts"
   }
 
   // Hidden in draft mode so the title is the only context line; practice
@@ -71,7 +71,7 @@ export timePickerSheet = frame : Sheet.sheet {
     readout = text {
       width: 100%,
       fill: colors.colors.ink,
-      contents: "09:00",
+      contents: "08:00",
       font-size: typo.fontSize.clock,
       font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.light,
@@ -100,7 +100,7 @@ export timePickerSheet = frame : Sheet.sheet {
           stepper {
             value {
               width: 72px,
-              contents: "09"
+              contents: "08"
             }
           }
 
@@ -168,17 +168,17 @@ export timePickerSheet = frame : Sheet.sheet {
 }
 
 export timePickerSheetDayEnds = frame : timePickerSheet {
-  doc: "24-hour time picker, draft mode at 22:00 for Day ends: title Day ends, readout 22:00, Hour 22 and Minute 00, quiet Cancel and primary Set.",
+  doc: "24-hour time picker, draft mode at 00:00 for Day ends next day: title Every day · ends next day, readout 00:00, Hour 00 and Minute 00, quiet Cancel and primary Set.",
   left: 0px,
   top: 520px,
 
   title {
-    contents: "Day ends"
+    contents: "Every day · ends next day"
   }
 
   body {
     readout {
-      contents: "22:00"
+      contents: "00:00"
     }
 
     steppers {
@@ -186,7 +186,7 @@ export timePickerSheetDayEnds = frame : timePickerSheet {
         contentRow {
           stepper {
             value {
-              contents: "22"
+              contents: "00"
             }
           }
         }
@@ -196,7 +196,7 @@ export timePickerSheetDayEnds = frame : timePickerSheet {
 }
 
 export timePickerSheetWindDown = frame : timePickerSheet {
-  doc: "Wind-down time picker in apply-on-tap mode: title Wind-down time, support When the evening sequence starts., readout 21:30, Hour 21 and Minute 30, and a full-width quiet Done.",
+  doc: "Wind-down time picker in apply-on-tap mode: title Wind-down time, support When the wind-down sequence starts., readout 23:30, Hour 23 and Minute 30, and a full-width quiet Done.",
   left: 0px,
   top: 1040px,
 
@@ -209,13 +209,13 @@ export timePickerSheetWindDown = frame : timePickerSheet {
   }
 
   support {
-    contents: "When the evening sequence starts.",
+    contents: "When the wind-down sequence starts.",
     display: .visible
   }
 
   body {
     readout {
-      contents: "21:30"
+      contents: "23:30"
     }
 
     steppers {
@@ -223,7 +223,7 @@ export timePickerSheetWindDown = frame : timePickerSheet {
         contentRow {
           stepper {
             value {
-              contents: "21"
+              contents: "23"
             }
           }
         }

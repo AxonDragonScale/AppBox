@@ -5,7 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,9 +40,9 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             Box(
                 modifier = Modifier
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .clickable(role = Role.Button, onClick = onAction)
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(text = actionLabel, style = RespireTextStyles.bodyStrong, color = colors.breath)

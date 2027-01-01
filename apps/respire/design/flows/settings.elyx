@@ -2,37 +2,26 @@ import "screens/settings.elyx" as Settings
 import "screens/schedule.elyx" as Schedule
 
 // Post-onboarding time configuration and app-level Settings states. Settings'
-// Schedule row opens the full-screen Schedule editor outside the nav; the
-// editor saves back to Settings with a compact inline Schedule saved pill, or
-// leaves through a per-draft discard sheet when there are unsaved edits. The
-// editor is for the weekly day timetable and reminders only; wind-down time
-// and its breathing technique live in the Wind-down widget on Now.
-// Settings' Data rows open the Export data and Import data sheets: export
-// branches through the transient Saving sheet to Export saved or the failed
-// sheet, and import branches through the transient Reading sheet to the valid
-// confirm, empty confirm, wrong-file, damaged or newer-version sheet; Replace
-// data lands on Data imported or the save-failed sheet. Dark Settings, dark
-// Schedule and the dark export/import sheets stay top-level previews.
-// Row one: Settings and its saved states (split week, early end, past midnight,
-// full day, every day), notifications-off/exact-alarms-off states and the
-// three Settings permissions overlay sheets.
-// Row two: clear-history confirm, the Export data states (info, empty, transient
-// saving, Export saved pill, failed sheet) and the Import data overview.
-// Row three: import outcomes — transient reading, replace confirm, empty-backup
-// confirm, Data imported pill, wrong-file, damaged and newer-version sheets.
+// Schedule row opens the full-screen Schedule editor outside the nav; Save
+// returns to Settings with the updated Schedule row and no saved pill, while
+// Back with unsaved edits opens a per-draft discard sheet. The editor is for
+// the weekly default and custom day timetable only; wind-down time lives in
+// the Wind-down widget on Now. Settings' Data rows open the Export data and
+// Import data sheets: export branches through the transient Saving sheet to
+// Export saved or the failed sheet, and import branches through the transient
+// Reading sheet to the valid confirm, empty confirm, wrong-file, damaged or
+// newer-version sheet; Replace data lands on Data imported or save-failed.
+// Dark Settings, dark Schedule and dark export/import sheets stay top-level
+// previews in their screen files.
+// Row one: Settings, notifications-off/exact-alarms-off states and the three
+// Settings permissions overlay sheets.
+// Row two: clear-history confirm, Export data states and the Import overview.
+// Row three: import outcomes — reading, replace confirm, empty-backup confirm,
+// Data imported, wrong-file, damaged and newer-version sheets.
 // Row four: save-failed import sheet, then the Schedule overview, pristine day
-// edit, split week with Monday open, copy tray, worked weekend and weekend copy.
-// Row five: schedule early-end, past-midnight and full-day edge states, the
-// shared Monday · starts / Monday · ends picker overlays, and the first two discard
-// overlays (default-week day edit, Monday worked week).
-// Row six: the remaining six per-draft discard overlays (weekend, copy, weekend
-// copy, early-end, past-midnight, full-day), each Keep editing returning to its
-// own draft.
-// Row seven: the saved Settings states for the early-end, past-midnight,
-// full-day and every-day schedules, the dirty default-week day edit, its two
-// default-week copy trays, and the per-origin pickers for the split week.
-// Row eight: the remaining per-origin pickers for the weekend and dirty
-// default-week day edit, each returning to its own draft.
+// edit, custom Saturday overview and custom Saturday open.
+// Row five: Schedule early-end, full-day, discard overlays and default pickers.
+// Row six: per-origin pickers for the default, custom and full-day drafts.
 file {
   draw-connections: .true
 }
@@ -42,267 +31,187 @@ settings = frame : Settings.settingsScreen {
   top: 0px
 }
 
-settingsSaved = frame : Settings.settingsScheduleSaved {
+settingsNotificationsOff = frame : Settings.settingsNotificationsOff {
   left: 620px,
   top: 0px
 }
 
-settingsNotificationsOff = frame : Settings.settingsNotificationsOff {
+settingsExactAlarmsOff = frame : Settings.settingsExactAlarmsOff {
   left: 1240px,
   top: 0px
 }
 
-settingsExactAlarmsOff = frame : Settings.settingsExactAlarmsOff {
+settingsPermissionsSheet = frame : Settings.settingsPermissionsSheet {
   left: 1860px,
   top: 0px
 }
 
-settingsPermissionsSheet = frame : Settings.settingsPermissionsSheet {
+settingsNotificationsOffSheet = frame : Settings.settingsNotificationsOffSheet {
   left: 2480px,
   top: 0px
 }
 
-settingsNotificationsOffSheet = frame : Settings.settingsNotificationsOffSheet {
-  left: 3100px,
-  top: 0px
-}
-
 settingsExactAlarmsSheet = frame : Settings.settingsExactAlarmsSheet {
-  left: 3720px,
+  left: 3100px,
   top: 0px
 }
 
 settingsClearHistorySheet = frame : Settings.settingsClearHistorySheet {
   left: 0px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsExportSheet = frame : Settings.settingsExportSheet {
   left: 620px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsExportEmptySheet = frame : Settings.settingsExportEmptySheet {
   left: 1240px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsExportingSheet = frame : Settings.settingsExportingSheet {
   left: 1860px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsExportSaved = frame : Settings.settingsExportSaved {
   left: 2480px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsExportFailedSheet = frame : Settings.settingsExportFailedSheet {
   left: 3100px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsImportSheet = frame : Settings.settingsImportSheet {
   left: 3720px,
-  top: 1150px
+  top: 1123px
 }
 
 settingsImportReadingSheet = frame : Settings.settingsImportReadingSheet {
   left: 0px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportConfirmSheet = frame : Settings.settingsImportConfirmSheet {
   left: 620px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportConfirmEmptySheet = frame : Settings.settingsImportConfirmEmptySheet {
   left: 1240px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportComplete = frame : Settings.settingsImportComplete {
   left: 1860px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportWrongFileSheet = frame : Settings.settingsImportWrongFileSheet {
   left: 2480px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportDamagedSheet = frame : Settings.settingsImportDamagedSheet {
   left: 3100px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportNewerVersionSheet = frame : Settings.settingsImportNewerVersionSheet {
   left: 3720px,
-  top: 2300px
+  top: 2246px
 }
 
 settingsImportSaveFailedSheet = frame : Settings.settingsImportSaveFailedSheet {
   left: 0px,
-  top: 3450px
+  top: 3369px
 }
 
 schedule = frame : Schedule.scheduleScreen {
   left: 620px,
-  top: 3450px
+  top: 3369px
 }
 
 scheduleDayEdit = frame : Schedule.scheduleDayEditScreen {
   left: 1240px,
-  top: 3450px
+  top: 3369px
 }
 
-scheduleByDay = frame : Schedule.scheduleByDayScreen {
+scheduleCustom = frame : Schedule.scheduleCustomScreen {
   left: 1860px,
-  top: 3450px
+  top: 3369px
 }
 
-scheduleCopy = frame : Schedule.scheduleCopyScreen {
+scheduleCustomEdit = frame : Schedule.scheduleCustomEditScreen {
   left: 2480px,
-  top: 3450px
-}
-
-scheduleWeekend = frame : Schedule.scheduleWeekendScreen {
-  left: 3100px,
-  top: 3450px
-}
-
-scheduleWeekendCopy = frame : Schedule.scheduleWeekendCopyScreen {
-  left: 3720px,
-  top: 3450px
+  top: 3369px
 }
 
 scheduleEarlyEnd = frame : Schedule.scheduleEarlyEndScreen {
   left: 0px,
-  top: 4600px
-}
-
-schedulePastMidnight = frame : Schedule.schedulePastMidnightScreen {
-  left: 620px,
-  top: 4600px
+  top: 4492px
 }
 
 scheduleFullDay = frame : Schedule.scheduleFullDayScreen {
-  left: 1240px,
-  top: 4600px
-}
-
-scheduleStartPicker = frame : Schedule.scheduleStartPickerScreen {
-  left: 1860px,
-  top: 4600px
-}
-
-scheduleEndPicker = frame : Schedule.scheduleEndPickerScreen {
-  left: 2480px,
-  top: 4600px
-}
-
-scheduleDiscard = frame : Schedule.scheduleDiscardScreen {
-  left: 3100px,
-  top: 4600px
-}
-
-scheduleDiscardByDay = frame : Schedule.scheduleDiscardByDayScreen {
-  left: 3720px,
-  top: 4600px
-}
-
-scheduleDiscardWeekend = frame : Schedule.scheduleDiscardWeekendScreen {
-  left: 0px,
-  top: 5723px
-}
-
-scheduleDiscardCopy = frame : Schedule.scheduleDiscardCopyScreen {
   left: 620px,
-  top: 5723px
+  top: 4492px
 }
 
-scheduleDiscardWeekendCopy = frame : Schedule.scheduleDiscardWeekendCopyScreen {
+scheduleDiscardCustom = frame : Schedule.scheduleDiscardCustomScreen {
   left: 1240px,
-  top: 5723px
-}
-
-scheduleDiscardEarlyEnd = frame : Schedule.scheduleDiscardEarlyEndScreen {
-  left: 1860px,
-  top: 5723px
-}
-
-scheduleDiscardPastMidnight = frame : Schedule.scheduleDiscardPastMidnightScreen {
-  left: 2480px,
-  top: 5723px
+  top: 4492px
 }
 
 scheduleDiscardFullDay = frame : Schedule.scheduleDiscardFullDayScreen {
-  left: 3100px,
-  top: 5723px
-}
-
-settingsScheduleSavedEarlyEnd = frame : Settings.settingsScheduleSavedEarlyEnd {
-  left: 0px,
-  top: 6846px
-}
-
-settingsScheduleSavedPastMidnight = frame : Settings.settingsScheduleSavedPastMidnight {
-  left: 620px,
-  top: 6846px
-}
-
-settingsScheduleSavedFullDay = frame : Settings.settingsScheduleSavedFullDay {
-  left: 1240px,
-  top: 6846px
-}
-
-settingsScheduleSavedEveryDay = frame : Settings.settingsScheduleSavedEveryDay {
   left: 1860px,
-  top: 6846px
+  top: 4492px
 }
 
-scheduleDayEditDirty = frame : Schedule.scheduleDayEditDirtyScreen {
+scheduleDiscardEarlyEnd = frame : Schedule.scheduleDiscardEarlyEndScreen {
   left: 2480px,
-  top: 6846px
+  top: 4492px
 }
 
-scheduleDefaultCopy = frame : Schedule.scheduleDefaultCopyScreen {
+scheduleDefaultStartPicker = frame : Schedule.scheduleDefaultStartPickerScreen {
   left: 3100px,
-  top: 6846px
+  top: 4492px
 }
 
-scheduleDefaultDirtyCopy = frame : Schedule.scheduleDefaultDirtyCopyScreen {
+scheduleDefaultEndPicker = frame : Schedule.scheduleDefaultEndPickerScreen {
   left: 3720px,
-  top: 6846px
+  top: 4492px
 }
 
-scheduleByDayStartPicker = frame : Schedule.scheduleByDayStartPickerScreen {
+scheduleCustomStartPicker = frame : Schedule.scheduleCustomStartPickerScreen {
   left: 0px,
-  top: 7969px
+  top: 5615px
 }
 
-scheduleByDayEndPicker = frame : Schedule.scheduleByDayEndPickerScreen {
+scheduleCustomEndPicker = frame : Schedule.scheduleCustomEndPickerScreen {
   left: 620px,
-  top: 7969px
+  top: 5615px
 }
 
-scheduleWeekendStartPicker = frame : Schedule.scheduleWeekendStartPickerScreen {
+scheduleDayStartPicker = frame : Schedule.scheduleDayStartPickerScreen {
   left: 1240px,
-  top: 7969px
+  top: 5615px
 }
 
-scheduleWeekendEndPicker = frame : Schedule.scheduleWeekendEndPickerScreen {
+scheduleDayEndPicker = frame : Schedule.scheduleDayEndPickerScreen {
   left: 1860px,
-  top: 7969px
+  top: 5615px
 }
 
-scheduleDirtyStartPicker = frame : Schedule.scheduleDirtyStartPickerScreen {
+scheduleFullDayStartPicker = frame : Schedule.scheduleFullDayStartPickerScreen {
   left: 2480px,
-  top: 7969px
+  top: 5615px
 }
 
-scheduleDirtyEndPicker = frame : Schedule.scheduleDirtyEndPickerScreen {
+scheduleFullDayEndPicker = frame : Schedule.scheduleFullDayEndPickerScreen {
   left: 3100px,
-  top: 7969px
+  top: 5615px
 }

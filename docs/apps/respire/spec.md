@@ -84,43 +84,53 @@ stateDiagram-v2
   Snooze and Skip, because logging a glass is the answer; every other practice carries Done,
   Snooze and Skip.
 
-## Phases: Day, Evening and Night
+## Sessions: one exit model
 
-Everything the app does is gated by which phase the clock is in.
+All four sessions share one way out. A quiet top-right text exit cancels and leaves to Now without
+recording anything: `Not now` for Eye breaks, `Cancel` for Breathing and Body reset, and `Not
+tonight` for Wind-down. Result screens (Breathing Complete / Ended, Wind-down Complete / Partial)
+have no top-right exit; their only exit is the bottom `Done`. Bottom actions carry progress, finish
+and record (`Done`, `End session`, `Next step`, `Skip this step`). System Back mirrors the
+top-right cancel on active screens and `Done` on result screens. There are no confirm dialogs when
+cancelling or leaving. Body reset has no separate completion screen: finishing its last step
+records once and exits straight to Now; Eye breaks finish at 20 seconds or via `Done`.
+
+## Phases: Day and Night
+
+Everything the app does is gated by which phase the clock is in. There are two phases only — there
+is no Evening phase, no taper and no fixed 18:00 seam.
 
 | Phase | Default window | Fires |
 |---|---|---|
-| **Day** | Mon–Fri 09:00–18:00 | Interval practices — 20-20-20 eye breaks and Body reset — plus hydration pacing |
-| **Evening** | Every day 18:00–22:00 | Hydration pacing, the wind-down sequence, breathing if chosen |
-| **Night** | Every day 22:00–08:00 | Nothing, at all |
+| **Day** | Every day 08:00–00:00 next day | Interval practices — 20-20-20 eye breaks and Body reset — plus hydration pacing |
+| **Night** | Every day 00:00–07:00 | Nothing, at all |
 
-Each weekday carries its own **day hours** (a start and an end) and a **Reminders** switch.
-Reminders on makes it a Day day; off makes it a rest day. The defaults are day hours 09:00–22:00
-every day, with Reminders on Mon–Fri and off Sat–Sun (shown as `Rest` in the week list) — the week
-the table above shows. The schedule is derived for each weekday from its own pair of times and
-Reminders flag:
+The week has one **default day hours** pair, 08:00 → 00:00 (midnight, next day), that applies to
+every day without its own override. Any weekday can be given a **custom start and end** manually
+in onboarding Hours or Settings → Schedule; days without an override inherit the default. Every
+day uses the same practice behaviour during its Day window: there is no per-day Reminders switch
+and no rest day. Eye breaks, Body reset, hydration pacing and Breathing all run on every day inside
+that day's Day window.
 
-- **The 18:00 seam is fixed.** Onboarding never asks for it. On a day with Reminders on, **Day**
-  runs from the day's start to 18:00 when 18:00 falls inside the day, or to the day's end when the
-  day ends earlier; a day starting exactly at 18:00 has no Day window; a day starting after 18:00
-  runs Day to its end unless the day lasts until the next 18:00, where Day ends at that seam.
-  **Evening** runs on every day, including rest days: from 18:00 to the day's end when 18:00 falls
-  inside the day, all of a day that starts at exactly 18:00, and from the next 18:00 to the end when
-  a later-starting day lasts past it. A day that ends before 18:00 has no Evening window. On a rest
-  day Day is simply empty.
-- **Wind-down** runs at the **Wind-down time**, default 21:30, set in the Wind-down widget's
-  settings sheet on Now. It applies every day, including rest days, at that clock time on days
-  whose day hours include it. A day whose hours do not include the time — it ends at or before it,
-  or starts after it — keeps the 30-minute-before-end wind-down instead (an end of 01:00 gives
-  00:30), so wind-down is never pushed into Night. A full 24-hour day includes every clock time.
+- **Day** runs from the day's start to its end. An end at or before the start runs past midnight
+  (a Day end of 00:00 or 02:00 is next day); equal start and end is a full 24-hour day. There is
+  no phase split inside the day window.
+- **Wind-down** is a practice, not a phase. With no explicit time chosen, it runs 30 minutes before
+  each day's own end — 23:30 for the default 08:00–00:00 day, 01:30 for a Saturday 10:00–02:00
+  override, 20:30 for a day ending 21:00. A custom time chosen on Now → Wind-down is an optional
+  override: it applies on days whose Day window includes that clock time (start inclusive, end
+  exclusive; a full 24-hour day includes every time), while a shorter or other day whose hours do
+  not include it falls back to 30 minutes before its own end so wind-down never lands in Night.
+  `Use day-end default` clears the override back to the derived rule. The breathing technique for
+  its first step (default 4-7-8) also lives in the Wind-down widget's settings sheet on Now.
 - **Night hours** for the night after a day run from that day's end (on the next calendar day if
-  the day wraps past midnight) until one hour before the next day's start. There are no Night
-  hours that night when the interval has no positive length, including after a full 24-hour day.
-- A **rest day** has no Day window, so eye breaks and Body reset do not run; hydration pacing,
-  Evening, wind-down and Night still follow that day's own times.
-- Every day's start, end and Reminders switch are editable later in Settings → Schedule; a window
-  may be empty, and **Night always wins** when it overlaps Day or Evening. The Wind-down time and
-  its breathing technique are edited in the Wind-down widget's settings sheet on Now.
+  the day wraps past midnight) until one hour before the next day's start. With the default
+  08:00–00:00 week that is 00:00–07:00. There are no Night hours that night when the interval has
+  no positive length, including after a full 24-hour day.
+- Both the default day hours and every per-day override are editable later in Settings →
+  Schedule. A window always has a length (equal start and end is a full 24-hour day) and
+  **Night always wins** when it overlaps Day; nothing fires in Night. The Wind-down time and its
+  breathing technique are edited in the Wind-down widget's settings sheet on Now.
 - A phase change drops pending reminders from the phase just left; nothing carries over.
 - **Pause all reminders** is always one tap away on Now via the Pause header action: `1 hour`,
   `Tonight` (until morning 08:00), or `Until I resume`. The pause sheet presents the three choices
@@ -132,13 +142,13 @@ Reminders flag:
   always visible — the header action
   reads `Resume` (tapping it resumes immediately), the banner and sill name when the pause ends or
   that it lasts until resumed, and only the widgets whose next cue changes swap that cue for a
-  short paused line (`3 of 6 · paused`, `Paused · Wrists and forearms`, `21:30 · paused` while
+  short paused line (`3 of 6 · paused`, `Paused · Wrists and forearms`, `23:30 · paused` while
   Hydration and Breathing keep their normal lines); every manual action still works at full
   contrast.
 - Now always shows the current phase and the next reminder, so the app is never silently doing
-  nothing. In Night the sill swaps the day glyph for a moon and reads `Night · until 08:00` with a
-  calm note (`Every practice still works by hand.`); cards stay at full contrast with state lines
-  and do not fade.
+  nothing. In Night the sill swaps the day glyph for a moon and reads `Night · until 07:00`; cards
+  stay at full contrast with state lines and do not fade. There is no extra note line under the
+  sill.
 - Reminders respect system Do Not Disturb and are never exempted from it.
 
 ## Hydration
@@ -164,8 +174,13 @@ Reminders flag:
     with Undo), each a 48×48 target with an 8px gap; deleting every entry shows one plain
     `No water logged yet.` line with no explanation and no zero. History day detail uses the same
     `WaterLogRow` in the same order and type.
-- Going over the goal shows the excess plainly (`300 ml over` at 2.3 L of 2.0 L). There is no
-  warning and no cap.
+- Going over the goal adds no extra copy: the shelf simply shows the total and goal plainly
+  (`2.3 L` over `of 2.0 L`), with the glass full. There is no excess line, no warning and no cap.
+- The hydration widget keeps one layout and card shape for every value and state: glass left,
+  `Hydration` above a fixed two-line stats column on the right, and the quiet adjust control in
+  the title slot without narrowing the numbers. Title, total and goal are single-line no-wrap
+  slots that auto-fit at larger system font sizes rather than wrapping or pushing the card taller;
+  there is no meta or excess line, and Night adds no hydration note.
 - The day boundary is local midnight. Anything logged before midnight belongs to that day, including
   a late-night glass — history is a record, not a target to protect.
 - Changing the goal or a quick-add amount applies from today forward. Past days keep what they
@@ -183,8 +198,9 @@ Reminders flag:
     that choice.
 - The 20 seconds is a real countdown, not a suggestion: tapping Done on the notification opens the
   countdown (a 336px window panel with horizon, far point and twenty beads retiring one per
-  second); a tap anywhere ends it early and still records the break as done, because the point is
-  the break.
+  second). The session finishes on its own at 20 seconds or when the explicit `Done` button is
+  tapped; there is no tap-anywhere shortcut and no early-finish note. Quiet `Not now` top-right
+  cancels and leaves to Now without recording; system Back mirrors it.
 - Schedule is anchored to the clock, not to when you answered: reminders land on the same 20-minute
   marks all day, so a slow answer never stretches the rhythm.
 - Answered, snoozed, skipped or missed per the standard lifecycle. Skipping a break is never
@@ -213,22 +229,28 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   technique's pattern when picking (default and scheduled technique pickers, Wind-down sheet, and
   the Custom editor). The app makes no medical claim and never prescribes a technique for a
   condition.
-- A session runs for a chosen duration — 1, 2, 3 or 5 minutes, default 2 minutes — and shows the
-  technique's name, the current phase and the time remaining. The phase word carries its own
-  phase length (`Inhale · 4 s`, `Hold · 7 s`, `Exhale · 8 s`) while the big DM Mono timer is the
-  session remaining, labelled by the folio `1:41 left · cycle 2 of 6`; cycle counts are computed,
-  never typed.
+- A session runs for a chosen duration — 1, 2, 3 or 5 minutes, default 2 minutes — and shows two
+  distinct timers that never repeat each other. The **phase countdown** is a true countdown to
+  the end of the current phase (`Inhale · 4 s` counting toward 0, `Hold · 7 s`, `Exhale · 8 s`;
+  Coherent's 5.5 s phases show one decimal, e.g. `Inhale · 5.5 s` counting by 0.1). The big DM
+  Mono **session timer** is the whole session remaining (e.g. `2:00` at the start of a 2-minute
+  session, `1:56` at Hold, `1:49` at Exhale), and the folio names it without repeating the value:
+  `Session remaining · cycle 1 of 6`. Cycle counts are computed, never typed.
 - **Pacing**: a haptic tick at each phase change, on by default. An optional soft tone is off by
   default. Both continue with the screen off (`Paced by haptics. Screen off is fine.`).
-- The visual guide grows and shrinks with the phase; with reduced motion on, it steps at each phase
-  boundary instead of animating continuously.
+- The lantern follows phase progress continuously: inhale grows from its minimum to maximum size,
+  hold stays at maximum, and exhale shrinks from maximum to minimum. With reduced motion on it
+  snaps at phase boundaries instead of animating: Inhale and Hold use the maximum size, Exhale
+  uses the minimum.
 - Starting a session takes one tap from Now or from a reminder. Sessions can also be scheduled at a
   fixed time — default off, one optional slot with its own time and technique.
-- The practice and Now band are named `Breathing` (Begin is its action); the title stays
-  `Breathing` everywhere — Now, settings sheet, History and copy.
+- The practice and Now band are named `Breathing`; the whole band is the tap target that starts
+  a session, like every other Now widget, with no separate Begin button (the quiet adjust control
+  intercepts its own tap for settings). The title stays `Breathing` everywhere — Now, settings
+  sheet, History and copy.
 - After a session is recorded today, the Now band's state line reads `Done today · 2 min` while
-  Begin remains available for another session; the complete-day and over-goal Now states include
-  that line so `Evening · done for today` stays factual.
+  tapping the band still starts another session; the complete-day and over-goal Now states
+  include that line so `Day · done for today` stays factual.
 - The defaults and the optional scheduled slot live in the Breathing widget's settings sheet on
   Now: default technique (default 4-7-8) as a six-chip grid (Box, 4-7-8, Coherent, Extended
   exhale, Physiological sigh, Custom), default duration (1 / 2 / 3 / 5 min, default 2 min),
@@ -240,11 +262,15 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   editor (up to four phases, each 1–20 s, Add phase / Remove phase 4, pattern restated live, no
   support line); changes apply on tap and persist at once. Changing a default applies to the next session; a
   session already running keeps the technique and duration it started with.
+- Quiet `Cancel` top-right (while running or paused) cancels and leaves to Now without recording;
+  `End session` finishes early and records the elapsed time. System Back mirrors Cancel while
+  active and Done on result states. There are no confirm dialogs.
 - Session states: `Inhale`, `Hold` and `Exhale` follow the lantern; `Paused` rests the lantern at
-  hold, dims the remaining clock, reads `Held for 5 minutes.` and offers primary `Resume` over
-  `End session`; Resume returns to the Hold phase at the same remaining time (the sample resumes
-  at Hold · 7 s, 1:30 left); `Complete` reads `2 min · 6 cycles recorded` with one quiet `Done`;
-  `Ended` (ended early) keeps the elapsed time (`1:12 recorded`) with one quiet `Done`.
+  hold, hides the phase countdown, dims the remaining session clock, reads `Held for 5 minutes.`
+  and offers primary `Resume` over `End session`; Resume returns to the Hold phase at the same
+  remaining time (the sample resumes at Hold · 7 s, session 1:45); `Complete` hides the session
+  timer, reads `Complete` with folio `2 min · 6 cycles recorded` and one quiet `Done`; `Ended`
+  (ended early) keeps the elapsed time (`1:12 recorded`) with one quiet `Done`.
 - A paused session is held for five minutes, then dropped. An interruption (a call, leaving the
   app, the screen locking while not haptic-paced) pauses the session and offers resume or stop.
 
@@ -256,12 +282,12 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 - Each routine is 20–60 seconds of two or three steps, auto-advancing with the same haptic tick as
   breathing. The routine title names the full routine; the support line is only the current
   step's instruction; beads and `Step 2 of 3` show position. Back is faded and inert on the first
-  step, Back repeats the previous move by hand, Next step advances by hand, and the last step's
-  primary reads `Done` and records the routine into a shared Complete state (`Recorded for
-  today.`). The Complete state's bead rail matches the routine — two beads for Wrists and forearms /
-  Neck and shoulders, three for Jaw release / Stand and move, with no trailing hairline after the
-  last bead — and the confirmation line appears once in the header support (`Recorded for
-  today.`).
+  step, Back repeats the previous move by hand, Next step advances by hand. Finishing the last
+  step — either when its timer reaches zero or by its primary `Done` — records the routine once
+  and exits straight back to Now. There is no completion screen, empty rail or second Done
+  confirmation, and the routine is never double-logged. Quiet `Cancel` top-right on every step
+  cancels and leaves to Now without recording; system Back mirrors it. There are no confirm
+  dialogs.
 
 | Routine | Default length | Steps, in order |
 |---|---|---|
@@ -283,21 +309,27 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 
 ## Wind-down
 
-- One sequence, once a day, during Evening, at the **Wind-down time** (default 21:30) and with the
-  **breathing technique** for its first step (default 4-7-8), both set in the Wind-down widget's
-  settings sheet on Now. The time applies on every day whose day hours include it; a day whose
-  hours do not include it keeps wind-down 30 minutes before its own end, so it stays out of Night.
-  The sheet's time field opens the shared 24-hour time picker in apply-on-tap mode (`Wind-down
-  time`, 21:30, quiet Done); its technique grid has the same six chips and custom editor as
-  Breathing. The sheet has no support line and no technique footnote; its short day-end note reads
-  "On shorter days, 30 min before day end."
+- One sequence, once a day, at the **Wind-down time** and with the **breathing technique** for its
+  first step (default 4-7-8), both set in the Wind-down widget's settings sheet on Now. Quiet
+  `Not tonight` top-right while running cancels and leaves to Now without recording; the closing
+  States have no top-right exit and return via `Done`. System Back mirrors both. Wind-down
+  is its own practice, not an Evening phase. With no explicit time it runs 30 minutes before each
+  day's own end (23:30 for the default 08:00–00:00 day). A chosen clock time is an optional
+  override: it applies on days whose Day window includes it, while shorter or other days fall
+  back 30 minutes before their own end so it never lands in Night; `Use day-end default` clears
+  the override. The sheet's time field opens the shared 24-hour time picker in apply-on-tap mode
+  (`Wind-down time`, 23:30 for the default week, quiet Done); its technique grid has the same six
+  chips and custom editor as Breathing. The sheet has no support line and no technique footnote;
+  its short note reads "30 min before each day's end." by default and "On shorter days, 30 min
+  before day end." when an explicit time is set.
 - Steps, in a fixed order, each skippable, shown as one full-screen runner with a steps card
   (`Done` / `Now` / `Later` while running; `Done` / `Skipped` on the closing states) and a quiet
   `Not tonight` exit top-right. The Dim the lights row carries a 48px tick box with no extra
   "Tick when done" note; it is hidden until Dim the lights is the current step, checked in
   Complete, and left empty in Partial:
   1. **Breathe** — the technique chosen for wind-down, default 4-7-8, 2 minutes; lantern stage
-     with phase word/phase length, session clock and folio; primary `Start Neck and shoulders`.
+     with a true phase countdown, a separate breathe timer remaining and a folio naming the cycle
+     (`Breathe remaining · cycle 2 of 6`); primary `Start Neck and shoulders`.
   2. **Neck and shoulders** — the body reset instruction `Slow side tilt, shoulders drop.`,
      30 seconds (`Step 1 of 2 · 30 s`); primary `Continue to Dim the lights`.
   3. **Dim the lights** — a single line of instruction and a tap to tick on the row's tick box
@@ -318,8 +350,9 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   Now until Night ends.
 - While a wind-down is pending or running, interval reminders are suppressed — the whole point is
   fewer interruptions, not a different set of them.
-- Crucially: the wind-down is **not** a curfew. It may state the evening's intended light and screen
-  behaviour, but the app never locks the phone, blocks an app, or complains when you ignore it.
+- Crucially: the wind-down is **not** a curfew. It may state the intended light and screen
+  behaviour for the end of the day, but the app never locks the phone, blocks an app, or complains
+  when you ignore it.
 
 ## Onboarding and permissions
 
@@ -335,80 +368,64 @@ Each technique is timing, and nothing more: phases in seconds, in order.
 - **The offer** — `Respire` wordmark, `Skip`, the Fraunces title "Small things, remembered.", the
   promise "Nothing is scored. Nothing leaves the phone.", the paper lantern on a Wash sill, three
   dots and **Continue**.
-- **Hours** — the one thing the app cannot guess: when the week runs. The step is always one calm
-  seven-day week list inside the shared weekly rhythm card; there is no same/different mode toggle
-  and no day-chip strip. The heading is `Hours` with no supporting subtitle, and the card carries
-  no `Tap a day to edit` cue. The whole step writes only the weekly timetable; wind-down time and
-  its breathing technique start at their defaults (21:30, 4-7-8) and are introduced by a quiet
-  pointer ("Wind-down 21:30 · change on Now.") — they are not part of onboarding.
-  - *Overview (default)*: the card header reads `Week`. Seven day rows run Mon–Sun, each with the
-    short day name, its start–end times in DM Mono (`09:00–22:00` in the default week), a chevron,
-    the explicit word `Rest` on Sat–Sun, and a 24-hour phase ribbon underneath (midnight at the
-    left edge, next midnight at the right; the day window in Ink, its Evening stretch in
-    RuleStrong, Night on the Rule track). Tapping a day expands that same Wash tile in place —
-    one seamless accordion with a Breath border, no separate inner card and no repeated day
-    title; tapping the open row again collapses it back to the overview.
-  - *Inline day editor* (`weekDayEditor`): a quiet **Copy to other days** action aligned right
-    (no repeated day name); stacked full-width **Day starts** and **Day ends** fields
-    (56px-minimum RuleStrong-outlined Surface fields with label left and DM Mono 32 Light time +
-    chevron right; each opens the shared 24-hour picker in draft mode with Cancel / Set); a
-    **Reminders** row with label and switch only — state by thumb position/track, no `On` / `Off`
-    words and no reminder hint line (on Mon–Fri, off Sat–Sun, where the row shows `Rest`); and the
-    day's note — default "Night 22:00–08:00" plus "Wind-down 21:30 · change on Now.", split week
-    "Night 23:00–09:00" on Saturday, past midnight "Runs past midnight · Night 01:00–08:00", full
-    day "Full 24-hour day · no night hours". The overview's early-end note (09:00–21:00) reads
-    "Night 21:00–08:00 · wind-down moves to 20:30". The editor edits only that day; Rest days show
-    the switch off. The default week has 09:00–22:00 every day with Reminders on Mon–Fri and off
-    Sat–Sun; the worked-week example has Mon–Fri 09:00–22:00 and Sat–Sun 10:00–23:00 with their
-    own phase ribbons and Rest tags.
-  - *Copy to other days*: opens a self-contained tray in the same expanded tile (fields, header
-    and note give way to it), titled `Copy Monday's times to Sunday` (the open day is the origin
-    and the selected target day is named), with a quiet **All days** action, one 48×48 `DayToggle`
-    for each other day (selected ones filled with Breath plus a Ground dot), **Cancel** and a
-    filled **Copy** inside the card, and the note "Times only · reminders aren't copied". Over the
-    worked week Monday 09:00–22:00 copies to a visibly different Sunday 10:00–23:00; the weekend
-    tray copies Saturday 10:00–23:00 to a differing Friday 09:00–22:00 (`Copy Saturday's times to
-    Friday`, Friday selected). The week rows and summary stay visible; the global Continue action
-    is hidden while the tray is open. Copy copies start and end only, never the Reminders switches,
-    and returns to that day's editor; Cancel returns without changing anything. Copy trays also
-    exist over the default week (matching 09:00–22:00 rows and Rest tags), the past-midnight edge
-    and the full-day edge, and every editor's Copy action opens the tray for its own draft rather
-    than a dead end.
-  - *Summary (`What this sets`)*: the flat summary card starts with one 24-hour phase bar per
-    matching day group (`Every day`, or `Mon–Fri` and `Sat–Sun`), then the honest derived lines in
-    phase order — **Day**, **Evening**, **Night**, **Wind-down**:
-    - default week: Day `Mon–Fri 09:00–18:00` / `Sat–Sun no reminders`, Evening `Every day
-      18:00–22:00`, Night `Every day 22:00–08:00`, Wind-down `Every day 21:30`;
-    - worked week: Day `Mon–Fri 09:00–18:00` / `Sat–Sun no reminders`, Evening `Mon–Fri
-      18:00–22:00` / `Sat–Sun 18:00–23:00`, Night `Mon–Fri 22:00–08:00` / `Sat–Sun 23:00–09:00`,
-      Wind-down `Every day 21:30`;
-    - early end (09:00–21:00): Evening `Every day 18:00–21:00`, Night `Every day 21:00–08:00`,
-      Wind-down `Every day 20:30` with "Moves to 20:30 on days that end before 21:30";
-    - past midnight (end 01:00 next day): Evening `Every day 18:00–01:00 next day`, Night
-      `Every day 01:00–08:00`, Wind-down `Every day 21:30`;
-    - full day (09:00–09:00 next day): Evening `Every day 18:00–09:00 next day`, Night `None ·
-      24-hour day`, Wind-down `Every day 21:30`.
-  - *Edge times are stated, not scolded*: a Day ends at or before Day starts runs past midnight;
-    the end field carries the qualifier `next day` under its label, every row states `next day`
-    and wraps its phase band honestly, the note says it runs past midnight, and the summary says
-    `next day`. Equal start and end times are a full 24-hour day with the note "Full 24-hour day ·
-    no night hours" and no Night hours that night. There is no red, no error icon and no blocking
-    dialog for any of them. Edge edit states show the open day's field with the `next day`
-    qualifier, open their own matching copy trays, and tapping the open row collapses back to the
-    matching edge overview.
-  - *Time picker*: the shared 24-hour picker opens over the originating day editor — default-week
-    Monday (09:00 / 22:00), split-week Monday (09:00 / 22:00), Saturday's rest-day editor (10:00 /
-    23:00), past-midnight Monday (start 09:00, end 01:00 next day) or full-day Monday (start 09:00,
-    end 09:00 next day). Draft pickers keep one context title per picker and no support line and
-    no 24-hour note: `Monday · starts` / `Monday · ends`, `Saturday · starts` / `Saturday · ends`,
-    and `Monday · ends next day` on wrapped ends. It shows a centred DM Mono 32 Light readout, Hour
-    (0–23) and Minute (00–55 by 5) stepper rows with the value centred in a fixed 72px box between
-    − and + targets, quiet Cancel and primary Set. Both Cancel and Set return to the originating
-    editor with its open day and context intact; the picker covers the dots and Continue while
-    open.
-  - **Continue** writes the seven-day timetable (each day's start, end and Reminders switch) to
-    settings; **Skip** leaves the default week (09:00–22:00 every day, Reminders Mon–Fri). The
-    schedule is derived per weekday exactly as described in Phases: Day, Evening and Night.
+- **Hours** — the one thing the app cannot guess: when the week runs. The step is one calm shared
+  weekly rhythm card: a prominent **Every day** default card at the top, then seven day rows
+  that either inherit it or carry a manual custom override. There is no same/different mode
+  toggle, no day-chip strip, no copy tray, no Reminders switch and no rest day. The heading is
+  `Hours` with no supporting subtitle, and the card carries no `Tap a day to edit` cue. The whole
+  step writes the default day hours and any per-day overrides; wind-down time and its breathing
+  technique start at their defaults (30 min before each day's end — 23:30 for the default day —
+  and 4-7-8) and are introduced by a quiet pointer ("Wind-down 23:30 · change on Now.") — they
+  are not part of onboarding.
+  - *Default hours*: the default is **08:00 → 00:00 (midnight, next day)** for every day. The
+    Every day card shows `Day starts` `08:00` and `Day ends` `00:00` with the `next day`
+    qualifier under its label, and the quiet line "Applies to every day without a custom time."
+  - *Overview (default)*: the card header reads `Week`. Below the Every day card, seven day rows
+    run Mon–Sun, each with the short day name, its start–end times in DM Mono (`08:00–00:00 ·
+    next day`), a muted `Default` status word, a chevron, and a 24-hour phase ribbon underneath
+    (midnight at the left edge, next midnight at the right; the day window in Ink, Night on the
+    Rule track; no Evening segment). The card's bottom note reads "Night 00:00–07:00" and
+    "Wind-down 23:30 · change on Now." Below it the `What this sets` summary shows one Every day
+    phase bar and the derived rows `Day` `Every day 08:00–00:00 next day`, `Night` `Every day
+    00:00–07:00`, `Wind-down` `Every day 23:30` with the note `30 min before each day's end.`
+  - *Custom day override*: any day can be given its own time by opening its row and changing a
+    field. The sample override is **Saturday 10:00–02:00 next day**: its row reads `10:00–02:00 ·
+    next day` in Ink with a SemiBold `Custom` word and the wrapped phase band, while the other six
+    days stay muted `Default` 08:00–00:00. The summary groups `Mon–Fri, Sun` and `Sat` with a bar
+    each, Day and Night grouped honestly around the override (including Friday night's later end
+    from Saturday's 10:00 start), and Wind-down `Mon–Fri, Sun 23:30` / `Sat 01:30`.
+  - *Inline day editor* (`weekDayEditor`): tapping a day expands that same Wash tile in place —
+    one seamless accordion with a Breath border, no separate inner card and no repeated day title;
+    tapping the open row again collapses it back to the overview. An inherited day shows the
+    quiet state line `Using default`; changing a field makes that day custom. A custom day shows
+    `Custom time` and a quiet right-aligned **Use every day** action that returns it to the
+    default. Stacked full-width `Day starts` and `Day ends` fields (56px-minimum RuleStrong-outlined
+    Surface fields with label left and DM Mono 32 Light time + chevron right; each opens the
+    shared 24-hour picker in draft mode with Cancel / Set) carry the day's current times, with
+    the `next day` qualifier under `Day ends` whenever the end is at or before the start. There is
+    no Reminders switch and no Rest tag. The day's note states the derived Night hours and wind-down
+    pointer: default "Night 00:00–07:00" plus "Wind-down 23:30 · change on Now."; custom Saturday
+    "Runs past midnight · Night 02:00–07:00" plus "Wind-down 01:30 · change on Now."; full day
+    "Full 24-hour day · no night hours" plus "Wind-down 07:30 · change on Now."; early end
+    "Night 21:00–07:00" plus "Wind-down 20:30 · change on Now." The default card steps aside while
+    a day editor is open so the tile stays in focus.
+  - *Edge times are stated, not scolded*: an end at or before the start runs past midnight; the
+    end field carries `next day`, the row states `next day`, and the phase band wraps honestly.
+    The default 00:00 end and the Saturday 02:00 override both show next day; equal start and end
+    times are a full 24-hour day with the note "Full 24-hour day · no night hours" and no Night
+    hours, and the summary reads `None · 24-hour day`. There is no red, no error icon and no
+    blocking dialog.
+  - *Time picker*: the shared 24-hour picker opens over the draft that invoked it, with one
+    context title per origin and no support line or 24-hour note: `Every day · starts`,
+    `Every day · ends next day`, `Monday · starts`, `Monday · ends next day`, `Saturday · starts`,
+    `Saturday · ends next day`. It shows a centred DM Mono 32 Light readout, Hour (0–23) and
+    Minute (00–55 by 5) stepper rows with the value centred in a fixed 72px box between − and +
+    targets, quiet Cancel and primary Set. 00:00 and 02:00 are first-class end times; the title
+    says `ends next day` and Set returns to the originating draft with its open day intact. The
+    picker covers the dots and Continue while open.
+  - **Continue** writes the default day hours and any per-day overrides to settings; **Skip**
+    leaves the default week (08:00–00:00 every day). The schedule is derived exactly as described
+    in Phases: Day and Night.
 - **Permissions** — both permissions are asked for **up front** and both are optional. The step
   opens with "Each is optional. Together they decide whether reminders appear and arrive on
   time." A static sample reminder under the caption "A reminder looks like this." pictures the whole
@@ -514,7 +531,9 @@ Each technique is timing, and nothing more: phases in seconds, in order.
   glyph, muted practice label, and a right-aligned Ink DM Mono 13 value (`1.9 of 2.0 L`, `5 of 6`,
   `3 of 4`, `6 min`, `Done`). Only recorded practices render: a day without a wind-down simply
   stops at Breathing. Count convention: `done of due` for eye breaks and Body resets, `L of goal`
-  for water, minutes for breathing; wind-down is `Done`.
+  for water, minutes for breathing; wind-down is `Done`. Every day has a Day window now, so due
+  counts are derived for all seven days from each day's own window rather than resting on
+  weekdays.
 - Days with nothing recorded are genuinely blank: just the muted date and `Nothing recorded`, no
   glyphs, no lines, no chevron, no zeroes and no warning colour. When nothing has ever been recorded
   the screen shows one plain line, one explanation and a quiet `Go to Now` action.
@@ -544,15 +563,17 @@ Settings holds only app-level sections. Per-practice settings do not live here; 
 its practice's Now widget (see Practice settings below). The page scrolls under the pinned nav.
 
 - **Schedule**: one actionable row on a flat card, with a chevron, opening the Schedule editor.
-  `Schedule` summarises the week in plain day groups, one line per matching group (`Mon–Fri
-  09:00–22:00` / `Sat–Sun 10:00–23:00`, or `Every day 09:00–22:00`), with the line naming which
-  days carry Reminders (`Reminders Mon–Fri`). The derived Day, Evening and Night entries per day
-  group live in the editor's `What this sets` card with the same day names onboarding used. There
-  is no Wind-down row here. After a save a compact `Schedule saved` pill appears beside the
-  `SCHEDULE` section label in the same fixed-height header row, with no layout shift, for a moment.
-- **Reminders**: sound and vibration on/off, and the plain-language state of the notification
-  permission (`On` / `Off`) and the Alarms & reminders access (`Granted` / `Not granted`) with a
-  chevron on every state; tapping either row opens the permissions sheet in its matching state.
+  `Schedule` summarises the week in plain day groups, one line per matching group (`Every day
+  08:00–00:00 next day` for the default week, or `Every day 08:00–00:00 next day` / `Sat 10:00–02:00
+  next day` when a day has a custom override). There is no Reminders-days line. The derived Day
+  and Night entries per day group live in the editor's `What this sets` card; there is no
+  Wind-down row here. After Save the page simply returns with the updated Schedule row: there is
+  no `Schedule saved` pill or reserved notice space beside the `SCHEDULE` label.
+- **Reminders**: sound and vibration switches on, then the plain-language state of the
+  notification permission (`On` / `Off`) and the Alarms & reminders access (`Granted` / `Not
+  granted`) with a chevron on every state; tapping either row opens the permissions sheet in its
+  matching state. Every Settings row — including the two switch rows — is the same 56dp height
+  (55dp content + 1dp rule) with the switch vertically centered and no extra switch-row padding.
   When exact alarms are not granted, the fallback note "Reminders may arrive a few minutes late."
   sits under the rows.
 - **Data**: three actionable rows on a flat card — **Export data**, **Import data** and **Clear
@@ -560,8 +581,13 @@ its practice's Now widget (see Practice settings below). The page scrolls under 
   import); Clear history opens the confirm sheet. Beside the `DATA` section label, in the same
   fixed-height header row, a compact pill appears after a completed action: `Export saved` or
   `Data imported`, with no layout shift and no dialog or celebration.
-- **About**: version; one line stating nothing leaves the phone, no account, no telemetry and no
-  medical claims.
+- **About**: one flat card with four rows — **Version** (`1.0.0`, non-clickable value),
+  **Developer** (`Ronak Harkhani`, non-clickable value), **GitHub** (`AxonDragonScale`, quiet
+  chevron; opens `https://github.com/AxonDragonScale` in the system browser), and the privacy
+  note "Nothing leaves the phone. No account, no telemetry and no medical claims." below the card.
+- **Dev Tools (debug builds only)**: debug builds show a `DEV TOOLS` section with one `Dev Tools`
+  row after About and the privacy note, opening the shared devtools screen (log viewer, storage
+  viewer). Release builds do not show the section; the design shows no debug entry.
 
 ## Data export and import
 
@@ -662,7 +688,7 @@ never sees a filesystem path. Export and import are intentionally not in Deferre
 ## Practice settings
 
 Each practice is configured from its own widget on Now, never from Settings. Every widget keeps
-its status and its one action (quick-adds, a routine tile, Begin, the wind-down steps); its header
+its status and its one action (quick-adds, a routine tile, tapping the breathing band, the wind-down steps); its header
 also carries one quiet **adjust control** — a 44×44 touch target holding a 36px Ground circle
 outlined in RuleStrong with a neutral 18px sliders glyph and a spoken label naming the practice
 ("Adjust hydration"). The 44dp target is a deliberate documented deviation from the 48dp minimum
@@ -723,11 +749,13 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
   opens the shared Custom technique editor — up to four phases, each 1–20 s, default Inhale 4 /
   Hold 4 / Exhale 6, Add phase / Remove phase 4, pattern restated live, no support line. Changes
   apply on tap; Done.
-- **Wind-down.** No support line. Time row, default 21:30, opening the shared time picker in
-  apply-on-tap mode (`Wind-down time`); short day-end note "On shorter days, 30 min before day
-  end." Breathing technique as the same six-chip grid, default 4-7-8, with its pattern line and
-  its intended-for hint; no technique footnote. Custom opens the same Custom technique editor and
-  returns here. Done.
+- **Wind-down.** No support line. Time row showing the effective time (23:30 for the default
+  day; 22:30 when an explicit time is chosen), opening the shared time picker in apply-on-tap
+  mode (`Wind-down time`); short note "30 min before each day's end." by default, and "On shorter
+  days, 30 min before day end." with a quiet `Use day-end default` reset action when an explicit
+  time is set. Breathing technique as the same six-chip grid, default 4-7-8, with its pattern
+  line and its intended-for hint; no technique footnote. Custom opens the same Custom technique
+  editor and returns here. Done.
 - **States around the widget.** A banner stack, a pause, a completed practice or Night never hides
   the adjust control: the sheet is configuration, not a reminder, so it stays reachable while
   paused, while banners are showing, during Night, or after a widget reads done for today. Night
@@ -738,89 +766,71 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 
 ### Schedule editor
 
-- **Scope.** The editor is for the weekly day timetable and Reminders switches only. The Wind-down
-  time and its breathing technique are not configured here; they live in the Wind-down widget on
-  Now. Changing day hours still changes when Evening and Night start, so the editor's per-day note
-  and `What this sets` say when wind-down falls as a result (for example 21:30, or 30 min before a
-  day's own end when that day's hours don't include the chosen time).
+- **Scope.** The editor is for the default day hours and per-day custom overrides only; there is
+  no Reminders switch or rest day. The Wind-down time and its breathing technique are not
+  configured here; they live in the Wind-down widget on Now. Changing day hours still changes when
+  Day, Night and the derived wind-down fall, so the editor's per-day note states the resulting
+  Night hours and names the Now wind-down pointer (`Wind-down is set on Now.`), appending a
+  fallback note when a stored explicit wind-down time is not in that day's hours.
 - **Where it lives and what opens it.** A full-screen sub-page outside the bottom nav, opened by
   the SCHEDULE row in Settings. Back or Save returns to Settings with the Settings tab still
   active; sessions, History day detail and the Schedule editor are the only surfaces that cover the
   nav.
 - **Header and actions.** A sub-page header with a back control at the left (48dp target, spoken
   label naming Settings) and the Fraunces heading `Schedule`; the support line is hidden (no
-  subtitle). The content column scrolls under a pinned bottom bar with one primary `Save` button.
-  Nothing is written until Save; back is Cancel.
-- **Weekly timetable.** The same Hours week component onboarding uses, without dots or Skip: the
-  seven-day week list with its 24-hour phase ribbons and `Rest` tags, and no `Tap a day to edit`
-  cue. Tapping a day row expands that same Wash tile in place — one seamless accordion with a
-  Breath border, no separate inner card and no repeated day title — with stacked `Day starts` /
-  `Day ends` fields (the shared `timePickerSheet` in draft mode with Cancel / Set), the
-  `Reminders` row with label and switch only (state by thumb/track, no `On` / `Off` words and no
-  reminder hint line; rest days carry `Rest` on their row), `Copy to other days` and its
-  self-contained tray in the same tile, the per-day derived note with the Now wind-down pointer
-  ("Wind-down is set on Now."), and the edge cases stated plainly (past midnight; full 24-hour
-  day; early end). Updating one day is: tap the day row, pick start or end, tap Save. It scrolls
-  between the header and the pinned Save bar. There is no same/different mode switch and no
-  day-chip strip.
+  subtitle). The content column scrolls under a pinned bottom bar with one primary `Save` button
+  and no unsaved cue above it. Nothing is written until Save; back is Cancel.
+- **Weekly timetable.** The same Hours card onboarding uses, without dots or Skip: the prominent
+  Every day default card (08:00–00:00 next day) with its two time fields, then the seven-day week
+  list with its 24-hour phase bands and `Default` / `Custom` status words, and no `Tap a day to
+  edit` cue. Tapping a day row expands that same Wash tile in place — one seamless accordion with
+  a Breath border, no separate inner card and no repeated day title — with stacked `Day starts` /
+  `Day ends` fields (the shared `timePickerSheet` in draft mode with Cancel / Set), `Using default`
+  or `Custom time` state and the quiet `Use every day` reset on a custom day, the derived note
+  with the Now wind-down pointer ("Wind-down is set on Now."), and the edge cases stated plainly
+  (default next-day midnight, custom 10:00–02:00, full 24-hour day, early end 08:00–21:00).
+  Updating one day is: tap the day row, pick start or end, tap Save. It scrolls between the header
+  and the pinned Save bar. There is no same/different mode switch, no day-chip strip and no copy
+  tray.
 - **Opening state and day editing.** Opens on the week overview (or with a day open when editing a
-  specific day's draft); each day row summarizes its own start–end, `Rest` state and phase ribbon.
-  Tapping another day opens that day's inline editor; only one editor is open at a time, and
-  tapping the open row collapses it back to the overview (wired on the pristine default-week
-  editor). The
-  pristine default-week day-edit state has no unsaved cue and its Save returns to Settings. The
-  dirty default-week draft switches weekend reminders on (no Rest tags) with Monday open, shows
-  `Unsaved changes`, and saves to a matching every-day Reminders Settings state. Time fields open
-  per-origin picker overlays with one context title (`Monday · starts`, `Monday · ends`,
-  `Saturday · starts`, `Saturday · ends`), no support line and no 24-hour note, showing that
-  draft's current time (default Monday 09:00 / 22:00, split-week Monday 09:00 / 22:00, Saturday
-  10:00 / 23:00) and Cancel / Set returns to the originating draft, never the pristine overview.
-  Edge states are overview drafts.
-- **Copy to other days.** The onboarding copy tray, unchanged: self-contained in the card, titled
-  `Copy Monday's times to Sunday` (open day as origin, target named), `All days` plus 48px day
-  toggles, `Cancel` and filled `Copy`, note "Times only · reminders aren't copied". The Save bar
-  is hidden while copying. Over the worked week Monday 09:00–22:00 copies to a visibly different
-  Sunday 10:00–23:00; the weekend tray copies Saturday 10:00–23:00 to Friday 09:00–22:00. The
-  pristine default-week editor opens a matching default-week tray with Rest tags, and the dirty
-  default-week draft opens its own tray with weekend reminders on; both return to their origin. It
-  changes the draft; Save still commits.
-- **What this sets.** The same derived summary card under the timetable, recomputed live for Day,
-  Evening and Night per matching day group, with phase bars up top. Wind-down is not a row here;
-  the per-day note under the times still names the resulting wind-down time. An early end
-  (`09:00–21:00`) shows `Night 21:00–08:00 · wind-down moves to 20:30` in the note with the Now
-  pointer; the editor's summary card keeps its Wind-down row hidden while the note names the
-  resulting time.
-- **Unsaved cue.** When the draft differs from the landed week, a quiet `Unsaved changes` line
-  sits centred above the pinned Save button; the pristine landed states show no cue.
-- **Save.** Save validates the draft (every day has a start, an end and a Reminders state;
-  past-midnight and equal times are valid and never blocked), writes the seven-day timetable and
-  its Reminders switches in one write, and rebuilds the schedule from the moment of saving. A live
+  specific day's draft); each day row summarizes its own start–end, `Default` / `Custom` status
+  and phase ribbon. Tapping another day opens that day's inline editor; only one editor is open at
+  a time, and tapping the open row collapses it back to the overview. The pristine default-week
+  day-edit state has no unsaved cue and its Save returns to Settings. Changing a field on an
+  inherited day makes that day custom; `Use every day` returns it to the default. Time fields open
+  per-origin picker overlays with one context title (`Every day · starts`, `Every day · ends next
+  day`, `Monday · starts`, `Monday · ends next day`, `Saturday · starts`, `Saturday · ends next
+  day`), no support line and no 24-hour note, showing that draft's current time (default 08:00 /
+  00:00 next day, custom Saturday 10:00 / 02:00 next day) and Cancel / Set returns to the
+  originating draft, never the pristine overview.
+- **What this sets.** The same derived summary card under the timetable, recomputed live for Day
+  and Night per matching day group, with phase bars up top. Wind-down is not a row here; the
+  per-day note under the times still names Night and the Now wind-down pointer. The sample custom
+  Saturday shows Mon–Fri, Sun and Sat bars, honest Night groups around the override, and a hidden
+  Wind-down row.
+- **Save.** Save validates the draft (default start and end always present; overrides valid;
+  past-midnight and equal times are valid and never blocked), writes the default hours and any
+  per-day overrides in one write, and rebuilds the schedule from the moment of saving. A live
   reminder is dropped as the window changes; nothing carries over. Pause state is kept: a paused
   schedule stays paused with the same end time, and Night still gates delivery, so an edit made
   during Night or while paused saves and applies once the gate lifts. Save with no changes returns
   without rewriting or dropping a reminder — the pristine Save simply returns to Settings. On
-  success Settings returns with the updated Schedule row and a compact `Schedule saved` pill beside
-  `SCHEDULE` in the fixed header row (no layout shift) for a moment: no dialog, fanfare or
-  celebration. The saved samples match the draft: split week, dirty default week with Reminders
-  every day, early end, past midnight and full day each land on their own Settings saved state. If
-  the write fails, the editor stays open on the draft with a quiet error line in ink and words.
+  success Settings returns with the updated Schedule row and no saved pill or notice. If the write
+  fails, the editor stays open on the draft with a quiet error line in ink and words.
 - **Leaving without saving.** Back with no edits returns to Settings at once. Back (or system
   back) with unsaved edits opens a quiet per-draft discard sheet over the scrim: `Discard
   changes?`, "Your edits to this week aren't saved.", primary `Keep editing`, quiet `Discard
   changes`; the Save bar is hidden while the sheet is up. `Keep editing` returns to the exact
-  draft/origin that opened it (dirty default-week day edit with weekend reminders on and Monday
-  open, Monday-focused worked week, worked weekend, early-end, past-midnight, full-day, or either
-  copy tray); Discard leaves to Settings without saving. Nothing is silently lost.
-- **Accessibility.** Every day row, time field, Reminders switch, copy toggle, back control and
-  Save is at least 48dp and carries a spoken label. The open day is named on its expanded tile
-  (the open row shows the day name in SemiBold with a 2px underline, a Breath border and a turned
-  chevron, plus `Rest` where it applies) and the row is the collapse target; there is no repeated
-  title inside the editor. The Reminders switch carries on/off via its checked state, thumb
-  position and track (no `On` / `Off` word; off days also show `Rest` on the row), and the per-day
-  note restates Night and the resulting wind-down time in words. State is never colour alone;
-  edge times are stated in words, never in red. The pause radio list conveys selection by filled
-  dot, ring and SemiBold label as well as colour. The picker's Cancel/Set and practice Done carry
-  their labels; the shared water amount sheet announces the amount and any date context.
+  draft/origin that opened it; Discard leaves to Settings without saving. Nothing is silently
+  lost.
+- **Accessibility.** Every day row, time field, reset action, back control and Save is at least
+  48dp and carries a spoken label. The open day is named on its expanded tile (the open row shows
+  the day name in SemiBold with a 2px underline, a Breath border and a turned chevron) and the row
+  is the collapse target; there is no repeated title inside the editor. `Default` and `Custom`
+  status words plus the note restate Night and the resulting wind-down time in words. State is
+  never colour alone; edge times are stated in words, never in red. The picker's Cancel/Set and
+  practice Done carry their labels; the shared water amount sheet announces the amount and any
+  date context.
 
 ## Edge cases
 
@@ -836,20 +846,20 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | Practice settings sheet opened while paused, banner showing or during Night | Opens and saves; settings are independent of the pause and Night gates, which still govern delivery; pause state and Night are kept; cards stay at full contrast |
 | Practice settings sheet dismissed with Done or Back | Every change was applied on tap, so it is kept; no Save or discard dialog appears; no cue above Done is shown |
 | Last Body reset routine switched off | Prevented; at least one routine stays on, its switch is locked and faded at 38% with the inline row hint `20 s · last routine on` |
-| Time picker opened from onboarding or Schedule vs a practice sheet | Draft fields use the shared `timePickerSheet` with Cancel / Set and one context title per origin (`Monday · starts`, `Monday · ends`, `Monday · ends next day`, `Saturday · starts`, `Saturday · ends`) with no support line or 24-hour note; apply-on-tap fields use its Done variant with their quiet support line; both centre the Hour/Minute value in a fixed 72px box between − and + |
+| Time picker opened from onboarding or Schedule vs a practice sheet | Draft fields use the shared `timePickerSheet` with Cancel / Set and one context title per origin (`Every day · starts`, `Every day · ends next day`, `Monday · starts`, `Monday · ends next day`, `Saturday · starts`, `Saturday · ends next day`) with no support line or 24-hour note; 00:00 and 02:00 end times are first-class with next-day titles; apply-on-tap fields use its Done variant with their quiet support line; both centre the Hour/Minute value in a fixed 72px box between − and + |
 | Water amount sheet from Custom (Log amount), Edit log, Add water or Edit water | One shared centred big-amount stepper sheet (50–2,000 ml in 50 ml steps); base `Log amount` and `Edit log` carry title, amount and actions only, with no range/step note and no subtitle, while `Add water` (support `For Thu 12.`) and `Edit water` (support `Thu 12 at 11:05.`) carry contextual date copy; primary names the action (Log 300 ml / Save change / Add water / Save), Cancel leaves the record untouched |
-| Pause chosen as 1 hour / Tonight / Until I resume | Three-row radio list (22px ring, 10px dot, hairline dividers, end-time meta `until 16:00` / `until 08:00`, none on Until I resume), selected row filled dot + Breath ring + SemiBold label; no support paragraph; the primary names the choice (Pause until 16:00 / Pause for tonight / Pause until I resume); Now banner and sill name the pause, only Eye breaks (`3 of 6 · paused`), Body reset (`Paused · Wrists and forearms`) and Wind-down (`21:30 · paused`) swap their next cue, Hydration and Breathing stay clean, and manual actions remain available; header/banner Resume resumes immediately and from a stacked paused state clears only the pause, leaving the remaining banner state |
+| Pause chosen as 1 hour / Tonight / Until I resume | Three-row radio list (22px ring, 10px dot, hairline dividers, end-time meta `until 16:00` / `until 08:00`, none on Until I resume), selected row filled dot + Breath ring + SemiBold label; no support paragraph; the primary names the choice (Pause until 16:00 / Pause for tonight / Pause until I resume); Now banner and sill name the pause, only Eye breaks (`3 of 6 · paused`), Body reset (`Paused · Wrists and forearms`) and Wind-down (`23:30 · paused`) swap their next cue, Hydration and Breathing stay clean, and manual actions remain available; header/banner Resume resumes immediately and from a stacked paused state clears only the pause, leaving the remaining banner state |
 | Several delivery banners true at once | Stack in priority order Notifications off → Paused → Do Not Disturb with 8px gaps; each is a 64px card; two or three scroll the column, keeping actions reachable and never overlapping the nav, snackbar or sheets |
 | Notification for hydration | Shows quick-adds 250 ml / 500 ml with Snooze and Skip; no separate Done |
-| Wind-down time changed in the Wind-down widget | Applies at that clock time every day whose hours include it; a day whose hours don't include it keeps wind-down 30 min before its own end; Done keeps the change |
+| Wind-down time changed in the Wind-down widget | Explicit time applies on days whose Day window includes it; shorter or other days keep wind-down 30 min before their own end; `Use day-end default` clears the override; Done keeps the change |
 | Wind-down breathing technique changed | Tonight's Breathe step uses the chosen technique for 2 minutes; a wind-down already running keeps the technique it started with |
 | Wind-down step skipped or Not tonight tapped | Skip advances to the next step; finishing a later skipped/partial run records the steps done (`Skipped` stays empty); Not tonight leaves to Now and records nothing |
 | Window edited while a reminder is live | The live reminder is dropped and the schedule is rebuilt from the moment of Save |
-| Schedule saved while paused or during Night | Allowed; the timetable saves, pause state is kept, and Night still gates delivery until it lifts |
-| Schedule saved with no changes | Returns to Settings without rewriting the timetable or dropping a live reminder |
+| Schedule save while paused or during Night | Allowed; the timetable saves, pause state is kept, and Night still gates delivery until it lifts |
+| Schedule save with no changes | Returns to Settings without rewriting the timetable or dropping a live reminder |
 | Back with unsaved schedule edits | A quiet Discard changes? sheet offers Keep editing or Discard changes; system back does the same, nothing is silently lost |
 | Wind-down time and a day's hours change | The chosen time is kept; days that no longer include it fall back to 30 min before their end and the timetable note says so |
-| Wind-down time is left at its default | 21:30, applying every day whose hours include it |
+| Wind-down time is left at its default | 30 min before each day's own end (23:30 for the default 08:00–00:00 day; 01:30 for Saturday 10:00–02:00), so it never lands in Night |
 | Night overlaps the Day window | Night wins; nothing fires |
 | Travelling across time zones | Schedules are rebuilt from local time; no duplicate or skipped day-long gaps |
 | Daylight-saving gap or repeat | A reminder in the skipped hour moves to the next valid time; a repeated hour fires once |
@@ -862,17 +872,14 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | One permission granted in onboarding | The same cards show that row `On` and the button names the missing permission only |
 | Notification permission refused twice in onboarding | The Notifications card stays `Off` with the settings hint and the button becomes **Open notification settings** instead of a dialog the system will never show again |
 | Alarms & reminders screen left without granting | The card stays `Not granted` and **Allow alarms and reminders** opens the same screen again |
-| Hours step scrolled at larger type | Content scrolls between pinned heading/exit and a pinned Ground footer with a top hairline holding dots/Continue; the seven-day week list stays readable and each open inline editor grows downward; copy tray is self-contained with Continue hidden |
-| Day row tapped | Expands that day's tile in place into one inline editor (no separate inner card, no repeated day title); only one editor is open; tapping the open row again collapses back to the overview; the summary and Continue stay below |
-| Copy to other days used | Tray replaces the editor's fields in the same expanded tile, names open-day origin and selected target; copies only start/end ("Times only · reminders aren't copied"), Reminders switches stay as they were, Save/Continue still commits |
+| Hours step scrolled at larger type | Content scrolls between pinned heading/exit and a pinned Ground footer with a top hairline holding dots/Continue; the default card and seven-day list stay readable and each open inline editor grows downward |
+| Day row tapped | Expands that day's tile in place into one inline editor (no separate inner card, no repeated day title); only one editor is open; tapping the open row again collapses back to the overview; inherited days show Using default and changing a field makes the day custom; Use every day resets it |
 | Scheduled breathing slot changed | Time field opens the shared picker; technique opens the scheduled technique picker; Done returns to the Breathing sheet with the new slot kept |
-| Day hours changed for a day or a group | In the Schedule editor the draft's summary, note and derived Day, Evening and Night rebuild live; Save commits them. The Settings Schedule row updates; the chosen Wind-down time is kept and days that don't include it fall back to 30 min before their end |
-| Different hours on different days | Each day derives from its own times; Night hours after a day end one hour before the next day starts and still win where windows meet |
-| Reminders off on a day (rest day) | No Day window, eye breaks or Body resets; Evening, wind-down and Night still follow that day's own times |
-| Copying a day's times | Copies the open day's start and end only to the selected days in the draft; Reminders switches stay as they were, and Save still commits |
-| Day end at or before day start | The day runs past midnight and the end field says `next day`; equal times make a full 24-hour day with no Night hours that night |
-| Onboarding skipped on Hours | The default week stays: 09:00–22:00 every day, Reminders Mon–Fri |
-| Breathing interrupted by a call | Session pauses; resume or stop is offered for five minutes |
+| Default or a custom day changed | In the Schedule editor the draft's summary, note and derived Day and Night rebuild live; Save commits them. Editing the Every day default updates every non-custom day; custom days keep their override until reset with Use every day. The Settings Schedule row updates; the chosen Wind-down time is kept and days that don't include it fall back to 30 min before their end |
+| Different hours on different days | Each day derives from the default unless it has a custom override; Night hours after a day end one hour before the next day starts and still win where windows meet |
+| Day end at or before day start | The day runs past midnight and the end field says `next day`; equal times make a full 24-hour day with no Night hours that night. The default 00:00 end and a 02:00 custom end both state next day |
+| Onboarding skipped on Hours | The default stays: 08:00–00:00 next day every day with no custom overrides; Night 00:00–07:00; wind-down 23:30 |
+| Breathing interrupted by a call | Session pauses; the phase countdown hides, the session timer stays, resume or stop is offered for five minutes |
 | Breathing session left running with the screen off | Haptic pacing continues; the session still ends on time |
 | Session ended early | Elapsed time is recorded and kept |
 | Wind-down started manually after its time | Runs normally and records against today |
@@ -881,7 +888,7 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 | History cleared | Everything is deleted, including armed reminders; nothing reappears |
 | History water corrected | Add/edit/delete water via the shared amount sheet and confirms; delete a practice entry or the whole day after a confirm; per-practice edit is deferred past v1 |
 | Hydration log edited or deleted today | Total updates in place; delete shows a snackbar with Undo; log empty state shows words, never zeroes |
-| Night on Now | Sill shows moon and `Night · until 08:00`; calm note reads `Every practice still works by hand.`; cards stay at full contrast with state lines; nothing fades and nothing fires |
+| Night on Now | Sill shows moon and `Night · until 07:00`; no extra note line sits under the sill; cards stay at full contrast with state lines; nothing fades and nothing fires |
 | Export data with no records | Empty export sheet says the backup includes settings only; Water log and Practice history read `No entries yet.`; export stays available and produces a valid settings-only backup |
 | Export save picker cancelled or failed | Cancel returns to Settings with no message; a write failure deletes any partial file, shows `Couldn't save the backup`, and never shows `Export saved` |
 | Import file cancelled or invalid | Picker cancel returns to Settings unchanged; wrong, damaged or newer-version files show their own sheet saying `Nothing on this phone has changed.` with Choose another file / Done |
@@ -899,11 +906,11 @@ Tapping it opens one bottom sheet over Now with that practice's controls; one wi
 - Text scales with the system font size; the phase label and remaining time never clip.
 - Every core action — log water, start a breathing session, tick a Body reset routine — is
   reachable one-handed on a phone in portrait.
-- In the Schedule editor every day row, time field, Reminders switch, copy toggle, back control
-  and Save is at least 48dp with a spoken label; the open day is named on its expanded tile (open
-  row SemiBold day name with 2px underline, Breath border, turned chevron), the Reminders switch
-  carries on/off by its checked state, thumb position and track (no text state word), and the open
-  day and edge times are conveyed by words, shape and weight as well as fill.
+- In the Schedule editor every day row, time field, reset action, back control and Save is at
+  least 48dp with a spoken label; the open day is named on its expanded tile (open row SemiBold
+  day name with 2px underline, Breath border, turned chevron), Default and Custom are words as
+  well as weight, and the open day and edge times are conveyed by words, shape and weight as well
+  as fill.
 - Each Now widget's quiet adjust control is a 44dp target with a spoken label naming its practice
   ("Adjust hydration") — a deliberate documented deviation from the 48dp minimum so the five
   headers stay calm, with a 36px circle and its ring aligned to the title cap-height line. Every

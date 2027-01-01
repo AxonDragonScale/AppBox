@@ -24,7 +24,7 @@ internal fun formatLitres(ml: Int): String {
 }
 
 internal fun formatWaterOfGoal(totalMl: Int, goalMl: Int): String =
-    "${formatLitres(totalMl)} of ${formatLitres(goalMl)} L"
+    "${formatLitres(totalMl)}\u00A0of\u00A0${formatLitres(goalMl)}\u00A0L"
 
 internal const val WATER_LABEL = "Water"
 internal const val EYE_BREAKS_LABEL = "Eye breaks"
@@ -50,7 +50,7 @@ internal data class PracticeSummary(
         get() = when (kind) {
             PracticeKind.EYE_BREAK, PracticeKind.DESK_BODY ->
                 if (due > 0) "$done of $due" else "$done done"
-            PracticeKind.BREATHING -> "${(seconds / 60.0).roundToInt().coerceAtLeast(1)} min"
+            PracticeKind.BREATHING -> "${(seconds / 60.0).roundToInt().coerceAtLeast(1)}\u00A0min"
             PracticeKind.WIND_DOWN -> "Done"
             PracticeKind.HYDRATION -> ""
         }

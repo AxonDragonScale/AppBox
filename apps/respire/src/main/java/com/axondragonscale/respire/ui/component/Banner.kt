@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,13 +64,18 @@ fun Banner(
         }
         Box(
             modifier = Modifier
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .clip(PillShape)
                 .clickable(role = Role.Button, onClick = onAction)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = action, style = RespireTextStyles.bodyStrong, color = colors.breath)
+            Text(
+                text = action,
+                style = RespireTextStyles.bodyStrong,
+                color = colors.breath,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
         }
     }
 }

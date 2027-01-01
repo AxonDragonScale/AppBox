@@ -22,23 +22,31 @@ data class LocalSpan(val start: LocalDateTime, val end: LocalDateTime) {
  */
 class DayPlan(val settings: RespireSettings) {
 
-    val schedule: Schedule = Schedule(settings.timetable, settings.windDownTime)
+    val schedule: Schedule = Schedule(settings.timetable, settings.windDownOverride)
 
     fun rhythm(date: LocalDate): WeekdayRhythm = schedule.rhythm(date)
 
-    /** The phase at [at], or null outside all three. */
+    /** The phase at [at], or null in the hour before Day starts. */
     fun modeAt(at: LocalDateTime): Mode? = schedule.modeAt(at)
 
-    fun daySpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).day
-
-    fun eveningSpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).evening
+    fun daySpan(date: LocalDate): PhaseSpan = schedule.rhythm(date).day
 
     fun nightSpan(date: LocalDate): PhaseSpan? = schedule.rhythm(date).night
 
-    /** The effective wind-down moment for [date]'s sequence. */
+    /** The effective wind-down moment for [date]'s own sequence. */
     fun windDownAt(date: LocalDate): LocalDateTime = schedule.rhythm(date).windDownAt(date)
 
-    /** The day's own hours (start to end), regardless of Reminders; hydration pacing runs in it. */
+    /**
+     * The effective wind-down moment for the day window containing (or next starting at) [at]:
+     * a day that wraps past midnight keeps its own wind-down after midnight.
+     */
+    fun windDownAt(at: LocalDateTime): LocalDateTime {
+        val anchors = listOf(at.date.minus(1, DateTimeUnit.DAY), at.date)
+        val active = anchors.firstOrNull { date -> rhythm(date).day.contains(date, at) }
+        return if (active != null) rhythm(active).windDownAt(active) else windDownAt(at.date)
+    }
+
+    /** The day's own hours (start to end); hydration pacing runs in it. */
     fun pacingWindow(date: LocalDate): LocalSpan {
         val day = settings.timetable[Weekday.of(date)]
         val start = LocalDateTime(date, day.start)
@@ -55,7 +63,7 @@ class DayPlan(val settings: RespireSettings) {
         return (goalMl.toLong() * elapsed / total).toInt()
     }
 
-    /** [date]'s slots for one practice, in order, with Night wins applied. */
+    /** [date]'s slots for one practice, in order, with Night gating applied. */
     fun slotsOn(date: LocalDate, kind: PracticeKind): List<LocalDateTime> = when (kind) {
         PracticeKind.EYE_BREAK -> intervalSlots(date, settings.eyeBreakIntervalMinutes)
         PracticeKind.DESK_BODY -> intervalSlots(date, settings.bodyResetIntervalMinutes)
@@ -63,9 +71,9 @@ class DayPlan(val settings: RespireSettings) {
             emptyList()
         } else {
             listOf(LocalDateTime(date, settings.breathingSlotTime))
-                .filter { modeAt(it) != Mode.NIGHT }
+                .filter { modeAt(it) == Mode.DAY }
         }
-        PracticeKind.WIND_DOWN -> listOf(windDownAt(date)).filter { modeAt(it) != Mode.NIGHT }
+        PracticeKind.WIND_DOWN -> listOf(windDownAt(date)).filter { modeAt(it) == Mode.DAY }
         PracticeKind.HYDRATION -> emptyList()
     }
 
@@ -102,12 +110,12 @@ class DayPlan(val settings: RespireSettings) {
     }
 
     private fun intervalSlots(date: LocalDate, intervalMinutes: Int): List<LocalDateTime> {
-        val span = daySpan(date) ?: return emptyList()
+        val span = daySpan(date)
         if (span.isEmpty || intervalMinutes <= 0) return emptyList()
         val base = LocalDateTime(date, LocalTime(0, 0)).plusMinutesLocal(span.startOffsetMinutes)
-        return (0 until span.lengthMinutes step intervalMinutes)
+        return (intervalMinutes until span.lengthMinutes step intervalMinutes)
             .map { base.plusMinutesLocal(it) }
-            .filter { modeAt(it) != Mode.NIGHT }
+            .filter { modeAt(it) == Mode.DAY }
     }
 
     companion object {

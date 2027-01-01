@@ -2,12 +2,6 @@ package com.axondragonscale.respire.ui.session
 
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,9 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,13 +36,14 @@ import com.axondragonscale.respire.ui.component.LanternPhase
 import com.axondragonscale.respire.ui.component.PoseFigure
 import com.axondragonscale.respire.ui.component.PrimaryButton
 import com.axondragonscale.respire.ui.component.QuietButton
+import com.axondragonscale.respire.ui.component.QuietTextAction
+import com.axondragonscale.respire.ui.component.SessionExit
 import com.axondragonscale.respire.ui.component.SessionHeader
 import com.axondragonscale.respire.ui.component.ShelfCard
 import com.axondragonscale.respire.ui.component.StepBead
 import com.axondragonscale.respire.ui.component.StepBeadState
 import com.axondragonscale.respire.ui.component.TickBox
 import com.axondragonscale.respire.ui.theme.Dimens
-import com.axondragonscale.respire.ui.theme.PillShape
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
@@ -74,7 +68,7 @@ fun WindDownScreen(
         if (uiState.closing != null) {
             viewModel.onEvent(WindDownUiEvent.Done)
         } else {
-            onExit()
+            viewModel.onEvent(WindDownUiEvent.Cancel)
         }
     }
 
@@ -85,7 +79,7 @@ fun WindDownScreen(
         onSkip = { viewModel.onEvent(WindDownUiEvent.Skip) },
         onPrimary = { viewModel.onEvent(WindDownUiEvent.Primary) },
         onToggleLights = { viewModel.onEvent(WindDownUiEvent.SetLightsTicked(it)) },
-        onNotTonight = onExit,
+        onCancel = { viewModel.onEvent(WindDownUiEvent.Cancel) },
         onDone = { viewModel.onEvent(WindDownUiEvent.Done) },
     )
 }
@@ -100,11 +94,12 @@ private fun WindDownScreen(
     onSkip: () -> Unit,
     onPrimary: () -> Unit,
     onToggleLights: (Boolean) -> Unit,
-    onNotTonight: () -> Unit,
+    onCancel: () -> Unit,
     onDone: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
     val closing = uiState.closing
+    val loading = uiState.loading
 
     val headerSupport = when (closing) {
         WindClosing.Complete -> "That's all for tonight."
@@ -120,70 +115,73 @@ private fun WindDownScreen(
 
     SessionScaffold(
         modifier = modifier,
-        topRight = if (closing == null) {
-            {
-                QuietTextAction(label = "Not tonight", onClick = onNotTonight)
-            }
-        } else {
-            null
-        },
+        exitLabel = if (closing == null) "Not tonight" else null,
+        onExit = onCancel,
         header = {
-            SessionHeader(
-                eyebrow = uiState.timeLabel,
-                title = "Wind-down",
-                support = headerSupport,
-            )
-        },
-        actions = {
-            if (closing == null) {
-                QuietTextAction(
-                    label = "Skip this step",
-                    onClick = onSkip,
-                    modifier = Modifier.fillMaxWidth(),
+            if (!loading) {
+                SessionHeader(
+                    eyebrow = uiState.timeLabel,
+                    title = "Wind-down",
+                    support = headerSupport,
                 )
-                PrimaryButton(label = primaryLabel, onClick = onPrimary)
-            } else {
-                QuietButton(label = "Done", onClick = onDone)
+            }
+        },
+        actions = if (loading) {
+            null
+        } else {
+            {
+                if (closing == null) {
+                    QuietTextAction(
+                        label = "Skip this step",
+                        onClick = onSkip,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    PrimaryButton(label = primaryLabel, onClick = onPrimary)
+                } else {
+                    QuietButton(label = "Done", onClick = onDone)
+                }
             }
         },
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            WindStepsCard(
-                uiState = uiState,
-                onToggleLights = onToggleLights,
-            )
-            when {
-                closing != null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(152.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Lamp(dim = true, size = LampSize.Figure)
+        if (!loading) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                WindStepsCard(
+                    uiState = uiState,
+                    onToggleLights = onToggleLights,
+                )
+                when {
+                    closing != null -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(152.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Lamp(dim = true, size = LampSize.Figure)
+                        }
+                        if (closing == WindClosing.Complete) {
+                            Text(
+                                text = "Recorded for tonight.",
+                                style = RespireTextStyles.meta,
+                                color = colors.inkMuted,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
-                    if (closing == WindClosing.Complete) {
-                        Text(
-                            text = "Recorded for tonight.",
-                            style = RespireTextStyles.meta,
-                            color = colors.inkMuted,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    uiState.step == WindStep.Breathe -> {
+                        BreatheStage(uiState = uiState, reducedMotion = reducedMotion)
                     }
-                }
-                uiState.step == WindStep.Breathe -> {
-                    BreatheStage(uiState = uiState, reducedMotion = reducedMotion)
-                }
-                uiState.step == WindStep.Neck -> {
-                    NeckStage(uiState = uiState)
-                }
-                uiState.step == WindStep.Lights -> {
-                    LightsStage()
+                    uiState.step == WindStep.Neck -> {
+                        NeckStage(uiState = uiState)
+                    }
+                    uiState.step == WindStep.Lights -> {
+                        LightsStage()
+                    }
                 }
             }
         }
@@ -222,7 +220,7 @@ private fun WindStepsCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             WindStepRow(
                 title = "Breathe",
-                detail = "${uiState.techniqueLabel} · 2 min",
+                detail = "${uiState.techniqueLabel} · ${uiState.breatheDurationLabel}",
                 display = breatheDisplay,
             )
             HorizontalDivider(color = colors.rule, thickness = Dimens.rule)
@@ -286,7 +284,7 @@ private fun WindStepRow(
         }
         if (showTickBox) {
             Box(
-                modifier = Modifier.width(48.dp),
+                modifier = Modifier.widthIn(min = 64.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 TickBox(
@@ -294,11 +292,12 @@ private fun WindStepRow(
                     onCheckedChange = onToggleTick,
                     enabled = tickEnabled,
                     contentDescription = "Dim the lights",
+                    muted = false,
                 )
             }
         } else if (showStatus) {
             Box(
-                modifier = Modifier.width(48.dp),
+                modifier = Modifier.widthIn(min = 64.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 WindStatusLabel(display)
@@ -325,6 +324,8 @@ private fun WindStatusLabel(display: StepDisplay) {
         style = RespireTextStyles.meta.copy(fontWeight = FontWeight.SemiBold),
         color = color,
         textAlign = TextAlign.End,
+        maxLines = 1,
+        softWrap = false,
     )
 }
 
@@ -334,67 +335,36 @@ private fun BreatheStage(
     reducedMotion: Boolean,
 ) {
     val colors = MaterialTheme.respire
-    val targetScale = when (uiState.breatheLanternPhase) {
-        LanternPhase.Inhale -> 1.2f
-        LanternPhase.Hold -> 1f
-        LanternPhase.Exhale -> 0.8f
-    }
-    val animationMillis = uiState.breathePhaseSeconds?.let { (it * 1000).toInt().coerceIn(250, 8000) } ?: 600
-    val scale by animateFloatAsState(
-        targetValue = targetScale,
-        animationSpec = if (reducedMotion) snap() else tween(animationMillis, easing = FastOutSlowInEasing),
-        label = "windDownLantern",
+    val sizeFraction = lanternSizeFraction(
+        phase = uiState.breatheLanternPhase,
+        phaseProgress = uiState.breathePhaseProgress,
+        reducedMotion = reducedMotion,
     )
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        val fontScale = LocalDensity.current.fontScale
+        val lanternBoxHeight = when {
+            fontScale >= 1.5f -> 160.dp
+            fontScale >= 1.3f -> 180.dp
+            else -> 252.dp
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(252.dp),
+                .height(lanternBoxHeight),
             contentAlignment = Alignment.Center,
         ) {
             Lantern(
-                phase = LanternPhase.Hold,
-                modifier = Modifier
-                    .size(240.dp, 252.dp)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    },
+                phase = uiState.breatheLanternPhase,
+                sizeProgress = sizeFraction,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text = uiState.breathePhaseLabel, style = RespireTextStyles.masthead, color = colors.ink)
-            if (uiState.breathePhaseSecondsLabel != null) {
-                Spacer(Modifier.size(4.dp))
-                Text(
-                    text = "· ${uiState.breathePhaseSecondsLabel} s",
-                    style = RespireTextStyles.data,
-                    color = colors.inkMuted,
-                )
-            }
-        }
-        Text(
-            text = formatTimer(uiState.breatheRemainingSeconds),
-            style = RespireTextStyles.timer,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = uiState.breatheFolio,
-            style = RespireTextStyles.data,
-            color = colors.inkMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        PhaseRow(label = uiState.breathePhaseLabel, secondsLabel = uiState.breathePhaseSecondsLabel)
+        SessionTimer(seconds = uiState.breatheRemainingSeconds, color = colors.ink)
+        SessionFolio(uiState.breatheFolio)
     }
 }
 
@@ -421,13 +391,7 @@ private fun NeckStage(uiState: WindDownUiState) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = formatTimer(uiState.neckSecondsRemaining),
-            style = RespireTextStyles.timer,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        SessionTimer(seconds = uiState.neckSecondsRemaining, color = colors.ink)
         Text(
             text = "Step ${uiState.neckSubStep + 1} of 2 · 30 s",
             style = RespireTextStyles.data,
@@ -473,25 +437,6 @@ private fun LightsStage() {
     }
 }
 
-@Composable
-private fun QuietTextAction(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    color: androidx.compose.ui.graphics.Color = MaterialTheme.respire.inkMuted,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(PillShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, style = RespireTextStyles.bodyMedium, color = color)
-    }
-}
-
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -502,16 +447,17 @@ private fun WindDownScreenPreview() {
                 step = WindStep.Breathe,
                 breathePhaseLabel = "Inhale",
                 breathePhaseSecondsLabel = "4",
-                breathePhaseSeconds = 4.0,
+                breathePhaseRemainingSeconds = 4.0,
+                breathePhaseProgress = 0.25f,
                 breatheLanternPhase = LanternPhase.Inhale,
                 breatheRemainingSeconds = 101,
-                breatheFolio = "1:41 left · cycle 2 of 6",
+                breatheFolio = "Breathe remaining · cycle 2 of 6",
             ),
             reducedMotion = true,
             onSkip = {},
             onPrimary = {},
             onToggleLights = {},
-            onNotTonight = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -532,7 +478,7 @@ private fun WindDownScreenNeckPreview() {
             onSkip = {},
             onPrimary = {},
             onToggleLights = {},
-            onNotTonight = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -553,7 +499,7 @@ private fun WindDownScreenLightsPreview() {
             onSkip = {},
             onPrimary = {},
             onToggleLights = {},
-            onNotTonight = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -577,7 +523,7 @@ private fun WindDownScreenCompletePreview() {
             onSkip = {},
             onPrimary = {},
             onToggleLights = {},
-            onNotTonight = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -600,7 +546,7 @@ private fun WindDownScreenPartialPreview() {
             onSkip = {},
             onPrimary = {},
             onToggleLights = {},
-            onNotTonight = {},
+            onCancel = {},
             onDone = {},
         )
     }

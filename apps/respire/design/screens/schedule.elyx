@@ -9,44 +9,40 @@ import "blocks/discardSheet.elyx" as DiscardSheet
 import "blocks/timePickerSheet.elyx" as TimePickerSheet
 import "screens/settings.elyx" as Settings
 
-// The post-onboarding Schedule editor: the same week card onboarding uses,
-// with seven day rows whose tapped tile expands in place into one inline editor; tapping the open row collapses it.
-// It edits the weekly day timetable and reminders only; wind-down time lives
-// in the Wind-down widget on Now, named by a quiet pointer. Save is pinned
-// with a quiet unsaved cue, time fields open the 24-hour picker, the copy tray
-// hides Save and stays inside the card, and Back with unsaved edits opens a
-// per-draft discard sheet.
+// The post-onboarding Schedule editor: the same shared week card onboarding
+// uses, with the Every day default card and seven day rows that inherit it or
+// carry custom overrides. Tapping a day expands its tile in place into the
+// inline editor; Use every day resets a custom day. It edits the weekly day
+// timetable only; wind-down time lives in the Wind-down widget on Now, named
+// by a quiet pointer. Save is pinned with no unsaved cue; time fields open the
+// shared 24-hour picker; Back with unsaved edits opens a per-draft discard
+// sheet.
 @variants(
   scheduleDayEditScreen,
-  scheduleByDayScreen,
-  scheduleCopyScreen,
-  scheduleWeekendScreen,
-  scheduleWeekendCopyScreen,
-  schedulePastMidnightScreen,
+  scheduleCustomScreen,
+  scheduleCustomEditScreen,
   scheduleFullDayScreen,
   scheduleEarlyEndScreen,
-  scheduleStartPickerScreen,
-  scheduleEndPickerScreen,
-  scheduleDiscardScreen,
-  scheduleDiscardByDayScreen,
-  scheduleDiscardWeekendScreen,
-  scheduleDiscardCopyScreen,
-  scheduleDiscardWeekendCopyScreen,
-  scheduleDiscardEarlyEndScreen,
-  scheduleDiscardPastMidnightScreen,
+  scheduleDefaultStartPickerScreen,
+  scheduleDefaultEndPickerScreen,
+  scheduleDayStartPickerScreen,
+  scheduleDayEndPickerScreen,
+  scheduleCustomDefaultStartPickerScreen,
+  scheduleCustomDefaultEndPickerScreen,
+  scheduleCustomStartPickerScreen,
+  scheduleCustomEndPickerScreen,
+  scheduleFullDayDefaultStartPickerScreen,
+  scheduleFullDayDefaultEndPickerScreen,
+  scheduleFullDayStartPickerScreen,
+  scheduleFullDayEndPickerScreen,
+  scheduleEarlyEndDefaultStartPickerScreen,
+  scheduleEarlyEndDefaultEndPickerScreen,
+  scheduleDiscardCustomScreen,
   scheduleDiscardFullDayScreen,
-  scheduleDefaultCopyScreen,
-  scheduleDefaultDirtyCopyScreen,
-  scheduleDayEditDirtyScreen,
-  scheduleByDayStartPickerScreen,
-  scheduleByDayEndPickerScreen,
-  scheduleWeekendStartPickerScreen,
-  scheduleWeekendEndPickerScreen,
-  scheduleDirtyStartPickerScreen,
-  scheduleDirtyEndPickerScreen
+  scheduleDiscardEarlyEndScreen
 )
 export scheduleScreen = frame {
-  doc: "Schedule editor, landed default week: seven day rows at 09:00–22:00 with Rest on Sat–Sun, the Night note with the Now pointer for wind-down, and the What this sets summary without a Wind-down row; pristine Save returns to Settings.",
+  doc: "Schedule editor, landed default week: Every day default 08:00–00:00 next day, seven Default day rows with phase bands, Night 00:00–07:00 and the quiet Wind-down is set on Now. pointer, and What this sets without a Wind-down row; pristine Save returns to Settings.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -83,16 +79,28 @@ export scheduleScreen = frame {
     card = frame : HoursCard.hoursCard {
       width: 100%,
 
+      note {
+        windNote {
+          contents: "Wind-down is set on Now."
+        }
+      }
+
+      defaultGroup {
+        defaultStartField {
+          connections[0].target: scheduleDefaultStartPickerScreen,
+          connections[0].label: "Every day starts"
+        }
+
+        defaultEndField {
+          connections[0].target: scheduleDefaultEndPickerScreen,
+          connections[0].label: "Every day ends"
+        }
+      }
+
       monGroup {
         row {
           connections[0].target: scheduleDayEditScreen,
           connections[0].label: "Edit Monday"
-        }
-      }
-
-      note {
-        windNote {
-          contents: "Wind-down is set on Now."
         }
       }
     }
@@ -112,7 +120,7 @@ export scheduleScreen = frame {
     width: 412px,
     height: 99px,
     fill: colors.colors.ground,
-    children: [rule, unsavedCue, saveButton],
+    children: [rule, saveButton],
 
     rule = frame {
       left: 0px,
@@ -122,23 +130,9 @@ export scheduleScreen = frame {
       fill: colors.colors.rule
     }
 
-    unsavedCue = text {
-      left: 20px,
-      top: 10px,
-      width: 372px,
-      display: .none,
-      fill: colors.colors.inkMuted,
-      contents: "Unsaved changes",
-      font-size: typo.fontSize.micro,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro,
-      align: .center
-    }
-
     saveButton = frame : Button.primaryButton {
       left: 20px,
-      top: 30px,
+      top: 27px,
       connections[0].label: "Save",
       connections[0].target: Settings.settingsScreen,
 
@@ -180,7 +174,7 @@ export scheduleScreen = frame {
         display: .none,
 
         keep {
-          connections[0].target: scheduleDayEditDirtyScreen,
+          connections[0].target: scheduleCustomEditScreen,
           connections[0].label: "Keep editing"
         }
 
@@ -195,23 +189,23 @@ export scheduleScreen = frame {
 
         actions {
           cancel {
-            connections[0].target: scheduleDayEditScreen,
+            connections[0].target: scheduleScreen,
             connections[0].label: "Cancel"
           }
 
           confirm {
-            connections[0].target: scheduleDayEditScreen,
-            connections[0].label: "Set 09:00"
+            connections[0].target: scheduleScreen,
+            connections[0].label: "Set 08:00"
           }
         }
 
         title {
-          contents: "Monday · starts"
+          contents: "Every day · starts"
         }
 
         body {
           readout {
-            contents: "09:00"
+            contents: "08:00"
           }
 
           steppers {
@@ -219,7 +213,7 @@ export scheduleScreen = frame {
               contentRow {
                 stepper {
                   value {
-                    contents: "09"
+                    contents: "08"
                   }
                 }
               }
@@ -242,36 +236,29 @@ export scheduleScreen = frame {
 }
 
 export scheduleDayEditScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Monday open on the landed default week: Day starts 09:00, Day ends 22:00, the reminders switch on, the night 22:00–08:00 note with the Now pointer for wind-down, Copy to other days, the summary without Wind-down, and pristine Save with no unsaved cue.",
+  doc: "Schedule editor, inherited Monday open on the landed default week: Using default, Day starts 08:00 and Day ends 00:00 over next day, the Night 00:00–07:00 note with the wind-down pointer for Now, summary without Wind-down, and pristine Save with no unsaved cue.",
   left: 0px,
-  top: 3450px,
+  top: 1150px,
 
   body {
     @with-variant(HoursCard.hoursCardMonday)
     card {
       monGroup {
         editor {
-          endField {
-            connections[0].target: scheduleEndPickerScreen,
-            connections[0].label: "Day ends"
-          }
-
-          startField {
-            connections[0].target: scheduleStartPickerScreen,
-            connections[0].label: "Day starts"
-          }
-
-          editorHeader {
-            copyAction {
-              connections[0].target: scheduleDefaultCopyScreen,
-              connections[0].label: "Copy to other days"
-            }
-          }
-
           noteBlock {
             windNote {
               contents: "Wind-down is set on Now."
             }
+          }
+
+          endField {
+            connections[0].target: scheduleDayEndPickerScreen,
+            connections[0].label: "Day ends"
+          }
+
+          startField {
+            connections[0].target: scheduleDayStartPickerScreen,
+            connections[0].label: "Day starts"
           }
         }
 
@@ -284,309 +271,174 @@ export scheduleDayEditScreen = frame : scheduleScreen {
   }
 }
 
-export scheduleByDayScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Monday open over the split week: Mon–Fri 09:00–22:00, Sat–Sun 10:00–23:00 with Rest tags and their own phase bands, Monday's editor with the reminders switch on, the Now pointer for wind-down, the grouped summary without Wind-down, and Unsaved changes above Save.",
+export scheduleCustomScreen = frame : scheduleScreen {
+  doc: "Schedule editor, custom Saturday draft: Saturday reads 10:00–02:00 next day with Custom and the wrapped band while six days stay Default at 08:00–00:00 next day; What this sets groups Mon–Fri, Sun and Sat without a Wind-down row; Save is pinned with no unsaved cue.",
   left: 620px,
   top: 0px,
 
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSaved
-    }
-
-    unsavedCue {
-      display: .visible
+  header {
+    back {
+      connections[0].target: scheduleDiscardCustomScreen,
+      connections[0].label: "Back with unsaved edits"
     }
   }
 
   body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
     summary {}
 
-    @with-variant(HoursCard.hoursCardByDay)
+    @with-variant(HoursCard.hoursCardCustom)
     card {
-      monGroup {
+      defaultGroup {
+        defaultStartField {
+          connections[0].target: scheduleCustomDefaultStartPickerScreen,
+          connections[0].label: "Every day starts"
+        }
+
+        defaultEndField {
+          connections[0].target: scheduleCustomDefaultEndPickerScreen,
+          connections[0].label: "Every day ends"
+        }
+      }
+
+      satGroup {
+        row {
+          connections[0].target: scheduleCustomEditScreen,
+          connections[0].label: "Edit Saturday"
+        }
+      }
+    }
+  }
+}
+
+export scheduleCustomEditScreen = frame : scheduleScreen {
+  doc: "Schedule editor, custom Saturday open: Custom time, quiet Use every day reset, Day starts 10:00 and Day ends 02:00 over next day, the Runs past midnight · Night 02:00–07:00 note with Wind-down is set on Now., and the custom summary without a Wind-down row.",
+  left: 1240px,
+  top: 0px,
+
+  header {
+    back {
+      connections[0].target: scheduleDiscardCustomScreen,
+      connections[0].label: "Back with unsaved edits"
+    }
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardCustomOpen)
+    card {
+      satGroup {
         editor {
+          noteBlock {
+            windNote {
+              contents: "Wind-down is set on Now."
+            }
+          }
+
+          editorHeader {
+            resetAction {
+              connections[0].target: scheduleScreen,
+              connections[0].label: "Use every day"
+            }
+          }
+
           endField {
-            connections[0].target: scheduleByDayEndPickerScreen,
+            connections[0].target: scheduleCustomEndPickerScreen,
             connections[0].label: "Day ends"
           }
 
           startField {
-            connections[0].target: scheduleByDayStartPickerScreen,
+            connections[0].target: scheduleCustomStartPickerScreen,
             connections[0].label: "Day starts"
           }
+        }
 
-          editorHeader {
-            copyAction {
-              connections[0].target: scheduleCopyScreen,
-              connections[0].label: "Copy to other days"
-            }
-          }
-
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
+        row {
+          connections[0].target: scheduleCustomScreen,
+          connections[0].label: "Collapse Saturday"
         }
       }
-    }
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardByDayScreen,
-      connections[0].label: "Back with unsaved edits"
-    }
-  }
-}
-
-export scheduleCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Monday's copy tray open over the split week: Monday 09:00–22:00 as origin, Sunday 10:00–23:00 selected, tray reads Copy Monday's times to Sunday with All days, Cancel and filled Copy inside the card; the Save bar is hidden while copying.",
-  left: 1240px,
-  top: 0px,
-
-  body {
-    height: 847px,
-
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardCopy)
-    card {
-      monGroup {
-        editor {
-          copyTray {
-            copyFooter {
-              copyConfirm {
-                connections[0].target: scheduleByDayScreen,
-                connections[0].label: "Copy Monday to Sunday"
-              }
-
-              cancel {
-                connections[0].target: scheduleByDayScreen,
-                connections[0].label: "Cancel"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardCopyScreen,
-      connections[0].label: "Back with unsaved edits"
-    }
-  }
-}
-
-export scheduleWeekendScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Saturday open over the split week: Mon–Fri 09:00–22:00, Sat–Sun 10:00–23:00, Saturday's editor at 10:00–23:00 with the reminders switch off (a rest day, Rest on its row), the night 23:00–09:00 note, grouped summary and Unsaved changes above Save.",
-  left: 1860px,
-  top: 0px,
-
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSaved
-    }
-
-    unsavedCue {
-      display: .visible
-    }
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardWeekend)
-    card {
-      satGroup {
-        editor {
-          endField {
-            connections[0].target: scheduleWeekendEndPickerScreen,
-            connections[0].label: "Saturday end"
-          }
-
-          startField {
-            connections[0].target: scheduleWeekendStartPickerScreen,
-            connections[0].label: "Saturday start"
-          }
-
-          editorHeader {
-            copyAction {
-              connections[0].target: scheduleWeekendCopyScreen,
-              connections[0].label: "Copy to other days"
-            }
-          }
-
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardWeekendScreen,
-      connections[0].label: "Back with unsaved edits"
-    }
-  }
-}
-
-export scheduleWeekendCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor, weekend copy tray open on Saturday over the split week: Saturday 10:00–23:00 as origin, Friday 09:00–22:00 selected, tray names Friday; the Save bar is hidden while copying.",
-  left: 2480px,
-  top: 0px,
-
-  body {
-    height: 847px,
-
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardWeekendCopy)
-    card {
-      satGroup {
-        editor {
-          copyTray {
-            copyFooter {
-              copyConfirm {
-                connections[0].target: scheduleWeekendScreen,
-                connections[0].label: "Copy Saturday to Friday"
-              }
-
-              cancel {
-                connections[0].target: scheduleWeekendScreen,
-                connections[0].label: "Cancel"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardWeekendCopyScreen,
-      connections[0].label: "Back with unsaved edits"
-    }
-  }
-}
-
-export schedulePastMidnightScreen = frame : scheduleScreen {
-  doc: "Schedule editor edge case: every day runs 09:00–01:00 next day; each row states next day and wraps its phase band, the note says runs past midnight with night 01:00–08:00 and points to Now for wind-down, summary says next day, and Unsaved changes sits above Save.",
-  left: 3100px,
-  top: 0px,
-
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSavedPastMidnight
-    }
-
-    unsavedCue {
-      display: .visible
-    }
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardPastMidnight)
-    card {}
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardPastMidnightScreen,
-      connections[0].label: "Back with unsaved edits"
     }
   }
 }
 
 export scheduleFullDayScreen = frame : scheduleScreen {
-  doc: "Schedule editor edge case: equal 09:00–09:00 next day is a full 24-hour day with no night hours; every row states next day, the note points to Now for wind-down and the summary without Wind-down says next day; Unsaved changes above Save.",
-  left: 3720px,
+  doc: "Schedule editor full-day edge: Every day 08:00–08:00 next day with the full-day bands, Night None · 24-hour day, Wind-down is set on Now. pointer, and summary without Wind-down; Save is pinned with no unsaved cue.",
+  left: 1860px,
   top: 0px,
-
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSavedFullDay
-    }
-
-    unsavedCue {
-      display: .visible
-    }
-  }
 
   body {
     @with-variant(RhythmSummary.rhythmSummaryFullDay)
     summary {}
 
     @with-variant(HoursCard.hoursCardFullDay)
-    card {}
-  }
+    card {
+      note {
+        windNote {
+          contents: "Wind-down is set on Now."
+        }
+      }
 
-  header {
-    back {
-      connections[0].target: scheduleDiscardFullDayScreen,
-      connections[0].label: "Back with unsaved edits"
+      defaultGroup {
+        defaultStartField {
+          connections[0].target: scheduleFullDayDefaultStartPickerScreen,
+          connections[0].label: "Every day starts"
+        }
+
+        defaultEndField {
+          connections[0].target: scheduleFullDayDefaultEndPickerScreen,
+          connections[0].label: "Every day ends"
+        }
+      }
+
+      monGroup {
+        row {
+          connections[0].target: scheduleFullDayStartPickerScreen,
+          connections[0].label: "Edit Monday start"
+        }
+      }
     }
   }
 }
 
 export scheduleEarlyEndScreen = frame : scheduleScreen {
-  doc: "Schedule editor, early day end 09:00–21:00: every row and band ends at 21:00; the note states night 21:00–08:00 and that wind-down moves to 20:30 with the Now pointer; summary without Wind-down reads 18:00–21:00 and 21:00–08:00; Unsaved changes above Save.",
-  left: 0px,
-  top: 1150px,
-
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSavedEarlyEnd
-    }
-
-    unsavedCue {
-      display: .visible
-    }
-  }
+  doc: "Schedule editor with early day end 08:00–21:00: default fields read 08:00 and 21:00 with no next day, every row and band stops at 21:00, Night 21:00–07:00, Wind-down is set on Now. and summary without Wind-down.",
+  left: 2480px,
+  top: 0px,
 
   body {
     @with-variant(RhythmSummary.rhythmSummaryEarlyEnd)
     summary {}
 
     @with-variant(HoursCard.hoursCardEarlyEnd)
-    card {}
-  }
+    card {
+      note {
+        windNote {
+          contents: "Wind-down is set on Now."
+        }
+      }
 
-  header {
-    back {
-      connections[0].target: scheduleDiscardEarlyEndScreen,
-      connections[0].label: "Back with unsaved edits"
+      defaultGroup {
+        defaultStartField {
+          connections[0].target: scheduleEarlyEndDefaultStartPickerScreen,
+          connections[0].label: "Every day starts"
+        }
+
+        defaultEndField {
+          connections[0].target: scheduleEarlyEndDefaultEndPickerScreen,
+          connections[0].label: "Every day ends"
+        }
+      }
     }
   }
 }
 
-export scheduleStartPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the pristine default week with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00 steppers centred between − and +, readout 09:00 and quiet Cancel with primary Set that both return to Monday's editor; the Save bar is hidden while the sheet is up.",
-  left: 620px,
-  top: 1150px,
+export scheduleDefaultStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · starts picker open at 08:00 over the landed default overview: Hour 08 and Minute 00, readout 08:00, Cancel / Set returning to the overview; Save bar hidden while the sheet is up.",
+  left: 0px,
+  top: 2300px,
 
   actionBar {
     display: .none
@@ -601,65 +453,60 @@ export scheduleStartPickerScreen = frame : scheduleScreen {
       }
     }
   }
-
-  body {
-    @with-variant(HoursCard.hoursCardMonday)
-    card {
-      monGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
 }
 
-export scheduleEndPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the pristine default week with the shared 24-hour Monday · ends picker open at 22:00: Hour 22 and Minute 00 steppers centred between − and +, readout 22:00 and quiet Cancel with primary Set that both return to Monday's editor; the Save bar is hidden while the sheet is up.",
-  left: 1240px,
-  top: 1150px,
+export scheduleDefaultEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · ends next day picker open at 00:00 over the default overview: Hour 00 and Minute 00, readout 00:00, Cancel / Set returning to the overview; Save bar hidden.",
+  left: 620px,
+  top: 2300px,
+
+  actionBar {
+    display: .none
+  }
 
   overlay {
+    display: .visible,
+
     sheetArea {
       pickerBlock {
         actions {
           confirm {
-            connections[0].label: "Set 22:00"
+            connections[0].label: "Set 00:00"
           }
         }
 
+        title {
+          contents: "Every day · ends next day"
+        }
+
         body {
+          readout {
+            contents: "00:00"
+          }
+
           steppers {
             hourRow {
               contentRow {
                 stepper {
                   value {
-                    contents: "22"
+                    contents: "00"
                   }
                 }
               }
             }
           }
-
-          readout {
-            contents: "22:00"
-          }
-        }
-
-        title {
-          contents: "Monday · ends"
         }
 
         display: .visible
       }
     }
-
-    display: .visible
   }
+}
+
+export scheduleDayStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Monday · starts picker open at 08:00 over Monday's inherited editor: Hour 08 and Minute 00, readout 08:00, Cancel / Set returning to that draft.",
+  left: 1240px,
+  top: 2300px,
 
   actionBar {
     display: .none
@@ -679,123 +526,219 @@ export scheduleEndPickerScreen = frame : scheduleScreen {
       }
     }
   }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleDayEditScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleDayEditScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        title {
+          contents: "Monday · starts"
+        }
+
+        display: .visible
+      }
+    }
+  }
 }
 
-export scheduleDiscardScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the dirty default-week day-edit draft (weekend reminders switched on, Monday open) with the Discard changes? sheet on a token scrim and Save hidden; Keep editing returns to that dirty day-edit draft, Discard changes leaves to Settings.",
+export scheduleDayEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Monday · ends next day picker open at 00:00 over Monday's inherited editor: Hour 00 and Minute 00, readout 00:00, Cancel / Set returning to that draft.",
   left: 1860px,
-  top: 1150px,
+  top: 2300px,
 
   actionBar {
     display: .none
+  }
+
+  body {
+    @with-variant(HoursCard.hoursCardMonday)
+    card {
+      monGroup {
+        editor {
+          noteBlock {
+            windNote {
+              contents: "Wind-down is set on Now."
+            }
+          }
+        }
+      }
+    }
   }
 
   overlay {
     display: .visible,
 
     sheetArea {
-      discardBlock {
-        display: .visible
-      }
-    }
-  }
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleDayEditScreen,
+            connections[0].label: "Cancel"
+          }
 
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryEveryDay)
-    summary {}
+          confirm {
+            connections[0].target: scheduleDayEditScreen,
+            connections[0].label: "Set 00:00"
+          }
+        }
 
-    @with-variant(HoursCard.hoursCardDefaultDirty)
-    card {
-      monGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
+        title {
+          contents: "Monday · ends next day"
+        }
+
+        body {
+          readout {
+            contents: "00:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "00"
+                  }
+                }
+              }
             }
           }
         }
+
+        display: .visible
       }
     }
   }
 }
 
-export scheduleDiscardByDayScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the Monday-focused worked-week draft: Discard changes? sheet on a token scrim; Keep editing returns to scheduleByDayScreen, Discard changes leaves to Settings.",
+export scheduleCustomDefaultStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · starts picker open at 08:00 over the custom-Saturday draft: Hour 08 and Minute 00, readout 08:00, returning to the custom draft.",
   left: 2480px,
-  top: 1150px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleByDayScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
+  top: 2300px,
 
   actionBar {
     display: .none
   }
 
   body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
     summary {}
 
-    @with-variant(HoursCard.hoursCardByDay)
-    card {
-      monGroup {
-        editor {
-          editorHeader {
-            copyAction {
-              connections[0].target: scheduleCopyScreen,
-              connections[0].label: "Copy to other days"
-            }
+    @with-variant(HoursCard.hoursCardCustom)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleCustomScreen,
+            connections[0].label: "Cancel"
           }
 
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
+          confirm {
+            connections[0].target: scheduleCustomScreen,
+            connections[0].label: "Set 08:00"
           }
         }
+
+        display: .visible
       }
     }
   }
 }
 
-export scheduleDiscardWeekendScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the differing weekend draft: Discard changes? sheet on a token scrim; Keep editing returns to scheduleWeekendScreen, Discard changes leaves to Settings.",
+export scheduleCustomDefaultEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · ends next day picker open at 00:00 over the custom-Saturday draft: Hour 00 and Minute 00, readout 00:00, returning to the custom draft.",
   left: 3100px,
-  top: 1150px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleWeekendScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
+  top: 2300px,
 
   actionBar {
     display: .none
   }
 
   body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
     summary {}
 
-    @with-variant(HoursCard.hoursCardWeekend)
+    @with-variant(HoursCard.hoursCardCustom)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleCustomScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleCustomScreen,
+            connections[0].label: "Set 00:00"
+          }
+        }
+
+        title {
+          contents: "Every day · ends next day"
+        }
+
+        body {
+          readout {
+            contents: "00:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "00"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleCustomStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Saturday · starts picker open at 10:00 over custom Saturday's editor: Hour 10 and Minute 00, readout 10:00, returning to that draft.",
+  left: 0px,
+  top: 3450px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardCustomOpen)
     card {
       satGroup {
         editor {
@@ -808,456 +751,33 @@ export scheduleDiscardWeekendScreen = frame : scheduleScreen {
       }
     }
   }
-}
-
-export scheduleDiscardCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the Monday copy tray draft on the split week: Discard changes? sheet on a token scrim; Keep editing returns to the copy tray on scheduleCopyScreen, Discard changes leaves to Settings.",
-  left: 0px,
-  top: 2300px,
 
   overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleCopyScreen
-        }
+    display: .visible,
 
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  body {
-    height: 847px,
-
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardCopy)
-    card {}
-  }
-
-  actionBar {
-    display: .none
-  }
-}
-
-export scheduleDiscardWeekendCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the weekend copy tray draft: Discard changes? sheet on a token scrim; Keep editing returns to the copy tray on scheduleWeekendCopyScreen, Discard changes leaves to Settings.",
-  left: 620px,
-  top: 2300px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleWeekendCopyScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  body {
-    height: 847px,
-
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardWeekendCopy)
-    card {}
-  }
-
-  actionBar {
-    display: .none
-  }
-}
-
-export scheduleDiscardEarlyEndScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the early-end draft (09:00–21:00): Discard changes? sheet on a token scrim with the early-end rows, Now pointer and summary underneath; Keep editing returns to scheduleEarlyEndScreen, Discard changes leaves to Settings.",
-  left: 1860px,
-  top: 2300px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleEarlyEndScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryEarlyEnd)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardEarlyEnd)
-    card {}
-  }
-}
-
-export scheduleDiscardPastMidnightScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the past-midnight draft (Day ends 01:00 next day): Discard changes? sheet on a token scrim with the next-day rows, Now pointer and summary underneath; Keep editing returns to schedulePastMidnightScreen, Discard changes leaves to Settings.",
-  left: 2480px,
-  top: 2300px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: schedulePastMidnightScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardPastMidnight)
-    card {}
-  }
-}
-
-export scheduleDiscardFullDayScreen = frame : scheduleScreen {
-  doc: "Schedule editor over the full 24-hour day draft (09:00–09:00 next day): Discard changes? sheet on a token scrim with the next-day rows, Now pointer and summary underneath; Keep editing returns to scheduleFullDayScreen, Discard changes leaves to Settings.",
-  left: 3100px,
-  top: 2300px,
-
-  overlay {
-    sheetArea {
-      discardBlock {
-        keep {
-          connections[0].target: scheduleFullDayScreen
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryFullDay)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardFullDay)
-    card {}
-  }
-}
-
-export scheduleDayEditDirtyScreen = frame : scheduleScreen {
-  doc: "Schedule editor, dirty default-week day edit: weekend reminders switched on so no day reads Rest, Monday open at 09:00–22:00 with the reminders switch on, the Now wind-down pointer, the Every day summary without Wind-down, and Unsaved changes above Save.",
-  left: 620px,
-  top: 4600px,
-
-  actionBar {
-    saveButton {
-      connections[0].target: Settings.settingsScheduleSavedEveryDay
-    }
-
-    unsavedCue {
-      display: .visible
-    }
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryEveryDay)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardDefaultDirty)
-    card {
-      monGroup {
-        editor {
-          endField {
-            connections[0].target: scheduleDirtyEndPickerScreen,
-            connections[0].label: "Day ends"
-          }
-
-          startField {
-            connections[0].target: scheduleDirtyStartPickerScreen,
-            connections[0].label: "Day starts"
-          }
-
-          editorHeader {
-            copyAction {
-              connections[0].target: scheduleDefaultDirtyCopyScreen,
-              connections[0].label: "Copy to other days"
-            }
-          }
-
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDiscardScreen,
-      connections[0].label: "Back with unsaved edits"
-    }
-  }
-}
-
-export scheduleDefaultCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Monday's copy tray open over the pristine default week: the tray names Sunday while all seven default 09:00–22:00 rows and Rest tags stay visible, the Save bar is hidden, and Copy or Cancel returns to Monday's editor.",
-  left: 1240px,
-  top: 4600px,
-
-  body {
-    height: 847px,
-
-    @with-variant(HoursCard.hoursCardDefaultCopy)
-    card {
-      monGroup {
-        editor {
-          copyTray {
-            copyFooter {
-              copyConfirm {
-                connections[0].target: scheduleDayEditScreen,
-                connections[0].label: "Copy Monday to Sunday"
-              }
-
-              cancel {
-                connections[0].target: scheduleDayEditScreen,
-                connections[0].label: "Cancel"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDayEditScreen,
-      connections[0].label: "Back to Monday"
-    }
-  }
-}
-
-export scheduleDefaultDirtyCopyScreen = frame : scheduleScreen {
-  doc: "Schedule editor, Monday's copy tray open over the dirty default-week draft with weekend reminders on: the tray names Sunday while all seven 09:00–22:00 rows stay visible with no Rest tags, the Save bar is hidden, and Copy or Cancel returns to the dirty day-edit draft.",
-  left: 1860px,
-  top: 4600px,
-
-  body {
-    height: 847px,
-
-    @with-variant(RhythmSummary.rhythmSummaryEveryDay)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardDefaultDirtyCopy)
-    card {
-      monGroup {
-        editor {
-          copyTray {
-            copyFooter {
-              copyConfirm {
-                connections[0].target: scheduleDayEditDirtyScreen,
-                connections[0].label: "Copy Monday to Sunday"
-              }
-
-              cancel {
-                connections[0].target: scheduleDayEditDirtyScreen,
-                connections[0].label: "Cancel"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  header {
-    back {
-      connections[0].target: scheduleDayEditDirtyScreen,
-      connections[0].label: "Back to Monday"
-    }
-  }
-}
-
-export scheduleByDayStartPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the split-week draft with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the split-week draft; the Save bar is hidden.",
-  left: 2480px,
-  top: 4600px,
-
-  overlay {
     sheetArea {
       pickerBlock {
         actions {
-          confirm {
-            connections[0].target: scheduleByDayScreen
-          }
-
           cancel {
-            connections[0].target: scheduleByDayScreen
+            connections[0].target: scheduleCustomEditScreen,
+            connections[0].label: "Cancel"
           }
-        }
 
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardByDay)
-    card {
-      monGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-export scheduleByDayEndPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the split-week draft with the shared 24-hour Monday · ends picker open at 22:00: Hour 22 and Minute 00, readout 22:00, and Cancel / Set returning to the split-week draft; the Save bar is hidden.",
-  left: 3100px,
-  top: 4600px,
-
-  overlay {
-    sheetArea {
-      pickerBlock {
-        actions {
           confirm {
-            connections[0].target: scheduleByDayScreen,
-            connections[0].label: "Set 22:00"
-          }
-
-          cancel {
-            connections[0].target: scheduleByDayScreen
-          }
-        }
-
-        body {
-          steppers {
-            hourRow {
-              contentRow {
-                stepper {
-                  value {
-                    contents: "22"
-                  }
-                }
-              }
-            }
-          }
-
-          readout {
-            contents: "22:00"
+            connections[0].target: scheduleCustomEditScreen,
+            connections[0].label: "Set 10:00"
           }
         }
 
         title {
-          contents: "Monday · ends"
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardByDay)
-    card {
-      monGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-export scheduleWeekendStartPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Saturday's open rest-day editor on the split-week draft with the shared 24-hour Saturday · starts picker open at 10:00: Hour 10 and Minute 00, readout 10:00, and Cancel / Set returning to the worked-weekend draft; the Save bar is hidden.",
-  left: 3720px,
-  top: 4600px,
-
-  overlay {
-    sheetArea {
-      pickerBlock {
-        actions {
-          confirm {
-            connections[0].target: scheduleWeekendScreen,
-            connections[0].label: "Set 10:00"
-          }
-
-          cancel {
-            connections[0].target: scheduleWeekendScreen
-          }
+          contents: "Saturday · starts"
         }
 
         body {
+          readout {
+            contents: "10:00"
+          }
+
           steppers {
             hourRow {
               contentRow {
@@ -1269,153 +789,427 @@ export scheduleWeekendStartPickerScreen = frame : scheduleScreen {
               }
             }
           }
-
-          readout {
-            contents: "10:00"
-          }
-        }
-
-        title {
-          contents: "Saturday · starts"
         }
 
         display: .visible
       }
     }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardWeekend)
-    card {
-      satGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
   }
 }
 
-export scheduleWeekendEndPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Saturday's open rest-day editor on the split-week draft with the shared 24-hour Saturday · ends picker open at 23:00: Hour 23 and Minute 00, readout 23:00, and Cancel / Set returning to the worked-weekend draft; the Save bar is hidden.",
-  left: 0px,
-  top: 5750px,
-
-  overlay {
-    sheetArea {
-      pickerBlock {
-        actions {
-          confirm {
-            connections[0].target: scheduleWeekendScreen,
-            connections[0].label: "Set 23:00"
-          }
-
-          cancel {
-            connections[0].target: scheduleWeekendScreen
-          }
-        }
-
-        body {
-          steppers {
-            hourRow {
-              contentRow {
-                stepper {
-                  value {
-                    contents: "23"
-                  }
-                }
-              }
-            }
-          }
-
-          readout {
-            contents: "23:00"
-          }
-        }
-
-        title {
-          contents: "Saturday · ends"
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
-
-  actionBar {
-    display: .none
-  }
-
-  body {
-    @with-variant(RhythmSummary.rhythmSummaryWeekend)
-    summary {}
-
-    @with-variant(HoursCard.hoursCardWeekend)
-    card {
-      satGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-export scheduleDirtyStartPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the dirty default-week draft with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the dirty day-edit draft; the Save bar is hidden.",
+export scheduleCustomEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Saturday · ends next day picker open at 02:00 over custom Saturday's editor: Hour 02 and Minute 00, readout 02:00, returning to that draft.",
   left: 620px,
-  top: 5750px,
-
-  overlay {
-    sheetArea {
-      pickerBlock {
-        actions {
-          confirm {
-            connections[0].target: scheduleDayEditDirtyScreen
-          }
-
-          cancel {
-            connections[0].target: scheduleDayEditDirtyScreen
-          }
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
+  top: 3450px,
 
   actionBar {
     display: .none
   }
 
   body {
-    @with-variant(RhythmSummary.rhythmSummaryEveryDay)
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
     summary {}
 
-    @with-variant(HoursCard.hoursCardDefaultDirty)
+    @with-variant(HoursCard.hoursCardCustomOpen)
     card {
-      monGroup {
+      satGroup {
+        editor {
+          noteBlock {
+            windNote {
+              contents: "Wind-down is set on Now."
+            }
+          }
+        }
+      }
+    }
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleCustomEditScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleCustomEditScreen,
+            connections[0].label: "Set 02:00"
+          }
+        }
+
+        title {
+          contents: "Saturday · ends next day"
+        }
+
+        body {
+          readout {
+            contents: "02:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "02"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleFullDayDefaultStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · starts picker open at 08:00 over the full-day overview: Hour 08 and Minute 00, readout 08:00, returning to the full-day overview.",
+  left: 1240px,
+  top: 3450px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDay)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleFullDayDefaultEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · ends next day picker open at 08:00 over the full-day overview: Hour 08 and Minute 00, readout 08:00, returning to the full-day overview.",
+  left: 1860px,
+  top: 3450px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDay)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        title {
+          contents: "Every day · ends next day"
+        }
+
+        body {
+          readout {
+            contents: "08:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "08"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleFullDayStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Monday · starts picker open at 08:00 over the full-day edge: Hour 08 and Minute 00, readout 08:00, returning to the full-day edge.",
+  left: 2480px,
+  top: 3450px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDay)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        title {
+          contents: "Monday · starts"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleFullDayEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Monday · ends next day picker open at 08:00 over the full-day edge: Hour 08 and Minute 00, readout 08:00, returning to the full-day edge.",
+  left: 3100px,
+  top: 3450px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDay)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleFullDayScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        title {
+          contents: "Monday · ends next day"
+        }
+
+        body {
+          readout {
+            contents: "08:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "08"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleEarlyEndDefaultStartPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · starts picker open at 08:00 over the early-end overview: Hour 08 and Minute 00, readout 08:00, returning to the early-end overview.",
+  left: 0px,
+  top: 4600px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryEarlyEnd)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardEarlyEnd)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleEarlyEndScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleEarlyEndScreen,
+            connections[0].label: "Set 08:00"
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleEarlyEndDefaultEndPickerScreen = frame : scheduleScreen {
+  doc: "Schedule editor with the shared Every day · ends picker open at 21:00 over the early-end overview: Hour 21 and Minute 00, readout 21:00, returning to the early-end overview.",
+  left: 620px,
+  top: 4600px,
+
+  actionBar {
+    display: .none
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryEarlyEnd)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardEarlyEnd)
+    card {}
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        actions {
+          cancel {
+            connections[0].target: scheduleEarlyEndScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: scheduleEarlyEndScreen,
+            connections[0].label: "Set 21:00"
+          }
+        }
+
+        title {
+          contents: "Every day · ends"
+        }
+
+        body {
+          readout {
+            contents: "21:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "21"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export scheduleDiscardCustomScreen = frame : scheduleScreen {
+  doc: "Schedule editor over the custom-Saturday draft with the Discard changes? sheet on a token scrim; Keep editing returns to the custom Saturday editor, Discard changes leaves to Settings; Save bar hidden.",
+  left: 1240px,
+  top: 4600px,
+
+  actionBar {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      discardBlock {
+        keep {
+          connections[0].target: scheduleCustomEditScreen,
+          connections[0].label: "Keep editing"
+        }
+
+        display: .visible
+      }
+    }
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryCustom)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardCustomOpen)
+    card {
+      satGroup {
         editor {
           noteBlock {
             windNote {
@@ -1428,71 +1222,78 @@ export scheduleDirtyStartPickerScreen = frame : scheduleScreen {
   }
 }
 
-export scheduleDirtyEndPickerScreen = frame : scheduleScreen {
-  doc: "Schedule editor over Monday's open editor on the dirty default-week draft with the shared 24-hour Monday · ends picker open at 22:00: Hour 22 and Minute 00, readout 22:00, and Cancel / Set returning to the dirty day-edit draft; the Save bar is hidden.",
-  left: 1240px,
-  top: 5750px,
-
-  overlay {
-    sheetArea {
-      pickerBlock {
-        actions {
-          confirm {
-            connections[0].target: scheduleDayEditDirtyScreen,
-            connections[0].label: "Set 22:00"
-          }
-
-          cancel {
-            connections[0].target: scheduleDayEditDirtyScreen
-          }
-        }
-
-        body {
-          steppers {
-            hourRow {
-              contentRow {
-                stepper {
-                  value {
-                    contents: "22"
-                  }
-                }
-              }
-            }
-          }
-
-          readout {
-            contents: "22:00"
-          }
-        }
-
-        title {
-          contents: "Monday · ends"
-        }
-
-        display: .visible
-      }
-    }
-
-    display: .visible
-  }
+export scheduleDiscardFullDayScreen = frame : scheduleScreen {
+  doc: "Schedule editor over the full-day draft with the Discard changes? sheet on a token scrim; Keep editing returns to the full-day overview, Discard changes leaves to Settings; Save bar hidden.",
+  left: 1860px,
+  top: 4600px,
 
   actionBar {
     display: .none
   }
 
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      discardBlock {
+        keep {
+          connections[0].target: scheduleFullDayScreen,
+          connections[0].label: "Keep editing"
+        }
+
+        display: .visible
+      }
+    }
+  }
+
   body {
-    @with-variant(RhythmSummary.rhythmSummaryEveryDay)
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
     summary {}
 
-    @with-variant(HoursCard.hoursCardDefaultDirty)
+    @with-variant(HoursCard.hoursCardFullDay)
     card {
-      monGroup {
-        editor {
-          noteBlock {
-            windNote {
-              contents: "Wind-down is set on Now."
-            }
-          }
+      note {
+        windNote {
+          contents: "Wind-down is set on Now."
+        }
+      }
+    }
+  }
+}
+
+export scheduleDiscardEarlyEndScreen = frame : scheduleScreen {
+  doc: "Schedule editor over the early-end draft with the Discard changes? sheet on a token scrim; Keep editing returns to the early-end overview, Discard changes leaves to Settings; Save bar hidden.",
+  left: 2480px,
+  top: 4600px,
+
+  actionBar {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      discardBlock {
+        keep {
+          connections[0].target: scheduleEarlyEndScreen,
+          connections[0].label: "Keep editing"
+        }
+
+        display: .visible
+      }
+    }
+  }
+
+  body {
+    @with-variant(RhythmSummary.rhythmSummaryEarlyEnd)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardEarlyEnd)
+    card {
+      note {
+        windNote {
+          contents: "Wind-down is set on Now."
         }
       }
     }
@@ -1501,7 +1302,7 @@ export scheduleDirtyEndPickerScreen = frame : scheduleScreen {
 
 @with-context(appearance="dark")
 export scheduleDarkScreen = frame : scheduleScreen {
-  doc: "Schedule editor in dark appearance: the same week overview and summary from tokens, with the pinned Save bar on deep umber ground and a scrim that darkens rather than lightens.",
-  left: 1240px,
-  top: 2300px
+  doc: "Schedule editor in dark appearance: the same default week overview and summary from tokens, with the pinned Save bar on deep umber ground and a scrim that darkens rather than lightens.",
+  left: 3100px,
+  top: 4600px
 }

@@ -6,21 +6,23 @@ import "screens/windDown.elyx" as WindDown
 
 // The practice cards and tiles on Now each open their own Windowsill
 // instrument outside the nav, and every session wires its own exits and steps:
-// eye breaks (base and second line) Done and tap-anywhere return to Now;
-// breathing moves through Inhale, Hold, Exhale, the paused interruption state
-// (Resume returns to Hold at the same remaining time / End session), Complete
-// and Ended early; each body reset tile opens its
-// routine — Wrists and forearms, Neck and shoulders, Jaw release, Stand and
-// move — with Back / Next step / Done between steps and a shared Complete;
+// eye breaks (base and second line) finish at 20s or via the explicit Done
+// button, while quiet Not now top-right cancels without recording; breathing
+// moves through Inhale, Hold, Exhale, the paused interruption state (Resume
+// returns to Hold at the same remaining time / End session), Complete and
+// Ended early, with quiet Cancel top-right cancelling without recording while
+// active; each body reset tile opens its routine — Wrists and forearms, Neck
+// and shoulders, Jaw release, Stand and move — with Back / Next step between
+// steps and quiet Cancel top-right cancelling without recording, while the
+// last step records once and exits straight to Now with no completion screen;
 // wind-down runs Breathe, Neck and shoulders, Dim the lights, then Complete or
-// a partial record, with Not tonight leaving to Now. Body reset Complete is
-// shown for both a 2-step routine and a 3-step routine.
+// a partial record, with quiet Not tonight top-right cancelling without
+// recording. System Back mirrors cancel on active screens and Done on result
+// screens, with no confirm dialogs.
 // Row one: Now, eye breaks, breathing phases.
 // Row two: breathing results, wrists and neck routines.
-// Row three: jaw and stand routines, complete, wind-down runner start.
-// Row four: wind-down steps, complete and partial.
-// Row four also carries the 3-step routine Complete beside wind-down partial.
-// Row five: breathing resumed from pause, back at Hold 1:30.
+// Row three: jaw and stand routines, wind-down runner start and steps.
+// Row four: wind-down complete and partial, breathing resumed from pause.
 file {
   draw-connections: .true
 }
@@ -125,10 +127,6 @@ deskRoutineStandLast = frame : DeskRoutine.deskRoutineStandLast {
   top: 2246px
 }
 
-deskRoutineComplete = frame : DeskRoutine.deskRoutineComplete {
-  left: 3100px,
-  top: 2246px
-}
 
 windDown = frame : WindDown.windDownScreen {
   left: 3720px,
@@ -155,7 +153,3 @@ windDownPartial = frame : WindDown.windDownPartial {
   top: 3369px
 }
 
-deskRoutineCompleteThreeStep = frame : DeskRoutine.deskRoutineCompleteThreeStep {
-  left: 2480px,
-  top: 3369px
-}

@@ -6,9 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,7 @@ import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
 
 /** Static sample of the system-rendered eye-breaks reminder; never interactive. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReminderPreview(
     modifier: Modifier = Modifier,
@@ -47,17 +50,24 @@ internal fun ReminderPreview(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ObjectGlyph(kind = ObjectKind.Window)
                 Text(text = "RESPIRE · NOW", style = RespireTextStyles.label, color = colors.inkMuted)
             }
-            Text(text = "14:20", style = RespireTextStyles.data, color = colors.inkMuted)
+            Text(
+                text = "14:20",
+                style = RespireTextStyles.data,
+                color = colors.inkMuted,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
         Text(
             text = "Look at something 20 feet away for 20 seconds.",
@@ -71,9 +81,10 @@ internal fun ReminderPreview(
                 color = colors.ink,
             )
         }
-        Row(
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PreviewGhostPill(label = "Done", filled = true)
             PreviewGhostPill(label = "Snooze", filled = false)
@@ -91,11 +102,11 @@ private fun PreviewGhostPill(
     val colors = MaterialTheme.respire
     Box(
         modifier = Modifier
-            .height(36.dp)
+            .heightIn(min = 36.dp)
             .clip(PillShape)
             .background(if (filled) colors.breathSoft else colors.surface)
             .then(if (filled) Modifier else Modifier.border(Dimens.rule, colors.rule, PillShape))
-            .padding(horizontal = if (quietSidePadding) 8.dp else 14.dp),
+            .padding(horizontal = if (quietSidePadding) 8.dp else 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

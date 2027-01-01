@@ -2,13 +2,16 @@ import "tokens/colors.elyx" as colors
 import "tokens/shape.elyx" as metrics
 
 // A paper lantern: a wide soft-cornered paper body with five subtle vertical
-// ribs between caps wider than the paper. Three fixed sizes match inhale, hold
-// and exhale; reduced motion snaps between them at phase boundaries instead of
-// swelling. Hangs from a short cord so the caps read on Ground, Wash and the
-// BreathSoft band in both themes.
+// ribs between caps wider than the paper. In motion its size follows phase
+// progress continuously: inhale grows minimum → maximum, hold stays at
+// maximum, exhale shrinks maximum → minimum. Reduced motion snaps to maximum
+// for Inhale and Hold and to minimum for Exhale. The fixed sizes below are the
+// minimum (exhale) and maximum (inhale/hold) endpoints plus a neutral mid
+// sample used outside the breathing session. Hangs from a short cord so the
+// caps read on Ground, Wash and the BreathSoft band in both themes.
 @variants(lanternInhale, lanternExhale)
 export lantern = frame {
-  doc: "Lantern at hold, session size: wide paper body 180×144 (paper tone: Surface in light, raised #2A241D in dark) with 2px Breath outline and five subtle paperRib ribs between Wash caps, wider than the paper. Swells on inhale, holds, settles on exhale.",
+  doc: "Lantern neutral mid sample: paper body 180×144 (paper tone: Surface in light, raised #2A241D in dark) with 2px Breath outline and five subtle paperRib ribs between Wash caps, wider than the paper. In a breathing session the body follows phase progress: inhale grows to maximum, hold stays at maximum, exhale shrinks to minimum.",
   left: 0px,
   top: 0px,
   width: 240px,
@@ -113,7 +116,7 @@ export lantern = frame {
 }
 
 export lanternInhale = frame : lantern {
-  doc: "Inhale, widest: paper 216×172 with the ribs stretched and the caps 232 wide; hangs from the same cord.",
+  doc: "Peak / Hold, maximum size: paper 216×172 with the ribs stretched and the caps 232 wide; reached at the end of inhale and held through hold, and the reduced-motion size for Inhale and Hold.",
   left: 320px,
   top: 0px,
 
@@ -175,7 +178,7 @@ export lanternInhale = frame : lantern {
 }
 
 export lanternExhale = frame : lantern {
-  doc: "Exhale, narrowest: paper 144×116 with the ribs gathered and the caps 160 wide; the bottom cap rises.",
+  doc: "Exhale, minimum size: paper 144×116 with the ribs gathered and the caps 160 wide; reached at the end of exhale and the reduced-motion size for Exhale.",
   left: 640px,
   top: 0px,
 

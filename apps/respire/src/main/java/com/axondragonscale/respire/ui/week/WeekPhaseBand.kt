@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -20,10 +19,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.axondragonscale.respire.model.DayTimetable
-import com.axondragonscale.respire.model.Schedule
-import com.axondragonscale.respire.model.Timetable
-import com.axondragonscale.respire.model.Weekday
+import com.axondragonscale.respire.model.DayHours
 import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
 import kotlinx.datetime.LocalTime
@@ -31,21 +27,18 @@ import kotlinx.datetime.LocalTime
 private const val DAY_MINUTES = 24 * 60
 
 /**
- * Calm 24-hour phase ribbon: Rule track, day window in Ink, Evening stretch in RuleStrong, Night
- * left as the Rule track. Midnight sits at the left edge and the next midnight at the right; a day
- * that wraps past midnight is split honestly across the seam.
+ * Calm 24-hour phase ribbon: Rule track for Night, the day window in Ink. Midnight sits at the
+ * left edge and the next midnight at the right; a day that wraps past midnight is split honestly
+ * across the seam. Full 24-hour days fill the whole ribbon.
  */
 @Composable
 fun WeekPhaseBand(
     modifier: Modifier = Modifier,
-    day: DayTimetable,
+    day: DayHours,
 ) {
     val colors = MaterialTheme.respire
-    val rhythm = remember(day) {
-        // The ribbon shows the day's time shape; Reminders off is stated by Rest, not by a missing window.
-        val shape = day.copy(reminders = true)
-        Schedule(Timetable.Default.withDay(Weekday.MONDAY, shape)).rhythm(Weekday.MONDAY)
-    }
+    val startMinutes = day.start.hour * 60 + day.start.minute
+    val lengthMinutes = day.lengthMinutes
 
     Canvas(
         modifier = modifier
@@ -59,8 +52,7 @@ fun WeekPhaseBand(
         }
         clipPath(track) {
             drawRect(color = colors.rule, size = size)
-            drawSpan(rhythm.day?.startOffsetMinutes ?: 0, rhythm.day?.lengthMinutes ?: 0, colors.ink)
-            drawSpan(rhythm.evening?.startOffsetMinutes ?: 0, rhythm.evening?.lengthMinutes ?: 0, colors.ruleStrong)
+            drawSpan(startMinutes, lengthMinutes, colors.ink)
         }
     }
 }
@@ -97,11 +89,11 @@ private fun WeekPhaseBandPreview() {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            WeekPhaseBand(day = DayTimetable(LocalTime(9, 0), LocalTime(22, 0)))
-            WeekPhaseBand(day = DayTimetable(LocalTime(10, 0), LocalTime(23, 0), reminders = false))
-            WeekPhaseBand(day = DayTimetable(LocalTime(9, 0), LocalTime(21, 0)))
-            WeekPhaseBand(day = DayTimetable(LocalTime(9, 0), LocalTime(1, 0)))
-            WeekPhaseBand(day = DayTimetable(LocalTime(9, 0), LocalTime(9, 0)))
+            WeekPhaseBand(day = DayHours(LocalTime(8, 0), LocalTime(0, 0)))
+            WeekPhaseBand(day = DayHours(LocalTime(10, 0), LocalTime(2, 0)))
+            WeekPhaseBand(day = DayHours(LocalTime(8, 0), LocalTime(21, 0)))
+            WeekPhaseBand(day = DayHours(LocalTime(8, 0), LocalTime(1, 0)))
+            WeekPhaseBand(day = DayHours(LocalTime(8, 0), LocalTime(8, 0)))
         }
     }
 }

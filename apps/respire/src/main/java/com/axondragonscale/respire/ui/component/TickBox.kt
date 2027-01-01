@@ -32,13 +32,14 @@ fun TickBox(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
     contentDescription: String? = null,
+    muted: Boolean = !enabled,
 ) {
     val colors = MaterialTheme.respire
 
     Box(
         modifier = modifier
             .size(48.dp)
-            .alpha(if (enabled) 1f else 0.38f)
+            .alpha(if (muted) 0.38f else 1f)
             .then(
                 if (contentDescription != null) {
                     Modifier.semantics { this.contentDescription = contentDescription }

@@ -20,16 +20,25 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -140,12 +149,10 @@ private fun HistoryDayScreen(
                 }
             }
 
-            Box(modifier = Modifier.width(160.dp)) {
-                QuietButton(
-                    label = "Add water",
-                    onClick = { onEvent(HistoryDayUiEvent.AddWater) },
-                )
-            }
+            HistoryActionButton(
+                label = "Add water",
+                onClick = { onEvent(HistoryDayUiEvent.AddWater) },
+            )
 
             Text(text = "PRACTICES", style = RespireTextStyles.label, color = colors.inkMuted)
 
@@ -172,16 +179,11 @@ private fun HistoryDayScreen(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .width(160.dp),
-            ) {
-                QuietButton(
-                    label = "Delete day",
-                    onClick = { onEvent(HistoryDayUiEvent.DeleteDay) },
-                )
-            }
+            HistoryActionButton(
+                modifier = Modifier.padding(top = 8.dp),
+                label = "Delete day",
+                onClick = { onEvent(HistoryDayUiEvent.DeleteDay) },
+            )
         }
     }
 
@@ -236,16 +238,18 @@ private fun PracticeEntryRow(
         }
         Box(
             modifier = Modifier
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .widthIn(min = 48.dp)
                 .clickable(role = Role.Button, onClick = onDelete)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = "Delete",
                 style = RespireTextStyles.meta.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.inkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -303,6 +307,53 @@ private fun HistoryDayOverlay(
             onQuiet = { onEvent(HistoryDayUiEvent.DismissSheet) },
         )
     }
+}
+
+
+
+/** Quiet action that stays at least 160dp wide but grows with its label at large font scales. */
+@Composable
+internal fun HistoryActionButton(
+    modifier: Modifier = Modifier,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val textWidth = remember(label, measurer, density) {
+        measurer.measure(text = label, style = RespireTextStyles.bodyStrong).size.width
+    }
+    val buttonWidth = maxOf(160.dp, with(density) { textWidth.toDp() } + 48.dp)
+    Box(modifier = modifier.width(buttonWidth)) {
+        QuietButton(label = label, onClick = onClick)
+    }
+}
+
+/** One stable line that scales down to fit instead of wrapping a metric mid-word. */
+@Composable
+internal fun HistoryFittedText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    minFontSize: TextUnit = 8.sp,
+    textAlign: TextAlign? = null,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = style,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        textAlign = textAlign,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = style.fontSize,
+            stepSize = 0.25.sp,
+        ),
+    )
 }
 
 private val PreviewDay = HistoryDayUiState(

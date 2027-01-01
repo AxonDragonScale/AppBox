@@ -57,7 +57,7 @@ export timeRow = frame {
 
       value = text {
         fill: colors.colors.ink,
-        contents: "21:30",
+        contents: "23:30",
         font-size: typo.fontSize.title,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.medium,

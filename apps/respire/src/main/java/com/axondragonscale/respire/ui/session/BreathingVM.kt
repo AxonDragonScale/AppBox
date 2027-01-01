@@ -10,7 +10,6 @@ import com.axondragonscale.respire.model.BreathPhaseSpec
 import com.axondragonscale.respire.model.BreathingTechnique
 import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.PracticeOutcome
-import com.axondragonscale.respire.model.formatBreathSeconds
 import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespirePrefsRepository
 import com.axondragonscale.respire.ui.component.LanternPhase
@@ -36,6 +35,7 @@ sealed interface BreathingUiEvent {
     data object Pause : BreathingUiEvent
     data object Resume : BreathingUiEvent
     data object End : BreathingUiEvent
+    data object Cancel : BreathingUiEvent
     data object Done : BreathingUiEvent
 }
 
@@ -44,15 +44,17 @@ sealed interface BreathingUiEffect {
 }
 
 data class BreathingUiState(
+    val loading: Boolean = false,
     val techniqueLabel: String = "4-7-8",
     val pattern: String = "Inhale 4 · hold 7 · exhale 8",
     val status: BreathingStatus = BreathingStatus.Running,
     val phaseLabel: String = "Inhale",
     val phaseSecondsLabel: String? = "4",
-    val phaseSeconds: Double? = 4.0,
+    val phaseRemainingSeconds: Double? = 4.0,
+    val phaseProgress: Float = 0f,
     val lanternPhase: LanternPhase = LanternPhase.Inhale,
     val remainingSeconds: Int = 120,
-    val folio: String = "2:00 left · cycle 1 of 6",
+    val folio: String = "Session remaining · cycle 1 of 6",
     val hintVisible: Boolean = true,
 )
 
@@ -61,7 +63,7 @@ class BreathingVM(
     private val practiceRepository: PracticeRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(BreathingUiState())
+    private val _uiState = MutableStateFlow(BreathingUiState(loading = true))
     val uiState: StateFlow<BreathingUiState> = _uiState.asStateFlow()
 
     private val _feedback = MutableSharedFlow<SessionFeedback>(extraBufferCapacity = 16)
@@ -87,10 +89,12 @@ class BreathingVM(
     private var pauseJob: Job? = null
     private var recordJob: Job? = null
     private var recorded = false
+    private var cancelled = false
 
     init {
         viewModelScope.launch {
             val settings = prefsRepository.currentSettings()
+            if (cancelled) return@launch
             val technique = settings.breathingTechnique
             val customPhases = settings.customTechniquePhases
             val loadedPhases = technique.phases(customPhases).ifEmpty { BreathPhaseSpec(BreathPhase.Inhale, 4.0).let(::listOf) }
@@ -105,7 +109,7 @@ class BreathingVM(
             }
             remainingMs = totalMs
             phaseIndex = 0
-            phaseRemainingMs = phaseDurationMs(phases[0])
+            phaseRemainingMs = breathPhaseDurationMs(phases[0])
             hapticsEnabled = settings.breathingHaptics
             toneEnabled = settings.breathingTone
             if (toneEnabled) {
@@ -129,6 +133,7 @@ class BreathingVM(
         BreathingUiEvent.Pause -> pause()
         BreathingUiEvent.Resume -> resume()
         BreathingUiEvent.End -> finishEnded()
+        BreathingUiEvent.Cancel -> cancel()
         BreathingUiEvent.Done -> finishAndExit()
     }
 
@@ -136,7 +141,7 @@ class BreathingVM(
         loopJob?.cancel()
         loopJob = viewModelScope.launch {
             var last = TimeSource.Monotonic.markNow()
-            while (isActive && status == BreathingStatus.Running && remainingMs > 0) {
+            while (isActive && !cancelled && status == BreathingStatus.Running && remainingMs > 0) {
                 delay(TICK_MS)
                 val delta = last.elapsedNow().inWholeMilliseconds
                 last = TimeSource.Monotonic.markNow()
@@ -146,8 +151,9 @@ class BreathingVM(
     }
 
     private fun advance(deltaMs: Long) {
+        if (cancelled) return
         var delta = deltaMs
-        while (delta > 0 && remainingMs > 0) {
+        while (delta > 0 && remainingMs > 0 && !cancelled) {
             val step = minOf(delta, phaseRemainingMs.coerceAtLeast(1L), remainingMs)
             remainingMs -= step
             phaseRemainingMs -= step
@@ -158,7 +164,7 @@ class BreathingVM(
             }
             if (phaseRemainingMs <= 0) {
                 phaseIndex = (phaseIndex + 1) % phases.size
-                phaseRemainingMs = phaseDurationMs(phases[phaseIndex])
+                phaseRemainingMs = breathPhaseDurationMs(phases[phaseIndex])
                 emitTick()
             }
         }
@@ -166,37 +172,39 @@ class BreathingVM(
     }
 
     private fun publishRunning() {
-        if (status != BreathingStatus.Running || !initialised) return
-        val phase = phases[phaseIndex]
-        val remainingSeconds = ((remainingMs + 999) / 1000).toInt().coerceAtLeast(0)
-        val elapsedMs = (totalMs - remainingMs).coerceAtLeast(0)
-        val currentCycle = ((elapsedMs / cycleMs).toInt() + 1).coerceIn(1, cycles)
+        if (status != BreathingStatus.Running || !initialised || cancelled) return
+        val frame = breathFrame(
+            phases = phases,
+            phaseIndex = phaseIndex,
+            phaseRemainingMs = phaseRemainingMs,
+            remainingMs = remainingMs,
+            totalMs = totalMs,
+            cycleMs = cycleMs,
+            cycles = cycles,
+            folioPrefix = "Session remaining",
+        )
         _uiState.value = _uiState.value.copy(
             status = BreathingStatus.Running,
-            phaseLabel = phase.phase.label,
-            phaseSecondsLabel = formatBreathSeconds(phase.seconds),
-            phaseSeconds = phase.seconds,
-            lanternPhase = when (phase.phase) {
-                BreathPhase.Inhale -> LanternPhase.Inhale
-                BreathPhase.Hold -> LanternPhase.Hold
-                BreathPhase.Exhale -> LanternPhase.Exhale
-            },
-            remainingSeconds = remainingSeconds,
-            folio = "${formatTimer(remainingSeconds)} left · cycle $currentCycle of $cycles",
+            phaseLabel = frame.phaseLabel,
+            phaseSecondsLabel = frame.phaseSecondsLabel,
+            phaseRemainingSeconds = frame.phaseRemainingSeconds,
+            phaseProgress = frame.phaseProgress,
+            lanternPhase = frame.lanternPhase,
+            remainingSeconds = frame.remainingSeconds,
+            folio = frame.folio,
             hintVisible = true,
         )
     }
 
     private fun pause() {
-        if (status != BreathingStatus.Running || !initialised) return
+        if (status != BreathingStatus.Running || !initialised || cancelled) return
         loopJob?.cancel()
         status = BreathingStatus.Paused
         _uiState.value = _uiState.value.copy(
             status = BreathingStatus.Paused,
             phaseLabel = "Paused",
             phaseSecondsLabel = null,
-            phaseSeconds = null,
-            lanternPhase = LanternPhase.Hold,
+            phaseRemainingSeconds = null,
             folio = "Held for 5 minutes.",
             hintVisible = false,
         )
@@ -208,18 +216,27 @@ class BreathingVM(
     }
 
     private fun resume() {
-        if (status != BreathingStatus.Paused || !initialised) return
+        if (status != BreathingStatus.Paused || !initialised || cancelled) return
         pauseJob?.cancel()
         val holdIndex = phases.indexOfFirst { it.phase == BreathPhase.Hold }
         phaseIndex = if (holdIndex >= 0) holdIndex else 0
-        phaseRemainingMs = phaseDurationMs(phases[phaseIndex])
+        phaseRemainingMs = breathPhaseDurationMs(phases[phaseIndex])
         status = BreathingStatus.Running
         publishRunning()
         emitTick()
         startLoop()
     }
 
+    private fun cancel() {
+        if (status == BreathingStatus.Complete || status == BreathingStatus.Ended) return
+        cancelled = true
+        loopJob?.cancel()
+        pauseJob?.cancel()
+        viewModelScope.launch { effectChannel.send(BreathingUiEffect.Exit) }
+    }
+
     private fun complete() {
+        if (cancelled) return
         if (status == BreathingStatus.Complete || status == BreathingStatus.Ended) return
         loopJob?.cancel()
         pauseJob?.cancel()
@@ -229,7 +246,8 @@ class BreathingVM(
             status = BreathingStatus.Complete,
             phaseLabel = "Complete",
             phaseSecondsLabel = null,
-            phaseSeconds = null,
+            phaseRemainingSeconds = null,
+            phaseProgress = 0f,
             lanternPhase = LanternPhase.Hold,
             remainingSeconds = 0,
             folio = "${durationLabel(totalMs)} · $cycles ${if (cycles == 1) "cycle" else "cycles"} recorded",
@@ -240,6 +258,7 @@ class BreathingVM(
     }
 
     private fun finishEnded() {
+        if (cancelled) return
         if (!initialised) return
         if (status == BreathingStatus.Complete || status == BreathingStatus.Ended) return
         loopJob?.cancel()
@@ -250,7 +269,8 @@ class BreathingVM(
             status = BreathingStatus.Ended,
             phaseLabel = "Ended",
             phaseSecondsLabel = null,
-            phaseSeconds = null,
+            phaseRemainingSeconds = null,
+            phaseProgress = 0f,
             lanternPhase = LanternPhase.Exhale,
             folio = "${formatTimer(elapsedSeconds)} recorded",
             hintVisible = false,
@@ -282,14 +302,6 @@ class BreathingVM(
         if (toneEnabled && tone != null) {
             this.catching { tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, TONE_MS) }
         }
-    }
-
-    private fun phaseDurationMs(spec: BreathPhaseSpec): Long =
-        (spec.seconds * 1000.0).roundToLong().coerceAtLeast(1L)
-
-    private fun durationLabel(totalMs: Long): String {
-        val totalSeconds = (totalMs / 1000).toInt()
-        return if (totalSeconds >= 60) "${totalSeconds / 60} min" else "$totalSeconds s"
     }
 
     override fun onCleared() {

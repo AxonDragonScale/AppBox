@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -55,6 +56,7 @@ fun Sheet(
     support: String? = null,
     maxBodyHeight: Dp = 478.dp,
     bodySpacing: Dp = 12.dp,
+    showBody: Boolean = true,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -88,14 +90,17 @@ fun Sheet(
         if (support != null) {
             Text(text = support, style = RespireTextStyles.body, color = colors.inkMuted)
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxBodyHeight)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(bodySpacing),
-            content = content,
-        )
+        if (showBody) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .heightIn(max = maxBodyHeight)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(bodySpacing),
+                content = content,
+            )
+        }
         if (actions != null) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -148,6 +153,7 @@ fun SheetOverlay(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = 20.dp, vertical = 20.dp),

@@ -28,14 +28,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.TIMEZONE
+import com.axondragonscale.commons.now
 import com.axondragonscale.commons.formatHourMinute
 import com.axondragonscale.commons.openDoNotDisturbSettings
 import com.axondragonscale.respire.database.entity.PracticeLog
 import com.axondragonscale.respire.database.entity.WaterLog
+import com.axondragonscale.respire.model.DayPlan
 import com.axondragonscale.respire.model.DeskRoutine
 import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.PracticeOutcome
@@ -150,10 +153,16 @@ private fun TodayScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "Respire", style = RespireTextStyles.masthead, color = colors.ink)
+                SingleLineFittedText(
+                    text = "Respire",
+                    style = RespireTextStyles.masthead,
+                    color = colors.ink,
+                    modifier = Modifier.weight(1f),
+                    minFontSize = 16.sp,
+                )
                 Box(
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .clickable(role = Role.Button) {
                             if (uiState.header.actionLabel == "Resume") {
                                 onEvent(TodayUiEvent.ResumeNow)
@@ -168,18 +177,12 @@ private fun TodayScreen(
                         text = uiState.header.actionLabel,
                         style = RespireTextStyles.bodyMedium,
                         color = colors.inkMuted,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
             SillLine(text = uiState.header.sillText, night = uiState.header.nightGlyph)
-            if (uiState.header.quietNote != null) {
-                Text(
-                    text = uiState.header.quietNote,
-                    style = RespireTextStyles.meta,
-                    color = colors.inkMuted,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
             val hasBanners = uiState.banners.isNotEmpty()
             Spacer(Modifier.height(if (hasBanners) 6.dp else 12.dp))
             if (hasBanners) {
@@ -230,7 +233,7 @@ private fun TodayScreen(
                         )
                         NowWidgetId.Breathing -> BreathingBandCard(
                             state = uiState.breathing,
-                            onBegin = onStartBreathing,
+                            onOpen = onStartBreathing,
                             onAdjust = { onEvent(TodayUiEvent.OpenOverlay(NowOverlay.BreathingSettings)) },
                         )
                         NowWidgetId.WindDown -> WindDownCard(
@@ -351,12 +354,12 @@ private fun NowOverlayHost(
         )
         NowOverlay.WindTimePicker -> TimePickerSheet(
             title = "Wind-down time",
-            initialTime = settings.windDownTime,
+            initialTime = DayPlan(settings).windDownAt(LocalDateTime.now()).time,
             mode = TimePickerMode.ApplyOnTap,
-            support = "When the evening sequence starts.",
+            support = "When the wind-down sequence starts.",
             onDismiss = { onEvent(TodayUiEvent.CloseOverlay) },
             onConfirm = { time ->
-                onEvent(TodayUiEvent.UpdateSettings { it.copy(windDownTime = time) })
+                onEvent(TodayUiEvent.UpdateSettings { it.copy(windDownOverride = time) })
             },
         )
         NowOverlay.TechniquePicker -> TechniquePickerSheet(

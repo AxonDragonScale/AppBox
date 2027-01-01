@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,11 +34,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.formatHourMinute
-import com.axondragonscale.respire.model.DayTimetable
+import com.axondragonscale.respire.model.DayHours
+import com.axondragonscale.respire.model.Schedule
 import com.axondragonscale.respire.model.Timetable
 import com.axondragonscale.respire.model.Weekday
 import com.axondragonscale.respire.permission.ReminderPermissionState
@@ -59,7 +64,6 @@ import com.axondragonscale.respire.ui.week.WeekTimePicker
 import kotlinx.datetime.LocalTime
 import org.koin.androidx.compose.koinViewModel
 
-private val OnboardingWindDownTime = LocalTime(21, 30)
 private const val OnboardingPermissionsFooter =
     "Without both, every practice still works by hand. Allow either later from Now or Settings."
 private const val ReadyPermissionsFooter = "You can change either later in Settings."
@@ -188,19 +192,31 @@ private fun OnboardingHeader(
             style = RespireTextStyles.masthead,
             color = colors.ink,
             modifier = Modifier.weight(1f),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 14.sp,
+                maxFontSize = RespireTextStyles.masthead.fontSize,
+                stepSize = 0.25.sp,
+            ),
         )
         if (exit != null) {
             Box(
                 modifier = Modifier
                     .offset(y = (-4).dp)
-                    .size(80.dp, 48.dp)
-                    .clickable(role = Role.Button, onClick = onExit),
+                    .widthIn(min = 80.dp)
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = onExit)
+                    .padding(vertical = 6.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 Text(
                     text = exit,
                     style = RespireTextStyles.bodyMedium,
                     color = colors.inkMuted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -270,7 +286,10 @@ private fun HoursStep(
     week: WeekEditorState,
     onEvent: (OnboardingUiEvent) -> Unit,
 ) {
-    val pointer = "Wind-down ${OnboardingWindDownTime.formatHourMinute()} · change on Now."
+    val pointer: (Weekday) -> String = { day ->
+        val time = Schedule(week.timetable, null).rhythm(day).windDown.formatHourMinute()
+        "Wind-down $time · change on Now."
+    }
 
     Column(modifier = modifier) {
         Column(
@@ -284,30 +303,25 @@ private fun HoursStep(
         ) {
             WeekTimetableCard(
                 timetable = week.timetable,
-                windDownTime = OnboardingWindDownTime,
+                windDownOverride = null,
                 openDay = week.openDay,
-                copyOpen = week.copyOpen,
-                copyTargets = week.copyTargets,
                 windDownPointer = pointer,
                 onDayToggle = { onEvent(OnboardingUiEvent.ToggleDay(it)) },
-                onRemindersChange = { day, enabled -> onEvent(OnboardingUiEvent.RemindersChange(day, enabled)) },
-                onOpenStart = { onEvent(OnboardingUiEvent.OpenStart(it)) },
-                onOpenEnd = { onEvent(OnboardingUiEvent.OpenEnd(it)) },
-                onOpenCopy = { onEvent(OnboardingUiEvent.OpenCopy) },
-                onToggleCopyTarget = { onEvent(OnboardingUiEvent.ToggleCopyTarget(it)) },
-                onCopyAll = { onEvent(OnboardingUiEvent.CopyAll) },
-                onCopyCancel = { onEvent(OnboardingUiEvent.CopyCancel) },
-                onCopyConfirm = { onEvent(OnboardingUiEvent.CopyConfirm) },
+                onOpenDefaultStart = { onEvent(OnboardingUiEvent.OpenDefaultStart) },
+                onOpenDefaultEnd = { onEvent(OnboardingUiEvent.OpenDefaultEnd) },
+                onOpenDayStart = { onEvent(OnboardingUiEvent.OpenStart(it)) },
+                onOpenDayEnd = { onEvent(OnboardingUiEvent.OpenEnd(it)) },
+                onUseEveryDay = { onEvent(OnboardingUiEvent.UseEveryDay(it)) },
             )
             RhythmSummary(
                 timetable = week.timetable,
-                windDownTime = OnboardingWindDownTime,
+                windDownOverride = null,
             )
         }
         OnboardingFooter(
             showRule = true,
             activeDots = 1,
-            actionLabel = if (week.copyOpen) null else "Continue",
+            actionLabel = "Continue",
             onAction = { onEvent(OnboardingUiEvent.Continue) },
         )
     }
@@ -416,23 +430,13 @@ private val PreviewBlockedState = ReminderPermissionState(notificationsBlocked =
 private val PreviewNotificationsOnState = ReminderPermissionState(notificationsGranted = true)
 private val PreviewReadyState = ReminderPermissionState(notificationsGranted = true, alarmsGranted = true)
 private val PreviewPastMidnightWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        DayTimetable(LocalTime(9, 0), LocalTime(1, 0), reminders = day in Weekday.WEEKDAYS)
-    },
+    default = DayHours(LocalTime(8, 0), LocalTime(1, 0)),
 )
 private val PreviewFullDayWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        DayTimetable(LocalTime(9, 0), LocalTime(9, 0), reminders = day in Weekday.WEEKDAYS)
-    },
+    default = DayHours(LocalTime(8, 0), LocalTime(8, 0)),
 )
 private val PreviewSplitWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        if (day in Weekday.WEEKEND) {
-            DayTimetable(LocalTime(10, 0), LocalTime(23, 0), reminders = false)
-        } else {
-            DayTimetable(LocalTime(9, 0), LocalTime(22, 0), reminders = true)
-        }
-    },
+    overrides = mapOf(Weekday.SATURDAY to DayHours(LocalTime(10, 0), LocalTime(2, 0))),
 )
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
@@ -474,16 +478,14 @@ private fun OnboardingHoursOpenPreview() {
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun OnboardingHoursCopyPreview() {
+private fun OnboardingHoursCustomPreview() {
     RespireTheme {
         OnboardingContent(
             uiState = OnboardingUiState(
                 step = OnboardingStep.Hours,
                 week = WeekEditorState(
                     timetable = PreviewSplitWeek,
-                    openDay = Weekday.MONDAY,
-                    copyOpen = true,
-                    copyTargets = setOf(Weekday.SUNDAY),
+                    openDay = null,
                 ),
             ),
             onEvent = {},

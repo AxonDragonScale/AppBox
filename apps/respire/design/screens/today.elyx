@@ -37,7 +37,7 @@ import "screens/settings.elyx" as Settings
 // that practice's settings sheet.
 //
 // Layout contract: the content column scrolls (851px viewport). Cards live in
-// one 12px-gap stack so the Evening-led states can move Wind-down to the top
+// one 12px-gap stack so the late-day states can move Wind-down to the top
 // without redrawing the widgets. Banners live in a single column above the
 // cards, in priority order — Notifications off, Paused, Do Not Disturb — with
 // an 8px gap. Up to three can be true at once; each is the same 64px card with
@@ -90,8 +90,8 @@ import "screens/settings.elyx" as Settings
   todayCustomTechnique,
   todayCustomTechniqueFour,
   todayWindCustomTechnique,
-  todayEvening,
-  todayQuietHours,
+  todayLateDay,
+  todayNight,
   todayComplete,
   todayOverGoal,
   todayBreathingScheduled,
@@ -99,11 +99,11 @@ import "screens/settings.elyx" as Settings
   todayPausedNotificationsOff,
   todayPausedDnd,
   todayPausedNotificationsOffDnd,
-  todayQuietHoursBanners,
+  todayNightBanners,
   todayBannersDark
 )
 export todayScreen = frame {
-  doc: "Now, Day: Respire header and sill, the five practice instruments, and a quiet 44dp adjust control in each widget header that opens that practice's settings sheet. No banner while reminders arrive; 1.4 L of 2.0 L logged, 3 of 6 eye breaks with the next in Breath, next body reset Wrists and forearms, 2 min · 4-7-8 and Wind-down at 21:30 with its top sliver above the nav.",
+  doc: "Now, Day: Respire header and sill, the five practice instruments, and a quiet 44dp adjust control in each widget header that opens that practice's settings sheet. No banner while reminders arrive; 1.4 L of 2.0 L logged, 3 of 6 eye breaks with the next in Breath, next body reset Wrists and forearms, 2 min · 4-7-8 and Wind-down at 23:30 with its top sliver above the nav.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -130,7 +130,6 @@ export todayScreen = frame {
       children: [
         headerRow,
         sill,
-        quietNoteWrap,
         gapAboveBanner,
         bannerSlot,
         gapBelowBanner,
@@ -179,28 +178,6 @@ export todayScreen = frame {
           label {
             contents: "Day · next 14:20"
           }
-        }
-      }
-
-      // Calm Night note under the sill. Hidden by default; the Night state
-      // shows it at full contrast and swaps the sill's sun glyph for a moon.
-      quietNoteWrap = frame {
-        width: 100%,
-        height: .auto,
-        display: .none,
-        layout: {stack: {direction: .column, align-items: .stretch}},
-        fill: .transparent,
-        padding: [6px, 0px, 0px],
-        children: quietNote,
-
-        quietNote = text {
-          width: 100%,
-          fill: colors.colors.inkMuted,
-          contents: "Every practice still works by hand.",
-          font-size: typo.fontSize.meta,
-          font-family: typo.fontFamily.body,
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.meta
         }
       }
 
@@ -453,6 +430,11 @@ export todayScreen = frame {
               connections[0].target: todayWindTimePicker,
               connections[0].label: "Wind-down time"
             }
+
+            timeReset {
+              connections[0].target: todayWindSheet,
+              connections[0].label: "Use day-end default"
+            }
           }
 
           techniqueGroup {
@@ -682,7 +664,7 @@ export todayDoNotDisturb = frame : todayScreen {
 }
 
 export todayPaused = frame : todayScreen {
-  doc: "Now paused for 1 hour (until 16:00): one 64px banner reads Paused until 16:00 with Reason Every practice still works by hand. and Resume; sill names the pause, header reads Resume, and only the widgets whose next cue changes name pause briefly — Eye breaks 3 of 6 · paused, Body reset Paused · Wrists and forearms, Wind-down 21:30 · paused — while Hydration and Breathing stay clean and all manual actions still work.",
+  doc: "Now paused for 1 hour (until 16:00): one 64px banner reads Paused until 16:00 with Reason Every practice still works by hand. and Resume; sill names the pause, header reads Resume, and only the widgets whose next cue changes name pause briefly — Eye breaks 3 of 6 · paused, Body reset Paused · Wrists and forearms, Wind-down 23:30 · paused — while Hydration and Breathing stay clean and all manual actions still work.",
   left: 2460px,
   top: 0px,
 
@@ -746,7 +728,7 @@ export todayPaused = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -839,7 +821,7 @@ export todayPausedTonight = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -940,7 +922,7 @@ export todayPausedUntilResumed = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -1417,7 +1399,7 @@ export todayBreathingSheetCustom = frame : todayScreen {
 }
 
 export todayWindSheet = frame : todayScreen {
-  doc: "Now with the Wind-down settings sheet open: Time 21:30 opening the shared time picker state, the short day-end note, technique 4-7-8 selected with its pattern at data 13 and intended-for hint, and pinned Done.",
+  doc: "Now with the Wind-down settings sheet open: Time 23:30 opening the shared time picker state, the short day-end note, technique 4-7-8 selected with its pattern at data 13 and intended-for hint, and pinned Done.",
   left: 4100px,
   top: 3300px,
 
@@ -1467,7 +1449,7 @@ export todayWindSheetCustom = frame : todayScreen {
 }
 
 export todayWindTimePicker = frame : todayScreen {
-  doc: "Now with the shared 24-hour Wind-down time picker open from the Time field in apply-on-tap mode: 21:30 in DM Mono 32 Light, Hour 21 and Minute 30 steppers and Done returning to the Wind-down sheet.",
+  doc: "Now with the shared 24-hour Wind-down time picker open from the Time field in apply-on-tap mode: 23:30 in DM Mono 32 Light, Hour 23 and Minute 30 steppers and Done returning to the Wind-down sheet.",
   left: 3280px,
   top: 5500px,
 
@@ -1616,7 +1598,7 @@ export todayWindCustomTechnique = frame : todayScreen {
 }
 
 export todayBreathingScheduled = frame : todayScreen {
-  doc: "Now with a daily scheduled breathing session turned on: the Breathing band shows its default 2 min · 4-7-8 and a schedule line reading Scheduled 15:00 on the BreathSoft band; Begin still starts immediately.",
+  doc: "Now with a daily scheduled breathing session turned on: the Breathing band shows its default 2 min · 4-7-8 and a schedule line reading Scheduled 15:00 on the BreathSoft band; Tapping the band still starts immediately.",
   left: 3280px,
   top: 2200px,
 
@@ -1640,8 +1622,8 @@ export todayBreathingScheduled = frame : todayScreen {
   }
 }
 
-export todayEvening = frame : todayScreen {
-  doc: "Now in Evening: sill reads Evening · next 21:30, Wind-down leads the sill (first card, lit lamp, 21:30), then Hydration, Breathing, and the two daytime practices stated only in words: Eye breaks Back tomorrow 09:20 with the day's beads filled, Body reset Back tomorrow 10:00 with no next-routine dot. Tiles and pebbles still work by hand.",
+export todayLateDay = frame : todayScreen {
+  doc: "Now late in Day: sill reads Day · next 23:30, Wind-down leads the sill (first card, lit lamp, 23:30), then Hydration, Breathing, and the two daytime practices stated only in words: Eye breaks Back tomorrow 08:20 with the day's beads filled, Body reset Back tomorrow 09:00 with no next-routine dot. Tiles and pebbles still work by hand.",
   left: 0px,
   top: 2200px,
 
@@ -1666,7 +1648,7 @@ export todayEvening = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Back tomorrow 10:00"
+                  contents: "Back tomorrow 09:00"
                 }
               }
             }
@@ -1679,7 +1661,7 @@ export todayEvening = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Back tomorrow 09:20"
+                  contents: "Back tomorrow 08:20"
                 }
               }
             }
@@ -1690,7 +1672,7 @@ export todayEvening = frame : todayScreen {
       sill {
         line {
           label {
-            contents: "Evening · next 21:30"
+            contents: "Day · next 23:30"
           }
         }
       }
@@ -1698,8 +1680,8 @@ export todayEvening = frame : todayScreen {
   }
 }
 
-export todayQuietHours = frame : todayScreen {
-  doc: "Now in Night: sill swaps the sun for a moon and reads Night · until 08:00, a calm note says Every practice still works by hand., and cards stay at full contrast — Wind-down (done for tonight) leads, Hydration Back at 09:00, Breathing Night until 08:00, Eye breaks Back at 09:20, Body reset Back at 10:00. Nothing fires.",
+export todayNight = frame : todayScreen {
+  doc: "Now in Night: sill swaps the sun for a moon and reads Night · until 07:00 and cards stay at full contrast — Wind-down (done for tonight) leads, Hydration stays its plain 1.4 L of 2.0 L with no Night note, Breathing Night until 07:00, Eye breaks Back at 08:20, Body reset Back at 09:00. Nothing fires.",
   left: 820px,
   top: 2200px,
 
@@ -1724,7 +1706,7 @@ export todayQuietHours = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Back at 10:00"
+                  contents: "Back at 09:00"
                 }
               }
             }
@@ -1737,7 +1719,7 @@ export todayQuietHours = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Back at 09:20"
+                  contents: "Back at 08:20"
                 }
               }
             }
@@ -1749,20 +1731,7 @@ export todayQuietHours = frame : todayScreen {
             band {
               copy {
                 stateNote {
-                  contents: "Night until 08:00",
-                  display: .visible
-                }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Back at 09:00",
+                  contents: "Night until 07:00",
                   display: .visible
                 }
               }
@@ -1781,7 +1750,7 @@ export todayQuietHours = frame : todayScreen {
           }
 
           label {
-            contents: "Night · until 08:00"
+            contents: "Night · until 07:00"
           }
 
           nightGlyph {
@@ -1790,15 +1759,12 @@ export todayQuietHours = frame : todayScreen {
         }
       }
 
-      quietNoteWrap {
-        display: .visible
-      }
     }
   }
 }
 
 export todayComplete = frame : todayScreen {
-  doc: "Now at the end of a completed day: sill reads Evening · done for today, Wind-down leads with Done for tonight (dim lamp, all beads checked), Hydration is at its goal — 2.0 L of 2.0 L beside the full glass — Eye breaks read Back tomorrow 09:20 with all six beads filled, Body reset Back tomorrow 10:00, and Breathing shows Done today · 2 min with Begin still available. Plain, no celebration.",
+  doc: "Now at the end of a completed day: sill reads Day · done for today, Wind-down leads with Done for tonight (dim lamp, all beads checked), Hydration is at its goal — 2.0 L of 2.0 L beside the full glass — Eye breaks read Back tomorrow 08:20 with all six beads filled, Body reset Back tomorrow 09:00, and Breathing shows Done today · 2 min and tapping the band still starts another session. Plain, no celebration.",
   left: 1640px,
   top: 2200px,
 
@@ -1823,7 +1789,7 @@ export todayComplete = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Back tomorrow 10:00"
+                  contents: "Back tomorrow 09:00"
                 }
               }
             }
@@ -1836,7 +1802,7 @@ export todayComplete = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Back tomorrow 09:20"
+                  contents: "Back tomorrow 08:20"
                 }
               }
             }
@@ -1870,7 +1836,7 @@ export todayComplete = frame : todayScreen {
       sill {
         line {
           label {
-            contents: "Evening · done for today"
+            contents: "Day · done for today"
           }
         }
       }
@@ -1879,7 +1845,7 @@ export todayComplete = frame : todayScreen {
 }
 
 export todayOverGoal = frame : todayScreen {
-  doc: "Now past the water goal at day's end: the full glass and 2.3 L of 2.0 L sit beside a plain meta line reading 300 ml over — no warning, no cap, no colour — with Wind-down done, Eye breaks filled and Back tomorrow 09:20, Body reset Back tomorrow 10:00 and Breathing Done today · 2 min, so Evening · done for today stays factual.",
+  doc: "Now past the water goal at day's end: the full glass and 2.3 L / of 2.0 L use the same two-line stats and card shape as every other state — no excess line, warning, cap or colour — with Wind-down done, Eye breaks filled and Back tomorrow 08:20, Body reset Back tomorrow 09:00 and Breathing Done today · 2 min, so Day · done for today stays factual.",
   left: 2460px,
   top: 2200px,
 
@@ -1904,7 +1870,7 @@ export todayOverGoal = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Back tomorrow 10:00"
+                  contents: "Back tomorrow 09:00"
                 }
               }
             }
@@ -1917,7 +1883,7 @@ export todayOverGoal = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Back tomorrow 09:20"
+                  contents: "Back tomorrow 08:20"
                 }
               }
             }
@@ -1936,10 +1902,6 @@ export todayOverGoal = frame : todayScreen {
                     contents: "2.3 L"
                   }
                 }
-
-                meta {
-                  display: .visible
-                }
               }
 
               @with-variant(GlassMeter.glassMeterFull)
@@ -1955,7 +1917,7 @@ export todayOverGoal = frame : todayScreen {
       sill {
         line {
           label {
-            contents: "Evening · done for today"
+            contents: "Day · done for today"
           }
         }
       }
@@ -2084,7 +2046,7 @@ export todayPausedNotificationsOff = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -2188,7 +2150,7 @@ export todayPausedDnd = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -2296,7 +2258,7 @@ export todayPausedNotificationsOffDnd = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -2316,8 +2278,8 @@ export todayPausedNotificationsOffDnd = frame : todayScreen {
   }
 }
 
-export todayQuietHoursBanners = frame : todayScreen {
-  doc: "Now in Night with notifications off and Do Not Disturb on: the moon sill and calm Night note sit above two stacked 64px banners (Notifications off then Do Not Disturb), then the full-contrast cards led by Wind-down (done for tonight); the column scrolls clear of the pinned nav.",
+export todayNightBanners = frame : todayScreen {
+  doc: "Now in Night with notifications off and Do Not Disturb on: the moon sill sits above two stacked 64px banners (Notifications off then Do Not Disturb), then the full-contrast cards led by Wind-down (done for tonight); the column scrolls clear of the pinned nav.",
   left: 2460px,
   top: 7700px,
 
@@ -2342,7 +2304,7 @@ export todayQuietHoursBanners = frame : todayScreen {
             header {
               copy {
                 meta {
-                  contents: "Back at 10:00"
+                  contents: "Back at 09:00"
                 }
               }
             }
@@ -2355,7 +2317,7 @@ export todayQuietHoursBanners = frame : todayScreen {
             topRow {
               copy {
                 meta {
-                  contents: "Back at 09:20"
+                  contents: "Back at 08:20"
                 }
               }
             }
@@ -2367,20 +2329,7 @@ export todayQuietHoursBanners = frame : todayScreen {
             band {
               copy {
                 stateNote {
-                  contents: "Night until 08:00",
-                  display: .visible
-                }
-              }
-            }
-          }
-        }
-
-        hydration {
-          content {
-            topRow {
-              stats {
-                meta {
-                  contents: "Back at 09:00",
+                  contents: "Night until 07:00",
                   display: .visible
                 }
               }
@@ -2407,7 +2356,7 @@ export todayQuietHoursBanners = frame : todayScreen {
           }
 
           label {
-            contents: "Night · until 08:00"
+            contents: "Night · until 07:00"
           }
 
           nightGlyph {
@@ -2428,9 +2377,6 @@ export todayQuietHoursBanners = frame : todayScreen {
         }
       }
 
-      quietNoteWrap {
-        display: .visible
-      }
     }
   }
 }
@@ -2524,7 +2470,7 @@ export todayBannersDark = frame : todayScreen {
               header {
                 copy {
                   meta {
-                    contents: "21:30 · paused"
+                    contents: "23:30 · paused"
                   }
                 }
               }
@@ -2650,19 +2596,14 @@ cards = frame {
 
   breathCard = frame : BreathingBand.breathingBand {
     width: 100%,
+    connections[0].target: Breathing.breathingScreen,
+    connections[0].label: "Start breathing",
 
     content {
       header {
         adjust {
           connections[0].target: todayBreathingSheet,
           connections[0].label: "Adjust breathing"
-        }
-      }
-
-      band {
-        begin {
-          connections[0].target: Breathing.breathingScreen,
-          connections[0].label: "Begin"
         }
       }
     }

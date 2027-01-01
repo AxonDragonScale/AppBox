@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.axondragonscale.respire.model.DayTimetable
+import com.axondragonscale.respire.model.DayHours
 import com.axondragonscale.respire.model.Schedule
 import com.axondragonscale.respire.model.Timetable
 import com.axondragonscale.respire.model.Weekday
@@ -32,19 +32,19 @@ import kotlinx.datetime.LocalTime
 
 /**
  * The flat "What this sets" summary: one 24-hour phase bar per matching day group, then the
- * derived Day, Evening, Night and optional Wind-down rows straight from [Schedule.summary].
+ * derived Day, Night and optional Wind-down rows straight from [Schedule.summary].
  */
 @Composable
 fun RhythmSummary(
     modifier: Modifier = Modifier,
     timetable: Timetable,
-    windDownTime: LocalTime = LocalTime(21, 30),
+    windDownOverride: LocalTime? = null,
     includeWindDown: Boolean = true,
 ) {
     val colors = MaterialTheme.respire
     val cardShape = RoundedCornerShape(Dimens.radiusCard)
-    val summary = remember(timetable, windDownTime, includeWindDown) {
-        Schedule(timetable, windDownTime).summary(includeWindDown)
+    val summary = remember(timetable, windDownOverride, includeWindDown) {
+        Schedule(timetable, windDownOverride).summary(includeWindDown)
     }
 
     Column(
@@ -78,7 +78,7 @@ fun RhythmSummary(
                     )
                     WeekPhaseBand(
                         modifier = Modifier.weight(1f),
-                        day = DayTimetable(group.start, group.end, reminders = true),
+                        day = DayHours(group.start, group.end),
                     )
                 }
             }
@@ -94,7 +94,7 @@ fun RhythmSummary(
                     text = row.label,
                     style = RespireTextStyles.meta,
                     color = colors.inkMuted,
-                    modifier = Modifier.width(92.dp),
+                    modifier = Modifier.widthIn(min = 92.dp),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -121,6 +121,18 @@ fun RhythmSummary(
     }
 }
 
+private val PreviewCustomWeek = Timetable(
+    overrides = mapOf(Weekday.SATURDAY to DayHours(LocalTime(10, 0), LocalTime(2, 0))),
+)
+
+private val PreviewEarlyEnd = Timetable(
+    default = DayHours(LocalTime(8, 0), LocalTime(21, 0)),
+)
+
+private val PreviewFullDay = Timetable(
+    default = DayHours(LocalTime(8, 0), LocalTime(8, 0)),
+)
+
 @Preview(showBackground = true, widthDp = 412)
 @Preview(showBackground = true, widthDp = 412, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -131,7 +143,7 @@ private fun RhythmSummaryPreview() {
                 .background(MaterialTheme.respire.ground)
                 .padding(20.dp),
         ) {
-            RhythmSummary(timetable = Timetable.Default, windDownTime = LocalTime(21, 30))
+            RhythmSummary(timetable = Timetable.Default)
         }
     }
 }
@@ -139,23 +151,14 @@ private fun RhythmSummaryPreview() {
 @Preview(showBackground = true, widthDp = 412)
 @Preview(showBackground = true, widthDp = 412, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun RhythmSummaryWeekendPreview() {
-    val weekend = Timetable(
-        Weekday.entries.associateWith { day ->
-            if (day in Weekday.WEEKEND) {
-                DayTimetable(LocalTime(10, 0), LocalTime(23, 0), reminders = false)
-            } else {
-                DayTimetable(LocalTime(9, 0), LocalTime(22, 0), reminders = true)
-            }
-        },
-    )
+private fun RhythmSummaryCustomPreview() {
     RespireTheme {
         Column(
             modifier = Modifier
                 .background(MaterialTheme.respire.ground)
                 .padding(20.dp),
         ) {
-            RhythmSummary(timetable = weekend, windDownTime = LocalTime(21, 30), includeWindDown = false)
+            RhythmSummary(timetable = PreviewCustomWeek, includeWindDown = false)
         }
     }
 }
@@ -164,18 +167,13 @@ private fun RhythmSummaryWeekendPreview() {
 @Preview(showBackground = true, widthDp = 412, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun RhythmSummaryEarlyEndPreview() {
-    val early = Timetable(
-        Weekday.entries.associateWith { day ->
-            DayTimetable(LocalTime(9, 0), LocalTime(21, 0), reminders = day in Weekday.WEEKDAYS)
-        },
-    )
     RespireTheme {
         Column(
             modifier = Modifier
                 .background(MaterialTheme.respire.ground)
                 .padding(20.dp),
         ) {
-            RhythmSummary(timetable = early, windDownTime = LocalTime(21, 30))
+            RhythmSummary(timetable = PreviewEarlyEnd)
         }
     }
 }
@@ -184,18 +182,13 @@ private fun RhythmSummaryEarlyEndPreview() {
 @Preview(showBackground = true, widthDp = 412, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun RhythmSummaryFullDayPreview() {
-    val full = Timetable(
-        Weekday.entries.associateWith { day ->
-            DayTimetable(LocalTime(9, 0), LocalTime(9, 0), reminders = day in Weekday.WEEKDAYS)
-        },
-    )
     RespireTheme {
         Column(
             modifier = Modifier
                 .background(MaterialTheme.respire.ground)
                 .padding(20.dp),
         ) {
-            RhythmSummary(timetable = full, windDownTime = LocalTime(21, 30))
+            RhythmSummary(timetable = PreviewFullDay)
         }
     }
 }

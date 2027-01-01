@@ -3,18 +3,25 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/sessionExit.elyx" as SessionExit
 import "components/objects/lantern.elyx" as Lantern
 import "components/actions/button.elyx" as Button
 import "screens/today.elyx" as Today
 
 // A guided breathing session. The lantern is the only object in the app that
-// visibly breathes: it swells on inhale, holds, and settles on exhale; with
-// reduced motion it snaps between three fixed sizes at phase boundaries. The
-// phase word carries its own length (Inhale · 4 s) while the big DM Mono timer
-// is the session remaining, labelled by the folio (1:41 left · cycle 2 of 6),
-// so a 4-second inhale never sits over a 47-second number. The screen is
-// glanceable only: haptics pace every phase with the screen off. The content
-// column scrolls under a pinned bar that keeps 24px of bottom safe area.
+// visibly breathes: its size follows phase progress continuously — inhale
+// grows from minimum to maximum, hold stays at maximum, exhale shrinks from
+// maximum to minimum; with reduced motion it snaps to maximum for Inhale and
+// Hold and to minimum for Exhale. Two timers never say the same thing: the
+// phase line is a true countdown to the end of the current phase (Inhale · 4 s
+// counting toward 0, one decimal for Coherent 5.5 s), while the big DM Mono
+// timer is the whole session remaining and the folio names it Session remaining
+// plus the cycle count. The screen is glanceable only: haptics pace every
+// phase with the screen off. Quiet top-right Cancel leaves/cancels without
+// recording; bottom End session finishes early and records elapsed time; Done
+// on result states returns to Now. System Back mirrors Cancel while active and
+// Done on result states. The content column scrolls under a pinned bar that
+// keeps 24px of bottom safe area.
 @variants(
   breathingHold,
   breathingExhale,
@@ -24,13 +31,23 @@ import "screens/today.elyx" as Today
   breathingEndedEarly
 )
 export breathingScreen = frame {
-  doc: "Breathing session, Inhale phase of a 2-minute 4-7-8 run: BREATHING caps, 4-7-8 title and pattern, the wide inhaling lantern on its sill, Inhale · 4 s, 1:41 session timer, folio 1:41 left · cycle 2 of 6, the haptic note and pinned End session above the 24px safe area.",
+  doc: "Breathing session, Inhale phase at the start of a 2-minute 4-7-8 run: BREATHING caps, 4-7-8 title and pattern, quiet Cancel top-right (cancels without recording), the lantern at full inhale, phase countdown Inhale · 4 s, session timer 2:00, folio Session remaining · cycle 1 of 6, the haptic note and pinned End session above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [content, actionBar],
+  children: [content, exit, actionBar],
+
+  exit = frame : SessionExit.sessionExit {
+    left: 300px,
+    top: 8px,
+    connections: {target: Today.todayScreen, label: "Cancel"},
+
+    label {
+      contents: "Cancel"
+    }
+  },
 
   content = frame {
     left: 0px,
@@ -128,7 +145,7 @@ export breathingScreen = frame {
       timer = text {
         width: 100%,
         fill: colors.colors.ink,
-        contents: "1:41",
+        contents: "2:00",
         font-size: typo.fontSize.timer,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.light,
@@ -140,7 +157,7 @@ export breathingScreen = frame {
       folio = text {
         width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "1:41 left · cycle 2 of 6",
+        contents: "Session remaining · cycle 1 of 6",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -223,18 +240,18 @@ export breathingScreen = frame {
 }
 
 export breathingHold = frame : breathingScreen {
-  doc: "Breathing session, Hold phase: the lantern settles to its hold size, the phase line reads Hold · 7 s and the session clock and folio read 1:37 left · cycle 2 of 6.",
+  doc: "Breathing session, Hold phase: the lantern stays at its full held size, the phase countdown reads Hold · 7 s, the session timer reads 1:56 and the folio reads Session remaining · cycle 1 of 6.",
   left: 620px,
   top: 0px,
 
   content {
     stage {
       folio {
-        contents: "1:37 left · cycle 2 of 6"
+        contents: "Session remaining · cycle 1 of 6"
       }
 
       timer {
-        contents: "1:37"
+        contents: "1:56"
       }
 
       phaseRow {
@@ -248,7 +265,7 @@ export breathingHold = frame : breathingScreen {
       }
 
       lanternWrap {
-        @with-variant(Lantern.lantern)
+        @with-variant(Lantern.lanternInhale)
         lantern {}
       }
     }
@@ -256,18 +273,18 @@ export breathingHold = frame : breathingScreen {
 }
 
 export breathingExhale = frame : breathingScreen {
-  doc: "Breathing session, Exhale phase: the lantern narrows, the phase line reads Exhale · 8 s and the session clock and folio read 1:30 left · cycle 2 of 6.",
+  doc: "Breathing session, Exhale phase: the lantern narrows toward its minimum, the phase countdown reads Exhale · 8 s, the session timer reads 1:49 and the folio reads Session remaining · cycle 1 of 6.",
   left: 1240px,
   top: 0px,
 
   content {
     stage {
       folio {
-        contents: "1:30 left · cycle 2 of 6"
+        contents: "Session remaining · cycle 1 of 6"
       }
 
       timer {
-        contents: "1:30"
+        contents: "1:49"
       }
 
       phaseRow {
@@ -289,7 +306,7 @@ export breathingExhale = frame : breathingScreen {
 }
 
 export breathingPaused = frame : breathingScreen {
-  doc: "Breathing session paused by an interruption: a call or another app took focus. The lantern rests at hold, phase reads Paused, the remaining 1:30 stays in InkMuted, folio reads Held for 5 minutes., and the pinned bar offers primary Resume over quiet End session.",
+  doc: "Breathing session paused by an interruption: a call or another app took focus. The lantern rests at hold, phase reads Paused with no phase countdown, the remaining 1:45 session timer stays in InkMuted, folio reads Held for 5 minutes., and the pinned bar offers primary Resume over quiet End session.",
   left: 1860px,
   top: 0px,
 
@@ -297,7 +314,7 @@ export breathingPaused = frame : breathingScreen {
     stage {
       timer {
         fill[0].color: colors.colors.inkMuted,
-        contents: "1:30"
+        contents: "1:45"
       }
 
       hint {
@@ -319,7 +336,7 @@ export breathingPaused = frame : breathingScreen {
       }
 
       lanternWrap {
-        @with-variant(Lantern.lantern)
+        @with-variant(Lantern.lanternInhale)
         lantern {}
       }
     }
@@ -335,18 +352,18 @@ export breathingPaused = frame : breathingScreen {
 }
 
 export breathingPausedResumed = frame : breathingScreen {
-  doc: "Breathing session resumed from Paused: the lantern holds, phase reads Hold · 7 s, the session clock reads 1:30 and the folio 1:30 left · cycle 2 of 6, with the haptic hint and End session.",
+  doc: "Breathing session resumed from Paused: the lantern holds at its full size, phase countdown reads Hold · 7 s, the session timer reads 1:45 and the folio reads Session remaining · cycle 1 of 6, with the haptic hint and End session.",
   left: 3720px,
   top: 0px,
 
   content {
     stage {
       folio {
-        contents: "1:30 left · cycle 2 of 6"
+        contents: "Session remaining · cycle 1 of 6"
       }
 
       timer {
-        contents: "1:30"
+        contents: "1:49"
       }
 
       phaseRow {
@@ -360,7 +377,7 @@ export breathingPausedResumed = frame : breathingScreen {
       }
 
       lanternWrap {
-        @with-variant(Lantern.lantern)
+        @with-variant(Lantern.lanternInhale)
         lantern {}
       }
     }
@@ -368,9 +385,13 @@ export breathingPausedResumed = frame : breathingScreen {
 }
 
 export breathingComplete = frame : breathingScreen {
-  doc: "Breathing session complete: the lantern rests at hold, phase reads Complete, folio reads 2 min · 6 cycles recorded, and one quiet Done returns to Now. A soft confirm haptic marks the end; no celebration.",
+  doc: "Breathing session complete: the lantern rests at its full held size, phase reads Complete with the session timer hidden, folio reads 2 min · 6 cycles recorded, the top-right Cancel is gone, and one quiet Done returns to Now. A soft confirm haptic marks the end; no celebration.",
   left: 2480px,
   top: 0px,
+
+  exit {
+    display: .none
+  }
 
   actionBar {
     barInner {
@@ -410,7 +431,7 @@ export breathingComplete = frame : breathingScreen {
       }
 
       lanternWrap {
-        @with-variant(Lantern.lantern)
+        @with-variant(Lantern.lanternInhale)
         lantern {}
       }
     }
@@ -418,9 +439,13 @@ export breathingComplete = frame : breathingScreen {
 }
 
 export breathingEndedEarly = frame : breathingScreen {
-  doc: "Breathing session ended early: the lantern settles to exhale, phase reads Ended, folio reads 1:12 recorded — elapsed time is kept — and one quiet Done returns to Now.",
+  doc: "Breathing session ended early: the lantern settles to exhale, phase reads Ended, folio reads 1:12 recorded — elapsed time is kept — the top-right Cancel is gone, and one quiet Done returns to Now.",
   left: 3100px,
   top: 0px,
+
+  exit {
+    display: .none
+  }
 
   actionBar {
     barInner {

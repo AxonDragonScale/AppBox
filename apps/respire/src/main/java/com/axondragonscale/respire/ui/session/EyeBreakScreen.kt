@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -27,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.respire.ui.component.QuietButton
+import com.axondragonscale.respire.ui.component.SessionExit
 import com.axondragonscale.respire.ui.component.SessionHeader
 import com.axondragonscale.respire.ui.theme.Dimens
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
@@ -47,12 +49,13 @@ fun EyeBreakScreen(
             if (effect is EyeBreakUiEffect.Exit) onExit()
         }
     }
-    BackHandler { viewModel.onEvent(EyeBreakUiEvent.Finish) }
+    BackHandler { viewModel.onEvent(EyeBreakUiEvent.Cancel) }
 
     EyeBreakScreen(
         modifier = modifier,
         uiState = uiState,
         onFinish = { viewModel.onEvent(EyeBreakUiEvent.Finish) },
+        onCancel = { viewModel.onEvent(EyeBreakUiEvent.Cancel) },
     )
 }
 
@@ -61,11 +64,13 @@ private fun EyeBreakScreen(
     modifier: Modifier = Modifier,
     uiState: EyeBreakUiState,
     onFinish: () -> Unit,
+    onCancel: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
     SessionScaffold(
         modifier = modifier,
-        onTap = onFinish,
+        exitLabel = "Not now",
+        onExit = onCancel,
         header = {
             SessionHeader(
                 eyebrow = "20 · 20 · 20",
@@ -95,21 +100,7 @@ private fun EyeBreakScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = formatTimer(uiState.remainingSeconds),
-            style = RespireTextStyles.timer,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = "Tap anywhere to finish early. It still counts.",
-            style = RespireTextStyles.meta,
-            color = colors.inkMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        SessionTimer(seconds = uiState.remainingSeconds, color = colors.ink)
     }
 }
 
@@ -117,10 +108,15 @@ private fun EyeBreakScreen(
 private fun EyeWindowScene(remainingSeconds: Int) {
     val colors = MaterialTheme.respire
     val shape = RoundedCornerShape(Dimens.radiusCard)
+    val panelHeight = if (LocalDensity.current.fontScale >= 1.4f) {
+        240.dp
+    } else {
+        336.dp
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(336.dp)
+            .height(panelHeight)
             .clip(shape)
             .background(colors.surface)
             .border(Dimens.rule, colors.rule, shape),
@@ -144,14 +140,19 @@ private fun EyeWindowScene(remainingSeconds: Int) {
             val farY = height * (151f / 336f)
             drawCircle(color = colors.breath, radius = 3.dp.toPx(), center = Offset(farX, farY))
 
-            val beadDiameter = 6.dp.toPx()
-            val gap = 8.dp.toPx()
             val beadCount = 20
+            val nominalDiameter = 6.dp.toPx()
+            val nominalGap = 8.dp.toPx()
+            val nominalTotal = beadCount * nominalDiameter + (beadCount - 1) * nominalGap
+            val maxTotal = (width - 32.dp.toPx()).coerceAtLeast(1f)
+            val factor = (maxTotal / nominalTotal).coerceIn(0f, 1f)
+            val beadDiameter = nominalDiameter * factor
+            val gap = nominalGap * factor
             val totalWidth = beadCount * beadDiameter + (beadCount - 1) * gap
             val startX = (width - totalWidth) / 2f + beadDiameter / 2f
             val centerY = height - 22.dp.toPx() - beadDiameter / 2f
             val retired = (20 - remainingSeconds.coerceIn(0, 20))
-            val stroke = 1.5.dp.toPx()
+            val stroke = 1.5.dp.toPx() * factor.coerceAtLeast(0.5f)
             repeat(beadCount) { index ->
                 val cx = startX + index * (beadDiameter + gap)
                 val center = Offset(cx, centerY)
@@ -199,5 +200,6 @@ private fun EyeBreakScreenPreviewContent(uiState: EyeBreakUiState) {
         modifier = Modifier,
         uiState = uiState,
         onFinish = {},
+        onCancel = {},
     )
 }

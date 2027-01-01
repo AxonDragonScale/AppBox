@@ -7,10 +7,6 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.PowerManager
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -29,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,6 +38,7 @@ import com.axondragonscale.respire.ui.component.Lantern
 import com.axondragonscale.respire.ui.component.LanternPhase
 import com.axondragonscale.respire.ui.component.PrimaryButton
 import com.axondragonscale.respire.ui.component.QuietButton
+import com.axondragonscale.respire.ui.component.SessionExit
 import com.axondragonscale.respire.ui.component.SessionHeader
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
@@ -102,7 +99,7 @@ fun BreathingScreen(
         if (uiState.status == BreathingStatus.Complete || uiState.status == BreathingStatus.Ended) {
             viewModel.onEvent(BreathingUiEvent.Done)
         } else {
-            viewModel.onEvent(BreathingUiEvent.End)
+            viewModel.onEvent(BreathingUiEvent.Cancel)
         }
     }
 
@@ -113,6 +110,7 @@ fun BreathingScreen(
         onPause = { viewModel.onEvent(BreathingUiEvent.Pause) },
         onResume = { viewModel.onEvent(BreathingUiEvent.Resume) },
         onEnd = { viewModel.onEvent(BreathingUiEvent.End) },
+        onCancel = { viewModel.onEvent(BreathingUiEvent.Cancel) },
         onDone = { viewModel.onEvent(BreathingUiEvent.Done) },
     )
 }
@@ -125,111 +123,88 @@ private fun BreathingScreen(
     onPause: () -> Unit,
     onResume: () -> Unit,
     onEnd: () -> Unit,
+    onCancel: () -> Unit,
     onDone: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
+    val loading = uiState.loading
+    val showExit = uiState.status == BreathingStatus.Running || uiState.status == BreathingStatus.Paused
     SessionScaffold(
         modifier = modifier,
+        exitLabel = if (showExit) "Cancel" else null,
+        onExit = onCancel,
         header = {
-            SessionHeader(
-                eyebrow = "BREATHING",
-                title = uiState.techniqueLabel,
-                support = uiState.pattern,
-            )
+            if (!loading) {
+                SessionHeader(
+                    eyebrow = "BREATHING",
+                    title = uiState.techniqueLabel,
+                    support = uiState.pattern,
+                )
+            }
         },
-        actions = {
-            when (uiState.status) {
-                BreathingStatus.Running -> {
-                    QuietButton(label = "End session", onClick = onEnd)
-                }
-                BreathingStatus.Paused -> {
-                    PrimaryButton(label = "Resume", onClick = onResume)
-                    QuietButton(label = "End session", onClick = onEnd)
-                }
-                BreathingStatus.Complete,
-                BreathingStatus.Ended,
-                -> {
-                    QuietButton(label = "Done", onClick = onDone)
+        actions = if (loading) {
+            null
+        } else {
+            {
+                when (uiState.status) {
+                    BreathingStatus.Running -> {
+                        QuietButton(label = "End session", onClick = onEnd)
+                    }
+                    BreathingStatus.Paused -> {
+                        PrimaryButton(label = "Resume", onClick = onResume)
+                        QuietButton(label = "End session", onClick = onEnd)
+                    }
+                    BreathingStatus.Complete,
+                    BreathingStatus.Ended,
+                    -> {
+                        QuietButton(label = "Done", onClick = onDone)
+                    }
                 }
             }
         },
     ) {
-        val targetScale = when (uiState.lanternPhase) {
-            LanternPhase.Inhale -> 1.2f
-            LanternPhase.Hold -> 1f
-            LanternPhase.Exhale -> 0.8f
-        }
-        val animationMillis = if (uiState.status == BreathingStatus.Running && uiState.phaseSeconds != null) {
-            (uiState.phaseSeconds * 1000).toInt().coerceIn(250, 8000)
-        } else {
-            260
-        }
-        val scale by animateFloatAsState(
-            targetValue = targetScale,
-            animationSpec = if (reducedMotion) snap() else tween(animationMillis, easing = FastOutSlowInEasing),
-            label = "lanternScale",
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(252.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Lantern(
-                phase = LanternPhase.Hold,
+        if (!loading) {
+            val sizeFraction = lanternSizeFraction(
+                phase = uiState.lanternPhase,
+                phaseProgress = uiState.phaseProgress,
+                reducedMotion = reducedMotion,
+            )
+            val fontScale = LocalDensity.current.fontScale
+            val lanternBoxHeight = when {
+                fontScale >= 1.5f -> 160.dp
+                fontScale >= 1.3f -> 180.dp
+                else -> 252.dp
+            }
+            Box(
                 modifier = Modifier
-                    .size(240.dp, 252.dp)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    },
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = uiState.phaseLabel,
-                style = RespireTextStyles.masthead,
-                color = colors.ink,
-            )
-            if (uiState.phaseSecondsLabel != null) {
-                Spacer(Modifier.size(4.dp))
-                Text(
-                    text = "· ${uiState.phaseSecondsLabel} s",
-                    style = RespireTextStyles.data,
-                    color = colors.inkMuted,
+                    .fillMaxWidth()
+                    .height(lanternBoxHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                Lantern(
+                    phase = uiState.lanternPhase,
+                    sizeProgress = sizeFraction,
                 )
             }
-        }
-        if (uiState.status == BreathingStatus.Running || uiState.status == BreathingStatus.Paused) {
-            Text(
-                text = formatTimer(uiState.remainingSeconds),
-                style = RespireTextStyles.timer,
-                color = if (uiState.status == BreathingStatus.Paused) colors.inkMuted else colors.ink,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        Text(
-            text = uiState.folio,
-            style = RespireTextStyles.data,
-            color = colors.inkMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(12.dp))
-        if (uiState.hintVisible) {
-            Text(
-                text = "Paced by haptics. Screen off is fine.",
-                style = RespireTextStyles.micro,
-                color = colors.inkMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Spacer(Modifier.height(16.dp))
+            PhaseRow(label = uiState.phaseLabel, secondsLabel = uiState.phaseSecondsLabel)
+            if (uiState.status == BreathingStatus.Running || uiState.status == BreathingStatus.Paused) {
+                SessionTimer(
+                    seconds = uiState.remainingSeconds,
+                    color = if (uiState.status == BreathingStatus.Paused) colors.inkMuted else colors.ink,
+                )
+            }
+            SessionFolio(uiState.folio)
+            Spacer(Modifier.height(12.dp))
+            if (uiState.hintVisible) {
+                Text(
+                    text = "Paced by haptics. Screen off is fine.",
+                    style = RespireTextStyles.micro,
+                    color = colors.inkMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -244,15 +219,17 @@ private fun BreathingScreenPreview() {
                 status = BreathingStatus.Running,
                 phaseLabel = "Inhale",
                 phaseSecondsLabel = "4",
-                phaseSeconds = 4.0,
+                phaseRemainingSeconds = 4.0,
+                phaseProgress = 0.25f,
                 lanternPhase = LanternPhase.Inhale,
                 remainingSeconds = 101,
-                folio = "1:41 left · cycle 2 of 6",
+                folio = "Session remaining · cycle 2 of 6",
             ),
             reducedMotion = true,
             onPause = {},
             onResume = {},
             onEnd = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -267,8 +244,9 @@ private fun BreathingScreenPausedPreview() {
                 status = BreathingStatus.Paused,
                 phaseLabel = "Paused",
                 phaseSecondsLabel = null,
-                phaseSeconds = null,
-                lanternPhase = LanternPhase.Hold,
+                phaseRemainingSeconds = null,
+                phaseProgress = 0.5f,
+                lanternPhase = LanternPhase.Inhale,
                 remainingSeconds = 90,
                 folio = "Held for 5 minutes.",
                 hintVisible = false,
@@ -277,6 +255,7 @@ private fun BreathingScreenPausedPreview() {
             onPause = {},
             onResume = {},
             onEnd = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -291,7 +270,8 @@ private fun BreathingScreenCompletePreview() {
                 status = BreathingStatus.Complete,
                 phaseLabel = "Complete",
                 phaseSecondsLabel = null,
-                phaseSeconds = null,
+                phaseRemainingSeconds = null,
+                phaseProgress = 0f,
                 lanternPhase = LanternPhase.Hold,
                 remainingSeconds = 0,
                 folio = "2 min · 6 cycles recorded",
@@ -301,6 +281,7 @@ private fun BreathingScreenCompletePreview() {
             onPause = {},
             onResume = {},
             onEnd = {},
+            onCancel = {},
             onDone = {},
         )
     }
@@ -315,7 +296,8 @@ private fun BreathingScreenEndedPreview() {
                 status = BreathingStatus.Ended,
                 phaseLabel = "Ended",
                 phaseSecondsLabel = null,
-                phaseSeconds = null,
+                phaseRemainingSeconds = null,
+                phaseProgress = 0f,
                 lanternPhase = LanternPhase.Exhale,
                 remainingSeconds = 48,
                 folio = "1:12 recorded",
@@ -325,6 +307,7 @@ private fun BreathingScreenEndedPreview() {
             onPause = {},
             onResume = {},
             onEnd = {},
+            onCancel = {},
             onDone = {},
         )
     }

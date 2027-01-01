@@ -5,16 +5,13 @@ import kotlinx.datetime.LocalTime
 
 sealed interface ScheduleEditorUiEvent {
     data class ToggleDay(val day: Weekday) : ScheduleEditorUiEvent
-    data class RemindersChange(val day: Weekday, val enabled: Boolean) : ScheduleEditorUiEvent
+    data object OpenDefaultStart : ScheduleEditorUiEvent
+    data object OpenDefaultEnd : ScheduleEditorUiEvent
     data class OpenStart(val day: Weekday) : ScheduleEditorUiEvent
     data class OpenEnd(val day: Weekday) : ScheduleEditorUiEvent
     data object DismissPicker : ScheduleEditorUiEvent
     data class SetPickedTime(val time: LocalTime) : ScheduleEditorUiEvent
-    data object OpenCopy : ScheduleEditorUiEvent
-    data class ToggleCopyTarget(val day: Weekday) : ScheduleEditorUiEvent
-    data object CopyAll : ScheduleEditorUiEvent
-    data object CopyCancel : ScheduleEditorUiEvent
-    data object CopyConfirm : ScheduleEditorUiEvent
+    data class UseEveryDay(val day: Weekday) : ScheduleEditorUiEvent
     data object RequestBack : ScheduleEditorUiEvent
     data object ShowDiscard : ScheduleEditorUiEvent
     data object KeepEditing : ScheduleEditorUiEvent

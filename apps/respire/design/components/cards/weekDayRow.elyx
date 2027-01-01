@@ -6,20 +6,22 @@ import "icons/chevronRight.svg" as chevronIcon
 import "components/cards/weekPhaseBand.elyx" as PhaseBand
 
 // One day of the week list: short day name, its start–end times in DM Mono,
-// an explicit Rest word on days without interval reminders, and the 24-hour
-// phase band underneath. Height is a minimum so larger type grows the row.
-// Open is marked by a Breath border on the expanded day tile, a SemiBold
-// Breath day name with a 2px underline and a turned chevron — the inline
-// editor growing inside the same tile is the final cue.
+// a calm Default or Custom word, and the 24-hour phase band underneath.
+// Inherited days read in InkMuted times with Default; custom-override days
+// read in Ink with a SemiBold Custom word so they visibly differ. Height is a
+// minimum so larger type grows the row. Open is marked by a Breath border on
+// the expanded day tile, a SemiBold Breath day name with a 2px underline and
+// a turned chevron — the inline editor growing inside the same tile is the
+// final cue.
 @variants(
+  weekDayRowCustom,
   weekDayRowOpen,
-  weekDayRowRest,
-  weekDayRowRestOpen,
+  weekDayRowCustomOpen,
   weekDayRowInPlaceOpen,
-  weekDayRowInPlaceRestOpen
+  weekDayRowInPlaceCustomOpen
 )
 export weekDayRow = frame {
-  doc: "Week day row, collapsed and reminding: 48px-minimum Ground tile with a RuleStrong outline, day name and inline 09:00–22:00 times in DM Mono, a right chevron and the 6px 24-hour phase band underneath.",
+  doc: "Week day row inheriting the default: 48px-minimum Ground tile with a RuleStrong outline, day name and inline 08:00–00:00 next-day times in muted DM Mono, a Default status word, a right chevron and the 6px 24-hour phase band underneath.",
   left: 0px,
   top: 0px,
   width: 100%,
@@ -37,7 +39,7 @@ export weekDayRow = frame {
     height: .auto,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
     fill: .transparent,
-    children: [dayCell, times, restTag, chevron],
+    children: [dayCell, times, stateTag, chevron],
 
     dayCell = frame {
       width: .auto,
@@ -66,8 +68,8 @@ export weekDayRow = frame {
 
     times = text {
       width: 100%,
-      fill: colors.colors.ink,
-      contents: "09:00–22:00",
+      fill: colors.colors.inkMuted,
+      contents: "08:00–00:00 · next day",
       font-size: typo.fontSize.body,
       font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.medium,
@@ -75,10 +77,9 @@ export weekDayRow = frame {
       font-features: .tabular-figures
     }
 
-    restTag = text {
-      display: .none,
+    stateTag = text {
       fill: colors.colors.inkMuted,
-      contents: "Rest",
+      contents: "Default",
       font-size: typo.fontSize.meta,
       font-family: typo.fontFamily.body,
       font-style: typo.fontWeight.medium,
@@ -98,10 +99,32 @@ export weekDayRow = frame {
   }
 }
 
-export weekDayRowOpen = frame : weekDayRow {
-  doc: "Week day row, open for editing: Breath border, Wash plane, SemiBold Breath day name with a 2px underline and a turned chevron; in the week card the same cues sit on the expanded inline tile (weekDayRowInPlaceOpen).",
+export weekDayRowCustom = frame : weekDayRow {
+  doc: "Week day row with its own custom time: Ink DM Mono times and a SemiBold Ink Custom word before the chevron; the phase band uses the matching custom band.",
   left: 0px,
   top: 96px,
+
+  topRow {
+    times {
+      fill[0].color: colors.colors.ink,
+      contents: "10:00–02:00 · next day"
+    }
+
+    stateTag {
+      fill[0].color: colors.colors.ink,
+      contents: "Custom",
+      font-style: typo.fontWeight.semiBold
+    }
+  }
+
+  @with-variant(PhaseBand.weekPhaseBandCustom)
+  band {}
+}
+
+export weekDayRowOpen = frame : weekDayRow {
+  doc: "Week day row open for editing on a default day: Breath border, Wash plane, SemiBold Breath day name with a 2px underline and a turned chevron; in the week card the same cues sit on the expanded inline tile (weekDayRowInPlaceOpen).",
+  left: 0px,
+  top: 192px,
   border[0].color: colors.colors.breath,
   fill[0].color: colors.colors.wash,
 
@@ -123,20 +146,8 @@ export weekDayRowOpen = frame : weekDayRow {
   }
 }
 
-export weekDayRowRest = frame : weekDayRow {
-  doc: "Week day row on a rest day: the explicit word Rest sits before the chevron, so reminders off never rests on colour or a missing mark.",
-  left: 0px,
-  top: 192px,
-
-  topRow {
-    restTag {
-      display: .visible
-    }
-  }
-}
-
-export weekDayRowRestOpen = frame : weekDayRow {
-  doc: "Open week day row on a rest day: the open cues plus the Rest word, matching the reminders switch off in the expanded editor.",
+export weekDayRowCustomOpen = frame : weekDayRow {
+  doc: "Custom week day row open for editing: open Breath cues plus Ink times and the SemiBold Custom word.",
   left: 0px,
   top: 288px,
   border[0].color: colors.colors.breath,
@@ -154,18 +165,28 @@ export weekDayRowRestOpen = frame : weekDayRow {
       }
     }
 
+    times {
+      fill[0].color: colors.colors.ink,
+      contents: "10:00–02:00 · next day"
+    }
+
+    stateTag {
+      fill[0].color: colors.colors.ink,
+      contents: "Custom",
+      font-style: typo.fontWeight.semiBold
+    }
+
     chevron {
       transform: [0, -1, 20, 1, 0, 0]
     }
-
-    restTag {
-      display: .visible
-    }
   }
+
+  @with-variant(PhaseBand.weekPhaseBandCustom)
+  band {}
 }
 
 export weekDayRowInPlaceOpen = frame : weekDayRow {
-  doc: "Open day row laid flat inside its expanded accordion tile: no own fill, border or radius; Breath SemiBold day name, 2px underline and turned chevron, with the editor content continuing on the same Wash tile directly below.",
+  doc: "Open default day row laid flat inside its expanded accordion tile: no own fill, border or radius; Breath SemiBold day name, 2px underline and turned chevron, with the editor continuing on the same Wash tile directly below.",
   left: 0px,
   top: 384px,
   corner-radius: 0px,
@@ -190,8 +211,8 @@ export weekDayRowInPlaceOpen = frame : weekDayRow {
   }
 }
 
-export weekDayRowInPlaceRestOpen = frame : weekDayRow {
-  doc: "Open rest-day row laid flat inside its expanded accordion tile: same open cues plus the Rest word, matching the switch off in the editor on the same tile.",
+export weekDayRowInPlaceCustomOpen = frame : weekDayRow {
+  doc: "Open custom day row laid flat inside its expanded accordion tile: same open cues plus Ink times and the SemiBold Custom word on the same Wash tile as its editor.",
   left: 0px,
   top: 480px,
   corner-radius: 0px,
@@ -210,12 +231,22 @@ export weekDayRowInPlaceRestOpen = frame : weekDayRow {
       }
     }
 
+    times {
+      fill[0].color: colors.colors.ink,
+      contents: "10:00–02:00 · next day"
+    }
+
+    stateTag {
+      fill[0].color: colors.colors.ink,
+      contents: "Custom",
+      font-style: typo.fontWeight.semiBold
+    }
+
     chevron {
       transform: [0, -1, 20, 1, 0, 0]
     }
-
-    restTag {
-      display: .visible
-    }
   }
+
+  @with-variant(PhaseBand.weekPhaseBandCustom)
+  band {}
 }

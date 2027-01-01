@@ -1,0 +1,30 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// Quiet top-right session exit shared by all four sessions: a 48px-minimum
+// text target at the top-right corner, InkMuted body Medium, no pill fill and
+// no confirm dialog. Leaving this way cancels the session without recording;
+// bottom actions carry progress, finish and record.
+export sessionExit = frame {
+  doc: "Quiet top-right session exit: 48px-high text target with no fill, InkMuted label. Leaving cancels without recording; the label is set per practice (Not now for Eye breaks, Cancel for Breathing and Body reset, Not tonight for Wind-down).",
+  left: 300px,
+  top: 8px,
+  width: 104px,
+  height: 48px,
+  layout: {stack: {justify-content: .end, align-items: .center}},
+  fill: .transparent,
+  corner-radius: metrics.radius.pill,
+  padding: [0px, spacing.gap.sm],
+  children: label,
+
+  label = text {
+    fill: colors.colors.inkMuted,
+    contents: "Not now",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.body
+  }
+}

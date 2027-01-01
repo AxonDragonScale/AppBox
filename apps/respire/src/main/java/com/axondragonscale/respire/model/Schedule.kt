@@ -12,7 +12,6 @@ import kotlinx.serialization.Serializable
 
 internal const val MINUTES_PER_DAY = 24 * 60
 internal const val MINUTES_PER_HOUR = 60
-internal const val SEAM_MINUTES = 18 * 60
 
 /** The days of the week, Monday first. */
 @Serializable
@@ -26,7 +25,7 @@ enum class Weekday(val shortLabel: String, val fullLabel: String) {
     SUNDAY("Sun", "Sunday"),
     ;
 
-    /** The day before this one, so a night window knows whose morning it covers. */
+    /** The day before this one. */
     val previous: Weekday get() = entries[(ordinal + entries.size - 1) % entries.size]
 
     /** The day after this one, whose start closes this day's night. */
@@ -42,10 +41,9 @@ enum class Weekday(val shortLabel: String, val fullLabel: String) {
     }
 }
 
-/** Which phase the clock is in; nothing fires outside all three. */
+/** Which phase the clock is in; nothing fires outside Day. */
 enum class Mode(val label: String) {
     DAY("Day"),
-    EVENING("Evening"),
     NIGHT("Night"),
 }
 
@@ -57,23 +55,8 @@ data class DayHours(
 ) {
     val lengthMinutes: Int get() = start.minutesUntil(end)
     val isFullDay: Boolean get() = start == end
-    val runsPastMidnight: Boolean get() = end <= start
 
-    companion object {
-        val Default: DayHours = DayHours(start = LocalTime(9, 0), end = LocalTime(22, 0))
-    }
-}
-
-/** One weekday's timetable entry: its hours and whether it carries Reminders. */
-@Serializable
-data class DayTimetable(
-    val start: LocalTime = LocalTime(9, 0),
-    val end: LocalTime = LocalTime(22, 0),
-    val reminders: Boolean = true,
-) {
-    val hours: DayHours get() = DayHours(start, end)
-    val lengthMinutes: Int get() = start.minutesUntil(end)
-    val isFullDay: Boolean get() = start == end
+    /** An end at or before the start runs past midnight (a full day included). */
     val runsPastMidnight: Boolean get() = end <= start
 
     /** Whether the clock time [time] occurs inside this day's span; a full day holds every time. */
@@ -83,39 +66,53 @@ data class DayTimetable(
         val offset = (time.minutesOfDay() - start.minutesOfDay()).mod(MINUTES_PER_DAY)
         return offset < length
     }
-}
 
-/** The seven-day timetable. Missing weekdays fall back to that weekday's default. */
-@Serializable
-data class Timetable(
-    val days: Map<Weekday, DayTimetable> = defaultDays(),
-) {
-    operator fun get(weekday: Weekday): DayTimetable = days[weekday] ?: defaultDay(weekday)
+    fun withStart(time: LocalTime): DayHours = copy(start = time)
+    fun withEnd(time: LocalTime): DayHours = copy(end = time)
 
-    fun withDay(weekday: Weekday, day: DayTimetable): Timetable = copy(days = days + (weekday to day))
-
-    fun withHours(weekday: Weekday, start: LocalTime, end: LocalTime): Timetable =
-        withDay(weekday, this[weekday].copy(start = start, end = end))
-
-    fun withReminders(weekday: Weekday, enabled: Boolean): Timetable =
-        withDay(weekday, this[weekday].copy(reminders = enabled))
-
-    val reminderDays: Set<Weekday>
-        get() = Weekday.entries.filterTo(linkedSetOf()) { this[it].reminders }
-
-    val isDefault: Boolean
-        get() = Weekday.entries.all { this[it] == defaultDay(it) }
+    val line: String
+        get() = "${start.formatHourMinute()}–${end.formatHourMinute()}" +
+            if (runsPastMidnight) " next\u00A0day" else ""
 
     companion object {
-        fun defaultDay(weekday: Weekday): DayTimetable = DayTimetable(
-            start = LocalTime(9, 0),
-            end = LocalTime(22, 0),
-            reminders = weekday in Weekday.WEEKDAYS,
-        )
+        val Default: DayHours = DayHours(start = LocalTime(8, 0), end = LocalTime(0, 0))
+    }
+}
 
-        fun defaultDays(): Map<Weekday, DayTimetable> =
-            Weekday.entries.associateWith { defaultDay(it) }
+/**
+ * The seven-day timetable: one default day-hours pair for every day plus optional per-day custom
+ * overrides. Days without an override inherit [default]. Old serialized timetables with a `days`
+ * map decode cleanly through [default] and [overrides] defaults (unknown keys ignored).
+ */
+@Serializable
+data class Timetable(
+    val default: DayHours = DayHours.Default,
+    val overrides: Map<Weekday, DayHours> = emptyMap(),
+) {
+    /** The effective hours for [weekday]: its override when present, otherwise the default. */
+    operator fun get(weekday: Weekday): DayHours = overrides[weekday] ?: default
 
+    fun hasOverride(weekday: Weekday): Boolean = weekday in overrides
+
+    val hasOverrides: Boolean get() = overrides.isNotEmpty()
+
+    fun withDefaultHours(hours: DayHours): Timetable = copy(default = hours)
+
+    fun withDefault(start: LocalTime, end: LocalTime): Timetable =
+        copy(default = DayHours(start, end))
+
+    fun withOverride(weekday: Weekday, hours: DayHours): Timetable =
+        copy(overrides = overrides + (weekday to hours))
+
+    fun withHours(weekday: Weekday, start: LocalTime, end: LocalTime): Timetable =
+        withOverride(weekday, DayHours(start, end))
+
+    fun withoutOverride(weekday: Weekday): Timetable =
+        if (weekday in overrides) copy(overrides = overrides - weekday) else this
+
+    val isDefault: Boolean get() = overrides.isEmpty()
+
+    companion object {
         val Default: Timetable = Timetable()
     }
 }
@@ -130,7 +127,7 @@ data class PhaseSpan(
 ) {
     val isEmpty: Boolean get() = lengthMinutes <= 0
     val startsNextDay: Boolean get() = startOffsetMinutes >= MINUTES_PER_DAY
-    val extendsNextDay: Boolean get() = startOffsetMinutes + lengthMinutes > MINUTES_PER_DAY
+    val extendsNextDay: Boolean get() = startOffsetMinutes + lengthMinutes >= MINUTES_PER_DAY
 
     val start: LocalTime get() = clockOf(startOffsetMinutes)
     val end: LocalTime get() = clockOf(startOffsetMinutes + lengthMinutes)
@@ -148,9 +145,8 @@ data class PhaseSpan(
 /** Everything derived for one weekday: its phase spans and effective wind-down time. */
 data class WeekdayRhythm(
     val weekday: Weekday,
-    val dayTimetable: DayTimetable,
-    val day: PhaseSpan?,
-    val evening: PhaseSpan?,
+    val hours: DayHours,
+    val day: PhaseSpan,
     val night: PhaseSpan?,
     val windDown: LocalTime,
     val windDownOffsetMinutes: Int,
@@ -160,7 +156,7 @@ data class WeekdayRhythm(
         LocalDateTime(anchorDate, LocalTime(0, 0)).plusMinutesLocal(windDownOffsetMinutes)
 }
 
-/** A group of weekdays sharing the same start and end, for the Schedule row and summary bars. */
+/** A group of weekdays sharing the same effective start and end, for summary bars and rows. */
 data class DayGroup(
     val label: String,
     val weekdays: List<Weekday>,
@@ -171,7 +167,7 @@ data class DayGroup(
     val wrapsPastMidnight: Boolean get() = end <= start
     val line: String
         get() = "$label ${start.formatHourMinute()}–${end.formatHourMinute()}" +
-            if (wrapsPastMidnight) " next day" else ""
+            if (wrapsPastMidnight) " next\u00A0day" else ""
 }
 
 /** One derived row of "What this sets": its label, value lines and optional note. */
@@ -188,15 +184,16 @@ data class WeekSummary(
 )
 
 /**
- * The derived schedule for a [Timetable] and chosen wind-down time. The 18:00 seam is fixed; Night
- * always wins when spans meet.
+ * The derived schedule for a [Timetable] and optional wind-down clock override. Day runs from the
+ * weekday's start to its end (wrapping past midnight, equal = 24 h); Night runs from that day's
+ * end until one hour before the next day's start. Night wins when spans meet.
  */
 class Schedule(
     val timetable: Timetable,
-    val windDownTime: LocalTime = LocalTime(21, 30),
+    val windDownOverride: LocalTime? = null,
 ) {
     private val rhythmsByWeekday: Map<Weekday, WeekdayRhythm> =
-        Weekday.entries.associateWith { deriveRhythm(it, timetable, windDownTime) }
+        Weekday.entries.associateWith { deriveRhythm(it, timetable, windDownOverride) }
 
     val rhythms: Map<Weekday, WeekdayRhythm> get() = rhythmsByWeekday
 
@@ -204,12 +201,11 @@ class Schedule(
 
     fun rhythm(date: LocalDate): WeekdayRhythm = rhythm(Weekday.of(date))
 
-    /** The phase at [at]; Night wins over Day and Evening. */
+    /** The phase at [at]; Night wins over Day. Null in the hour before a day starts. */
     fun modeAt(at: LocalDateTime): Mode? {
         val anchors = listOf(at.date.minus(1, DateTimeUnit.DAY), at.date)
         if (anchors.any { anchor -> rhythm(anchor).night?.contains(anchor, at) == true }) return Mode.NIGHT
-        if (anchors.any { anchor -> rhythm(anchor).day?.contains(anchor, at) == true }) return Mode.DAY
-        if (anchors.any { anchor -> rhythm(anchor).evening?.contains(anchor, at) == true }) return Mode.EVENING
+        if (anchors.any { anchor -> rhythm(anchor).day.contains(anchor, at) }) return Mode.DAY
         return null
     }
 
@@ -220,7 +216,6 @@ class Schedule(
         val groups = timetable.timeGroups()
         val rows = buildList {
             add(dayRow())
-            add(eveningRow())
             add(nightRow())
             if (includeWindDown) add(windDownRow())
         }
@@ -229,28 +224,10 @@ class Schedule(
 
     private fun dayRow(): PhaseRow {
         val entries = Weekday.entries.map { weekday ->
-            val rhythm = rhythm(weekday)
-            val key = when {
-                !rhythm.dayTimetable.reminders -> "no reminders"
-                rhythm.day == null -> "no Day"
-                else -> windowText(rhythm.day)
-            }
-            weekday to key
+            weekday to windowText(rhythm(weekday).day)
         }
         val lines = groupKeys(entries).map { (days, key) -> "${weekdayGroupLabel(days)} $key" }
         return PhaseRow("Day", lines)
-    }
-
-    private fun eveningRow(): PhaseRow {
-        val entries = Weekday.entries.map { weekday ->
-            weekday to (rhythm(weekday).evening?.let(::windowText) ?: "None")
-        }
-        val lines = if (entries.all { it.second == "None" }) {
-            listOf("None")
-        } else {
-            groupKeys(entries).map { (days, value) -> "${weekdayGroupLabel(days)} $value" }
-        }
-        return PhaseRow("Evening", lines)
     }
 
     private fun nightRow(): PhaseRow {
@@ -259,10 +236,10 @@ class Schedule(
             weekday to night?.let { "${it.start.formatHourMinute()}–${it.end.formatHourMinute()}" }
         }
         if (entries.all { it.second == null }) {
-            val allFullDay = Weekday.entries.all { rhythm(it).dayTimetable.isFullDay }
+            val allFullDay = Weekday.entries.all { rhythm(it).hours.isFullDay }
             return PhaseRow("Night", listOf(if (allFullDay) "None · 24-hour day" else "None"))
         }
-        val lines = groupKeys(entries.map { (weekday, value) -> weekday to (value ?: "None") })
+        val lines = groupRuns(entries.map { (weekday, value) -> weekday to (value ?: "None") })
             .map { (days, value) -> "${weekdayGroupLabel(days)} $value" }
         return PhaseRow("Night", lines)
     }
@@ -272,24 +249,25 @@ class Schedule(
             weekday to rhythm(weekday).windDown.formatHourMinute()
         }
         val lines = groupKeys(entries).map { (days, time) -> "${weekdayGroupLabel(days)} $time" }
-        val fallback = Weekday.entries.map { rhythm(it) }.firstOrNull { it.windDownFallsBack }
-        val note = fallback?.let {
-            "Moves to ${it.windDown.formatHourMinute()} on days that end before ${windDownTime.formatHourMinute()}"
+        val note = if (windDownOverride == null) {
+            "30\u00A0min before each day's end."
+        } else {
+            "On shorter days, 30\u00A0min before day end."
         }
         return PhaseRow("Wind-down", lines, note)
     }
 
     private fun windowText(span: PhaseSpan): String =
         "${span.start.formatHourMinute()}–${span.end.formatHourMinute()}" +
-            if (span.extendsNextDay) " next day" else ""
+            if (span.extendsNextDay) " next\u00A0day" else ""
 }
 
-/** Groups weekdays by identical start and end, in Monday-first order. */
+/** Groups weekdays by identical effective start and end, in Monday-first order. */
 fun Timetable.timeGroups(): List<DayGroup> {
     val map = LinkedHashMap<Pair<LocalTime, LocalTime>, MutableList<Weekday>>()
     Weekday.entries.forEach { weekday ->
-        val day = this[weekday]
-        map.getOrPut(day.start to day.end) { mutableListOf() }.add(weekday)
+        val hours = this[weekday]
+        map.getOrPut(hours.start to hours.end) { mutableListOf() }.add(weekday)
     }
     return map.map { (hours, days) ->
         DayGroup(
@@ -301,16 +279,19 @@ fun Timetable.timeGroups(): List<DayGroup> {
     }
 }
 
-/** Schedule row lines: "Every day 09:00–22:00" or a line per matching day group. */
-fun Timetable.timeSummaryLines(): List<String> = timeGroups().map { it.line }
-
-/** "Reminders Mon–Fri", "Reminders Every day", or "No reminders". */
-fun Timetable.remindersSummary(): String {
-    val days = reminderDays
-    return when {
-        days.isEmpty() -> "No reminders"
-        days.size == Weekday.entries.size -> "Reminders Every day"
-        else -> "Reminders ${weekdayGroupLabel(Weekday.entries.filter { it in days })}"
+/**
+ * Schedule row lines: the default hours line plus one line per custom-override group, e.g.
+ * "Every day 08:00–00:00 next day", then "Sat 10:00–02:00 next day".
+ */
+fun Timetable.timeSummaryLines(): List<String> = buildList {
+    add("Every\u00A0day ${default.line}")
+    val byHours = LinkedHashMap<DayHours, MutableList<Weekday>>()
+    Weekday.entries.forEach { weekday ->
+        val hours = overrides[weekday] ?: return@forEach
+        byHours.getOrPut(hours) { mutableListOf() }.add(weekday)
+    }
+    byHours.forEach { (hours, days) ->
+        add("${weekdayGroupLabel(days)} ${hours.line}")
     }
 }
 
@@ -318,7 +299,7 @@ fun Timetable.remindersSummary(): String {
 fun weekdayGroupLabel(days: List<Weekday>): String {
     val ordered = Weekday.entries.filter { it in days }
     if (ordered.isEmpty()) return ""
-    if (ordered.size == Weekday.entries.size) return "Every day"
+    if (ordered.size == Weekday.entries.size) return "Every\u00A0day"
     val runs = mutableListOf<MutableList<Weekday>>()
     ordered.forEach { weekday ->
         val last = runs.lastOrNull()?.lastOrNull()
@@ -331,52 +312,45 @@ fun weekdayGroupLabel(days: List<Weekday>): String {
     return runs.joinToString(", ") { run ->
         when (run.size) {
             1 -> run.first().shortLabel
-            2 -> "${run.first().shortLabel}–${run.last().shortLabel}"
             else -> "${run.first().shortLabel}–${run.last().shortLabel}"
         }
     }
 }
 
-private fun deriveRhythm(weekday: Weekday, timetable: Timetable, windDownTime: LocalTime): WeekdayRhythm {
-    val day = timetable[weekday]
-    val startMin = day.start.minutesOfDay()
-    val length = day.lengthMinutes
-    val seamOffset = (SEAM_MINUTES - startMin).mod(MINUTES_PER_DAY)
-
-    val daySpan: PhaseSpan?
-    val eveningSpan: PhaseSpan?
-    if (seamOffset == 0) {
-        // Starting exactly at 18:00: no Day window; Evening is the whole day, even on a rest day.
-        daySpan = null
-        eveningSpan = PhaseSpan(SEAM_MINUTES, length)
-    } else {
-        val dayLength = if (day.reminders) minOf(length, seamOffset) else 0
-        daySpan = if (dayLength > 0) PhaseSpan(startMin, dayLength) else null
-        val eveningLength = length - minOf(length, seamOffset)
-        val eveningStart = startMin + seamOffset
-        eveningSpan = if (eveningLength > 0) PhaseSpan(eveningStart, eveningLength) else null
-    }
+private fun deriveRhythm(
+    weekday: Weekday,
+    timetable: Timetable,
+    windDownOverride: LocalTime?,
+): WeekdayRhythm {
+    val hours = timetable[weekday]
+    val startMin = hours.start.minutesOfDay()
+    val length = hours.lengthMinutes
+    val dayEndOffset = startMin + length
+    val daySpan = PhaseSpan(startMin, length)
 
     // Night after this weekday: from this day's end until one hour before the next day's start.
-    val dayEndOffset = startMin + length
     val nightEndOffset = MINUTES_PER_DAY + timetable[weekday.next].start.minutesOfDay() - MINUTES_PER_HOUR
     val nightLength = nightEndOffset - dayEndOffset
     val nightSpan = if (nightLength > 0) PhaseSpan(dayEndOffset, nightLength) else null
 
-    // Wind-down runs at the chosen clock time when the day's hours include it; else 30 min before end.
-    val chosenOffset = (windDownTime.minutesOfDay() - startMin).mod(MINUTES_PER_DAY)
-    val includesChosen = length >= MINUTES_PER_DAY || chosenOffset < length
-    val windDownOffset = if (includesChosen) startMin + chosenOffset else startMin + length - 30
+    // A chosen clock time applies only when this day's Day window contains it; else 30 min before end.
+    val chosen = windDownOverride
+    val includesChosen = chosen != null && hours.contains(chosen)
+    val windDownOffset = if (chosen != null && includesChosen) {
+        val chosenOffset = (chosen.minutesOfDay() - startMin).mod(MINUTES_PER_DAY)
+        startMin + chosenOffset
+    } else {
+        dayEndOffset - 30
+    }
 
     return WeekdayRhythm(
         weekday = weekday,
-        dayTimetable = day,
+        hours = hours,
         day = daySpan,
-        evening = eveningSpan,
         night = nightSpan,
         windDown = clockOf(windDownOffset),
         windDownOffsetMinutes = windDownOffset,
-        windDownFallsBack = !includesChosen,
+        windDownFallsBack = windDownOverride != null && !includesChosen,
     )
 }
 
@@ -386,6 +360,20 @@ private fun groupKeys(entries: List<Pair<Weekday, String>>): List<Pair<List<Week
         map.getOrPut(key) { mutableListOf() }.add(weekday)
     }
     return map.map { (key, days) -> days to key }
+}
+
+/** Groups only adjacent weekdays with the same key, keeping honest week runs (Night rows). */
+private fun groupRuns(entries: List<Pair<Weekday, String>>): List<Pair<List<Weekday>, String>> {
+    val result = mutableListOf<Pair<MutableList<Weekday>, String>>()
+    entries.forEach { (weekday, key) ->
+        val last = result.lastOrNull()
+        if (last != null && last.second == key) {
+            last.first.add(weekday)
+        } else {
+            result.add(mutableListOf(weekday) to key)
+        }
+    }
+    return result.map { (days, key) -> days to key }
 }
 
 internal fun clockOf(minutes: Int): LocalTime {

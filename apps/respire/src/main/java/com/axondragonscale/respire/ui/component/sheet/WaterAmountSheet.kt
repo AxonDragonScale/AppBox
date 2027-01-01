@@ -95,6 +95,7 @@ private fun WaterAmountSheetContent(
             contentAlignment = Alignment.Center,
         ) {
             Stepper(
+                modifier = Modifier.fillMaxWidth(),
                 value = "$amount ml",
                 onDecrement = { amount = (amount - STEP_ML).coerceAtLeast(MIN_ML) },
                 onIncrement = { amount = (amount + STEP_ML).coerceAtMost(MAX_ML) },

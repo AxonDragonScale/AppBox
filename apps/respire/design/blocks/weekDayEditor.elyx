@@ -1,29 +1,18 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
-import "components/actions/switch.elyx" as Switch
-import "components/actions/button.elyx" as Button
 import "components/cards/timeField.elyx" as TimeField
-import "components/cards/dayToggle.elyx" as DayToggle
 
 // The inline editor content that opens inside the tapped day tile in the week
-// card. It edits only that day: its start and end times, its reminders switch,
-// and a self-contained copy tray for sending its times (never the reminders
-// switch) to other days. The parent day group owns the single Wash tile and
-// Breath border, so this content stays flat and seamless with the day row.
-// The switch carries its own state: thumb at the end on a Breath track means
-// on, thumb at the start on RuleStrong means off; there is no On/Off text
-// label, and off days also show Rest on the row. Screen readers announce
-// "Reminders, switch, on/off" from the switch role and checked state.
-// The Copy variant swaps the fields for the tray.
-@variants(
-  weekDayEditorOff,
-  weekDayEditorNextDay,
-  weekDayEditorCopy,
-  weekDayEditorFullDay
-)
+// card. An inherited day shows Using default and offers its two time fields;
+// changing a field makes that day custom. A custom day shows Custom time, a
+// quiet Use every day reset action, and its own time fields. There is no
+// Reminders switch, no Rest day and no copy tray: days without an override
+// follow the Every day default. The parent day group owns the single Wash tile
+// and Breath border, so this content stays flat and seamless with the day row.
+@variants(weekDayEditorCustom)
 export weekDayEditor = frame {
-  doc: "Inline day editor content on the expanded day tile: one quiet Copy to other days action, stacked Day starts and Day ends fields, Reminders label with switch (state by thumb position and fill), and the night note plus wind-down pointer; Copy swaps the fields for the tray.",
+  doc: "Inline day editor content on the expanded tile for a day following the default: Using default state line, quiet Use every day reset hidden, stacked Day starts 08:00 and Day ends 00:00 next-day fields, and the Night plus wind-down note.",
   left: 0px,
   top: 0px,
   width: 100%,
@@ -33,14 +22,7 @@ export weekDayEditor = frame {
   },
   fill: .transparent,
   padding: [0px, spacing.gap.lg, spacing.gap.lg],
-  children: [
-    editorHeader,
-    startField,
-    endField,
-    remindersRow,
-    noteBlock,
-    copyTray
-  ],
+  children: [editorHeader, startField, endField, noteBlock],
 
   editorHeader = frame {
     width: 100%,
@@ -48,27 +30,37 @@ export weekDayEditor = frame {
     min-height: 48px,
     layout: {
       stack: {
-        justify-content: .end,
+        justify-content: .space-between,
         align-items: .center,
         item-gap: spacing.gap.sm
       }
     },
     fill: .transparent,
-    children: copyAction,
+    children: [stateTag, resetAction],
 
-    copyAction = frame {
+    stateTag = text {
+      fill: colors.colors.inkMuted,
+      contents: "Using default",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.meta
+    }
+
+    resetAction = frame {
       width: .auto,
       height: .auto,
+      display: .none,
       min-width: 48px,
       min-height: 48px,
       layout: {stack: {justify-content: .center, align-items: .center}},
       fill: .transparent,
       padding: [0px, spacing.gap.xs],
-      children: copyLabel,
+      children: resetLabel,
 
-      copyLabel = text {
+      resetLabel = text {
         fill: colors.colors.ink,
-        contents: "Copy to other days",
+        contents: "Use every day",
         font-size: typo.fontSize.meta,
         font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.semiBold,
@@ -88,40 +80,15 @@ export weekDayEditor = frame {
       label {
         contents: "Day ends"
       }
+
+      nextDay {
+        display: .visible
+      }
     }
 
     value {
-      contents: "22:00"
+      contents: "00:00"
     }
-  }
-
-  // Reminders label and switch only: the thumb position, Breath/RuleStrong
-  // track and the row's Rest tag on off days carry state without an On/Off word.
-  remindersRow = frame {
-    width: 100%,
-    height: .auto,
-    min-height: 48px,
-    layout: {
-      stack: {
-        justify-content: .space-between,
-        align-items: .center,
-        item-gap: spacing.gap.md
-      }
-    },
-    fill: .transparent,
-    children: [remindersLabel, remindersSwitch],
-
-    remindersLabel = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "Reminders",
-      font-size: typo.fontSize.body,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.body
-    }
-
-    remindersSwitch = frame : Switch.switchOn {}
   }
 
   noteBlock = frame {
@@ -134,7 +101,7 @@ export weekDayEditor = frame {
     dayNote = text {
       width: 100%,
       fill: colors.colors.inkMuted,
-      contents: "Night 22:00–08:00",
+      contents: "Night 00:00–07:00",
       font-size: typo.fontSize.micro,
       font-family: typo.fontFamily.body,
       font-style: typo.fontWeight.regular,
@@ -144,167 +111,7 @@ export weekDayEditor = frame {
     windNote = text {
       width: 100%,
       fill: colors.colors.inkMuted,
-      contents: "Wind-down 21:30 · change on Now.",
-      font-size: typo.fontSize.micro,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro
-    }
-  }
-
-  copyTray = frame {
-    width: 100%,
-    height: .auto,
-    display: .none,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.gap.md
-      }
-    },
-    fill: .transparent,
-    children: [copyHeader, toggleRow, copyFooter, copyNote],
-
-    copyHeader = frame {
-      width: 100%,
-      height: .auto,
-      min-height: 48px,
-      layout: {
-        stack: {
-          justify-content: .space-between,
-          align-items: .center,
-          item-gap: spacing.gap.sm
-        }
-      },
-      fill: .transparent,
-      children: [copyTitle, allAction],
-
-      copyTitle = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "Copy Monday's times to Sunday",
-        font-size: typo.fontSize.body,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.semiBold,
-        line-height: typo.lineHeight.body
-      }
-
-      allAction = frame {
-        width: .auto,
-        height: .auto,
-        min-width: 48px,
-        min-height: 48px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: .transparent,
-        padding: [0px, spacing.gap.xs],
-        children: allLabel,
-
-        allLabel = text {
-          fill: colors.colors.ink,
-          contents: "All days",
-          font-size: typo.fontSize.meta,
-          font-family: typo.fontFamily.body,
-          font-style: typo.fontWeight.semiBold,
-          line-height: typo.lineHeight.meta
-        }
-      }
-    }
-
-    toggleRow = frame {
-      width: 100%,
-      height: .auto,
-      layout: {
-        stack: {
-          justify-content: .space-between,
-          align-items: .center,
-          item-gap: spacing.gap.xs
-        }
-      },
-      fill: .transparent,
-      children: [
-        monToggle,
-        tueToggle,
-        wedToggle,
-        thuToggle,
-        friToggle,
-        satToggle,
-        sunToggle
-      ],
-
-      monToggle = frame : DayToggle.dayToggle {
-        display: .none,
-
-        label {
-          contents: "Mon"
-        }
-      }
-
-      tueToggle = frame : DayToggle.dayToggle {
-        label {
-          contents: "Tue"
-        }
-      }
-
-      wedToggle = frame : DayToggle.dayToggle {
-        label {
-          contents: "Wed"
-        }
-      }
-
-      thuToggle = frame : DayToggle.dayToggle {
-        label {
-          contents: "Thu"
-        }
-      }
-
-      friToggle = frame : DayToggle.dayToggle {
-        label {
-          contents: "Fri"
-        }
-      }
-
-      satToggle = frame : DayToggle.dayToggle {
-        label {
-          contents: "Sat"
-        }
-      }
-
-      sunToggle = frame : DayToggle.dayToggleSelected {
-        label {
-          contents: "Sun"
-        }
-      }
-    }
-
-    copyFooter = frame {
-      width: 100%,
-      height: .auto,
-      layout: {grid: {columns: [1fr, 1fr], column-gap: spacing.gap.md}},
-      fill: .transparent,
-      children: [cancel, copyConfirm],
-
-      cancel = frame : Button.quietButton {
-        width: 100%,
-
-        label {
-          contents: "Cancel"
-        }
-      }
-
-      copyConfirm = frame : Button.primaryButton {
-        width: 100%,
-
-        label {
-          contents: "Copy"
-        }
-      }
-    }
-
-    copyNote = text {
-      width: 100%,
-      fill: colors.colors.inkMuted,
-      contents: "Times only · reminders aren't copied",
+      contents: "Wind-down 23:30 · change on Now.",
       font-size: typo.fontSize.micro,
       font-family: typo.fontFamily.body,
       font-style: typo.fontWeight.regular,
@@ -313,86 +120,42 @@ export weekDayEditor = frame {
   }
 }
 
-export weekDayEditorOff = frame : weekDayEditor {
-  doc: "Inline day editor on a rest day: Reminders switch off (thumb at the start on RuleStrong), with the row's Rest tag carrying the rest day in words; the day's hours still set Night and Evening.",
+export weekDayEditorCustom = frame : weekDayEditor {
+  doc: "Inline day editor on a custom day (sample Saturday 10:00–02:00 next day): SemiBold Custom time state line, quiet Use every day reset action, Day starts 10:00 and Day ends 02:00 over next day, and the note Runs past midnight · Night 02:00–07:00 with Wind-down 01:30.",
   left: 0px,
   top: 420px,
 
-  remindersRow {
-    @with-variant(Switch.switchOff)
-    remindersSwitch {}
-  }
-}
+  editorHeader {
+    stateTag {
+      fill[0].color: colors.colors.ink,
+      contents: "Custom time",
+      font-style: typo.fontWeight.semiBold
+    }
 
-export weekDayEditorNextDay = frame : weekDayEditor {
-  doc: "Inline day editor on a day that runs past midnight: Day ends 01:00 with the next-day qualifier beneath the label and the note Runs past midnight · Night 01:00–08:00 plus the wind-down pointer.",
-  left: 0px,
-  top: 840px,
-
-  noteBlock {
-    dayNote {
-      contents: "Runs past midnight · Night 01:00–08:00"
+    resetAction {
+      display: .visible
     }
   }
-
-  @with-variant(TimeField.timeFieldNextDay)
-  endField {
-    value {
-      contents: "01:00"
-    }
-  }
-}
-
-export weekDayEditorCopy = frame : weekDayEditor {
-  doc: "Inline day editor with the copy tray open: the fields, reminders and note are replaced on the same day tile by Copy Monday's times to Sunday, All days, the six other day toggles with Sunday selected, Cancel and filled Copy, and the note Times only · reminders aren't copied.",
-  left: 0px,
-  top: 1260px,
 
   startField {
-    display: .none
-  }
-
-  endField {
-    display: .none
-  }
-
-  remindersRow {
-    display: .none
-  }
-
-  noteBlock {
-    display: .none
-  }
-
-  editorHeader {
-    display: .none
-  }
-
-  copyTray {
-    display: .visible
-  }
-}
-
-export weekDayEditorFullDay = frame : weekDayEditor {
-  doc: "Inline day editor on a full 24-hour day (09:00–09:00 next day): Day ends 09:00 with the next-day qualifier beneath the label and the note Full 24-hour day · no night hours.",
-  left: 0px,
-  top: 1680px,
-
-  noteBlock {
-    dayNote {
-      contents: "Full 24-hour day · no night hours"
+    value {
+      contents: "10:00"
     }
   }
 
   endField {
     value {
-      contents: "09:00"
+      contents: "02:00"
+    }
+  }
+
+  noteBlock {
+    dayNote {
+      contents: "Runs past midnight · Night 02:00–07:00"
     }
 
-    copy {
-      nextDay {
-        display: .visible
-      }
+    windNote {
+      contents: "Wind-down 01:30 · change on Now."
     }
   }
 }

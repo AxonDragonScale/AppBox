@@ -3,6 +3,7 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/sessionExit.elyx" as SessionExit
 import "components/objects/lamp.elyx" as Lamp
 import "components/objects/lantern.elyx" as Lantern
 import "components/objects/poseFigure.elyx" as PoseFigure
@@ -24,7 +25,7 @@ import "screens/today.elyx" as Today
 // pinned action bar with 24px bottom safe area.
 @variants(windDownNeck, windDownLights, windDownComplete, windDownPartial)
 export windDownScreen = frame {
-  doc: "Wind-down runner, step 1 Breathe: 21:30 caps, title Wind-down, support Three steps. Skip any of them., steps card with Breathe Now (4-7-8 · 2 min) and two Later rows, the inhaling lantern, Inhale · 4 s, 1:41 session timer and 1:41 left · cycle 2 of 6, quiet Not tonight top-right, and pinned Skip this step over primary Start Neck and shoulders above the 24px safe area.",
+  doc: "Wind-down runner, step 1 Breathe: 23:30 caps, title Wind-down, support Three steps. Skip any of them., steps card with Breathe Now (4-7-8 · 2 min) and two Later rows, the inflating lantern, phase countdown Inhale · 4 s, breathe timer 1:41 and folio Breathe remaining · cycle 2 of 6, quiet Not tonight top-right, and pinned Skip this step over primary Start Neck and shoulders above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -47,7 +48,7 @@ export windDownScreen = frame {
       width: 100%,
 
       label {
-        contents: "21:30"
+        contents: "23:30"
       }
 
       title {
@@ -329,7 +330,7 @@ export windDownScreen = frame {
         folio = text {
           width: 100%,
           fill: colors.colors.inkMuted,
-          contents: "1:41 left · cycle 2 of 6",
+          contents: "Breathe remaining · cycle 2 of 6",
           font-size: typo.fontSize.data,
           font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
@@ -485,27 +486,16 @@ export windDownScreen = frame {
     }
   }
 
-  // Quiet exit, pinned top-right like onboarding's Skip: leaves to Now without
-  // finishing the sequence. Hidden on the complete states where Done is the exit.
-  notTonight = frame {
+  // Quiet exit, pinned top-right: leaves/cancels to Now without recording,
+  // using the shared session exit; hidden on the closing states where Done is
+  // the exit.
+  notTonight = frame : SessionExit.sessionExit {
+    left: 300px,
     top: 8px,
-    right: 8px,
-    width: .auto,
-    height: 48px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: .transparent,
-    corner-radius: metrics.radius.pill,
-    padding: [0px, spacing.gap.sm],
     connections: {target: Today.todayScreen, label: "Not tonight"},
-    children: notTonightLabel,
 
-    notTonightLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "Not tonight",
-      font-size: typo.fontSize.body,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    label {
+      contents: "Not tonight"
     }
   }
 

@@ -91,17 +91,21 @@ export valueSettingsRow = frame : settingsRow {
 
     value {
       display: .visible,
-      contents: "21:30"
+      contents: "23:30"
     }
   }
 }
 
 export switchOnSettingsRow = frame : settingsRow {
-  doc: "Switch row, on: the trailing control is Switch.switchOn in Breath.",
+  doc: "Switch row, on: the same 56px row as every Settings row (55px content + 1px rule), with Switch.switchOn centered in Breath; no extra switch-row padding or taller layout.",
   left: 0px,
   top: 260px,
 
   contentRow {
+    height: 55px,
+    min-height: 55px,
+    padding: [0px],
+
     chevron {
       display: .none
     }
@@ -117,11 +121,15 @@ export switchOnSettingsRow = frame : settingsRow {
 }
 
 export switchOffSettingsRow = frame : settingsRow {
-  doc: "Switch row, off: the trailing control is Switch.switchOff in Rule.",
+  doc: "Switch row, off: the same 56px row as every Settings row (55px content + 1px rule), with Switch.switchOff centered in Rule; no extra switch-row padding or taller layout.",
   left: 0px,
   top: 390px,
 
   contentRow {
+    height: 55px,
+    min-height: 55px,
+    padding: [0px],
+
     chevron {
       display: .none
     }
@@ -162,7 +170,7 @@ export summarySettingsRow = frame {
         stack: {direction: .column, align-items: .stretch, item-gap: 2px}
       },
       fill: .transparent,
-      children: [label, summaryOne, summaryTwo, summaryThree, workNote],
+      children: [label, summaryOne, summaryTwo],
 
       label = text {
         width: 100%,
@@ -177,7 +185,7 @@ export summarySettingsRow = frame {
       summaryOne = text {
         width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Every day 09:00–22:00",
+        contents: "Every day 08:00–00:00 next day",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -189,7 +197,7 @@ export summarySettingsRow = frame {
         width: 100%,
         display: .none,
         fill: colors.colors.inkMuted,
-        contents: "Sat–Sun 10:00–23:00",
+        contents: "Sat 10:00–02:00 next day",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -197,27 +205,6 @@ export summarySettingsRow = frame {
         font-features: .tabular-figures
       }
 
-      summaryThree = text {
-        width: 100%,
-        display: .none,
-        fill: colors.colors.inkMuted,
-        contents: "Sun 09:00–22:00",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
-      }
-
-      workNote = text {
-        width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "Reminders Mon–Fri",
-        font-size: typo.fontSize.micro,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
-      }
     }
 
     chevron = asset {

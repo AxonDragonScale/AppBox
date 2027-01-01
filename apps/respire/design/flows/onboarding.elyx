@@ -9,18 +9,11 @@ import "screens/onboarding/permissionsBlocked.elyx" as PermissionsBlocked
 // First run: one thing per step, one action at a time. Continue moves along
 // the offer, Hours and Permissions; Skip and Not now leave for Now with its
 // notifications-off banner, while only Ready's Start lands on clean Now.
-// Row one: Welcome, Hours, the Permissions states, blocked, Ready and clean Now.
-// Row two: Hours overview and sub-states — Monday open on the default week,
-// the split week with Monday open, the Monday copy tray (to a differing
-// Sunday), Saturday open on the weekend, the weekend copy tray (to a differing
-// Friday), and the two edge-hour overviews (past midnight; full 24-hour day).
-// Row three: the two edge-hour edit states (Monday open with next-day times),
-// the representative Monday · starts and Monday · ends picker sheets over Monday's
-// default-week editor, and Now after an onboarding exit.
-// Row four: the default-week, past-midnight and full-day copy trays, plus the
-// per-origin pickers for the split-week Monday and Saturday editors.
-// Row five: the remaining per-origin pickers for the past-midnight, full-day
-// and dirty default-week editors, each returning to its own draft.
+// Row one: Welcome, Hours default overview, Permissions states, Ready, clean Now.
+// Row two: Hours with Monday open, custom Saturday overview and editor, the
+// full-day edge overview/edit, and the representative default pickers.
+// Row three: representative per-origin pickers for Monday, Saturday and the
+// full-day edge, each returning to its own draft.
 file {
   draw-connections: .true
 }
@@ -65,112 +58,62 @@ hoursDayEdit = frame : Hours.hoursDayEditScreen {
   top: 1150px
 }
 
-hoursByDay = frame : Hours.hoursByDayScreen {
+hoursCustom = frame : Hours.hoursCustomScreen {
   left: 620px,
   top: 1150px
 }
 
-hoursCopy = frame : Hours.hoursCopyScreen {
+hoursCustomEdit = frame : Hours.hoursCustomEditScreen {
   left: 1240px,
-  top: 1150px
-}
-
-hoursWeekend = frame : Hours.hoursWeekendScreen {
-  left: 1860px,
-  top: 1150px
-}
-
-hoursWeekendCopy = frame : Hours.hoursWeekendCopyScreen {
-  left: 2480px,
-  top: 1150px
-}
-
-hoursPastMidnight = frame : Hours.hoursPastMidnightScreen {
-  left: 3100px,
   top: 1150px
 }
 
 hoursFullDay = frame : Hours.hoursFullDayScreen {
+  left: 1860px,
+  top: 1150px
+}
+
+hoursFullDayEdit = frame : Hours.hoursFullDayEditScreen {
+  left: 2480px,
+  top: 1150px
+}
+
+hoursDefaultStartPicker = frame : Hours.hoursDefaultStartPickerScreen {
+  left: 3100px,
+  top: 1150px
+}
+
+hoursDefaultEndPicker = frame : Hours.hoursDefaultEndPickerScreen {
   left: 3720px,
   top: 1150px
 }
 
-hoursPastMidnightEdit = frame : Hours.hoursPastMidnightEditScreen {
+hoursDayStartPicker = frame : Hours.hoursDayStartPickerScreen {
   left: 0px,
   top: 2300px
 }
 
-hoursFullDayEdit = frame : Hours.hoursFullDayEditScreen {
+hoursDayEndPicker = frame : Hours.hoursDayEndPickerScreen {
   left: 620px,
   top: 2300px
 }
 
-hoursStartPicker = frame : Hours.hoursStartPickerScreen {
+hoursCustomStartPicker = frame : Hours.hoursCustomStartPickerScreen {
   left: 1240px,
   top: 2300px
 }
 
-hoursEndPicker = frame : Hours.hoursEndPickerScreen {
+hoursCustomEndPicker = frame : Hours.hoursCustomEndPickerScreen {
   left: 1860px,
   top: 2300px
-}
-
-todayAfterOnboarding = frame : Today.todayNotificationsOff {
-  left: 2480px,
-  top: 2300px
-}
-
-hoursDefaultCopy = frame : Hours.hoursDefaultCopyScreen {
-  left: 0px,
-  top: 3450px
-}
-
-hoursPastMidnightCopy = frame : Hours.hoursPastMidnightCopyScreen {
-  left: 620px,
-  top: 3450px
-}
-
-hoursFullDayCopy = frame : Hours.hoursFullDayCopyScreen {
-  left: 1240px,
-  top: 3450px
-}
-
-hoursByDayStartPicker = frame : Hours.hoursByDayStartPickerScreen {
-  left: 1860px,
-  top: 3450px
-}
-
-hoursByDayEndPicker = frame : Hours.hoursByDayEndPickerScreen {
-  left: 2480px,
-  top: 3450px
-}
-
-hoursWeekendStartPicker = frame : Hours.hoursWeekendStartPickerScreen {
-  left: 3100px,
-  top: 3450px
-}
-
-hoursWeekendEndPicker = frame : Hours.hoursWeekendEndPickerScreen {
-  left: 0px,
-  top: 4600px
-}
-
-hoursPastMidnightStartPicker = frame : Hours.hoursPastMidnightStartPickerScreen {
-  left: 620px,
-  top: 4600px
-}
-
-hoursPastMidnightEndPicker = frame : Hours.hoursPastMidnightEndPickerScreen {
-  left: 1240px,
-  top: 4600px
 }
 
 hoursFullDayStartPicker = frame : Hours.hoursFullDayStartPickerScreen {
-  left: 1860px,
-  top: 4600px
+  left: 2480px,
+  top: 2300px
 }
 
 hoursFullDayEndPicker = frame : Hours.hoursFullDayEndPickerScreen {
-  left: 2480px,
-  top: 4600px
+  left: 3100px,
+  top: 2300px
 }

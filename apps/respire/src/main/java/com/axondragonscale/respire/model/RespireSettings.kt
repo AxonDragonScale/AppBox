@@ -1,6 +1,7 @@
 package com.axondragonscale.respire.model
 
 import kotlinx.datetime.LocalTime
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -52,7 +53,12 @@ data class RespireSettings(
 
     // region Wind-down
 
-    val windDownTime: LocalTime = LocalTime(21, 30),
+    /**
+     * Optional explicit clock-time override for wind-down; null derives 30 minutes before each
+     * day's own end. The serialized key stays `windDownTime` so older settings still decode.
+     */
+    @SerialName("windDownTime")
+    val windDownOverride: LocalTime? = null,
     val windDownTechnique: BreathingTechnique = BreathingTechnique.FourSevenEight,
 
     // endregion

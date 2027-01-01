@@ -5,8 +5,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -25,6 +27,7 @@ import com.axondragonscale.respire.model.DeskRoutine
 import com.axondragonscale.respire.ui.component.PoseFigure
 import com.axondragonscale.respire.ui.component.PrimaryButton
 import com.axondragonscale.respire.ui.component.QuietButton
+import com.axondragonscale.respire.ui.component.SessionExit
 import com.axondragonscale.respire.ui.component.SessionHeader
 import com.axondragonscale.respire.ui.component.StepBead
 import com.axondragonscale.respire.ui.component.StepBeadState
@@ -52,20 +55,14 @@ fun BodyResetScreen(
         }
     }
     SessionFeedbackEffect(viewModel.feedback)
-    BackHandler {
-        if (uiState.status == BodyResetStatus.Complete) {
-            viewModel.onEvent(BodyResetUiEvent.Done)
-        } else {
-            onExit()
-        }
-    }
+    BackHandler { viewModel.onEvent(BodyResetUiEvent.Cancel) }
 
     BodyResetScreen(
         modifier = modifier,
         uiState = uiState,
         onBack = { viewModel.onEvent(BodyResetUiEvent.Back) },
         onNext = { viewModel.onEvent(BodyResetUiEvent.Next) },
-        onDone = { viewModel.onEvent(BodyResetUiEvent.Done) },
+        onCancel = { viewModel.onEvent(BodyResetUiEvent.Cancel) },
     )
 }
 
@@ -75,37 +72,20 @@ private fun BodyResetScreen(
     uiState: BodyResetUiState,
     onBack: () -> Unit,
     onNext: () -> Unit,
-    onDone: () -> Unit,
+    onCancel: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
     val routine = uiState.routine
     if (routine == null || uiState.status == BodyResetStatus.Loading) {
         SessionScaffold(
             modifier = modifier,
+            exitLabel = "Cancel",
+            onExit = onCancel,
             header = {
                 SessionHeader(eyebrow = "BODY RESET", title = "Body reset", support = null)
             },
-            actions = {},
+            actions = null,
         ) {}
-        return
-    }
-
-    if (uiState.status == BodyResetStatus.Complete) {
-        SessionScaffold(
-            modifier = modifier,
-            header = {
-                SessionHeader(
-                    eyebrow = "BODY RESET",
-                    title = "Complete",
-                    support = "Recorded for today.",
-                )
-            },
-            actions = {
-                QuietButton(label = "Done", onClick = onDone)
-            },
-        ) {
-            BeadRail(total = routine.steps.size, currentIndex = null)
-        }
         return
     }
 
@@ -114,6 +94,8 @@ private fun BodyResetScreen(
 
     SessionScaffold(
         modifier = modifier,
+        exitLabel = "Cancel",
+        onExit = onCancel,
         header = {
             SessionHeader(
                 eyebrow = "BODY RESET",
@@ -123,19 +105,21 @@ private fun BodyResetScreen(
         },
         actions = {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 QuietButton(
                     label = "Back",
                     onClick = onBack,
                     enabled = uiState.stepIndex > 0,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 PrimaryButton(
                     label = if (isLast) "Done" else "Next step",
                     onClick = onNext,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
         },
@@ -158,22 +142,16 @@ private fun BodyResetScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = formatTimer(uiState.secondsRemaining),
-            style = RespireTextStyles.timer,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        SessionTimer(seconds = uiState.secondsRemaining, color = colors.ink)
     }
 }
 
 @Composable
-private fun BeadRail(total: Int, currentIndex: Int?) {
+private fun BeadRail(total: Int, currentIndex: Int) {
     val colors = MaterialTheme.respire
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(total) { index ->
@@ -184,10 +162,8 @@ private fun BeadRail(total: Int, currentIndex: Int?) {
                         .height(Dimens.rule)
                         .background(colors.rule),
                 )
-                Spacer(Modifier.width(10.dp))
             }
             val state = when {
-                currentIndex == null -> StepBeadState.Done
                 index < currentIndex -> StepBeadState.Done
                 index == currentIndex -> StepBeadState.Current
                 else -> StepBeadState.Later
@@ -211,7 +187,7 @@ private fun BodyResetScreenPreview() {
             ),
             onBack = {},
             onNext = {},
-            onDone = {},
+            onCancel = {},
         )
     }
 }
@@ -229,7 +205,7 @@ private fun BodyResetScreenThreeStepPreview() {
             ),
             onBack = {},
             onNext = {},
-            onDone = {},
+            onCancel = {},
         )
     }
 }
@@ -237,36 +213,18 @@ private fun BodyResetScreenThreeStepPreview() {
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun BodyResetScreenCompletePreview() {
-    RespireTheme {
-        BodyResetScreen(
-            uiState = BodyResetUiState(
-                routine = DeskRoutine.WristsAndForearms,
-                stepIndex = 1,
-                secondsRemaining = 0,
-                status = BodyResetStatus.Complete,
-            ),
-            onBack = {},
-            onNext = {},
-            onDone = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun BodyResetScreenCompleteThreeStepPreview() {
+private fun BodyResetScreenLastStepPreview() {
     RespireTheme {
         BodyResetScreen(
             uiState = BodyResetUiState(
                 routine = DeskRoutine.StandAndMove,
                 stepIndex = 2,
-                secondsRemaining = 0,
-                status = BodyResetStatus.Complete,
+                secondsRemaining = 20,
+                status = BodyResetStatus.Running,
             ),
             onBack = {},
             onNext = {},
-            onDone = {},
+            onCancel = {},
         )
     }
 }

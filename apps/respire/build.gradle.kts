@@ -19,6 +19,11 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+appBox {
+    devBuildTypes = setOf("debug")
+    devDependencies(projects.core.devtools)
+}
+
 dependencies {
     implementation(projects.core.android)
     implementation(projects.core.common)

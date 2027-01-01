@@ -13,14 +13,11 @@ sealed interface OnboardingUiEvent {
     data object NotificationsAsked : OnboardingUiEvent
     data class Allow(val permission: ReminderPermission) : OnboardingUiEvent
     data class ToggleDay(val day: Weekday) : OnboardingUiEvent
-    data class RemindersChange(val day: Weekday, val enabled: Boolean) : OnboardingUiEvent
+    data object OpenDefaultStart : OnboardingUiEvent
+    data object OpenDefaultEnd : OnboardingUiEvent
     data class OpenStart(val day: Weekday) : OnboardingUiEvent
     data class OpenEnd(val day: Weekday) : OnboardingUiEvent
     data object DismissPicker : OnboardingUiEvent
     data class SetPickedTime(val time: LocalTime) : OnboardingUiEvent
-    data object OpenCopy : OnboardingUiEvent
-    data class ToggleCopyTarget(val day: Weekday) : OnboardingUiEvent
-    data object CopyAll : OnboardingUiEvent
-    data object CopyCancel : OnboardingUiEvent
-    data object CopyConfirm : OnboardingUiEvent
+    data class UseEveryDay(val day: Weekday) : OnboardingUiEvent
 }

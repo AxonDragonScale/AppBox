@@ -39,6 +39,7 @@ fun ConfirmSheet(
             modifier = modifier,
             title = title,
             support = null,
+            showBody = body != null,
             actions = {
                 PrimaryButton(label = primaryLabel, onClick = onPrimary)
                 QuietButton(label = quietLabel, onClick = onQuiet)

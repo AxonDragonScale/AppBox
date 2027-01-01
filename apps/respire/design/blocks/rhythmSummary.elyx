@@ -5,20 +5,19 @@ import "tokens/spacing.elyx" as spacing
 import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/cards/weekPhaseBand.elyx" as PhaseBand
 
-// What the chosen weekly rhythm means, in phase order: Day, Evening, Night
-// and Wind-down. Up top, one 24-hour phase bar per matching day group
-// gives the shape at a glance; below it the honest derived lines keep the
-// times, next-day qualifiers and wind-down fallback in words. Variants show
-// the default week, the weekend week, and the edge cases.
+// What the chosen rhythm means, in phase order: Day, Night and Wind-down.
+// There is no Evening phase. Up top, one 24-hour phase bar per matching day
+// group gives the shape at a glance; below it the honest derived lines keep
+// the times, next-day qualifiers and wind-down rule in words. Variants show
+// the default week, a custom Saturday, and the edge cases.
 @variants(
-  rhythmSummaryWeekend,
+  rhythmSummaryCustom,
   rhythmSummaryPastMidnight,
   rhythmSummaryFullDay,
-  rhythmSummaryEarlyEnd,
-  rhythmSummaryEveryDay
+  rhythmSummaryEarlyEnd
 )
 export rhythmSummary = frame : ShelfCard.shelfCard {
-  doc: "Derived summary, same hours every day 09:00–22:00: one Every day phase bar, then Day Mon–Fri 09:00–18:00 with Sat–Sun no reminders, Evening every day 18:00–22:00, Night 22:00–08:00, Wind-down 21:30.",
+  doc: "Derived summary for the default week 08:00–00:00 every day: one Every day phase bar, then Day Every day 08:00–00:00 next day, Night Every day 00:00–07:00, Wind-down Every day 23:30 with the 30-minutes-before-end note.",
   left: 0px,
   top: 0px,
   padding-top: 12px,
@@ -28,10 +27,9 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
     insert(title, after = .nil),
     insert(bars, after = title),
     insert(barsRule, after = bars),
-    insert(workRow, after = barsRule),
-    insert(eveningRow, after = workRow),
-    insert(quietRow, after = eveningRow),
-    insert(windRow, after = quietRow)
+    insert(dayRow, after = barsRule),
+    insert(nightRow, after = dayRow),
+    insert(windRow, after = nightRow)
   ],
 
   title = text {
@@ -55,7 +53,7 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
       }
     },
     fill: .transparent,
-    children: [barEvery, barWeekdays, barWeekends],
+    children: [barEvery, barCustom],
 
     barEvery = frame {
       width: 100%,
@@ -78,46 +76,24 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
       }
     }
 
-    barWeekdays = frame {
+    barCustom = frame {
       width: 100%,
       height: .auto,
       display: .none,
       layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
       fill: .transparent,
-      children: [barWeekdaysLabel, barWeekdaysBand],
+      children: [barCustomLabel, barCustomBand],
 
-      barWeekdaysLabel = text {
+      barCustomLabel = text {
         fill: colors.colors.inkMuted,
-        contents: "Mon–Fri",
+        contents: "Sat",
         font-size: typo.fontSize.meta,
         font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.medium,
         line-height: typo.lineHeight.meta
       }
 
-      barWeekdaysBand = frame : PhaseBand.weekPhaseBand {
-        width: 100%
-      }
-    }
-
-    barWeekends = frame {
-      width: 100%,
-      height: .auto,
-      display: .none,
-      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
-      fill: .transparent,
-      children: [barWeekendsLabel, barWeekendsBand],
-
-      barWeekendsLabel = text {
-        fill: colors.colors.inkMuted,
-        contents: "Sat–Sun",
-        font-size: typo.fontSize.meta,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.meta
-      }
-
-      barWeekendsBand = frame : PhaseBand.weekPhaseBandWeekend {
+      barCustomBand = frame : PhaseBand.weekPhaseBandCustom {
         width: 100%
       }
     }
@@ -129,14 +105,14 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
     fill: colors.colors.rule
   }
 
-  workRow = frame {
+  dayRow = frame {
     width: 100%,
     height: .auto,
     layout: {stack: {item-gap: spacing.gap.sm}},
     fill: .transparent,
-    children: [workLabel, workValues],
+    children: [dayLabel, dayValues],
 
-    workLabel = text {
+    dayLabel = text {
       width: 92px,
       fill: colors.colors.inkMuted,
       contents: "Day",
@@ -146,7 +122,7 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
       line-height: typo.lineHeight.meta
     }
 
-    workValues = frame {
+    dayValues = frame {
       width: 100%,
       height: .auto,
       layout: {
@@ -157,12 +133,12 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         }
       },
       fill: .transparent,
-      children: [workOne, workTwo],
+      children: [dayOne, dayTwo],
 
-      workOne = text {
+      dayOne = text {
         width: 100%,
         fill: colors.colors.ink,
-        contents: "Mon–Fri 09:00–18:00",
+        contents: "Every day 08:00–00:00 next day",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -170,10 +146,11 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         font-features: .tabular-figures
       }
 
-      workTwo = text {
+      dayTwo = text {
         width: 100%,
+        display: .none,
         fill: colors.colors.ink,
-        contents: "Sat–Sun no reminders",
+        contents: "Sat 10:00–02:00 next day",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -183,81 +160,14 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
     }
   }
 
-  eveningRow = frame {
+  nightRow = frame {
     width: 100%,
     height: .auto,
     layout: {stack: {item-gap: spacing.gap.sm}},
     fill: .transparent,
-    children: [eveningLabel, eveningValues],
+    children: [nightLabel, nightValues],
 
-    eveningLabel = text {
-      width: 92px,
-      fill: colors.colors.inkMuted,
-      contents: "Evening",
-      font-size: typo.fontSize.meta,
-      font-family: typo.fontFamily.body,
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.meta
-    }
-
-    eveningValues = frame {
-      width: 100%,
-      height: .auto,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .stretch,
-          item-gap: spacing.gap.xxs
-        }
-      },
-      fill: .transparent,
-      children: [eveningOne, eveningTwo, eveningThree],
-
-      eveningOne = text {
-        width: 100%,
-        fill: colors.colors.ink,
-        contents: "Every day 18:00–22:00",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
-      }
-
-      eveningTwo = text {
-        width: 100%,
-        display: .none,
-        fill: colors.colors.ink,
-        contents: "Sat–Sun 18:00–23:00",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
-      }
-
-      eveningThree = text {
-        width: 100%,
-        display: .none,
-        fill: colors.colors.ink,
-        contents: "Sun 18:00–22:00",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
-  quietRow = frame {
-    width: 100%,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.gap.sm}},
-    fill: .transparent,
-    children: [quietLabel, quietValues],
-
-    quietLabel = text {
+    nightLabel = text {
       width: 92px,
       fill: colors.colors.inkMuted,
       contents: "Night",
@@ -267,7 +177,7 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
       line-height: typo.lineHeight.meta
     }
 
-    quietValues = frame {
+    nightValues = frame {
       width: 100%,
       height: .auto,
       layout: {
@@ -278,12 +188,12 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         }
       },
       fill: .transparent,
-      children: [quietOne, quietTwo, quietThree],
+      children: [nightOne, nightTwo, nightThree, nightFour],
 
-      quietOne = text {
+      nightOne = text {
         width: 100%,
         fill: colors.colors.ink,
-        contents: "Every day 22:00–08:00",
+        contents: "Every day 00:00–07:00",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -291,11 +201,11 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         font-features: .tabular-figures
       }
 
-      quietTwo = text {
+      nightTwo = text {
         width: 100%,
         display: .none,
         fill: colors.colors.ink,
-        contents: "Sat–Sun 23:00–09:00",
+        contents: "Fri 00:00–09:00",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -303,11 +213,23 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         font-features: .tabular-figures
       }
 
-      quietThree = text {
+      nightThree = text {
         width: 100%,
         display: .none,
         fill: colors.colors.ink,
-        contents: "Sun 22:00–08:00",
+        contents: "Sat 02:00–07:00",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+
+      nightFour = text {
+        width: 100%,
+        display: .none,
+        fill: colors.colors.ink,
+        contents: "Sun 00:00–07:00",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -345,12 +267,12 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         }
       },
       fill: .transparent,
-      children: [windOne, windTwo, windThree, windSub],
+      children: [windOne, windTwo, windSub],
 
       windOne = text {
         width: 100%,
         fill: colors.colors.ink,
-        contents: "Every day 21:30",
+        contents: "Every day 23:30",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -362,19 +284,7 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
         width: 100%,
         display: .none,
         fill: colors.colors.ink,
-        contents: "Sat–Sun 22:30",
-        font-size: typo.fontSize.data,
-        font-family: typo.fontFamily.mono,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.data,
-        font-features: .tabular-figures
-      }
-
-      windThree = text {
-        width: 100%,
-        display: .none,
-        fill: colors.colors.ink,
-        contents: "Sun 21:30",
+        contents: "Sat 01:30",
         font-size: typo.fontSize.data,
         font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
@@ -384,9 +294,8 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
 
       windSub = text {
         width: 100%,
-        display: .none,
         fill: colors.colors.inkMuted,
-        contents: "Moves to 20:30 on days that end before 21:30",
+        contents: "30 min before each day's end.",
         font-size: typo.fontSize.micro,
         font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
@@ -396,52 +305,62 @@ export rhythmSummary = frame : ShelfCard.shelfCard {
   }
 }
 
-export rhythmSummaryWeekend = frame : rhythmSummary {
-  doc: "Derived summary for the differing weekend example: Mon–Fri and Sat–Sun bars, Mon–Fri 09:00–22:00, Sat–Sun 10:00–23:00, with reminders Mon–Fri only.",
+export rhythmSummaryCustom = frame : rhythmSummary {
+  doc: "Derived summary when Saturday overrides the default with 10:00–02:00 next day: bars for Mon–Fri, Sun and Sat; Day and Night grouped honestly around the override, Wind-down 23:30 on default days and 01:30 on Saturday.",
   left: 0px,
   top: 380px,
 
   bars {
     barEvery {
-      display: .none
+      barEveryLabel {
+        contents: "Mon–Fri, Sun"
+      }
     }
 
-    barWeekdays {
+    barCustom {
       display: .visible
     }
+  }
 
-    barWeekends {
-      display: .visible
+  dayRow {
+    dayValues {
+      dayOne {
+        contents: "Mon–Fri, Sun 08:00–00:00 next day"
+      }
+
+      dayTwo {
+        display: .visible
+      }
+    }
+  }
+
+  nightRow {
+    nightValues {
+      nightOne {
+        contents: "Mon–Thu 00:00–07:00"
+      }
+
+      nightTwo {
+        display: .visible
+      }
+
+      nightThree {
+        display: .visible
+      }
+
+      nightFour {
+        display: .visible
+      }
     }
   }
 
   windRow {
     windValues {
       windOne {
-        contents: "Every day 21:30"
-      }
-    }
-  }
-
-  quietRow {
-    quietValues {
-      quietOne {
-        contents: "Mon–Fri 22:00–08:00"
+        contents: "Mon–Fri, Sun 23:30"
       }
 
-      quietTwo {
-        display: .visible
-      }
-    }
-  }
-
-  eveningRow {
-    eveningValues {
-      eveningOne {
-        contents: "Mon–Fri 18:00–22:00"
-      }
-
-      eveningTwo {
+      windTwo {
         display: .visible
       }
     }
@@ -449,22 +368,30 @@ export rhythmSummaryWeekend = frame : rhythmSummary {
 }
 
 export rhythmSummaryPastMidnight = frame : rhythmSummary {
-  doc: "Derived summary for a day ending next day at 01:00: the phase bar wraps Evening past midnight, evening runs to 01:00, Night 01:00–08:00, wind-down 21:30.",
+  doc: "Derived summary for a day ending next day at 01:00 (08:00–01:00): the phase bar wraps past midnight, Day runs to 01:00, Night 01:00–07:00, wind-down 00:30.",
   left: 0px,
   top: 820px,
 
-  quietRow {
-    quietValues {
-      quietOne {
-        contents: "Every day 01:00–08:00"
+  dayRow {
+    dayValues {
+      dayOne {
+        contents: "Every day 08:00–01:00 next day"
       }
     }
   }
 
-  eveningRow {
-    eveningValues {
-      eveningOne {
-        contents: "Every day 18:00–01:00 next day"
+  nightRow {
+    nightValues {
+      nightOne {
+        contents: "Every day 01:00–07:00"
+      }
+    }
+  }
+
+  windRow {
+    windValues {
+      windOne {
+        contents: "Every day 00:30"
       }
     }
   }
@@ -478,22 +405,30 @@ export rhythmSummaryPastMidnight = frame : rhythmSummary {
 }
 
 export rhythmSummaryFullDay = frame : rhythmSummary {
-  doc: "Derived summary for equal start and end times: a full 24-hour day on the phase bar, evening to 09:00 next day, no night hours, wind-down 21:30.",
+  doc: "Derived summary for equal start and end times (08:00–08:00 next day): a full 24-hour day on the phase bar, no night hours, wind-down 07:30.",
   left: 0px,
   top: 1140px,
 
-  quietRow {
-    quietValues {
-      quietOne {
+  dayRow {
+    dayValues {
+      dayOne {
+        contents: "Every day 08:00–08:00 next day"
+      }
+    }
+  }
+
+  nightRow {
+    nightValues {
+      nightOne {
         contents: "None · 24-hour day"
       }
     }
   }
 
-  eveningRow {
-    eveningValues {
-      eveningOne {
-        contents: "Every day 18:00–09:00 next day"
+  windRow {
+    windValues {
+      windOne {
+        contents: "Every day 07:30"
       }
     }
   }
@@ -507,34 +442,30 @@ export rhythmSummaryFullDay = frame : rhythmSummary {
 }
 
 export rhythmSummaryEarlyEnd = frame : rhythmSummary {
-  doc: "Derived summary for a day ending at 21:00: phase bar stops Evening at 21:00, Day Mon–Fri 09:00–18:00, Evening every day 18:00–21:00, Night 21:00–08:00, and wind-down states it moves to 20:30 on days ending before 21:30.",
+  doc: "Derived summary for a day ending at 21:00 (08:00–21:00): phase bar stops Day at 21:00, Night 21:00–07:00, and wind-down 20:30 with the 30-minutes-before-end note.",
   left: 0px,
   top: 1460px,
+
+  dayRow {
+    dayValues {
+      dayOne {
+        contents: "Every day 08:00–21:00"
+      }
+    }
+  }
+
+  nightRow {
+    nightValues {
+      nightOne {
+        contents: "Every day 21:00–07:00"
+      }
+    }
+  }
 
   windRow {
     windValues {
       windOne {
         contents: "Every day 20:30"
-      }
-
-      windSub {
-        display: .visible
-      }
-    }
-  }
-
-  quietRow {
-    quietValues {
-      quietOne {
-        contents: "Every day 21:00–08:00"
-      }
-    }
-  }
-
-  eveningRow {
-    eveningValues {
-      eveningOne {
-        contents: "Every day 18:00–21:00"
       }
     }
   }
@@ -543,24 +474,6 @@ export rhythmSummaryEarlyEnd = frame : rhythmSummary {
     barEvery {
       @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
       barEveryBand {}
-    }
-  }
-}
-
-export rhythmSummaryEveryDay = frame : rhythmSummary {
-  doc: "Derived summary when every day carries Reminders at 09:00–22:00: the Every day bar and Day Every day 09:00–18:00, Evening every day 18:00–22:00, Night 22:00–08:00, Wind-down 21:30.",
-  left: 0px,
-  top: 1780px,
-
-  workRow {
-    workValues {
-      workTwo {
-        display: .none
-      }
-
-      workOne {
-        contents: "Every day 09:00–18:00"
-      }
     }
   }
 }

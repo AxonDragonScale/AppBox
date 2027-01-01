@@ -7,15 +7,17 @@ import "components/cards/choiceChip.elyx" as ChoiceChip
 import "components/actions/button.elyx" as Button
 
 // Wind-down settings in a bottom sheet over Now, reached from the lamp dusk
-// card's adjust control. The time is one 24-hour clock time, default 21:30,
-// and the breathing technique for the first step, default 4-7-8. The day-end
-// note is one minimal line. The chosen technique's pattern sits under the
+// card's adjust control. Wind-down has no fixed phase: with no explicit time it
+// falls 30 minutes before each day's own end (23:30 for the default 08:00–00:00
+// day), and a chosen clock time overrides days that include it while shorter
+// days still fall back 30 minutes before their own end. The breathing technique
+// for the first step defaults to 4-7-8. The chosen technique's pattern sits under the
 // grid at data 13 in InkMuted with its intended-for hint, matching the
 // Breathing sheet. The time field opens the shared Windowsill time picker;
 // the body scrolls when type grows and Done stays pinned.
-@variants(windSettingsSheetCustom)
+@variants(windSettingsSheetCustom, windSettingsSheetCustomTime)
 export windSettingsSheet = frame : Sheet.sheet {
-  doc: "Wind-down settings sheet: Time 21:30 opening the time picker, the short day-end note, a six-chip breathing technique grid with 4-7-8 selected, its pattern line and intended-for hint, roomy groups and a pinned Done.",
+  doc: "Wind-down settings sheet with the derived day-end default: Time 23:30 opening the time picker, the day-end note 30 min before each day's end., a six-chip breathing technique grid with 4-7-8 selected, its pattern line and intended-for hint, roomy groups and a pinned Done.",
   left: 0px,
   top: 0px,
   layout.stack.item-gap: spacing.gap.lg,
@@ -54,7 +56,7 @@ export windSettingsSheet = frame : Sheet.sheet {
         }
       },
       fill: .transparent,
-      children: [timeField, timeNote],
+      children: [timeField, timeNote, timeReset],
 
       timeField = frame : TimeRow.timeRow {
         width: 100%
@@ -63,11 +65,31 @@ export windSettingsSheet = frame : Sheet.sheet {
       timeNote = text {
         width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "On shorter days, 30 min before day end.",
+        contents: "30 min before each day's end.",
         font-size: typo.fontSize.micro,
         font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
+      }
+
+      timeReset = frame {
+        width: .auto,
+        height: .auto,
+        display: .none,
+        min-height: 48px,
+        layout: {stack: {justify-content: .start, align-items: .center}},
+        fill: .transparent,
+        padding: [0px, spacing.gap.xs],
+        children: resetLabel,
+
+        resetLabel = text {
+          fill: colors.colors.ink,
+          contents: "Use day-end default",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.meta
+        }
       }
     }
 
@@ -213,6 +235,35 @@ export windSettingsSheetCustom = frame : windSettingsSheet {
 
         @with-variant(ChoiceChip.choiceChip)
         fourSevenEightChip {}
+      }
+    }
+  }
+}
+
+
+export windSettingsSheetCustomTime = frame : windSettingsSheet {
+  doc: "Wind-down settings sheet with an explicit clock time chosen: Time 22:30, the note On shorter days, 30 min before day end. and the quiet Use day-end default action to return to the derived 30-minutes-before-end rule.",
+  left: 0px,
+  top: 1280px,
+
+  body {
+    timeGroup {
+      timeField {
+        contentRow {
+          copy {
+            value {
+              contents: "22:30"
+            }
+          }
+        }
+      }
+
+      timeNote {
+        contents: "On shorter days, 30 min before day end."
+      }
+
+      timeReset {
+        display: .visible
       }
     }
   }

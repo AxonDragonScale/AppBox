@@ -44,16 +44,14 @@ data class NowHeaderUi(
     val actionLabel: String = "Pause",
     val sillText: String = "Day · next 14:20",
     val nightGlyph: Boolean = false,
-    val quietNote: String? = null,
 )
 
 data class HydrationUi(
     val totalMl: Int = 0,
     val goalMl: Int = 2000,
-    val totalText: String = "0 ml",
-    val goalText: String = "of 2.0 L",
+    val totalText: String = "0\u00A0ml",
+    val goalText: String = "of\u00A02.0\u00A0L",
     val fillFraction: Float = 0f,
-    val meta: String? = null,
     val quickAdds: List<Int> = listOf(250, 500, 750),
 )
 
@@ -75,7 +73,7 @@ data class BreathingUi(
 )
 
 data class WindDownUi(
-    val meta: String = "21:30",
+    val meta: String = "23:30",
     val done: Boolean = false,
 )
 

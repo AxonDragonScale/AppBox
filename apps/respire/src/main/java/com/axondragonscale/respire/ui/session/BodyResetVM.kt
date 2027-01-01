@@ -24,13 +24,13 @@ import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
 import kotlin.time.TimeSource
 
-enum class BodyResetStatus { Loading, Running, Complete }
+enum class BodyResetStatus { Loading, Running }
 
 sealed interface BodyResetUiEvent {
     data class Start(val routine: DeskRoutine?) : BodyResetUiEvent
     data object Back : BodyResetUiEvent
     data object Next : BodyResetUiEvent
-    data object Done : BodyResetUiEvent
+    data object Cancel : BodyResetUiEvent
 }
 
 sealed interface BodyResetUiEffect {
@@ -59,24 +59,24 @@ class BodyResetVM(
     val uiEffect = effectChannel.receiveAsFlow()
 
     private var started = false
+    private var terminal = false
     private var hapticsEnabled = true
     private var stepRemainingMs = 0L
     private var timerJob: Job? = null
-    private var recordJob: Job? = null
-    private var recorded = false
 
     fun onEvent(event: BodyResetUiEvent): Any = when (event) {
         is BodyResetUiEvent.Start -> start(event.routine)
         BodyResetUiEvent.Back -> previousStep()
         BodyResetUiEvent.Next -> nextStep()
-        BodyResetUiEvent.Done -> finishAndExit()
+        BodyResetUiEvent.Cancel -> cancel()
     }
 
     private fun start(argument: DeskRoutine?) {
-        if (started) return
+        if (started || terminal) return
         started = true
         viewModelScope.launch {
             val settings = prefsRepository.currentSettings()
+            if (terminal) return@launch
             val routine = argument ?: resolveRoutine(settings)
             hapticsEnabled = settings.breathingHaptics
             _uiState.value = BodyResetUiState(
@@ -104,7 +104,7 @@ class BodyResetVM(
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             var last = TimeSource.Monotonic.markNow()
-            while (isActive && _uiState.value.status == BodyResetStatus.Running) {
+            while (isActive && !terminal && _uiState.value.status == BodyResetStatus.Running) {
                 delay(TICK_MS)
                 val delta = last.elapsedNow().inWholeMilliseconds
                 last = TimeSource.Monotonic.markNow()
@@ -136,7 +136,7 @@ class BodyResetVM(
     private fun previousStep() {
         val state = _uiState.value
         val routine = state.routine ?: return
-        if (state.status != BodyResetStatus.Running || state.stepIndex <= 0) return
+        if (terminal || state.status != BodyResetStatus.Running || state.stepIndex <= 0) return
         timerJob?.cancel()
         val index = state.stepIndex - 1
         stepRemainingMs = routine.steps[index].seconds * 1000L
@@ -148,7 +148,7 @@ class BodyResetVM(
     private fun nextStep() {
         val state = _uiState.value
         val routine = state.routine ?: return
-        if (state.status != BodyResetStatus.Running) return
+        if (terminal || state.status != BodyResetStatus.Running) return
         if (state.stepIndex >= routine.steps.lastIndex) {
             complete()
             return
@@ -170,31 +170,28 @@ class BodyResetVM(
     private fun complete() {
         val state = _uiState.value
         val routine = state.routine ?: return
-        if (state.status == BodyResetStatus.Complete) return
+        if (terminal) return
+        terminal = true
         timerJob?.cancel()
-        _uiState.value = state.copy(
-            stepIndex = routine.steps.lastIndex,
-            secondsRemaining = 0,
-            status = BodyResetStatus.Complete,
-        )
+        _uiState.value = state.copy(secondsRemaining = 0)
         _feedback.tryEmit(SessionFeedback.Confirm)
-        if (!recorded) {
-            recorded = true
-            recordJob = viewModelScope.launch {
-                practiceRepository.record(
-                    kind = PracticeKind.DESK_BODY,
-                    outcome = PracticeOutcome.DONE,
-                    at = Clock.System.now(),
-                    seconds = routine.seconds,
-                    detail = "${routine.label}: ${routine.steps.joinToString(" / ") { it.instruction }}",
-                )
-            }
+        viewModelScope.launch {
+            practiceRepository.record(
+                kind = PracticeKind.DESK_BODY,
+                outcome = PracticeOutcome.DONE,
+                at = Clock.System.now(),
+                seconds = routine.seconds,
+                detail = "${routine.label}: ${routine.steps.joinToString(" / ") { it.instruction }}",
+            )
+            effectChannel.send(BodyResetUiEffect.Exit)
         }
     }
 
-    private fun finishAndExit() = viewModelScope.launch {
-        recordJob?.join()
-        effectChannel.send(BodyResetUiEffect.Exit)
+    private fun cancel() {
+        if (terminal) return
+        terminal = true
+        timerJob?.cancel()
+        viewModelScope.launch { effectChannel.send(BodyResetUiEffect.Exit) }
     }
 
     private fun lastStepIndex(): Int = (_uiState.value.routine?.steps?.lastIndex) ?: 0

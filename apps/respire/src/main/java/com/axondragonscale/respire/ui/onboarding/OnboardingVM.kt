@@ -43,16 +43,13 @@ class OnboardingVM(
         OnboardingUiEvent.NotificationsAsked -> markNotificationsAsked()
         is OnboardingUiEvent.Allow -> Unit // The system surface is opened in Compose.
         is OnboardingUiEvent.ToggleDay -> updateWeek { it.toggleDay(event.day) }
-        is OnboardingUiEvent.RemindersChange -> updateWeek { it.setReminders(event.day, event.enabled) }
-        is OnboardingUiEvent.OpenStart -> updateWeek { it.openPicker(event.day, DayBound.Start) }
-        is OnboardingUiEvent.OpenEnd -> updateWeek { it.openPicker(event.day, DayBound.End) }
+        OnboardingUiEvent.OpenDefaultStart -> updateWeek { it.openDefaultPicker(DayBound.Start) }
+        OnboardingUiEvent.OpenDefaultEnd -> updateWeek { it.openDefaultPicker(DayBound.End) }
+        is OnboardingUiEvent.OpenStart -> updateWeek { it.openDayPicker(event.day, DayBound.Start) }
+        is OnboardingUiEvent.OpenEnd -> updateWeek { it.openDayPicker(event.day, DayBound.End) }
         OnboardingUiEvent.DismissPicker -> updateWeek { it.dismissPicker() }
         is OnboardingUiEvent.SetPickedTime -> updateWeek { it.setPickedTime(event.time) }
-        OnboardingUiEvent.OpenCopy -> updateWeek { it.openCopy() }
-        is OnboardingUiEvent.ToggleCopyTarget -> updateWeek { it.toggleCopyTarget(event.day) }
-        OnboardingUiEvent.CopyAll -> updateWeek { it.copyToAll() }
-        OnboardingUiEvent.CopyCancel -> updateWeek { it.cancelCopy() }
-        OnboardingUiEvent.CopyConfirm -> updateWeek { it.confirmCopy() }
+        is OnboardingUiEvent.UseEveryDay -> updateWeek { it.resetDay(event.day) }
     }
 
     private fun onContinue() {

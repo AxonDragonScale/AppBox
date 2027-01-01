@@ -19,7 +19,6 @@ import com.axondragonscale.respire.model.PauseState
 import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.PracticeOutcome
 import com.axondragonscale.respire.model.RespireSettings
-import com.axondragonscale.respire.model.Weekday
 import com.axondragonscale.respire.permission.ReminderPermissionState
 import com.axondragonscale.respire.permission.ReminderPermissions
 import com.axondragonscale.respire.repository.PracticeRepository
@@ -287,9 +286,9 @@ internal fun buildTodayUiState(
 
     val eyeSlots = plan.slotsOn(date, PracticeKind.EYE_BREAK)
     val bodySlots = plan.slotsOn(date, PracticeKind.DESK_BODY)
-    val eyeCompleteToday = eyeDone >= eyeSlots.size
-    val bodyCompleteToday = bodyDone >= bodySlots.size
-    val eveningComplete = mode == Mode.EVENING &&
+    val eyeCompleteToday = eyeSlots.isNotEmpty() && eyeDone >= eyeSlots.size
+    val bodyCompleteToday = bodySlots.isNotEmpty() && bodyDone >= bodySlots.size
+    val dayComplete = mode == Mode.DAY &&
         eyeCompleteToday &&
         bodyCompleteToday &&
         windDone &&
@@ -299,9 +298,8 @@ internal fun buildTodayUiState(
     val nightEnd = activeNightEnd(plan, now)
     val header = NowHeaderUi(
         actionLabel = if (pauseUi != null) "Resume" else "Pause",
-        sillText = sillText(mode, pauseUi, eveningComplete, plan, now, nightEnd),
+        sillText = sillText(mode, pauseUi, dayComplete, plan, now, nightEnd),
         nightGlyph = mode == Mode.NIGHT,
-        quietNote = if (mode == Mode.NIGHT) "Every practice still works by hand." else null,
     )
 
     val banners = buildList {
@@ -310,7 +308,7 @@ internal fun buildTodayUiState(
         if (onDnd) add(NowBanner.DoNotDisturb)
     }
 
-    val widgetOrder = if (mode == Mode.EVENING || mode == Mode.NIGHT) {
+    val widgetOrder = if (mode == Mode.NIGHT || dayComplete) {
         listOf(
             NowWidgetId.WindDown,
             NowWidgetId.Hydration,
@@ -326,13 +324,8 @@ internal fun buildTodayUiState(
         totalMl = waterTotalMl,
         goalMl = goalMl,
         totalText = formatVolume(waterTotalMl),
-        goalText = "of ${formatVolume(goalMl)}",
+        goalText = "of\u00A0${formatVolume(goalMl)}",
         fillFraction = (waterTotalMl.toFloat() / goalMl).coerceAtMost(1f),
-        meta = when {
-            waterTotalMl > goalMl -> "${formatVolume(waterTotalMl - goalMl)} over"
-            mode == Mode.NIGHT -> "Back at ${nextDayStartText(settings, now)}"
-            else -> null
-        },
         quickAdds = settings.quickAddMl,
     )
 
@@ -352,7 +345,7 @@ internal fun buildTodayUiState(
         support = technique.pattern(settings.customTechniquePhases),
     )
 
-    val windTime = plan.windDownAt(date).time.formatHourMinute()
+    val windTime = plan.windDownAt(now).time.formatHourMinute()
     val windDown = WindDownUi(
         meta = when {
             windDone -> "Done for tonight"
@@ -408,7 +401,7 @@ private fun pauseCopy(pause: PauseState, now: LocalDateTime): PauseUi {
 private fun sillText(
     mode: Mode?,
     pauseUi: PauseUi?,
-    eveningComplete: Boolean,
+    dayComplete: Boolean,
     plan: DayPlan,
     now: LocalDateTime,
     nightEnd: String?,
@@ -416,7 +409,7 @@ private fun sillText(
     val modeLabel = mode?.label ?: "Off"
     if (pauseUi != null) return "$modeLabel · ${pauseUi.sillSuffix}"
     if (mode == Mode.NIGHT) return "Night · until ${nightEnd ?: "08:00"}"
-    if (eveningComplete) return "Evening · done for today"
+    if (dayComplete) return "Day · done for today"
     val next = plan.nextAfter(now)
     return if (next == null) {
         modeLabel
@@ -444,9 +437,11 @@ private fun eyeBreaksUi(
         paused -> "$countText · paused"
         mode == Mode.NIGHT -> nextUpcoming?.let { "Back at ${it.time.formatHourMinute()}" } ?: countText
         nextToday != null -> "$countText · next ${nextToday.time.formatHourMinute()}"
-        mode == Mode.EVENING -> nextUpcoming?.let { "Back tomorrow ${it.time.formatHourMinute()}" } ?: countText
-        done >= slots.size && slots.isNotEmpty() -> "$countText · Done for today"
-        else -> nextUpcoming?.let { "Back tomorrow ${it.time.formatHourMinute()}" } ?: countText
+        nextUpcoming != null -> {
+            val time = nextUpcoming.time.formatHourMinute()
+            if (nextUpcoming.date > now.date) "Back tomorrow $time" else "Back at $time"
+        }
+        else -> countText
     }
     val taken = done.coerceAtMost(slots.size)
     val beads = slots.mapIndexed { index, _ ->
@@ -474,7 +469,6 @@ private fun bodyResetUi(
     val meta = when {
         paused -> nextForCopy?.let { "Paused · ${it.label}" } ?: "Paused"
         mode == Mode.NIGHT -> nextUpcoming?.let { "Back at ${it.first.time.formatHourMinute()}" } ?: "Back tomorrow"
-        mode == Mode.EVENING -> nextUpcoming?.let { "Back tomorrow ${it.first.time.formatHourMinute()}" } ?: "Back tomorrow"
         nextToday != null && nextRoutineToday != null ->
             "Next ${nextToday.time.formatHourMinute()} · ${nextRoutineToday.label}"
         nextUpcoming != null ->
@@ -515,16 +509,6 @@ private fun activeNightEnd(plan: DayPlan, now: LocalDateTime): String? {
         if (night.contains(date, now)) return night.endAt(date).time.formatHourMinute()
     }
     return null
-}
-
-private fun nextDayStartText(settings: RespireSettings, now: LocalDateTime): String {
-    for (offset in 0..7) {
-        val date = now.date.plus(offset, DateTimeUnit.DAY)
-        val start = settings.timetable[Weekday.of(date)].start
-        val candidate = LocalDateTime(date, start)
-        if (candidate > now) return start.formatHourMinute()
-    }
-    return settings.timetable[Weekday.of(now.date)].start.formatHourMinute()
 }
 
 private fun sessionLengthLabel(seconds: Int): String = when {

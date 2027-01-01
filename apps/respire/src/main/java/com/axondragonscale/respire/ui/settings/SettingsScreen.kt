@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -26,10 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.collectWithLifecycle
+import com.axondragonscale.respire.BuildConfig
+import com.axondragonscale.respire.Link
 import com.axondragonscale.respire.permission.ReminderPermissionState
 import com.axondragonscale.respire.permission.isNotificationRequestBlocked
 import com.axondragonscale.respire.permission.rememberReminderPermissionAsk
@@ -57,6 +61,7 @@ import org.koin.androidx.compose.koinViewModel
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenSchedule: () -> Unit = {},
+    onOpenDevTools: () -> Unit = {},
 ) {
     val viewModel: SettingsVM = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -111,6 +116,7 @@ fun SettingsScreen(
                 else -> viewModel.onEvent(event)
             }
         },
+        onOpenDevTools = onOpenDevTools,
     )
 }
 
@@ -119,8 +125,10 @@ private fun SettingsScreen(
     modifier: Modifier = Modifier,
     uiState: SettingsUiState,
     onEvent: (SettingsUiEvent) -> Unit,
+    onOpenDevTools: () -> Unit = {},
 ) {
     val colors = MaterialTheme.respire
+    val uriHandler = LocalUriHandler.current
 
     Box(modifier = modifier.fillMaxSize().background(colors.ground)) {
         Column(
@@ -133,16 +141,12 @@ private fun SettingsScreen(
             Text(text = "Settings", style = RespireTextStyles.masthead, color = colors.ink)
             Spacer(Modifier.height(20.dp))
 
-            SettingsSectionHeader(
-                label = "SCHEDULE",
-                pill = if (uiState.scheduleSaved) "Schedule saved" else null,
-            )
+            Text(text = "SCHEDULE", style = RespireTextStyles.label, color = colors.inkMuted)
             Spacer(Modifier.height(8.dp))
             SettingsCard {
                 SettingsSummaryRow(
                     label = "Schedule",
                     lines = uiState.scheduleLines,
-                    note = uiState.remindersNote.ifEmpty { null },
                     onClick = { onEvent(SettingsUiEvent.OpenSchedule) },
                     showRule = false,
                 )
@@ -222,6 +226,18 @@ private fun SettingsScreen(
                 SettingsValueRow(
                     label = "Version",
                     value = uiState.version,
+                    showRule = true,
+                )
+                SettingsValueRow(
+                    label = "Developer",
+                    value = "Ronak Harkhani",
+                    showRule = true,
+                )
+                SettingsValueRow(
+                    label = "GitHub",
+                    value = "AxonDragonScale",
+                    showChevron = true,
+                    onClick = { uriHandler.openUri(Link.AXON_DRAGON_SCALE) },
                     showRule = false,
                 )
             }
@@ -231,6 +247,19 @@ private fun SettingsScreen(
                 style = RespireTextStyles.micro,
                 color = colors.inkMuted,
             )
+            if (BuildConfig.DEV_TOOLS) {
+                Spacer(Modifier.height(16.dp))
+                Text(text = "DEV TOOLS", style = RespireTextStyles.label, color = colors.inkMuted)
+                Spacer(Modifier.height(8.dp))
+                SettingsCard {
+                    SettingsRow(
+                        label = "Dev Tools",
+                        showChevron = true,
+                        onClick = onOpenDevTools,
+                        showRule = false,
+                    )
+                }
+            }
         }
     }
 
@@ -248,7 +277,7 @@ private fun SettingsSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(24.dp),
+            .heightIn(min = 24.dp),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -256,11 +285,11 @@ private fun SettingsSectionHeader(
         if (pill != null) {
             Box(
                 modifier = Modifier
-                    .height(24.dp)
+                    .heightIn(min = 24.dp)
                     .clip(PillShape)
                     .background(colors.surface)
                     .border(Dimens.rule, colors.rule, PillShape)
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(text = pill, style = RespireTextStyles.label, color = colors.ink)
@@ -380,15 +409,13 @@ private fun SettingsOverlay(
 
 private val PreviewReady = SettingsUiState(
     loaded = true,
-    scheduleLines = listOf("Every day 09:00–22:00"),
-    remindersNote = "Reminders Mon–Fri",
+    scheduleLines = listOf("Every day 08:00–00:00 next day"),
     permissionState = ReminderPermissionState(notificationsGranted = true, alarmsGranted = true),
     version = "1.0.0",
 )
 
-private val PreviewSplitWeekSaved = PreviewReady.copy(
-    scheduleLines = listOf("Mon–Fri 09:00–22:00", "Sat–Sun 10:00–23:00"),
-    scheduleSaved = true,
+private val PreviewCustomWeek = PreviewReady.copy(
+    scheduleLines = listOf("Every day 08:00–00:00 next day", "Sat 10:00–02:00 next day"),
 )
 
 private val PreviewAlarmsOff = PreviewReady.copy(
@@ -408,9 +435,9 @@ private fun SettingsScreenPreview() {
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun SettingsScheduleSavedPreview() {
+private fun SettingsCustomWeekPreview() {
     RespireTheme {
-        SettingsScreen(uiState = PreviewSplitWeekSaved, onEvent = {})
+        SettingsScreen(uiState = PreviewCustomWeek, onEvent = {})
     }
 }
 

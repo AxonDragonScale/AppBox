@@ -8,9 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,8 +19,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,10 +31,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.axondragonscale.respire.model.DeskRoutine
 import com.axondragonscale.respire.ui.component.AdjustButton
 import com.axondragonscale.respire.ui.component.GlassMeter
@@ -48,13 +53,30 @@ import com.axondragonscale.respire.ui.component.StepBead
 import com.axondragonscale.respire.ui.component.StepBeadState
 import com.axondragonscale.respire.ui.component.WindowGlyph
 import com.axondragonscale.respire.ui.practice.formatMlAmount
+import com.axondragonscale.respire.ui.practice.formatVolume
 import com.axondragonscale.respire.ui.theme.Dimens
 import com.axondragonscale.respire.ui.theme.PillShape
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
 
-@OptIn(ExperimentalLayoutApi::class)
+private val GlassClipShape = RoundedCornerShape(
+    topStart = 6.dp,
+    topEnd = 6.dp,
+    bottomStart = 18.dp,
+    bottomEnd = 18.dp,
+)
+
+private data class QuickAddItem(
+    val label: String,
+    val muted: Boolean,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun headerAdjustOffsetY(style: TextStyle = RespireTextStyles.practiceTitle): Dp =
+    with(LocalDensity.current) { style.lineHeight.toDp() / 2 - Dimens.adjustTarget / 2 }
+
 @Composable
 internal fun HydrationShelf(
     modifier: Modifier = Modifier,
@@ -65,65 +87,130 @@ internal fun HydrationShelf(
     onAdjust: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
+    val adjustOffsetY = headerAdjustOffsetY()
+    val fontScale = LocalDensity.current.fontScale
+    val quickAddItems = buildList {
+        state.quickAdds.forEach { amount ->
+            add(QuickAddItem(label = formatMlAmount(amount), muted = false) { onQuickAdd(amount) })
+        }
+        add(QuickAddItem(label = "Custom", muted = true, onClick = onCustom))
+    }
     ShelfCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClick = onOpenWaterLog),
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    GlassMeter(fillFraction = state.fillFraction)
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(role = Role.Button, onClick = onOpenWaterLog),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(text = "Hydration", style = RespireTextStyles.practiceTitle, color = colors.ink)
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Box(
+                        modifier = Modifier
+                            .clip(GlassClipShape)
+                            .clickable(role = Role.Button, onClick = onOpenWaterLog),
                     ) {
-                        Text(text = state.totalText, style = RespireTextStyles.waterTotal, color = colors.ink)
-                        Text(text = state.goalText, style = RespireTextStyles.data, color = colors.inkMuted)
+                        GlassMeter(fillFraction = state.fillFraction)
                     }
-                    if (state.meta != null) {
-                        Text(text = state.meta, style = RespireTextStyles.data, color = colors.inkMuted)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button, onClick = onOpenWaterLog),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        SingleLineFittedText(
+                            text = "Hydration",
+                            style = RespireTextStyles.practiceTitle,
+                            color = colors.ink,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = Dimens.adjustTarget),
+                        )
+                        SingleLineFittedText(
+                            text = state.totalText,
+                            style = RespireTextStyles.waterTotal,
+                            color = colors.ink,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        SingleLineFittedText(
+                            text = state.goalText,
+                            style = RespireTextStyles.data,
+                            color = colors.inkMuted,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
                 AdjustButton(
-                    modifier = Modifier.offset(y = (-7).dp),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(y = adjustOffsetY),
                     contentDescription = "Adjust hydration",
                     onClick = onAdjust,
                 )
             }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.quickAdds.forEach { amount ->
-                    PebbleButton(
-                        label = formatMlAmount(amount),
-                        modifier = Modifier.widthIn(min = 79.dp),
-                        onClick = { onQuickAdd(amount) },
-                    )
+            if (fontScale > 1.15f) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    quickAddItems.chunked(2).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowItems.forEach { item ->
+                                PebbleButton(
+                                    label = item.label,
+                                    muted = item.muted,
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                                    singleLine = true,
+                                    onClick = item.onClick,
+                                )
+                            }
+                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
                 }
-                PebbleButton(
-                    label = "Custom",
-                    muted = true,
-                    modifier = Modifier.widthIn(min = 79.dp),
-                    onClick = onCustom,
-                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    quickAddItems.forEach { item ->
+                        PebbleButton(
+                            label = item.label,
+                            muted = item.muted,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            singleLine = true,
+                            onClick = item.onClick,
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+/** One stable line that scales down to fit instead of wrapping or pushing the card taller. */
+@Composable
+internal fun SingleLineFittedText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    minFontSize: TextUnit = 12.sp,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = style,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = style.fontSize,
+            stepSize = 0.25.sp,
+        ),
+    )
 }
 
 @Composable
@@ -134,7 +221,13 @@ internal fun EyeBreaksBand(
     onAdjust: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
-    ShelfCard(modifier = modifier, onClick = onOpen) {
+    val adjustOffsetY = headerAdjustOffsetY()
+    ShelfCard(
+        modifier = modifier,
+        onClick = onOpen,
+        role = Role.Button,
+        onClickLabel = "Start eye break",
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -146,11 +239,22 @@ internal fun EyeBreaksBand(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(text = "Eye breaks", style = RespireTextStyles.practiceTitle, color = colors.ink)
-                    Text(text = state.meta, style = RespireTextStyles.data, color = colors.inkMuted)
+                    SingleLineFittedText(
+                        text = "Eye breaks",
+                        style = RespireTextStyles.practiceTitle,
+                        color = colors.ink,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SingleLineFittedText(
+                        text = state.meta,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        modifier = Modifier.fillMaxWidth(),
+                        minFontSize = 8.sp,
+                    )
                 }
                 AdjustButton(
-                    modifier = Modifier.offset(y = (-7).dp),
+                    modifier = Modifier.offset(y = adjustOffsetY),
                     contentDescription = "Adjust eye breaks",
                     onClick = onAdjust,
                 )
@@ -226,46 +330,71 @@ internal fun BodyResetCard(
     onAdjust: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
+    val adjustOffsetY = headerAdjustOffsetY()
+    val singleColumn = LocalDensity.current.fontScale >= 1.5f
     ShelfCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Text(text = "Body reset", style = RespireTextStyles.practiceTitle, color = colors.ink)
-                    Text(text = state.meta, style = RespireTextStyles.data, color = colors.inkMuted)
+                    SingleLineFittedText(
+                        text = "Body reset",
+                        style = RespireTextStyles.practiceTitle,
+                        color = colors.ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AdjustButton(
+                        modifier = Modifier.offset(y = adjustOffsetY),
+                        contentDescription = "Adjust body reset",
+                        onClick = onAdjust,
+                    )
                 }
-                AdjustButton(
-                    modifier = Modifier.offset(y = (-7).dp),
-                    contentDescription = "Adjust body reset",
-                    onClick = onAdjust,
+                Text(
+                    text = state.meta,
+                    style = RespireTextStyles.data,
+                    color = colors.inkMuted,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BodyTileOrder.chunked(2).forEach { rowRoutines ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        rowRoutines.forEach { routine ->
-                            PebbleTile(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                routine = routine,
-                                nextDot = state.nextRoutine == routine,
-                                onClick = { onStartRoutine(routine) },
-                            )
+            if (singleColumn) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BodyTileOrder.forEach { routine ->
+                        PebbleTile(
+                            modifier = Modifier.fillMaxWidth(),
+                            routine = routine,
+                            nextDot = state.nextRoutine == routine,
+                            onClick = { onStartRoutine(routine) },
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BodyTileOrder.chunked(2).forEach { rowRoutines ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowRoutines.forEach { routine ->
+                                PebbleTile(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                    routine = routine,
+                                    nextDot = state.nextRoutine == routine,
+                                    onClick = { onStartRoutine(routine) },
+                                )
+                            }
                         }
                     }
                 }
@@ -282,27 +411,36 @@ private fun PebbleTile(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
-    Row(
+    Box(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(PillShape)
             .background(colors.ground)
             .border(Dimens.rule, colors.ruleStrong, PillShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
-        PoseGlyph(pose = routine.pose, tint = colors.ink, modifier = Modifier.size(26.dp))
-        Text(
-            text = routine.shortLabel,
-            style = RespireTextStyles.metaMedium,
-            color = colors.ink,
-            modifier = Modifier.weight(1f),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PoseGlyph(pose = routine.pose, tint = colors.ink, modifier = Modifier.size(26.dp))
+            Text(
+                text = routine.shortLabel,
+                style = RespireTextStyles.metaMedium,
+                color = colors.ink,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = if (nextDot) 10.dp else 0.dp),
+            )
+        }
         if (nextDot) {
             Box(
                 modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 8.dp)
                     .size(8.dp)
                     .clip(CircleShape)
                     .background(colors.breath),
@@ -315,20 +453,32 @@ private fun PebbleTile(
 internal fun BreathingBandCard(
     modifier: Modifier = Modifier,
     state: BreathingUi,
-    onBegin: () -> Unit,
+    onOpen: () -> Unit,
     onAdjust: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
-    ShelfCard(modifier = modifier, tone = ShelfTone.Breath) {
+    val adjustOffsetY = headerAdjustOffsetY()
+    ShelfCard(
+        modifier = modifier,
+        tone = ShelfTone.Breath,
+        onClick = onOpen,
+        role = Role.Button,
+        onClickLabel = "Start breathing session",
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                Text(text = "Breathing", style = RespireTextStyles.practiceTitle, color = colors.ink)
+                SingleLineFittedText(
+                    text = "Breathing",
+                    style = RespireTextStyles.practiceTitle,
+                    color = colors.ink,
+                    modifier = Modifier.weight(1f),
+                )
                 AdjustButton(
-                    modifier = Modifier.offset(y = (-7).dp),
+                    modifier = Modifier.offset(y = adjustOffsetY),
                     contentDescription = "Adjust breathing",
                     onClick = onAdjust,
                 )
@@ -342,33 +492,32 @@ internal fun BreathingBandCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(text = state.label, style = RespireTextStyles.data, color = colors.inkMuted)
+                    SingleLineFittedText(
+                        text = state.label,
+                        style = RespireTextStyles.data,
+                        color = colors.inkMuted,
+                        modifier = Modifier.fillMaxWidth(),
+                        minFontSize = 8.sp,
+                    )
                     if (state.stateNote != null) {
-                        Text(text = state.stateNote, style = RespireTextStyles.data, color = colors.inkMuted)
+                        SingleLineFittedText(
+                            text = state.stateNote,
+                            style = RespireTextStyles.data,
+                            color = colors.inkMuted,
+                            modifier = Modifier.fillMaxWidth(),
+                            minFontSize = 8.sp,
+                        )
                     }
-                    Text(text = state.support, style = RespireTextStyles.micro, color = colors.inkMuted)
+                    Text(
+                        text = state.support,
+                        style = RespireTextStyles.micro,
+                        color = colors.inkMuted,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-                BeginPill(onClick = onBegin)
                 LanternBand()
             }
         }
-    }
-}
-
-@Composable
-private fun BeginPill(onClick: () -> Unit) {
-    val colors = MaterialTheme.respire
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .widthIn(min = 80.dp)
-            .clip(PillShape)
-            .background(colors.breath)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = "Begin", style = RespireTextStyles.bodyStrong, color = colors.ground, textAlign = TextAlign.Center)
     }
 }
 
@@ -382,47 +531,68 @@ internal fun WindDownCard(
     onAdjust: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
-    ShelfCard(modifier = modifier, tone = ShelfTone.Wash, onClick = onOpen) {
+    val adjustOffsetY = headerAdjustOffsetY()
+    ShelfCard(
+        modifier = modifier,
+        tone = ShelfTone.Wash,
+        onClick = onOpen,
+        role = Role.Button,
+        onClickLabel = "Start wind-down",
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Lamp(dim = state.done)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(text = "Wind-down", style = RespireTextStyles.practiceTitle, color = colors.ink)
-                        Text(text = state.meta, style = RespireTextStyles.data, color = colors.inkMuted)
-                    }
+            Column(modifier = Modifier.weight(1f)) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    SingleLineFittedText(
+                        text = "Wind-down",
+                        style = RespireTextStyles.practiceTitle,
+                        color = colors.ink,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = Dimens.adjustTarget),
+                    )
                     AdjustButton(
-                        modifier = Modifier.offset(y = (-7).dp),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(y = adjustOffsetY),
                         contentDescription = "Adjust wind-down",
                         onClick = onAdjust,
                     )
                 }
-                WindStepLabels.forEach { label ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier.height(22.dp),
-                            contentAlignment = Alignment.Center,
+                SingleLineFittedText(
+                    text = state.meta,
+                    style = RespireTextStyles.data,
+                    color = colors.inkMuted,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    minFontSize = 8.sp,
+                )
+                Spacer(Modifier.height(4.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    WindStepLabels.forEach { label ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            StepBead(state = if (state.done) StepBeadState.Done else StepBeadState.Later)
+                            Box(
+                                modifier = Modifier.height(22.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                StepBead(state = if (state.done) StepBeadState.Done else StepBeadState.Later)
+                            }
+                            Text(
+                                text = label,
+                                style = RespireTextStyles.bodyMedium,
+                                color = colors.ink,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
-                        Text(text = label, style = RespireTextStyles.bodyMedium, color = colors.ink)
                     }
                 }
             }
@@ -440,7 +610,12 @@ private fun NowWidgetsPreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HydrationShelf(
-                state = HydrationUi(totalMl = 1400, totalText = "1.4 L", goalText = "of 2.0 L", fillFraction = 0.7f),
+                state = HydrationUi(
+                    totalMl = 1400,
+                    totalText = formatVolume(1400),
+                    goalText = "of\u00A0${formatVolume(2000)}",
+                    fillFraction = 0.7f,
+                ),
                 onOpenWaterLog = {},
                 onQuickAdd = {},
                 onCustom = {},
@@ -462,7 +637,7 @@ private fun NowWidgetsPreview() {
                 onStartRoutine = {},
                 onAdjust = {},
             )
-            BreathingBandCard(state = BreathingUi(), onBegin = {}, onAdjust = {})
+            BreathingBandCard(state = BreathingUi(), onOpen = {}, onAdjust = {})
             WindDownCard(state = WindDownUi(meta = "21:30", done = false), onOpen = {}, onAdjust = {})
         }
     }

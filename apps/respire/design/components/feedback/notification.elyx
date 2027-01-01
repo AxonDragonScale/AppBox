@@ -360,7 +360,7 @@ export systemDeskNotification = frame : systemNotification {
 }
 
 export systemWindDownNotification = frame : systemNotification {
-  doc: "Simulated system shell around the wind-down reminder: lamp glyph at 21:30 in the system header and the three steps as one imperative sentence with the same three actions.",
+  doc: "Simulated system shell around the wind-down reminder: lamp glyph at 23:30 in the system header and the three steps as one imperative sentence with the same three actions.",
   left: 0px,
   top: 2420px,
 
@@ -369,7 +369,7 @@ export systemWindDownNotification = frame : systemNotification {
 
   systemHeader {
     time {
-      contents: "21:30"
+      contents: "23:30"
     }
 
     identity {

@@ -24,6 +24,9 @@ object Route {
     @Serializable
     data object ScheduleEditor : NavKey
 
+    @Serializable
+    data object DevTools : NavKey
+
     // Full-screen sessions
     @Serializable
     data object EyeBreak : NavKey

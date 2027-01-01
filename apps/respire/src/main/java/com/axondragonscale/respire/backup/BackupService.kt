@@ -4,8 +4,11 @@ import com.axondragonscale.commons.AppInfo
 import com.axondragonscale.commons.withContextCatching
 import com.axondragonscale.respire.database.entity.PracticeLog
 import com.axondragonscale.respire.database.entity.WaterLog
+import com.axondragonscale.respire.model.DayHours
 import com.axondragonscale.respire.model.PracticeKind
 import com.axondragonscale.respire.model.RespireSettings
+import com.axondragonscale.respire.model.Timetable
+import com.axondragonscale.respire.model.Weekday
 import com.axondragonscale.respire.reminder.ReminderScheduler
 import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespireDataRepository
@@ -173,9 +176,24 @@ class BackupService(
         val phases = settings.customTechniquePhases
         if (phases.size !in 1..4) return false
         if (phases.any { !it.seconds.isFinite() || it.seconds < 1.0 || it.seconds > 20.0 }) return false
-        if (settings.timetable.days.isEmpty()) return false
+        if (!validateTimetable(settings.timetable)) return false
         return true
     }
+
+    /** Default hours are always present; every override must name a real weekday and valid hours. */
+    private fun validateTimetable(timetable: Timetable): Boolean {
+        if (!validateHours(timetable.default)) return false
+        if (timetable.overrides.size > Weekday.entries.size) return false
+        return timetable.overrides.all { (weekday, hours) ->
+            weekday in Weekday.entries && validateHours(hours)
+        }
+    }
+
+    private fun validateHours(hours: DayHours): Boolean =
+        hours.start.hour in 0..23 &&
+            hours.start.minute in 0..59 &&
+            hours.end.hour in 0..23 &&
+            hours.end.minute in 0..59
 
     // endregion
 

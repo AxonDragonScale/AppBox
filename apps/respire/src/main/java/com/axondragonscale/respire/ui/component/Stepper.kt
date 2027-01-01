@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.axondragonscale.respire.ui.theme.Dimens
 import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
@@ -56,7 +59,7 @@ fun Stepper(
     val colors = MaterialTheme.respire
 
     Row(
-        modifier = modifier,
+        modifier = if (valueWidth == null) modifier.fillMaxWidth() else modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -67,7 +70,7 @@ fun Stepper(
             onClick = onDecrement,
         )
         Box(
-            modifier = if (valueWidth != null) Modifier.width(valueWidth) else Modifier,
+            modifier = if (valueWidth != null) Modifier.widthIn(min = valueWidth) else Modifier.weight(1f),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -77,6 +80,11 @@ fun Stepper(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 12.sp,
+                    maxFontSize = valueStyle.fontSize,
+                    stepSize = 0.5.sp,
+                ),
             )
         }
         StepperTarget(
@@ -139,33 +147,63 @@ fun StepperRow(
     showRule: Boolean = true,
 ) {
     val colors = MaterialTheme.respire
+    val largeFont = LocalDensity.current.fontScale >= 1.3f
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                style = RespireTextStyles.body,
-                color = colors.ink,
-                modifier = Modifier.weight(1f),
-            )
-            Stepper(
-                value = value,
-                onDecrement = onDecrement,
-                onIncrement = onIncrement,
-                canDecrement = canDecrement,
-                canIncrement = canIncrement,
-                valueWidth = valueWidth,
-                valueStyle = valueStyle,
-                decrementContentDescription = "Decrease $label",
-                incrementContentDescription = "Increase $label",
-            )
+        if (largeFont) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = label,
+                    style = RespireTextStyles.body,
+                    color = colors.ink,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Stepper(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    value = value,
+                    onDecrement = onDecrement,
+                    onIncrement = onIncrement,
+                    canDecrement = canDecrement,
+                    canIncrement = canIncrement,
+                    valueWidth = valueWidth,
+                    valueStyle = valueStyle,
+                    decrementContentDescription = "Decrease $label",
+                    incrementContentDescription = "Increase $label",
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = RespireTextStyles.body,
+                    color = colors.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                Stepper(
+                    value = value,
+                    onDecrement = onDecrement,
+                    onIncrement = onIncrement,
+                    canDecrement = canDecrement,
+                    canIncrement = canIncrement,
+                    valueWidth = valueWidth,
+                    valueStyle = valueStyle,
+                    decrementContentDescription = "Decrease $label",
+                    incrementContentDescription = "Increase $label",
+                )
+            }
         }
         if (showRule) HorizontalDivider(color = colors.rule, thickness = Dimens.rule)
     }

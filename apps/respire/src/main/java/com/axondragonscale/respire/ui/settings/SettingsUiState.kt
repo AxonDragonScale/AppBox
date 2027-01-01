@@ -39,12 +39,10 @@ sealed interface SettingsSheet {
 data class SettingsUiState(
     val loaded: Boolean = false,
     val scheduleLines: List<String> = emptyList(),
-    val remindersNote: String = "",
     val sound: Boolean = true,
     val vibration: Boolean = true,
     val permissionState: ReminderPermissionState = ReminderPermissionState(),
     val notificationsAsked: Boolean = false,
-    val scheduleSaved: Boolean = false,
     val dataNotice: DataNotice? = null,
     val hasRecords: Boolean = false,
     val version: String = "",

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.axondragonscale.respire.reminder.ReminderScheduler
 import com.axondragonscale.respire.repository.RespirePrefsRepository
-import com.axondragonscale.respire.ui.settings.SettingsNoticeStore
 import com.axondragonscale.respire.ui.week.DayBound
 import com.axondragonscale.respire.ui.week.WeekEditorState
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +22,6 @@ import kotlinx.coroutines.launch
 class ScheduleEditorVM(
     private val prefsRepository: RespirePrefsRepository,
     private val reminderScheduler: ReminderScheduler? = null,
-    private val noticeStore: SettingsNoticeStore? = null,
 ) : ViewModel() {
 
     // region State
@@ -45,7 +43,7 @@ class ScheduleEditorVM(
                 state.copy(
                     loaded = true,
                     savedTimetable = settings.timetable,
-                    windDownTime = settings.windDownTime,
+                    windDownOverride = settings.windDownOverride,
                     week = state.week.copy(timetable = settings.timetable),
                 )
             }
@@ -56,16 +54,13 @@ class ScheduleEditorVM(
 
     fun onEvent(event: ScheduleEditorUiEvent): Any = when (event) {
         is ScheduleEditorUiEvent.ToggleDay -> updateWeek { it.toggleDay(event.day) }
-        is ScheduleEditorUiEvent.RemindersChange -> updateWeek { it.setReminders(event.day, event.enabled) }
-        is ScheduleEditorUiEvent.OpenStart -> updateWeek { it.openPicker(event.day, DayBound.Start) }
-        is ScheduleEditorUiEvent.OpenEnd -> updateWeek { it.openPicker(event.day, DayBound.End) }
+        ScheduleEditorUiEvent.OpenDefaultStart -> updateWeek { it.openDefaultPicker(DayBound.Start) }
+        ScheduleEditorUiEvent.OpenDefaultEnd -> updateWeek { it.openDefaultPicker(DayBound.End) }
+        is ScheduleEditorUiEvent.OpenStart -> updateWeek { it.openDayPicker(event.day, DayBound.Start) }
+        is ScheduleEditorUiEvent.OpenEnd -> updateWeek { it.openDayPicker(event.day, DayBound.End) }
         ScheduleEditorUiEvent.DismissPicker -> updateWeek { it.dismissPicker() }
         is ScheduleEditorUiEvent.SetPickedTime -> updateWeek { it.setPickedTime(event.time) }
-        ScheduleEditorUiEvent.OpenCopy -> updateWeek { it.openCopy() }
-        is ScheduleEditorUiEvent.ToggleCopyTarget -> updateWeek { it.toggleCopyTarget(event.day) }
-        ScheduleEditorUiEvent.CopyAll -> updateWeek { it.copyToAll() }
-        ScheduleEditorUiEvent.CopyCancel -> updateWeek { it.cancelCopy() }
-        ScheduleEditorUiEvent.CopyConfirm -> updateWeek { it.confirmCopy() }
+        is ScheduleEditorUiEvent.UseEveryDay -> updateWeek { it.resetDay(event.day) }
         ScheduleEditorUiEvent.RequestBack -> Unit // Handled in Compose with the dirty check.
         ScheduleEditorUiEvent.ShowDiscard -> _uiState.update { it.copy(showDiscard = true) }
         ScheduleEditorUiEvent.KeepEditing -> _uiState.update { it.copy(showDiscard = false) }
@@ -84,7 +79,6 @@ class ScheduleEditorVM(
         viewModelScope.launch {
             prefsRepository.updateSettings { it.copy(timetable = draft) }
             reminderScheduler?.onScheduleSaved()
-            noticeStore?.scheduleSaved()
             _uiState.update { it.copy(savedTimetable = draft, showDiscard = false) }
             uiEffectChannel.send(ScheduleEditorUiEffect.Saved)
             saving = false

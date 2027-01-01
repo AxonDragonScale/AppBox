@@ -54,7 +54,7 @@ class HistoryDayVM(
             WaterEntryUi(
                 id = log.id,
                 time = log.at.toLocalDateTime(TIMEZONE).time.formatHourMinute(),
-                amount = "${log.amountMl} ml",
+                amount = "${log.amountMl}\u00A0ml",
                 amountMl = log.amountMl,
             )
         }

@@ -55,7 +55,7 @@ export timeField = frame {
   value = text {
     width: .auto,
     fill: colors.colors.ink,
-    contents: "09:00",
+    contents: "08:00",
     font-size: typo.fontSize.clock,
     font-family: typo.fontFamily.mono,
     font-style: typo.fontWeight.light,

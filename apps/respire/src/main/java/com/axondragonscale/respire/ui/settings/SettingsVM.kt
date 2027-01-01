@@ -19,7 +19,6 @@ import com.axondragonscale.respire.repository.PracticeRepository
 import com.axondragonscale.respire.repository.RespireDataRepository
 import com.axondragonscale.respire.repository.RespirePrefsRepository
 import com.axondragonscale.respire.repository.WaterRepository
-import com.axondragonscale.respire.model.remindersSummary
 import com.axondragonscale.respire.model.timeSummaryLines
 import com.axondragonscale.respire.ui.settings.data.BackupFileIo
 import com.axondragonscale.respire.ui.settings.data.importCountsUi
@@ -49,14 +48,12 @@ class SettingsVM(
     private val permissions: ReminderPermissions,
     private val backupService: BackupService,
     private val reminderScheduler: ReminderScheduler,
-    private val noticeStore: SettingsNoticeStore,
 ) : ViewModel() {
 
     // region State
 
     private data class OverlayState(
         val sheet: SettingsSheet = SettingsSheet.None,
-        val scheduleSaved: Boolean = false,
         val dataNotice: DataNotice? = null,
     )
 
@@ -85,12 +82,10 @@ class SettingsVM(
         SettingsUiState(
             loaded = true,
             scheduleLines = settings.timetable.timeSummaryLines(),
-            remindersNote = settings.timetable.remindersSummary(),
             sound = settings.reminderSound,
             vibration = settings.reminderVibration,
             permissionState = permissionState,
             notificationsAsked = asked,
-            scheduleSaved = overlayState.scheduleSaved,
             dataNotice = overlayState.dataNotice,
             hasRecords = records,
             version = AppInfo.versionName,
@@ -101,19 +96,7 @@ class SettingsVM(
     private var pendingExport: BackupExport? = null
     private var pendingImport: PendingImport? = null
     private var importing = false
-    private var scheduleSavedJob: Job? = null
     private var dataNoticeJob: Job? = null
-
-    init {
-        viewModelScope.launch {
-            noticeStore.pending.collect { notice ->
-                if (notice == SettingsNotice.ScheduleSaved) {
-                    noticeStore.consume()
-                    showScheduleSaved()
-                }
-            }
-        }
-    }
 
     // endregion
 
@@ -280,15 +263,6 @@ class SettingsVM(
             } else {
                 overlay.update { it.copy(sheet = SettingsSheet.ImportSaveFailed) }
             }
-        }
-    }
-
-    private fun showScheduleSaved() {
-        scheduleSavedJob?.cancel()
-        scheduleSavedJob = viewModelScope.launch {
-            overlay.update { it.copy(scheduleSaved = true) }
-            delay(PILL_DURATION_MS)
-            overlay.update { it.copy(scheduleSaved = false) }
         }
     }
 

@@ -21,13 +21,9 @@ import "screens/schedule.elyx" as Schedule
 // and About. Permission rows open the permissions sheet in every state; Export
 // and Import explain and confirm in quiet sheets before Android's system file
 // picker, and Clear history asks once in a quiet sheet. Export saved and Data
-// imported appear as compact inline pills beside DATA, like Schedule saved.
+// imported appear as compact inline pills beside DATA; Save in the Schedule
+// editor returns here with no saved pill beside SCHEDULE.
 @variants(
-  settingsScheduleSaved,
-  settingsScheduleSavedEarlyEnd,
-  settingsScheduleSavedPastMidnight,
-  settingsScheduleSavedFullDay,
-  settingsScheduleSavedEveryDay,
   settingsNotificationsOff,
   settingsExactAlarmsOff,
   settingsPermissionsSheet,
@@ -54,7 +50,7 @@ import "screens/schedule.elyx" as Schedule
   settingsDarkScreen
 )
 export settingsScreen = frame {
-  doc: "Settings, top of the scrollable 412×915 page: editable Schedule row, Reminders with sound, vibration and tappable Notifications On / Alarms Granted rows, Data rows Export data, Import data and Clear history, and About on Ground, Settings tab active.",
+  doc: "Settings, top of the scrollable 412×915 page: editable Schedule row reading Every day 08:00–00:00 next day, Reminders with sound, vibration and tappable Notifications On / Alarms Granted rows, Data rows Export data, Import data and Clear history, and About on Ground, Settings tab active.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
@@ -108,20 +104,16 @@ export settingsScreen = frame {
       fill: .transparent
     }
 
-    // A fixed-height header row: the compact saved pill appears beside SCHEDULE
-    // without changing the row height, so saving causes no layout shift.
     scheduleHeader = frame {
       width: 100%,
       height: 24px,
       layout: {
         stack: {
-          justify-content: .space-between,
-          align-items: .center,
-          item-gap: spacing.gap.sm
+          align-items: .center
         }
       },
       fill: .transparent,
-      children: [scheduleLabel, savedStatus],
+      children: [scheduleLabel],
 
       scheduleLabel = text {
         fill: colors.colors.inkMuted,
@@ -131,27 +123,6 @@ export settingsScreen = frame {
         font-style: typo.fontWeight.semiBold,
         line-height: typo.lineHeight.label,
         letter-spacing: typo.letterSpacing.label
-      }
-
-      savedStatus = frame {
-        width: .auto,
-        height: 24px,
-        display: .none,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: colors.colors.surface,
-        border: colors.colors.rule,
-        corner-radius: metrics.radius.pill,
-        padding: [0px, 10px],
-        children: savedText,
-
-        savedText = text {
-          fill: colors.colors.ink,
-          contents: "Schedule saved",
-          font-size: typo.fontSize.label,
-          font-family: typo.fontFamily.body,
-          font-style: typo.fontWeight.semiBold,
-          line-height: typo.lineHeight.label
-        }
       }
     }
 
@@ -433,14 +404,14 @@ export settingsScreen = frame {
       width: 100%,
       padding-top: 0px,
       padding-bottom: 0px,
-      overrides: [insert(versionRow, after = .nil)],
+      overrides: [
+        insert(versionRow, after = .nil),
+        insert(developerRow, after = versionRow),
+        insert(githubRow, after = developerRow)
+      ],
 
       versionRow = frame : SettingsRow.valueSettingsRow {
         width: 100%,
-
-        rule {
-          display: .none
-        }
 
         contentRow {
           label {
@@ -449,6 +420,43 @@ export settingsScreen = frame {
 
           value {
             contents: "1.0.0"
+          }
+        }
+      }
+
+      developerRow = frame : SettingsRow.valueSettingsRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Developer"
+          }
+
+          value {
+            contents: "Ronak Harkhani"
+          }
+        }
+      }
+
+      githubRow = frame : SettingsRow.valueSettingsRow {
+        width: 100%,
+        doc: "GitHub row: label GitHub, value AxonDragonScale and a quiet chevron; opens https://github.com/AxonDragonScale in the system browser.",
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          label {
+            contents: "GitHub"
+          }
+
+          value {
+            contents: "AxonDragonScale"
+          }
+
+          chevron {
+            display: .visible
           }
         }
       }
@@ -756,145 +764,6 @@ export settingsScreen = frame {
           connections[0].target: settingsScreen,
           connections[0].label: "Done"
         }
-      }
-    }
-  }
-}
-
-export settingsScheduleSaved = frame : settingsScreen {
-  doc: "Settings after saving: Schedule reads the split week and a compact Schedule saved pill sits beside SCHEDULE in the same fixed header row, with no layout shift.",
-  left: 620px,
-  top: 0px,
-
-  content {
-    scheduleCard {
-      scheduleEntry {
-        contentRow {
-          copy {
-            summaryOne {
-              contents: "Mon–Fri 09:00–22:00"
-            }
-
-            summaryTwo {
-              display: .visible,
-              contents: "Sat–Sun 10:00–23:00"
-            }
-          }
-        }
-      }
-    }
-
-    scheduleHeader {
-      savedStatus {
-        display: .visible
-      }
-    }
-  }
-}
-
-export settingsScheduleSavedEarlyEnd = frame : settingsScreen {
-  doc: "Settings after saving the early-end week: Schedule reads Every day 09:00–21:00 with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
-  left: 0px,
-  top: 5723px,
-
-  content {
-    scheduleCard {
-      scheduleEntry {
-        contentRow {
-          copy {
-            summaryOne {
-              contents: "Every day 09:00–21:00"
-            }
-          }
-        }
-      }
-    }
-
-    scheduleHeader {
-      savedStatus {
-        display: .visible
-      }
-    }
-  }
-}
-
-export settingsScheduleSavedPastMidnight = frame : settingsScreen {
-  doc: "Settings after saving the past-midnight week: Schedule reads Every day 09:00–01:00 next day with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
-  left: 620px,
-  top: 5723px,
-
-  content {
-    scheduleCard {
-      scheduleEntry {
-        contentRow {
-          copy {
-            summaryOne {
-              contents: "Every day 09:00–01:00 next day"
-            }
-          }
-        }
-      }
-    }
-
-    scheduleHeader {
-      savedStatus {
-        display: .visible
-      }
-    }
-  }
-}
-
-export settingsScheduleSavedFullDay = frame : settingsScreen {
-  doc: "Settings after saving the full 24-hour week: Schedule reads Every day 09:00–09:00 next day with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
-  left: 1240px,
-  top: 5723px,
-
-  content {
-    scheduleCard {
-      scheduleEntry {
-        contentRow {
-          copy {
-            summaryOne {
-              contents: "Every day 09:00–09:00 next day"
-            }
-          }
-        }
-      }
-    }
-
-    scheduleHeader {
-      savedStatus {
-        display: .visible
-      }
-    }
-  }
-}
-
-export settingsScheduleSavedEveryDay = frame : settingsScreen {
-  doc: "Settings after saving a week with Reminders every day: Schedule reads Every day 09:00–22:00 with Reminders Every day and a compact Schedule saved pill beside SCHEDULE in the same header row.",
-  left: 1860px,
-  top: 5723px,
-
-  content {
-    scheduleCard {
-      scheduleEntry {
-        contentRow {
-          copy {
-            summaryOne {
-              contents: "Every day 09:00–22:00"
-            }
-
-            workNote {
-              contents: "Reminders Every day"
-            }
-          }
-        }
-      }
-    }
-
-    scheduleHeader {
-      savedStatus {
-        display: .visible
       }
     }
   }
@@ -1246,7 +1115,7 @@ export settingsImportConfirmEmptySheet = frame : settingsScreen {
 }
 
 export settingsImportComplete = frame : settingsScreen {
-  doc: "Settings after a successful import: a compact Data imported pill sits beside DATA with no layout shift and the Schedule row reads the backup's split week; nothing on the phone was partially written.",
+  doc: "Settings after a successful import: a compact Data imported pill sits beside DATA with no layout shift and the Schedule row reads the backup's custom Saturday week; nothing on the phone was partially written.",
   left: 1860px,
   top: 3450px,
 
@@ -1256,11 +1125,11 @@ export settingsImportComplete = frame : settingsScreen {
         contentRow {
           copy {
             summaryOne {
-              contents: "Mon–Fri 09:00–22:00"
+              contents: "Every day 08:00–00:00 next day"
             }
 
             summaryTwo {
-              contents: "Sat–Sun 10:00–23:00",
+              contents: "Sat 10:00–02:00 next day",
               display: .visible
             }
           }

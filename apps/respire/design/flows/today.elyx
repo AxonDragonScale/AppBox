@@ -4,14 +4,14 @@ import "screens/today.elyx" as Today
 // column: single, double and triple delivery-banner stacks, the three pause
 // results, the Pause sheet in each choice (radio list), the
 // Permissions sheet in its four two-card states, the water-logging loop
-// (logged snackbar, log list, edit, empty, deleted), and the Evening, Night,
+// (logged snackbar, log list, edit, empty, deleted), and the late-Day, Night,
 // complete and over-goal days. Dark appearance and its triple-banner preview
 // are top-level previews in screens/today.elyx. Practice settings sheets and
 // pickers are wired in flows/practiceConfig.elyx; sessions in flows/sessions.elyx.
 // Connections live on Now's own actions in screens/today.elyx.
 // Row one: main states and the three pauses.
 // Row two: pause choices and the four permissions sheet states.
-// Row three: Evening, Night, complete, over goal, scheduled breathing, logged, deleted.
+// Row three: late-Day, Night, complete, over goal, scheduled breathing, logged, deleted.
 // Row four: the Water log sheet, its empty state, edit and custom amount.
 // Row five: multi-banner stacks in priority order — Notifications off then Do
 // Not Disturb; Paused with Notifications off; Paused with Do Not Disturb; all
@@ -85,12 +85,12 @@ permissionsSheetReady = frame : Today.todayPermissionsSheetReady {
   top: 1123px
 }
 
-todayEvening = frame : Today.todayEvening {
+todayLateDay = frame : Today.todayLateDay {
   left: 0px,
   top: 2246px
 }
 
-todayQuietHours = frame : Today.todayQuietHours {
+todayNight = frame : Today.todayNight {
   left: 620px,
   top: 2246px
 }
@@ -160,7 +160,7 @@ pausedNotificationsOffDnd = frame : Today.todayPausedNotificationsOffDnd {
   top: 4492px
 }
 
-quietHoursBanners = frame : Today.todayQuietHoursBanners {
+nightBanners = frame : Today.todayNightBanners {
   left: 2480px,
   top: 4492px
 }

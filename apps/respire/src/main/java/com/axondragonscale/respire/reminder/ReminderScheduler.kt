@@ -708,7 +708,7 @@ class ReminderScheduler(
 
     private fun containingDayEnd(plan: DayPlan, at: LocalDateTime): LocalDateTime? {
         val anchors = listOf(at.date.minus(1, DateTimeUnit.DAY), at.date)
-        return anchors.mapNotNull { anchor -> plan.daySpan(anchor)?.takeIf { it.contains(anchor, at) }?.endAt(anchor) }
+        return anchors.mapNotNull { anchor -> plan.daySpan(anchor).takeIf { it.contains(anchor, at) }?.endAt(anchor) }
             .minOrNull()
     }
 
@@ -716,9 +716,8 @@ class ReminderScheduler(
         val anchors = listOf(at.date.minus(1, DateTimeUnit.DAY), at.date)
         val ends = buildList {
             anchors.forEach { anchor ->
-                val rhythm = plan.rhythm(anchor)
-                rhythm.day?.let { span -> if (span.contains(anchor, at)) add(span.endAt(anchor)) }
-                rhythm.evening?.let { span -> if (span.contains(anchor, at)) add(span.endAt(anchor)) }
+                val span = plan.daySpan(anchor)
+                if (span.contains(anchor, at)) add(span.endAt(anchor))
             }
         }
         return ends.minOrNull()
@@ -750,7 +749,7 @@ class ReminderScheduler(
                     slotExists(plan, scheduled.kind, atLocal)
             }
             PracticeKind.BREATHING, PracticeKind.WIND_DOWN -> {
-                plan.modeAt(Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(tz)) != Mode.NIGHT &&
+                plan.modeAt(Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(tz)) == Mode.DAY &&
                     slotExists(plan, scheduled.kind, atLocal)
             }
         }
@@ -785,7 +784,7 @@ class ReminderScheduler(
         return when (live.kind) {
             PracticeKind.EYE_BREAK, PracticeKind.DESK_BODY -> plan.modeAt(nowLocal) == Mode.DAY
             PracticeKind.HYDRATION -> hydrationWantedLocked(settings, live, nowMs)
-            PracticeKind.BREATHING, PracticeKind.WIND_DOWN -> plan.modeAt(nowLocal) != Mode.NIGHT
+            PracticeKind.BREATHING, PracticeKind.WIND_DOWN -> plan.modeAt(nowLocal) == Mode.DAY
         }
     }
 

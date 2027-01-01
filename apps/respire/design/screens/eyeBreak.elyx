@@ -2,25 +2,34 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/guides/sessionExit.elyx" as SessionExit
 import "components/actions/button.elyx" as Button
 import "components/primitives/shelfCard.elyx" as ShelfCard
 import "screens/today.elyx" as Today
 
 // 20·20·20 session: the screen becomes the window. A wide horizon with one
-// tiny far point, twenty beads retiring one per second; tapping anywhere ends
-// early and still records the break. No breathing circle. The content column
+// tiny far point, twenty beads retiring one per second; the session finishes
+// at 20 seconds or when Done is tapped. No breathing circle. Quiet top-right
+// Not now leaves/cancels without recording; bottom Done finishes and records.
+// System Back mirrors Not now while the session is active. The content column
 // is a stack that scrolls under a pinned action bar; the bar keeps 24px of
 // bottom safe area for the gesture inset. The optional second line mirrors the
 // Eye breaks sheet: when on, both sentences sit in the header block.
 @variants(eyeBreakSecondLine)
 export eyeBreakScreen = frame {
-  doc: "Eye breaks session: 20 · 20 · 20 caps, Eye breaks title and instruction, a centred 336px window panel with horizon, far point and 20 beads (8 retired hollow rings, 12 filled Breath remaining), Look away, 0:12 timer, early-finish note and pinned Done above the 24px safe area.",
+  doc: "Eye breaks session: 20 · 20 · 20 caps, Eye breaks title and instruction, quiet Not now top-right (cancels without recording), a centred 336px window panel with horizon, far point and 20 beads (8 retired hollow rings, 12 filled Breath remaining), Look away, 0:12 timer and pinned Done above the 24px safe area; the session finishes at 20s or via Done.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [content, actionBar],
+  children: [content, exit, actionBar],
+
+  exit = frame : SessionExit.sessionExit {
+    left: 300px,
+    top: 8px,
+    connections: {target: Today.todayScreen, label: "Not now"}
+  },
 
   content = frame {
     left: 0px,
@@ -31,10 +40,6 @@ export eyeBreakScreen = frame {
     fill: .transparent,
     overflow: .scroll,
     padding: [20px, 20px, 105px],
-    connections: {
-      target: Today.todayScreen,
-      label: "Tap anywhere · finish early"
-    },
     children: [header, secondLine, stage],
 
     header = frame : SessionHeader.sessionHeader {
@@ -79,7 +84,7 @@ export eyeBreakScreen = frame {
         }
       },
       fill: .transparent,
-      children: [gapOne, windowScene, gapTwo, state, timer, gapThree, note],
+      children: [gapOne, windowScene, gapTwo, state, timer],
 
       gapOne = frame {
         width: 100%,
@@ -338,22 +343,6 @@ export eyeBreakScreen = frame {
         align: .center
       }
 
-      gapThree = frame {
-        width: 100%,
-        height: 8px,
-        fill: .transparent
-      }
-
-      note = text {
-        width: 100%,
-        fill: colors.colors.inkMuted,
-        contents: "Tap anywhere to finish early. It still counts.",
-        font-size: typo.fontSize.meta,
-        font-family: typo.fontFamily.body,
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.meta,
-        align: .center
-      }
     }
   }
 

@@ -6,10 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -17,23 +15,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.axondragonscale.commons.collectWithLifecycle
-import com.axondragonscale.respire.model.DayTimetable
+import com.axondragonscale.respire.model.DayHours
 import com.axondragonscale.respire.model.Timetable
 import com.axondragonscale.respire.model.Weekday
 import com.axondragonscale.respire.ui.component.PrimaryButton
 import com.axondragonscale.respire.ui.component.SubPageHeader
 import com.axondragonscale.respire.ui.component.sheet.DiscardChangesSheet
 import com.axondragonscale.respire.ui.theme.Dimens
-import com.axondragonscale.respire.ui.theme.RespireTextStyles
 import com.axondragonscale.respire.ui.theme.RespireTheme
 import com.axondragonscale.respire.ui.theme.respire
 import com.axondragonscale.respire.ui.week.RhythmSummary
@@ -44,10 +39,9 @@ import kotlinx.datetime.LocalTime
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * Full-screen Schedule editor outside the nav: edits the weekly day timetable and Reminders only.
- * Save writes the timetable, notifies the reminder scheduler, records the `Schedule saved` notice
- * on `SettingsNoticeStore` and leaves via [onSaved]; Back on a clean draft leaves via [onBack],
- * and a dirty draft asks once.
+ * Full-screen Schedule editor outside the nav: edits the Every day default and per-day custom
+ * overrides only. Save writes the timetable and rebuilds reminders; Back on a clean draft leaves
+ * via [onBack], and a dirty draft asks once.
  */
 @Composable
 fun ScheduleEditorScreen(
@@ -128,34 +122,24 @@ private fun ScheduleEditorContent(
                 ) {
                     WeekTimetableCard(
                         timetable = uiState.week.timetable,
-                        windDownTime = uiState.windDownTime,
+                        windDownOverride = uiState.windDownOverride,
                         openDay = uiState.week.openDay,
-                        copyOpen = uiState.week.copyOpen,
-                        copyTargets = uiState.week.copyTargets,
-                        windDownPointer = "Wind-down is set on Now.",
+                        windDownPointer = { "Wind-down is set on Now." },
                         onDayToggle = { onEvent(ScheduleEditorUiEvent.ToggleDay(it)) },
-                        onRemindersChange = { day, enabled ->
-                            onEvent(ScheduleEditorUiEvent.RemindersChange(day, enabled))
-                        },
-                        onOpenStart = { onEvent(ScheduleEditorUiEvent.OpenStart(it)) },
-                        onOpenEnd = { onEvent(ScheduleEditorUiEvent.OpenEnd(it)) },
-                        onOpenCopy = { onEvent(ScheduleEditorUiEvent.OpenCopy) },
-                        onToggleCopyTarget = { onEvent(ScheduleEditorUiEvent.ToggleCopyTarget(it)) },
-                        onCopyAll = { onEvent(ScheduleEditorUiEvent.CopyAll) },
-                        onCopyCancel = { onEvent(ScheduleEditorUiEvent.CopyCancel) },
-                        onCopyConfirm = { onEvent(ScheduleEditorUiEvent.CopyConfirm) },
+                        onOpenDefaultStart = { onEvent(ScheduleEditorUiEvent.OpenDefaultStart) },
+                        onOpenDefaultEnd = { onEvent(ScheduleEditorUiEvent.OpenDefaultEnd) },
+                        onOpenDayStart = { onEvent(ScheduleEditorUiEvent.OpenStart(it)) },
+                        onOpenDayEnd = { onEvent(ScheduleEditorUiEvent.OpenEnd(it)) },
+                        onUseEveryDay = { onEvent(ScheduleEditorUiEvent.UseEveryDay(it)) },
                     )
                     RhythmSummary(
                         timetable = uiState.week.timetable,
-                        windDownTime = uiState.windDownTime,
+                        windDownOverride = uiState.windDownOverride,
                         includeWindDown = false,
                     )
                 }
-                if (!uiState.week.copyOpen) {
-                    SaveBar(
-                        dirty = uiState.dirty,
-                        onSave = { onEvent(ScheduleEditorUiEvent.Save) },
-                    )
+                if (!uiState.showDiscard && uiState.week.picker == null) {
+                    SaveBar(onSave = { onEvent(ScheduleEditorUiEvent.Save) })
                 }
             }
 
@@ -181,7 +165,6 @@ private fun ScheduleEditorContent(
 @Composable
 private fun SaveBar(
     modifier: Modifier = Modifier,
-    dirty: Boolean,
     onSave: () -> Unit,
 ) {
     val colors = MaterialTheme.respire
@@ -192,23 +175,8 @@ private fun SaveBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimens.screenPadding)
-                .padding(top = 10.dp, bottom = 20.dp),
+                .padding(top = 12.dp, bottom = 24.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (dirty) {
-                    Text(
-                        text = "Unsaved changes",
-                        style = RespireTextStyles.micro,
-                        color = colors.inkMuted,
-                    )
-                }
-            }
-            Spacer(Modifier.height(4.dp))
             PrimaryButton(label = "Save", onClick = onSave)
         }
     }
@@ -216,47 +184,31 @@ private fun SaveBar(
 
 // region Previews
 
-private val PreviewSplitWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        if (day in Weekday.WEEKEND) {
-            DayTimetable(LocalTime(10, 0), LocalTime(23, 0), reminders = false)
-        } else {
-            DayTimetable(LocalTime(9, 0), LocalTime(22, 0), reminders = true)
-        }
-    },
+private val PreviewCustomWeek = Timetable(
+    overrides = mapOf(Weekday.SATURDAY to DayHours(LocalTime(10, 0), LocalTime(2, 0))),
 )
 private val PreviewPastMidnightWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        DayTimetable(LocalTime(9, 0), LocalTime(1, 0), reminders = day in Weekday.WEEKDAYS)
-    },
+    default = DayHours(LocalTime(8, 0), LocalTime(1, 0)),
 )
 private val PreviewFullDayWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        DayTimetable(LocalTime(9, 0), LocalTime(9, 0), reminders = day in Weekday.WEEKDAYS)
-    },
+    default = DayHours(LocalTime(8, 0), LocalTime(8, 0)),
 )
 private val PreviewEarlyEndWeek = Timetable(
-    Weekday.entries.associateWith { day ->
-        DayTimetable(LocalTime(9, 0), LocalTime(21, 0), reminders = day in Weekday.WEEKDAYS)
-    },
+    default = DayHours(LocalTime(8, 0), LocalTime(21, 0)),
 )
 
 private fun previewState(
     timetable: Timetable = Timetable.Default,
-    savedTimetable: Timetable = Timetable.Default,
+    savedTimetable: Timetable = timetable,
     openDay: Weekday? = null,
-    copyOpen: Boolean = false,
-    copyTargets: Set<Weekday> = emptySet(),
     showDiscard: Boolean = false,
 ) = ScheduleEditorUiState(
     loaded = true,
     savedTimetable = savedTimetable,
-    windDownTime = LocalTime(21, 30),
+    windDownOverride = null,
     week = WeekEditorState(
         timetable = timetable,
         openDay = openDay,
-        copyOpen = copyOpen,
-        copyTargets = copyTargets,
     ),
     showDiscard = showDiscard,
 )
@@ -285,58 +237,13 @@ private fun ScheduleEditorDayEditPreview() {
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ScheduleEditorSplitWeekPreview() {
+private fun ScheduleEditorCustomPreview() {
     RespireTheme {
         ScheduleEditorContent(
             uiState = previewState(
-                timetable = PreviewSplitWeek,
-                openDay = Weekday.MONDAY,
-            ),
-            onEvent = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 915)
-@Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ScheduleEditorCopyPreview() {
-    RespireTheme {
-        ScheduleEditorContent(
-            uiState = previewState(
-                timetable = PreviewSplitWeek,
-                savedTimetable = PreviewSplitWeek,
-                openDay = Weekday.MONDAY,
-                copyOpen = true,
-                copyTargets = setOf(Weekday.SUNDAY),
-            ),
-            onEvent = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 915)
-@Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ScheduleEditorWeekendPreview() {
-    RespireTheme {
-        ScheduleEditorContent(
-            uiState = previewState(
-                timetable = PreviewSplitWeek,
+                timetable = PreviewCustomWeek,
                 openDay = Weekday.SATURDAY,
             ),
-            onEvent = {},
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 915)
-@Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ScheduleEditorEarlyEndPreview() {
-    RespireTheme {
-        ScheduleEditorContent(
-            uiState = previewState(timetable = PreviewEarlyEndWeek),
             onEvent = {},
         )
     }
@@ -375,12 +282,25 @@ private fun ScheduleEditorFullDayPreview() {
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
+private fun ScheduleEditorEarlyEndPreview() {
+    RespireTheme {
+        ScheduleEditorContent(
+            uiState = previewState(timetable = PreviewEarlyEndWeek),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 412, heightDp = 915)
+@Preview(showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
 private fun ScheduleEditorDiscardPreview() {
     RespireTheme {
         ScheduleEditorContent(
             uiState = previewState(
-                timetable = PreviewSplitWeek,
-                openDay = Weekday.MONDAY,
+                timetable = PreviewCustomWeek,
+                savedTimetable = Timetable.Default,
+                openDay = Weekday.SATURDAY,
                 showDiscard = true,
             ),
             onEvent = {},
