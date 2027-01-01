@@ -1,18 +1,19 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
 
-// Three equal tabs — Today, History, Settings — on Surface with a 1px top
-// rule and a 3px Breath indicator over the active tab.
+// Three equal tabs — Now, History, Settings — on Ground with a 1px top rule
+// and a 24×3 Breath underline under the active plain label.
 @variants(navBarHistory, navBarSettings)
 export navBar = frame {
-  doc: "Bottom navigation with Today active: 412×64, Surface fill, 3px Breath indicator and Ink label.",
+  doc: "Bottom navigation on Ground, Now active: 412×64, hairline top rule, plain labels and a 3px Breath underline.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.navHeight,
   layout: {stack: {direction: .column, align-items: .stretch}},
-  fill: colors.colors.surface,
+  fill: colors.colors.ground,
   children: [topRule, tabs],
 
   topRule = frame {
@@ -26,101 +27,99 @@ export navBar = frame {
     height: 63px,
     layout: {stack: {align-items: .stretch}},
     fill: .transparent,
+    padding: [0px, spacing.gap.md],
     children: [todayTab, historyTab, settingsTab],
 
     todayTab = frame {
       width: 100%,
       height: 63px,
-      layout: {stack: {direction: .column, align-items: .stretch}},
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: 4px
+        }
+      },
       fill: .transparent,
-      children: [todayIndicator, todayLabelArea],
+      children: [todayLabel, todayIndicator],
 
-      todayIndicator = frame {
-        width: 100%,
-        height: metrics.size.indicator,
-        fill: colors.colors.breath
+      todayLabel = text {
+        fill: colors.colors.ink,
+        contents: "Now",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
       }
 
-      todayLabelArea = frame {
-        width: 100%,
-        height: 60px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: .transparent,
-        children: todayLabel,
-
-        todayLabel = text {
-          fill: colors.colors.ink,
-          contents: "TODAY",
-          font-size: typo.fontSize.label,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro,
-          letter-spacing: typo.letterSpacing.label
-        }
+      todayIndicator = frame {
+        width: 24px,
+        height: metrics.size.indicator,
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill
       }
     }
 
     historyTab = frame {
       width: 100%,
       height: 63px,
-      layout: {stack: {direction: .column, align-items: .stretch}},
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: 4px
+        }
+      },
       fill: .transparent,
-      children: [historyIndicator, historyLabelArea],
+      children: [historyLabel, historyIndicator],
 
-      historyIndicator = frame {
-        width: 100%,
-        height: metrics.size.indicator,
-        fill: .transparent
+      historyLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "History",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
       }
 
-      historyLabelArea = frame {
-        width: 100%,
-        height: 60px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
+      historyIndicator = frame {
+        width: 24px,
+        height: metrics.size.indicator,
         fill: .transparent,
-        children: historyLabel,
-
-        historyLabel = text {
-          fill: colors.colors.inkMuted,
-          contents: "HISTORY",
-          font-size: typo.fontSize.label,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro,
-          letter-spacing: typo.letterSpacing.label
-        }
+        corner-radius: metrics.radius.pill
       }
     }
 
     settingsTab = frame {
       width: 100%,
       height: 63px,
-      layout: {stack: {direction: .column, align-items: .stretch}},
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: 4px
+        }
+      },
       fill: .transparent,
-      children: [settingsIndicator, settingsLabelArea],
+      children: [settingsLabel, settingsIndicator],
 
-      settingsIndicator = frame {
-        width: 100%,
-        height: metrics.size.indicator,
-        fill: .transparent
+      settingsLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Settings",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
       }
 
-      settingsLabelArea = frame {
-        width: 100%,
-        height: 60px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
+      settingsIndicator = frame {
+        width: 24px,
+        height: metrics.size.indicator,
         fill: .transparent,
-        children: settingsLabel,
-
-        settingsLabel = text {
-          fill: colors.colors.inkMuted,
-          contents: "SETTINGS",
-          font-size: typo.fontSize.label,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro,
-          letter-spacing: typo.letterSpacing.label
-        }
+        corner-radius: metrics.radius.pill
       }
     }
   }
@@ -137,22 +136,18 @@ export navBarHistory = frame : navBar {
         fill[0].color: .transparent
       }
 
-      todayLabelArea {
-        todayLabel {
-          fill[0].color: colors.colors.inkMuted
-        }
+      todayLabel {
+        fill[0].color: colors.colors.inkMuted
       }
     }
 
     historyTab {
-      historyIndicator {
-        fill[0].color: colors.colors.breath
+      historyLabel {
+        fill[0].color: colors.colors.ink
       }
 
-      historyLabelArea {
-        historyLabel {
-          fill[0].color: colors.colors.ink
-        }
+      historyIndicator {
+        fill[0].color: colors.colors.breath
       }
     }
   }
@@ -169,22 +164,18 @@ export navBarSettings = frame : navBar {
         fill[0].color: .transparent
       }
 
-      todayLabelArea {
-        todayLabel {
-          fill[0].color: colors.colors.inkMuted
-        }
+      todayLabel {
+        fill[0].color: colors.colors.inkMuted
       }
     }
 
     settingsTab {
-      settingsIndicator {
-        fill[0].color: colors.colors.breath
+      settingsLabel {
+        fill[0].color: colors.colors.ink
       }
 
-      settingsLabelArea {
-        settingsLabel {
-          fill[0].color: colors.colors.ink
-        }
+      settingsIndicator {
+        fill[0].color: colors.colors.breath
       }
     }
   }

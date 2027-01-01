@@ -1,0 +1,40 @@
+import "tokens/colors.elyx" as colors
+
+// The arched window: a tall arch with a horizon line and a tiny far point.
+// Used on the eye-break band and in the larger eye-break session window.
+export windowGlyph = frame {
+  doc: "Arched window glyph, 44×52: 2px InkMuted arch, InkMuted horizon and an Ink far point above it.",
+  left: 0px,
+  top: 0px,
+  width: 44px,
+  height: 52px,
+  fill: .transparent,
+  children: [arch, horizon, farPoint],
+
+  arch = frame {
+    left: 4px,
+    top: 2px,
+    width: 36px,
+    height: 46px,
+    fill: colors.colors.wash,
+    border: {color: colors.colors.inkMuted, width: 2px},
+    corner-radius: [18px, 18px, 4px, 4px]
+  }
+
+  horizon = frame {
+    left: 8px,
+    top: 31px,
+    width: 28px,
+    height: 2px,
+    fill: colors.colors.inkMuted
+  }
+
+  farPoint = shape {
+    left: 24px,
+    top: 17px,
+    width: 4px,
+    height: 4px,
+    fill: colors.colors.ink,
+    type: .ellipse
+  }
+}

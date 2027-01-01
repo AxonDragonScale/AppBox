@@ -1,0 +1,219 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/timeRow.elyx" as TimeRow
+import "components/cards/choiceChip.elyx" as ChoiceChip
+import "components/actions/button.elyx" as Button
+
+// Wind-down settings in a bottom sheet over Now, reached from the lamp dusk
+// card's adjust control. The time is one 24-hour clock time, default 21:30,
+// and the breathing technique for the first step, default 4-7-8. The day-end
+// note is one minimal line. The chosen technique's pattern sits under the
+// grid at data 13 in InkMuted with its intended-for hint, matching the
+// Breathing sheet. The time field opens the shared Windowsill time picker;
+// the body scrolls when type grows and Done stays pinned.
+@variants(windSettingsSheetCustom)
+export windSettingsSheet = frame : Sheet.sheet {
+  doc: "Wind-down settings sheet: Time 21:30 opening the time picker, the short day-end note, a six-chip breathing technique grid with 4-7-8 selected, its pattern line and intended-for hint, roomy groups and a pinned Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Wind-down"
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.xl
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [timeGroup, techniqueGroup],
+
+    timeGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [timeField, timeNote],
+
+      timeField = frame : TimeRow.timeRow {
+        width: 100%
+      }
+
+      timeNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "On shorter days, 30 min before day end.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    techniqueGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [techniqueLabel, techniqueGrid, patternHint, intendedHint],
+
+      techniqueLabel = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "BREATHING TECHNIQUE",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      techniqueGrid = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          grid: {columns: [1fr, 1fr], column-gap: spacing.gap.sm, row-gap: 6px}
+        },
+        fill: .transparent,
+        children: [
+          boxChip,
+          fourSevenEightChip,
+          coherentChip,
+          extendedChip,
+          sighChip,
+          customChip
+        ],
+
+        boxChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Box"
+          }
+        }
+
+        fourSevenEightChip = frame : ChoiceChip.choiceChipSelected {
+          width: 100%,
+
+          label {
+            contents: "4-7-8"
+          }
+        }
+
+        coherentChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Coherent"
+          }
+        }
+
+        extendedChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Extended exhale"
+          }
+        }
+
+        sighChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Physiological sigh"
+          }
+        }
+
+        customChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Custom"
+          }
+        }
+      }
+
+      patternHint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Inhale 4 · hold 7 · exhale 8",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+
+      intendedHint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Intended for wind-down.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export windSettingsSheetCustom = frame : windSettingsSheet {
+  doc: "Wind-down settings with Custom chosen: the Custom chip is selected, 4-7-8 steps back, the pattern line restates the custom phases, and the hint reads Intended for anything else. The Custom chip opens the shared Custom technique editor sheet.",
+  left: 0px,
+  top: 640px,
+
+  body {
+    techniqueGroup {
+      intendedHint {
+        contents: "Intended for anything else."
+      }
+
+      patternHint {
+        contents: "Inhale 4 · hold 4 · exhale 6"
+      }
+
+      techniqueGrid {
+        @with-variant(ChoiceChip.choiceChipSelected)
+        customChip {}
+
+        @with-variant(ChoiceChip.choiceChip)
+        fourSevenEightChip {}
+      }
+    }
+  }
+}

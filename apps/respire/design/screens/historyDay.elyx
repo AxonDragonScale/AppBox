@@ -1,0 +1,1576 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/guides/subPageHeader.elyx" as SubPageHeader
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/actions/button.elyx" as Button
+import "blocks/waterAmountSheet.elyx" as WaterAmountSheet
+import "blocks/deleteDaySheet.elyx" as DeleteDaySheet
+import "screens/history.elyx" as History
+
+// History day detail and correction, pushed from a History row. It is a
+// full-screen sub-page outside the nav with a back control to History. The
+// day shows plain-language water logs with quiet Edit / Delete affordances and
+// practice entries with quiet Delete; Add water opens the shared 50–2,000 ml
+// amount sheet; Delete day and Delete entry ask once in the same quiet sheet
+// vocabulary. Per-practice record editing is deferred past v1.
+@variants(
+  historyDayWed11Screen,
+  historyDayTue10Screen,
+  historyDayMon09Screen,
+  historyDayFri06Screen,
+  historyDayThu05Screen,
+  historyDayAddWaterScreen,
+  historyDayEditWaterScreen,
+  historyDayDeleteWaterScreen,
+  historyDayDeletePracticeScreen,
+  historyDayDeleteDayScreen
+)
+export historyDayScreen = frame {
+  doc: "History day detail, Thu 12: water total 1.9 of 2.0 L with three editable logs and Add water, practice entries with Delete, and Delete day; all inside a scrollable sub-page with Back to History.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.screenWidth,
+  height: metrics.size.screenHeight,
+  fill: colors.colors.ground,
+  children: [header, body, overlay],
+
+  header = frame : SubPageHeader.subPageHeader {
+    left: 0px,
+    top: 0px,
+
+    back {
+      connections[0].target: History.historyScreen,
+      connections[0].label: "History"
+    }
+
+    title {
+      contents: "Thu 12"
+    }
+
+    support {
+      contents: "What was recorded that day."
+    }
+  }
+
+  body = frame {
+    left: 0px,
+    top: 92px,
+    width: 412px,
+    height: 823px,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [0px, 20px, 24px],
+    children: [
+      waterLabelRow,
+      waterCard,
+      addWaterRow,
+      practiceLabel,
+      practiceCard,
+      deleteDayRow
+    ],
+
+    waterLabelRow = frame {
+      width: 100%,
+      height: .auto,
+      min-height: 20px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      fill: .transparent,
+      children: [waterLabel, waterTotal],
+
+      waterLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "WATER",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      waterTotal = text {
+        fill: colors.colors.inkMuted,
+        contents: "1.9 of 2.0 L",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    waterCard = frame : ShelfCard.shelfCard {
+      width: 100%,
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [
+        insert(logOne, after = .nil),
+        insert(ruleOne, after = logOne),
+        insert(logTwo, after = ruleOne),
+        insert(ruleTwo, after = logTwo),
+        insert(logThree, after = ruleTwo)
+      ],
+
+      logOne = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 56px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [logOneCopy, logOneActions],
+
+        logOneCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [timeOne, amountOne],
+
+          timeOne = text {
+            fill: colors.colors.inkMuted,
+            contents: "09:20",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+
+          amountOne = text {
+            fill: colors.colors.ink,
+            contents: "500 ml",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+        }
+
+        logOneActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: [editOne, removeOne],
+
+          editOne = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayEditWaterScreen,
+              label: "Edit 09:20 glass"
+            },
+            children: editOneLabel,
+
+            editOneLabel = text {
+              fill: colors.colors.ink,
+              contents: "Edit",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+
+          removeOne = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeleteWaterScreen,
+              label: "Delete 09:20 glass"
+            },
+            children: removeOneLabel,
+
+            removeOneLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+
+      ruleOne = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      logTwo = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 56px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [logTwoCopy, logTwoActions],
+
+        logTwoCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [timeTwo, amountTwo],
+
+          timeTwo = text {
+            fill: colors.colors.inkMuted,
+            contents: "11:05",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+
+          amountTwo = text {
+            fill: colors.colors.ink,
+            contents: "650 ml",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+        }
+
+        logTwoActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: [editTwo, removeTwo],
+
+          editTwo = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayEditWaterScreen,
+              label: "Edit 11:05 glass"
+            },
+            children: editTwoLabel,
+
+            editTwoLabel = text {
+              fill: colors.colors.ink,
+              contents: "Edit",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+
+          removeTwo = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeleteWaterScreen,
+              label: "Delete 11:05 glass"
+            },
+            children: removeTwoLabel,
+
+            removeTwoLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+
+      ruleTwo = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      logThree = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 56px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [logThreeCopy, logThreeActions],
+
+        logThreeCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+          fill: .transparent,
+          children: [timeThree, amountThree],
+
+          timeThree = text {
+            fill: colors.colors.inkMuted,
+            contents: "14:10",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+
+          amountThree = text {
+            fill: colors.colors.ink,
+            contents: "750 ml",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+        }
+
+        logThreeActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: [editThree, removeThree],
+
+          editThree = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayEditWaterScreen,
+              label: "Edit 14:10 glass"
+            },
+            children: editThreeLabel,
+
+            editThreeLabel = text {
+              fill: colors.colors.ink,
+              contents: "Edit",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+
+          removeThree = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeleteWaterScreen,
+              label: "Delete 14:10 glass"
+            },
+            children: removeThreeLabel,
+
+            removeThreeLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+    }
+
+    addWaterRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {}},
+      fill: .transparent,
+      children: addWaterButton,
+
+      addWaterButton = frame : Button.quietButton {
+        width: 160px,
+        connections[0].label: "Add water",
+        connections[0].target: historyDayAddWaterScreen,
+
+        label {
+          contents: "Add water"
+        }
+      }
+    }
+
+    practiceLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "PRACTICES",
+      font-size: typo.fontSize.label,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.label,
+      letter-spacing: typo.letterSpacing.label
+    }
+
+    practiceCard = frame : ShelfCard.shelfCard {
+      width: 100%,
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [
+        insert(eyeRow, after = .nil),
+        insert(ruleThree, after = eyeRow),
+        insert(deskRow, after = ruleThree),
+        insert(ruleFour, after = deskRow),
+        insert(breathRow, after = ruleFour),
+        insert(ruleFive, after = breathRow),
+        insert(windRow, after = ruleFive)
+      ],
+
+      eyeRow = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 60px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [eyeCopy, eyeActions],
+
+        eyeCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          fill: .transparent,
+          children: [eyeLabel, eyeDetail],
+
+          eyeLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Eye breaks",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          eyeDetail = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "5 of 6 done",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro,
+            font-features: .tabular-figures
+          }
+        }
+
+        eyeActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: eyeRemove,
+
+          eyeRemove = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeletePracticeScreen,
+              label: "Delete eye breaks record"
+            },
+            children: eyeRemoveLabel,
+
+            eyeRemoveLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+
+      ruleThree = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      deskRow = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 60px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [deskCopy, deskActions],
+
+        deskCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          fill: .transparent,
+          children: [deskLabel, deskDetail],
+
+          deskLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Body resets",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          deskDetail = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "3 of 4 done",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro,
+            font-features: .tabular-figures
+          }
+        }
+
+        deskActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: deskRemove,
+
+          deskRemove = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeletePracticeScreen,
+              label: "Delete body resets record"
+            },
+            children: deskRemoveLabel,
+
+            deskRemoveLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+
+      ruleFour = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      breathRow = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 60px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [breathCopy, breathActions],
+
+        breathCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          fill: .transparent,
+          children: [breathLabel, breathDetail],
+
+          breathLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Breathing",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          breathDetail = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "6 min",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro,
+            font-features: .tabular-figures
+          }
+        }
+
+        breathActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: breathRemove,
+
+          breathRemove = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeletePracticeScreen,
+              label: "Delete breathing record"
+            },
+            children: breathRemoveLabel,
+
+            breathRemoveLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+
+      ruleFive = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      windRow = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 60px,
+        layout: {
+          stack: {
+            justify-content: .space-between,
+            align-items: .center,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [windCopy, windActions],
+
+        windCopy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          fill: .transparent,
+          children: [windLabel, windDetail],
+
+          windLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Wind-down",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          windDetail = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "Done",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro,
+            font-features: .tabular-figures
+          }
+        }
+
+        windActions = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: windRemove,
+
+          windRemove = frame {
+            width: .auto,
+            height: .auto,
+            min-width: 48px,
+            min-height: 48px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: .transparent,
+            padding: [0px, spacing.gap.sm],
+            connections: {
+              target: historyDayDeletePracticeScreen,
+              label: "Delete wind-down record"
+            },
+            children: windRemoveLabel,
+
+            windRemoveLabel = text {
+              fill: colors.colors.inkMuted,
+              contents: "Delete",
+              font-size: typo.fontSize.meta,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.semiBold,
+              line-height: typo.lineHeight.meta
+            }
+          }
+        }
+      }
+    }
+
+    deleteDayRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {}},
+      fill: .transparent,
+      padding: [8px, 0px, 0px],
+      children: deleteDayButton,
+
+      deleteDayButton = frame : Button.quietButton {
+        width: 160px,
+        connections[0].label: "Delete day",
+        connections[0].target: historyDayDeleteDayScreen,
+
+        label {
+          contents: "Delete day"
+        }
+      }
+    }
+  }
+
+  overlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    display: .none,
+    children: [scrim, sheetArea],
+
+    scrim = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      fill: colors.colors.scrim
+    }
+
+    sheetArea = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      layout: {
+        stack: {direction: .column, justify-content: .end, align-items: .center}
+      },
+      fill: .transparent,
+      padding: 20px,
+      children: [
+        addBlock,
+        editBlock,
+        deleteWaterBlock,
+        deletePracticeBlock,
+        deleteDayBlock
+      ],
+
+      addBlock = frame : WaterAmountSheet.waterAmountSheetHistoryAdd {
+        display: .none,
+
+        cancel {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Cancel"
+        }
+
+        log {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Add water"
+        }
+
+        support {
+          contents: "For Thu 12."
+        }
+      }
+
+      editBlock = frame : WaterAmountSheet.waterAmountSheetHistoryEdit {
+        display: .none,
+
+        cancel {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Cancel"
+        }
+
+        log {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Save"
+        }
+      }
+
+      deleteWaterBlock = frame : DeleteDaySheet.deleteDaySheet {
+        display: .none,
+
+        remove {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Delete glass",
+
+          label {
+            contents: "Delete glass"
+          }
+        }
+
+        keep {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Keep it"
+        }
+
+        title {
+          contents: "Delete this glass?"
+        }
+
+        body {
+          contents: "This logged glass will be removed from Thu 12. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock = frame : DeleteDaySheet.deleteDaySheet {
+        display: .none,
+
+        remove {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Delete entry",
+
+          label {
+            contents: "Delete entry"
+          }
+        }
+
+        keep {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Keep it"
+        }
+
+        title {
+          contents: "Delete this entry?"
+        }
+
+        body {
+          contents: "This recorded practice entry will be removed from Thu 12. This can't be undone."
+        }
+      }
+
+      deleteDayBlock = frame : DeleteDaySheet.deleteDaySheet {
+        display: .none,
+
+        remove {
+          connections[0].target: History.historyScreen,
+          connections[0].label: "Delete day"
+        }
+
+        keep {
+          connections[0].target: historyDayScreen,
+          connections[0].label: "Keep it"
+        }
+      }
+    }
+  }
+}
+
+export historyDayWed11Screen = frame : historyDayScreen {
+  doc: "History day detail, Wed 11: water total 1.2 of 2.0 L with three editable logs and Add water, Eye breaks 3 of 6 done, Body resets 2 of 4 done and Breathing 4 min, no Wind-down entry, and Delete day.",
+  left: 0px,
+  top: 1300px,
+
+  body {
+    practiceCard {
+      ruleFive {
+        display: .none
+      }
+
+      windRow {
+        display: .none
+      }
+
+      eyeRow {
+        eyeCopy {
+          eyeDetail {
+            contents: "3 of 6 done"
+          }
+        }
+      }
+
+      deskRow {
+        deskCopy {
+          deskDetail {
+            contents: "2 of 4 done"
+          }
+        }
+      }
+
+      breathRow {
+        breathCopy {
+          breathDetail {
+            contents: "4 min"
+          }
+        }
+      }
+    }
+
+    waterLabelRow {
+      waterTotal {
+        contents: "1.2 of 2.0 L"
+      }
+    }
+
+    waterCard {
+      logOne {
+        logOneCopy {
+          amountOne {
+            contents: "400 ml"
+          }
+        }
+      }
+
+      logTwo {
+        logTwoCopy {
+          amountTwo {
+            contents: "300 ml"
+          }
+        }
+      }
+
+      logThree {
+        logThreeCopy {
+          amountThree {
+            contents: "500 ml"
+          }
+        }
+      }
+    }
+  }
+
+  header {
+    title {
+      contents: "Wed 11"
+    }
+  }
+
+  overlay {
+    sheetArea {
+      addBlock {
+        support {
+          contents: "For Wed 11."
+        }
+      }
+
+      editBlock {
+        support {
+          contents: "Wed 11 at 11:05."
+        }
+      }
+
+      deleteWaterBlock {
+        body {
+          contents: "This logged glass will be removed from Wed 11. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock {
+        body {
+          contents: "This recorded practice entry will be removed from Wed 11. This can't be undone."
+        }
+      }
+
+      deleteDayBlock {
+        title {
+          contents: "Delete Wed 11?"
+        }
+      }
+    }
+  }
+}
+
+export historyDayTue10Screen = frame : historyDayScreen {
+  doc: "History day detail, Tue 10: water total 2.1 of 2.0 L with three editable logs and Add water, Eye breaks 6 of 6 done, Body resets 4 of 4 done, Breathing 8 min, Wind-down Done, and Delete day.",
+  left: 620px,
+  top: 1300px,
+
+  header {
+    title {
+      contents: "Tue 10"
+    }
+  }
+
+  body {
+    waterLabelRow {
+      waterTotal {
+        contents: "2.1 of 2.0 L"
+      }
+    }
+
+    waterCard {
+      logOne {
+        logOneCopy {
+          amountOne {
+            contents: "600 ml"
+          }
+        }
+      }
+
+      logTwo {
+        logTwoCopy {
+          amountTwo {
+            contents: "700 ml"
+          }
+        }
+      }
+
+      logThree {
+        logThreeCopy {
+          amountThree {
+            contents: "800 ml"
+          }
+        }
+      }
+    }
+
+    practiceCard {
+      eyeRow {
+        eyeCopy {
+          eyeDetail {
+            contents: "6 of 6 done"
+          }
+        }
+      }
+
+      deskRow {
+        deskCopy {
+          deskDetail {
+            contents: "4 of 4 done"
+          }
+        }
+      }
+
+      breathRow {
+        breathCopy {
+          breathDetail {
+            contents: "8 min"
+          }
+        }
+      }
+    }
+  }
+
+  overlay {
+    sheetArea {
+      addBlock {
+        support {
+          contents: "For Tue 10."
+        }
+      }
+
+      editBlock {
+        support {
+          contents: "Tue 10 at 11:05."
+        }
+      }
+
+      deleteWaterBlock {
+        body {
+          contents: "This logged glass will be removed from Tue 10. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock {
+        body {
+          contents: "This recorded practice entry will be removed from Tue 10. This can't be undone."
+        }
+      }
+
+      deleteDayBlock {
+        title {
+          contents: "Delete Tue 10?"
+        }
+      }
+    }
+  }
+}
+
+export historyDayMon09Screen = frame : historyDayScreen {
+  doc: "History day detail, Mon 09: water total 1.6 of 2.0 L with three editable logs and Add water, Eye breaks 4 of 6 done, Body resets 2 of 4 done, Breathing 6 min and Wind-down Done, and Delete day.",
+  left: 1240px,
+  top: 1300px,
+
+  body {
+    practiceCard {
+      eyeRow {
+        eyeCopy {
+          eyeDetail {
+            contents: "4 of 6 done"
+          }
+        }
+      }
+
+      deskRow {
+        deskCopy {
+          deskDetail {
+            contents: "2 of 4 done"
+          }
+        }
+      }
+
+      breathRow {
+        breathCopy {
+          breathDetail {
+            contents: "6 min"
+          }
+        }
+      }
+    }
+
+    waterLabelRow {
+      waterTotal {
+        contents: "1.6 of 2.0 L"
+      }
+    }
+
+    waterCard {
+      logOne {
+        logOneCopy {
+          amountOne {
+            contents: "400 ml"
+          }
+        }
+      }
+
+      logTwo {
+        logTwoCopy {
+          amountTwo {
+            contents: "500 ml"
+          }
+        }
+      }
+
+      logThree {
+        logThreeCopy {
+          amountThree {
+            contents: "700 ml"
+          }
+        }
+      }
+    }
+  }
+
+  header {
+    title {
+      contents: "Mon 09"
+    }
+  }
+
+  overlay {
+    sheetArea {
+      addBlock {
+        support {
+          contents: "For Mon 09."
+        }
+      }
+
+      editBlock {
+        support {
+          contents: "Mon 09 at 11:05."
+        }
+      }
+
+      deleteWaterBlock {
+        body {
+          contents: "This logged glass will be removed from Mon 09. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock {
+        body {
+          contents: "This recorded practice entry will be removed from Mon 09. This can't be undone."
+        }
+      }
+
+      deleteDayBlock {
+        title {
+          contents: "Delete Mon 09?"
+        }
+      }
+    }
+  }
+}
+
+export historyDayFri06Screen = frame : historyDayScreen {
+  doc: "History day detail, Fri 06: water total 1.8 of 2.0 L with three editable logs and Add water, Eye breaks 5 of 6 done, Body resets 3 of 4 done and Breathing 5 min, no Wind-down entry, and Delete day.",
+  left: 1860px,
+  top: 1300px,
+
+  body {
+    practiceCard {
+      ruleFive {
+        display: .none
+      }
+
+      windRow {
+        display: .none
+      }
+
+      eyeRow {
+        eyeCopy {
+          eyeDetail {
+            contents: "5 of 6 done"
+          }
+        }
+      }
+
+      deskRow {
+        deskCopy {
+          deskDetail {
+            contents: "3 of 4 done"
+          }
+        }
+      }
+
+      breathRow {
+        breathCopy {
+          breathDetail {
+            contents: "5 min"
+          }
+        }
+      }
+    }
+
+    waterLabelRow {
+      waterTotal {
+        contents: "1.8 of 2.0 L"
+      }
+    }
+
+    waterCard {
+      logOne {
+        logOneCopy {
+          amountOne {
+            contents: "400 ml"
+          }
+        }
+      }
+
+      logTwo {
+        logTwoCopy {
+          amountTwo {
+            contents: "600 ml"
+          }
+        }
+      }
+
+      logThree {
+        logThreeCopy {
+          amountThree {
+            contents: "800 ml"
+          }
+        }
+      }
+    }
+  }
+
+  header {
+    title {
+      contents: "Fri 06"
+    }
+  }
+
+  overlay {
+    sheetArea {
+      addBlock {
+        support {
+          contents: "For Fri 06."
+        }
+      }
+
+      editBlock {
+        support {
+          contents: "Fri 06 at 11:05."
+        }
+      }
+
+      deleteWaterBlock {
+        body {
+          contents: "This logged glass will be removed from Fri 06. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock {
+        body {
+          contents: "This recorded practice entry will be removed from Fri 06. This can't be undone."
+        }
+      }
+
+      deleteDayBlock {
+        title {
+          contents: "Delete Fri 06?"
+        }
+      }
+    }
+  }
+}
+
+export historyDayThu05Screen = frame : historyDayScreen {
+  doc: "History day detail, Thu 05: water total 1.5 of 2.0 L with three editable logs and Add water, Eye breaks 4 of 6 done, Body resets 2 of 4 done, Breathing 4 min, Wind-down Done, and Delete day.",
+  left: 2480px,
+  top: 1300px,
+
+  body {
+    practiceCard {
+      eyeRow {
+        eyeCopy {
+          eyeDetail {
+            contents: "4 of 6 done"
+          }
+        }
+      }
+
+      deskRow {
+        deskCopy {
+          deskDetail {
+            contents: "2 of 4 done"
+          }
+        }
+      }
+
+      breathRow {
+        breathCopy {
+          breathDetail {
+            contents: "4 min"
+          }
+        }
+      }
+    }
+
+    waterLabelRow {
+      waterTotal {
+        contents: "1.5 of 2.0 L"
+      }
+    }
+
+    waterCard {
+      logOne {
+        logOneCopy {
+          amountOne {
+            contents: "400 ml"
+          }
+        }
+      }
+
+      logTwo {
+        logTwoCopy {
+          amountTwo {
+            contents: "500 ml"
+          }
+        }
+      }
+
+      logThree {
+        logThreeCopy {
+          amountThree {
+            contents: "600 ml"
+          }
+        }
+      }
+    }
+  }
+
+  header {
+    title {
+      contents: "Thu 05"
+    }
+  }
+
+  overlay {
+    sheetArea {
+      addBlock {
+        support {
+          contents: "For Thu 05."
+        }
+      }
+
+      editBlock {
+        support {
+          contents: "Thu 05 at 11:05."
+        }
+      }
+
+      deleteWaterBlock {
+        body {
+          contents: "This logged glass will be removed from Thu 05. This can't be undone."
+        }
+      }
+
+      deletePracticeBlock {
+        body {
+          contents: "This recorded practice entry will be removed from Thu 05. This can't be undone."
+        }
+      }
+
+      deleteDayBlock {
+        title {
+          contents: "Delete Thu 05?"
+        }
+      }
+    }
+  }
+}
+
+export historyDayAddWaterScreen = frame : historyDayScreen {
+  doc: "History day detail with the Add water sheet open over a token scrim: the shared amount stepper at 250 ml (50–2,000 ml), quiet Cancel and primary Add water; Delete day and the scroll sit beneath.",
+  left: 620px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      addBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export historyDayEditWaterScreen = frame : historyDayScreen {
+  doc: "History day detail with the Edit water sheet open over a token scrim: the 11:05 glass at 650 ml in the shared amount stepper, quiet Cancel and primary Save.",
+  left: 1240px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      editBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export historyDayDeleteWaterScreen = frame : historyDayScreen {
+  doc: "History day detail with the Delete this glass? confirm open over a token scrim: explains the log is removed for good, primary Delete glass and quiet Keep it.",
+  left: 1860px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      deleteWaterBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export historyDayDeletePracticeScreen = frame : historyDayScreen {
+  doc: "History day detail with the Delete this entry? confirm open over a token scrim: explains the practice record is removed for good, primary Delete entry and quiet Keep it.",
+  left: 2480px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      deletePracticeBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export historyDayDeleteDayScreen = frame : historyDayScreen {
+  doc: "History day detail with the Delete Thu 12? confirm open over a token scrim: explains every entry for the day is removed for good, primary Delete day and quiet Keep it.",
+  left: 3100px,
+  top: 0px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      deleteDayBlock {
+        display: .visible
+      }
+    }
+  }
+}

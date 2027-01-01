@@ -1,0 +1,157 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+import "components/actions/switch.elyx" as Switch
+
+// A control row inside a practice settings sheet: label and optional one-line
+// hint on the left, trailing switch or value-and-chevron on the right, and a
+// hairline Rule under. The whole row is at least 48px tall.
+@variants(optionRowSwitchOn, optionRowChevron, optionRowSwitchLocked)
+export optionRow = frame {
+  doc: "Sheet switch row, off: label with optional hint left, 44×24 switch off right, Rule hairline under; 48px minimum height.",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  children: [contentRow, rule],
+
+  contentRow = frame {
+    width: 100%,
+    height: .auto,
+    min-height: 48px,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    padding: [6px, 0px],
+    children: [copy, switchOff, switchOn, value, chevron],
+
+    copy = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+      },
+      fill: .transparent,
+      children: [label, hint],
+
+      label = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Second line",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      hint = text {
+        width: 100%,
+        display: .none,
+        fill: colors.colors.inkMuted,
+        contents: "Then sit back to arm's length from the screen.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    switchOff = frame : Switch.switchOff {
+      left: 0px,
+      top: 0px
+    }
+
+    switchOn = frame : Switch.switchOn {
+      left: 0px,
+      top: 0px,
+      display: .none
+    }
+
+    value = text {
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "Box",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+
+    chevron = asset {
+      width: 20px,
+      height: 20px,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: chevronIcon
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+}
+
+export optionRowSwitchOn = frame : optionRow {
+  doc: "Sheet switch row, on: the trailing switch is Breath-filled and the state is restated in the sheet copy.",
+  left: 0px,
+  top: 120px,
+
+  contentRow {
+    switchOff {
+      display: .none
+    }
+
+    switchOn {
+      display: .visible
+    }
+  }
+}
+
+export optionRowSwitchLocked = frame : optionRow {
+  doc: "Sheet switch row, on but locked: the last remaining body reset routine cannot be turned off. The switch keeps its 44×24 footprint, sits on Breath at 38% opacity like a disabled stepper, and the note beside the rows says in words why it stays on.",
+  left: 0px,
+  top: 360px,
+
+  contentRow {
+    switchOff {
+      display: .none
+    }
+
+    switchOn {
+      display: .visible,
+      opacity: 0.38
+    }
+  }
+}
+
+export optionRowChevron = frame : optionRow {
+  doc: "Sheet value row: label left, DM Mono value and a 20px chevron right; used for the scheduled breathing technique.",
+  left: 0px,
+  top: 240px,
+
+  contentRow {
+    switchOff {
+      display: .none
+    }
+
+    value {
+      display: .visible
+    }
+
+    chevron {
+      display: .visible
+    }
+  }
+}

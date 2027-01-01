@@ -1,0 +1,77 @@
+import "tokens/colors.elyx" as colors
+import "icons/check.svg" as checkIcon
+
+// One step marker on a vertical rail: later is an empty RuleStrong ring, current is a
+// Breath ring with a Breath dot, done carries a check. Shape and mark change too,
+// so state never depends on colour alone.
+@variants(stepBeadCurrent, stepBeadDone)
+export stepBead = frame {
+  doc: "Step bead, later: 18px empty ring in RuleStrong (visible on Surface, Ground, Wash and BreathSoft in both themes). State is also named in words beside it.",
+  left: 0px,
+  top: 0px,
+  width: 18px,
+  height: 18px,
+  fill: .transparent,
+  children: [ring, dot, tick],
+
+  ring = shape {
+    left: 0px,
+    top: 0px,
+    width: 18px,
+    height: 18px,
+    fill: .transparent,
+    border: {color: colors.colors.ruleStrong, width: 1.5px},
+    type: .ellipse
+  }
+
+  dot = shape {
+    left: 6px,
+    top: 6px,
+    width: 6px,
+    height: 6px,
+    display: .none,
+    fill: colors.colors.breath,
+    type: .ellipse
+  }
+
+  tick = asset {
+    left: 4px,
+    top: 4px,
+    width: 10px,
+    height: 10px,
+    display: .none,
+    fill: colors.colors.ground,
+    contents: checkIcon
+  }
+}
+
+export stepBeadCurrent = frame : stepBead {
+  doc: "Step bead, current: BreathSoft fill with 2px Breath ring and a 6px Breath centre dot.",
+  left: 0px,
+  top: 80px,
+
+  ring {
+    fill[0].color: colors.colors.breathSoft,
+    border[0].color: colors.colors.breath,
+    border[0].width: 2px
+  }
+
+  dot {
+    display: .visible
+  }
+}
+
+export stepBeadDone = frame : stepBead {
+  doc: "Step bead, done: solid Breath bead with a Ground check mark.",
+  left: 0px,
+  top: 160px,
+
+  ring {
+    fill[0].color: colors.colors.breath,
+    border[0].color: colors.colors.breath
+  }
+
+  tick {
+    display: .visible
+  }
+}

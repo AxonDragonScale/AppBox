@@ -1,56 +1,44 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 
-// The top-left block every session shares: one caps eyebrow, the session title
-// at 34 Light and one supporting line. It has no close control on purpose.
+// The top-left block every session shares: a caps eyebrow, the practice title
+// in Fraunces Medium and one supporting line. No close control on purpose.
 export sessionHeader = frame {
-  doc: "Session header at the top-left of every full-screen session: caps label, 34 Light title and a 15px muted support line.",
+  doc: "Session header at the top-left of every full-screen session: caps label, Fraunces 26 Medium title and a 15px muted support line.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
-  layout: {stack: {direction: .column}},
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
   fill: .transparent,
-  children: [label, gapFour, title, gapTwelve, support],
+  children: [label, title, support],
 
   label = text {
     fill: colors.colors.inkMuted,
     contents: "BREATHING",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.micro,
+    font-size: typo.fontSize.label,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.label,
     letter-spacing: typo.letterSpacing.label
-  }
-
-  gapFour = frame {
-    width: 100%,
-    height: 4px,
-    fill: .transparent
   }
 
   title = text {
     width: 100%,
     fill: colors.colors.ink,
     contents: "4-7-8",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
-  }
-
-  gapTwelve = frame {
-    width: 100%,
-    height: 12px,
-    fill: .transparent
+    font-size: typo.fontSize.practice,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.practice
   }
 
   support = text {
-    width: 348px,
+    width: 100%,
     fill: colors.colors.inkMuted,
     contents: "Inhale 4 · hold 7 · exhale 8",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
   }

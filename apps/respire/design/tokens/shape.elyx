@@ -1,24 +1,26 @@
-// Soft by default: cards 20, inner elements 12, buttons 16, pills and circles 999.
+// Flat paper-like surfaces: cards 28 with a 1px rule border, inner elements 18,
+// buttons and chips fully round pills. No elevation, no drop shadows.
 file {}
 
 export radius = tokens {
-  inner: 12,
-  button: 16,
-  card: 20,
+  inner: 18,
+  card: 28,
   pill: 999
 }
 
 export size = tokens {
   screenWidth: 412,
   screenHeight: 915,
-  gutter: 16,
-  content: 380,
+  gutter: 20,
+  content: 372,
   navHeight: 64,
   indicator: 3,
   rule: 1,
   touch: 48,
-  guide: 280,
-  breathInhale: 200,
-  breathExhale: 120,
-  breathStill: 128
+  glassWidth: 60,
+  glassHeight: 88,
+  lanternInhale: 216,
+  lanternHold: 180,
+  lanternExhale: 144,
+  bead: 6
 }

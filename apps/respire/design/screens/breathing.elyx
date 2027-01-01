@@ -1,89 +1,454 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
-import "components/guides/breathGuide.elyx" as BreathGuide
+import "components/objects/lantern.elyx" as Lantern
 import "components/actions/button.elyx" as Button
+import "screens/today.elyx" as Today
 
-// A guided breathing session. The guide is the only continuous motion; the
-// phase label and elapsed-time countdown sit centred below it.
+// A guided breathing session. The lantern is the only object in the app that
+// visibly breathes: it swells on inhale, holds, and settles on exhale; with
+// reduced motion it snaps between three fixed sizes at phase boundaries. The
+// phase word carries its own length (Inhale · 4 s) while the big DM Mono timer
+// is the session remaining, labelled by the folio (1:41 left · cycle 2 of 6),
+// so a 4-second inhale never sits over a 47-second number. The screen is
+// glanceable only: haptics pace every phase with the screen off. The content
+// column scrolls under a pinned bar that keeps 24px of bottom safe area.
+@variants(
+  breathingHold,
+  breathingExhale,
+  breathingPaused,
+  breathingPausedResumed,
+  breathingComplete,
+  breathingEndedEarly
+)
 export breathingScreen = frame {
-  doc: "Breathing session: BREATHING caps, 4-7-8 title and pattern, an inhaling 280 guide, Inhale phase, 0:47 timer, 2 min · 6 cycles and End session.",
+  doc: "Breathing session, Inhale phase of a 2-minute 4-7-8 run: BREATHING caps, 4-7-8 title and pattern, the wide inhaling lantern on its sill, Inhale · 4 s, 1:41 session timer, folio 1:41 left · cycle 2 of 6, the haptic note and pinned End session above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [header, guide, state, timer, note, end],
+  children: [content, actionBar],
 
-  header = frame : SessionHeader.sessionHeader {
-    left: 16px,
-    top: 20px,
+  content = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [20px, 20px, 176px],
+    children: [
+      header,
+      spacerOne,
+      lanternWrap,
+      spacerTwo,
+      phaseRow,
+      timer,
+      folio,
+      gapSmall,
+      hint
+    ],
 
-    label {
-      contents: "BREATHING"
+    header = frame : SessionHeader.sessionHeader {
+      width: 100%,
+
+      label {
+        contents: "BREATHING"
+      }
+
+      title {
+        contents: "4-7-8"
+      }
+
+      support {
+        contents: "Inhale 4 · hold 7 · exhale 8"
+      }
     }
 
-    title {
-      contents: "4-7-8"
+    spacerOne = frame {
+      width: 100%,
+      height: 24px,
+      fill: .transparent
     }
 
-    support {
-      contents: "Inhale 4 · hold 7 · exhale 8"
+    lanternWrap = frame {
+      width: 100%,
+      height: 252px,
+      layout: {stack: {justify-content: .center}},
+      fill: .transparent,
+      children: lantern,
+
+      lantern = frame : Lantern.lanternInhale {}
+    }
+
+    spacerTwo = frame {
+      width: 100%,
+      height: 16px,
+      fill: .transparent
+    }
+
+    phaseRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .center,
+          align-items: .center,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [phaseWord, phaseSpan],
+
+      phaseWord = text {
+        fill: colors.colors.ink,
+        contents: "Inhale",
+        font-size: typo.fontSize.masthead,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.masthead
+      }
+
+      phaseSpan = text {
+        fill: colors.colors.inkMuted,
+        contents: "· 4 s",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    timer = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "1:41",
+      font-size: typo.fontSize.timer,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.light,
+      line-height: typo.lineHeight.timer,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    folio = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "1:41 left · cycle 2 of 6",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    gapSmall = frame {
+      width: 100%,
+      height: 12px,
+      fill: .transparent
+    }
+
+    hint = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Paced by haptics. Screen off is fine.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro,
+      align: .center
     }
   }
 
-  guide = frame : BreathGuide.breathGuideInhale {
-    left: 66px,
-    top: 232px
-  }
-
-  state = text {
+  // Pinned bottom bar: hairline rule, 12px top air, 24px bottom safe area above
+  // the gesture inset. Resume stays hidden until the paused state shows it.
+  actionBar = frame {
     left: 0px,
-    top: 540px,
+    bottom: 0px,
     width: 412px,
-    fill: colors.colors.ink,
-    contents: "Inhale",
-    font-size: typo.fontSize.title,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.title,
-    align: .center
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [barRule, barInner],
+
+    barRule = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    barInner = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      padding: [12px, 20px, 24px],
+      children: [resume, end],
+
+      resume = frame : Button.primaryButton {
+        width: 100%,
+        display: .none,
+        connections[0].label: "Resume",
+        connections[0].target: breathingPausedResumed,
+
+        label {
+          contents: "Resume"
+        }
+      }
+
+      end = frame : Button.quietButton {
+        width: 100%,
+        connections[0].label: "End session",
+        connections[0].target: breathingEndedEarly,
+
+        label {
+          contents: "End session"
+        }
+      }
+    }
+  }
+}
+
+export breathingHold = frame : breathingScreen {
+  doc: "Breathing session, Hold phase: the lantern settles to its hold size, the phase line reads Hold · 7 s and the session clock and folio read 1:37 left · cycle 2 of 6.",
+  left: 620px,
+  top: 0px,
+
+  content {
+    folio {
+      contents: "1:37 left · cycle 2 of 6"
+    }
+
+    timer {
+      contents: "1:37"
+    }
+
+    phaseRow {
+      phaseSpan {
+        contents: "· 7 s"
+      }
+
+      phaseWord {
+        contents: "Hold"
+      }
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lantern)
+      lantern {}
+    }
+  }
+}
+
+export breathingExhale = frame : breathingScreen {
+  doc: "Breathing session, Exhale phase: the lantern narrows, the phase line reads Exhale · 8 s and the session clock and folio read 1:30 left · cycle 2 of 6.",
+  left: 1240px,
+  top: 0px,
+
+  content {
+    folio {
+      contents: "1:30 left · cycle 2 of 6"
+    }
+
+    timer {
+      contents: "1:30"
+    }
+
+    phaseRow {
+      phaseSpan {
+        contents: "· 8 s"
+      }
+
+      phaseWord {
+        contents: "Exhale"
+      }
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lanternExhale)
+      lantern {}
+    }
+  }
+}
+
+export breathingPaused = frame : breathingScreen {
+  doc: "Breathing session paused by an interruption: a call or another app took focus. The lantern rests at hold, phase reads Paused, the remaining 1:30 stays in InkMuted, folio reads Held for 5 minutes., and the pinned bar offers primary Resume over quiet End session.",
+  left: 1860px,
+  top: 0px,
+
+  content {
+    timer {
+      fill[0].color: colors.colors.inkMuted,
+      contents: "1:30"
+    }
+
+    hint {
+      display: .none
+    }
+
+    phaseRow {
+      phaseSpan {
+        display: .none
+      }
+
+      phaseWord {
+        contents: "Paused"
+      }
+    }
+
+    folio {
+      contents: "Held for 5 minutes."
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lantern)
+      lantern {}
+    }
   }
 
-  timer = text {
-    left: 0px,
-    top: 576px,
-    width: 412px,
-    fill: colors.colors.ink,
-    contents: "0:47",
-    font-size: typo.fontSize.timer,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.timer,
-    font-features: .tabular-figures,
-    align: .center
+  actionBar {
+    barInner {
+      resume {
+        display: .visible
+      }
+    }
+  }
+}
+
+export breathingPausedResumed = frame : breathingScreen {
+  doc: "Breathing session resumed from Paused: the lantern holds, phase reads Hold · 7 s, the session clock reads 1:30 and the folio 1:30 left · cycle 2 of 6, with the haptic hint and End session.",
+  left: 3720px,
+  top: 0px,
+
+  content {
+    folio {
+      contents: "1:30 left · cycle 2 of 6"
+    }
+
+    timer {
+      contents: "1:30"
+    }
+
+    phaseRow {
+      phaseSpan {
+        contents: "· 7 s"
+      }
+
+      phaseWord {
+        contents: "Hold"
+      }
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lantern)
+      lantern {}
+    }
+  }
+}
+
+export breathingComplete = frame : breathingScreen {
+  doc: "Breathing session complete: the lantern rests at hold, phase reads Complete, folio reads 2 min · 6 cycles recorded, and one quiet Done returns to Now. A soft confirm haptic marks the end; no celebration.",
+  left: 2480px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      end {
+        connections[0].target: Today.todayScreen,
+        connections[0].label: "Done",
+
+        label {
+          contents: "Done"
+        }
+      }
+    }
   }
 
-  note = text {
-    left: 0px,
-    top: 652px,
-    width: 412px,
-    fill: colors.colors.inkMuted,
-    contents: "2 min · 6 cycles",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro,
-    align: .center
+  content {
+    hint {
+      display: .none
+    }
+
+    timer {
+      display: .none
+    }
+
+    phaseRow {
+      phaseSpan {
+        display: .none
+      }
+
+      phaseWord {
+        contents: "Complete"
+      }
+    }
+
+    folio {
+      contents: "2 min · 6 cycles recorded"
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lantern)
+      lantern {}
+    }
+  }
+}
+
+export breathingEndedEarly = frame : breathingScreen {
+  doc: "Breathing session ended early: the lantern settles to exhale, phase reads Ended, folio reads 1:12 recorded — elapsed time is kept — and one quiet Done returns to Now.",
+  left: 3100px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      end {
+        connections[0].target: Today.todayScreen,
+        connections[0].label: "Done",
+
+        label {
+          contents: "Done"
+        }
+      }
+    }
   }
 
-  end = frame : Button.quietButton {
-    left: 16px,
-    top: 851px,
+  content {
+    hint {
+      display: .none
+    }
 
-    label {
-      contents: "End session"
+    timer {
+      display: .none
+    }
+
+    phaseRow {
+      phaseSpan {
+        display: .none
+      }
+
+      phaseWord {
+        contents: "Ended"
+      }
+    }
+
+    folio {
+      contents: "1:12 recorded"
+    }
+
+    lanternWrap {
+      @with-variant(Lantern.lanternExhale)
+      lantern {}
     }
   }
 }

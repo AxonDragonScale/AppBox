@@ -3,16 +3,19 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 
-// A bottom sheet surface: 20px corners, a 32×4 handle and a 20px title.
-// Content and actions are inserted by the screen that owns the job.
+// A bottom sheet surface: 28px corners, 1px Rule border, a 32×4 handle and a
+// Fraunces title. Content and actions are inserted by the screen that owns the job.
 export sheet = frame {
-  doc: "Sheet surface: 380 wide, 20px corners, 20px padding, a centred 32×4 handle and title. Screens insert their job's content below the title.",
+  doc: "Sheet surface: 372 wide, 28px corners, 20px padding, a centred 32×4 handle and title. Screens insert their job's content below the title.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
-  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.lg}
+  },
   fill: colors.colors.surface,
+  border: colors.colors.rule,
   corner-radius: metrics.radius.card,
   padding: spacing.gap.xl,
   children: [handleRow, title],
@@ -35,9 +38,9 @@ export sheet = frame {
   title = text {
     fill: colors.colors.ink,
     contents: "Pause reminders",
-    font-size: typo.fontSize.title,
-    font-family: "Roboto",
+    font-size: typo.fontSize.practice,
+    font-family: typo.fontFamily.display,
     font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.title
+    line-height: typo.lineHeight.practice
   }
 }

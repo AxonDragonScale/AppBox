@@ -1,0 +1,44 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A pebble time/add chip: 48px minimum height, fully rounded, Ground fill with a
+// 1px RuleStrong outline. Amounts are set in DM Mono on the instance.
+@variants(pebbleButtonMuted)
+export pebbleButton = frame {
+  doc: "Pebble chip: 48px minimum touch target, Ground fill, 1px RuleStrong outline, DM Mono Medium label; width grows with the label (min 79px) and height grows when text wraps.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  min-width: 79px,
+  min-height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.colors.ground,
+  border: colors.colors.ruleStrong,
+  corner-radius: metrics.radius.pill,
+  padding: [8px, spacing.gap.sm],
+  children: label,
+
+  label = text {
+    fill: colors.colors.ink,
+    contents: "250 ml",
+    font-size: typo.fontSize.data,
+    font-family: typo.fontFamily.mono,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.data,
+    font-features: .tabular-figures,
+    align: .center
+  }
+}
+
+export pebbleButtonMuted = frame : pebbleButton {
+  doc: "Muted pebble: the same 48px chip with an InkMuted label for Custom.",
+  left: 0px,
+  top: 120px,
+
+  label {
+    fill[0].color: colors.colors.inkMuted
+  }
+}

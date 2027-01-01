@@ -1,0 +1,87 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/objects/poseGlyph.elyx" as PoseGlyph
+
+// One of the four body-reset pebbles: a 48px-minimum pill with a pose glyph and its
+// routine name. Tapping the tile starts that routine. A small Breath dot at the
+// trailing edge marks the routine the rotation will prompt next; the card's meta
+// line names it in words so the dot never carries state alone.
+@variants(pebbleTileWrists, pebbleTileJaw, pebbleTileStand)
+export pebbleTile = frame {
+  doc: "Body reset tile, neck and shoulders: 166px-wide, 48px-minimum pebble with a pose glyph and label on Ground with a RuleStrong outline; height grows when a label wraps at larger type. The whole tile is the tap target. nextDot stays hidden unless the tile is the next routine in rotation.",
+  left: 0px,
+  top: 0px,
+  width: 166px,
+  height: .auto,
+  min-height: 48px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+  fill: colors.colors.ground,
+  border: colors.colors.ruleStrong,
+  corner-radius: metrics.radius.pill,
+  padding: [8px, spacing.gap.md],
+  children: [pose, label, nextDot],
+
+  pose = frame : PoseGlyph.poseGlyph {
+    width: 26px,
+    height: 26px
+  }
+
+  label = text {
+    width: 100%,
+    fill: colors.colors.ink,
+    contents: "Neck and shoulders",
+    font-size: typo.fontSize.meta,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.meta
+  }
+
+  nextDot = shape {
+    width: 8px,
+    height: 8px,
+    display: .none,
+    fill: colors.colors.breath,
+    type: .ellipse
+  }
+}
+
+export pebbleTileWrists = frame : pebbleTile {
+  doc: "Body reset tile, wrists and forearms: pose glyph of rolled wrists and forearms; short tile label Wrists (the full name lives in the sheet and session).",
+  left: 0px,
+  top: 100px,
+
+  label {
+    contents: "Wrists"
+  }
+
+  @with-variant(PoseGlyph.poseGlyphWrists)
+  pose {}
+}
+
+export pebbleTileJaw = frame : pebbleTile {
+  doc: "Body reset tile, jaw release: pose glyph of an unclenched jaw; short tile label Jaw (the full name lives in the sheet and session).",
+  left: 0px,
+  top: 200px,
+
+  label {
+    contents: "Jaw"
+  }
+
+  @with-variant(PoseGlyph.poseGlyphJaw)
+  pose {}
+}
+
+export pebbleTileStand = frame : pebbleTile {
+  doc: "Body reset tile, stand and move: pose glyph of standing and walking; Stand and move fits the tile on one line at default type.",
+  left: 0px,
+  top: 300px,
+
+  label {
+    contents: "Stand and move"
+  }
+
+  @with-variant(PoseGlyph.poseGlyphStand)
+  pose {}
+}

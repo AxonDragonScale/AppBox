@@ -1,0 +1,331 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+
+// A paper lantern: a wide soft-cornered paper body with five subtle vertical
+// ribs between caps wider than the paper. Three fixed sizes match inhale, hold
+// and exhale; reduced motion snaps between them at phase boundaries instead of
+// swelling. Hangs from a short cord so the caps read on Ground, Wash and the
+// BreathSoft band in both themes.
+@variants(lanternInhale, lanternExhale)
+export lantern = frame {
+  doc: "Lantern at hold, session size: wide Surface paper body 180×144 with 2px Breath outline and five subtle RuleStrong ribs between Wash caps, wider than the paper. Swells on inhale, holds, settles on exhale.",
+  left: 0px,
+  top: 0px,
+  width: 240px,
+  height: 252px,
+  fill: .transparent,
+  children: [
+    cord,
+    topCap,
+    paper,
+    ribOne,
+    ribTwo,
+    ribThree,
+    ribFour,
+    ribFive,
+    bottomCap
+  ],
+
+  cord = frame {
+    left: 119px,
+    top: 38px,
+    width: 2px,
+    height: 20px,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  topCap = frame {
+    left: 22px,
+    top: 56px,
+    width: 196px,
+    height: 12px,
+    fill: colors.colors.wash,
+    border: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  paper = shape {
+    left: 30px,
+    top: 62px,
+    width: 180px,
+    height: 144px,
+    fill: colors.colors.surface,
+    border: {color: colors.colors.breath, width: 2px},
+    type: .rect,
+    corner-radius: 54px
+  }
+
+  ribOne = frame {
+    left: 59px,
+    top: 93px,
+    width: 1px,
+    height: 82px,
+    opacity: 0.35,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  ribTwo = frame {
+    left: 89px,
+    top: 82px,
+    width: 1px,
+    height: 104px,
+    opacity: 0.35,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  ribThree = frame {
+    left: 120px,
+    top: 77px,
+    width: 1px,
+    height: 114px,
+    opacity: 0.35,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  ribFour = frame {
+    left: 150px,
+    top: 82px,
+    width: 1px,
+    height: 104px,
+    opacity: 0.35,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  ribFive = frame {
+    left: 180px,
+    top: 93px,
+    width: 1px,
+    height: 82px,
+    opacity: 0.35,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  bottomCap = frame {
+    left: 22px,
+    top: 200px,
+    width: 196px,
+    height: 12px,
+    fill: colors.colors.wash,
+    border: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export lanternInhale = frame : lantern {
+  doc: "Inhale, widest: paper 216×172 with the ribs stretched and the caps 232 wide; hangs from the same cord.",
+  left: 320px,
+  top: 0px,
+
+  cord {
+    left: 119px,
+    top: 32px,
+    height: 20px
+  }
+
+  topCap {
+    left: 4px,
+    top: 50px,
+    width: 232px
+  }
+
+  paper {
+    left: 12px,
+    top: 56px,
+    width: 216px,
+    height: 172px,
+    corner-radius: 64px
+  }
+
+  ribOne {
+    left: 46px,
+    top: 88px,
+    height: 108px
+  }
+
+  ribTwo {
+    left: 83px,
+    top: 76px,
+    height: 132px
+  }
+
+  ribThree {
+    left: 120px,
+    top: 71px,
+    height: 142px
+  }
+
+  ribFour {
+    left: 156px,
+    top: 76px,
+    height: 132px
+  }
+
+  ribFive {
+    left: 193px,
+    top: 88px,
+    height: 108px
+  }
+
+  bottomCap {
+    left: 4px,
+    top: 222px,
+    width: 232px
+  }
+}
+
+export lanternExhale = frame : lantern {
+  doc: "Exhale, narrowest: paper 144×116 with the ribs gathered and the caps 160 wide; the bottom cap rises.",
+  left: 640px,
+  top: 0px,
+
+  cord {
+    left: 119px,
+    top: 34px,
+    height: 20px
+  }
+
+  topCap {
+    left: 40px,
+    top: 52px,
+    width: 160px
+  }
+
+  paper {
+    left: 48px,
+    top: 58px,
+    width: 144px,
+    height: 116px,
+    corner-radius: 44px
+  }
+
+  ribOne {
+    left: 70px,
+    top: 85px,
+    height: 62px
+  }
+
+  ribTwo {
+    left: 95px,
+    top: 77px,
+    height: 78px
+  }
+
+  ribThree {
+    left: 120px,
+    top: 72px,
+    height: 88px
+  }
+
+  ribFour {
+    left: 144px,
+    top: 77px,
+    height: 78px
+  }
+
+  ribFive {
+    left: 169px,
+    top: 85px,
+    height: 62px
+  }
+
+  bottomCap {
+    left: 40px,
+    top: 168px,
+    width: 160px
+  }
+}
+
+// Compact lantern for the breathing band on Now.
+export lanternBand = frame {
+  doc: "Band lantern, 64×68: the same wide paper lantern with a 54×44 Surface body, 2px Breath outline, three RuleStrong ribs and caps 60 wide over Wash; static, for the BreathSoft band.",
+  left: 0px,
+  top: 420px,
+  width: 64px,
+  height: 68px,
+  fill: .transparent,
+  children: [
+    smallCord,
+    smallTopCap,
+    smallPaper,
+    smallRibOne,
+    smallRibTwo,
+    smallRibThree,
+    smallBottomCap
+  ],
+
+  smallCord = frame {
+    left: 31px,
+    top: 6px,
+    width: 2px,
+    height: 8px,
+    fill: colors.colors.breath,
+    corner-radius: metrics.radius.pill
+  }
+
+  smallTopCap = frame {
+    left: 2px,
+    top: 12px,
+    width: 60px,
+    height: 6px,
+    fill: colors.colors.wash,
+    border: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  smallPaper = shape {
+    left: 5px,
+    top: 15px,
+    width: 54px,
+    height: 44px,
+    fill: colors.colors.surface,
+    border: {color: colors.colors.breath, width: 2px},
+    type: .rect,
+    corner-radius: 16px
+  }
+
+  smallRibOne = frame {
+    left: 17px,
+    top: 25px,
+    width: 1px,
+    height: 24px,
+    opacity: 0.4,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  smallRibTwo = frame {
+    left: 32px,
+    top: 21px,
+    width: 1px,
+    height: 32px,
+    opacity: 0.4,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  smallRibThree = frame {
+    left: 46px,
+    top: 25px,
+    width: 1px,
+    height: 24px,
+    opacity: 0.4,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  smallBottomCap = frame {
+    left: 2px,
+    top: 56px,
+    width: 60px,
+    height: 6px,
+    fill: colors.colors.wash,
+    border: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+}

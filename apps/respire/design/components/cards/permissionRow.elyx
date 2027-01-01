@@ -1,19 +1,24 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 
-// One permission as a need: name, plain state, and one line of why it is
-// asked for. Shared by onboarding, the permissions sheet and Settings.
-@variants(permissionRowOn)
+// One permission as a need: name, a plain state tag, the reason in the app's
+// own words, and an optional hint. Shared by onboarding and the permissions
+// sheet; Settings keeps its one-line state. No per-row button; the screen's one
+// action asks.
+@variants(permissionRowOn, permissionRowBlocked)
 export permissionRow = frame {
-  doc: "Permission off: label and muted state on one row, a 12px reason under it. No per-row button.",
+  doc: "Permission off: label and an Off state tag on one row, the reason under it, and an optional hint hidden by default.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
-  layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.xs}
+  },
   fill: .transparent,
-  children: [head, reason],
+  children: [head, reason, hint],
 
   head = frame {
     width: 100%,
@@ -26,41 +31,81 @@ export permissionRow = frame {
       fill: colors.colors.ink,
       contents: "Notifications",
       font-size: typo.fontSize.body,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.body,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.body
     }
 
-    status = text {
-      fill: colors.colors.inkMuted,
-      contents: "Off",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro
+    status = frame {
+      width: .auto,
+      height: 24px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.sm],
+      children: statusLabel,
+
+      statusLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Off",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label
+      }
     }
   }
 
   reason = text {
     width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "Reminders arrive as notifications. Without it, none appear.",
+    contents: "Lets reminders appear on screen. Without it, reminders are scheduled but none appear.",
     font-size: typo.fontSize.micro,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.micro
+  }
+
+  hint = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: "Android grants alarms and reminders as special access, in its own settings screen.",
+    font-size: typo.fontSize.meta,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.meta
   }
 }
 
 export permissionRowOn = frame : permissionRow {
-  doc: "Permission on: the state word moves to Breath; the label, reason and layout stay the same.",
+  doc: "Permission on: the state tag moves to a BreathSoft pill with Breath text and a Breath outline, label and reason stay put.",
   left: 0px,
   top: 140px,
 
   head {
     status {
-      fill[0].color: colors.colors.breath,
-      contents: "On"
+      fill[0].color: colors.colors.breathSoft,
+      border[0].color: colors.colors.breath,
+
+      statusLabel {
+        fill[0].color: colors.colors.breath,
+        contents: "On"
+      }
     }
+  }
+}
+
+export permissionRowBlocked = frame : permissionRow {
+  doc: "Permission blocked after the system request was refused twice: still Off, with the hint shown in Ink telling where to allow it.",
+  left: 0px,
+  top: 280px,
+
+  hint {
+    fill[0].color: colors.colors.ink,
+    display: .visible,
+    contents: "Android won't show the request again. Allow notifications in the app's settings.",
+    font-style: typo.fontWeight.medium
   }
 }

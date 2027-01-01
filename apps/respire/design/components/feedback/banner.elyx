@@ -2,65 +2,84 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
 
 // One reason reminders cannot be delivered, and the one action that fixes it.
-// Never red, never a count of missed reminders.
-@variants(bannerSettings)
-export banner = frame {
-  doc: "Permission banner: title and one-line reason on the left, a 40px text action on the right, inside a 16px Surface card with a Rule outline.",
+// Never red, never a count of missed reminders. Each banner is a calm 64px
+// Surface card: a 16px horizontal inset, a 48px action target, a title line
+// and a quieter reason line with room to breathe. Banners stack vertically on
+// Now in priority order (notifications off, paused, Do Not Disturb) with an
+// 8px gap, so several system states can be true at once without hiding any.
+@variants(bannerSettings, bannerCompact)
+export banner = frame : ShelfCard.shelfCard {
+  doc: "Permission banner: title and one-line reason on the left, a 48px text action on the right, inside an 18px Surface card with a Rule outline and generous 16px side padding.",
   left: 0px,
   top: 0px,
-  width: 380px,
-  height: .auto,
-  layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
-  fill: colors.colors.surface,
-  border: colors.colors.rule,
-  corner-radius: metrics.radius.button,
-  padding: spacing.gap.md,
-  children: [copy, action],
+  corner-radius: metrics.radius.inner,
+  padding-top: spacing.gap.sm,
+  padding-left: spacing.gap.lg,
+  padding-bottom: spacing.gap.sm,
+  padding-right: spacing.gap.sm,
+  overrides: [insert(content, after = .nil)],
 
-  copy = frame {
+  content = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {direction: .column}},
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
     fill: .transparent,
-    children: [title, body],
+    children: [copy, action],
 
-    title = text {
-      fill: colors.colors.ink,
-      contents: "Reminders can't appear yet",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    copy = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [title, body],
+
+      title = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Reminders can't appear yet",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Notifications are off.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
     }
 
-    body = text {
-      fill: colors.colors.inkMuted,
-      contents: "Notifications are off.",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro
-    }
-  }
+    action = frame {
+      width: .auto,
+      height: 48px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.sm],
+      children: actionLabel,
 
-  action = frame {
-    width: .auto,
-    height: 40px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: .transparent,
-    corner-radius: metrics.radius.pill,
-    padding: [0px, spacing.gap.sm],
-    children: actionLabel,
-
-    actionLabel = text {
-      fill: colors.colors.breath,
-      contents: "Turn on",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+      actionLabel = text {
+        fill: colors.colors.breath,
+        contents: "Turn on",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
     }
   }
 }
@@ -70,19 +89,35 @@ export bannerSettings = frame : banner {
   left: 0px,
   top: 160px,
 
-  copy {
-    title {
-      contents: "Do Not Disturb is on"
+  content {
+    copy {
+      title {
+        contents: "Do Not Disturb is on"
+      }
+
+      body {
+        contents: "Reminders stay silent until it ends."
+      }
     }
 
-    body {
-      contents: "Reminders stay silent until it ends."
+    action {
+      actionLabel {
+        contents: "Open settings"
+      }
     }
   }
+}
 
-  action {
-    actionLabel {
-      contents: "Open settings"
+export bannerCompact = frame : banner {
+  doc: "Single-line banner for a state whose title says it all: the same 64px card with the reason line hidden, leaving the title and action centered.",
+  left: 0px,
+  top: 320px,
+
+  content {
+    copy {
+      body {
+        display: .none
+      }
     }
   }
 }

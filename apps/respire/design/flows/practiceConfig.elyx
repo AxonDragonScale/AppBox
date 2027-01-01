@@ -1,0 +1,115 @@
+import "screens/today.elyx" as Today
+
+// Practice configuration: each Now widget's quiet adjust control opens that
+// practice's own bottom sheet over Now, and each sheet's own fields open
+// their editors. One widget, one sheet; the widget stays a status and action
+// surface. Changes apply on tap and close with Done. Dark previews live in
+// screens/today.elyx (elyx @with-context applies only to top-level layers, not
+// inside a flow board).
+// Row one: Now and the Hydration, Eye breaks, Body reset sheets with their bound states.
+// Row two: locked Body reset, Breathing off/scheduled/custom, Wind-down default/custom.
+// Row three: the time pickers and technique pickers, plus Custom technique editors.
+// Row four: four-phase Custom and the Wind-down Custom editor.
+file {
+  draw-connections: .true
+}
+
+today = frame : Today.todayScreen {
+  left: 0px,
+  top: 0px
+}
+
+hydrationSheet = frame : Today.todayHydrationSheet {
+  left: 620px,
+  top: 0px
+}
+
+hydrationSheetMax = frame : Today.todayHydrationSheetMax {
+  left: 1240px,
+  top: 0px
+}
+
+eyeSheet = frame : Today.todayEyeSheet {
+  left: 1860px,
+  top: 0px
+}
+
+eyeSheetSecondOff = frame : Today.todayEyeSheetSecondOff {
+  left: 2480px,
+  top: 0px
+}
+
+deskSheet = frame : Today.todayDeskSheet {
+  left: 3100px,
+  top: 0px
+}
+
+deskSheetLocked = frame : Today.todayDeskSheetLocked {
+  left: 0px,
+  top: 1123px
+}
+
+breathingSheet = frame : Today.todayBreathingSheet {
+  left: 620px,
+  top: 1123px
+}
+
+breathingScheduled = frame : Today.todayBreathingSheetScheduled {
+  left: 1240px,
+  top: 1123px
+}
+
+breathingSheetCustom = frame : Today.todayBreathingSheetCustom {
+  left: 1860px,
+  top: 1123px
+}
+
+windSheet = frame : Today.todayWindSheet {
+  left: 2480px,
+  top: 1123px
+}
+
+windSheetCustom = frame : Today.todayWindSheetCustom {
+  left: 3100px,
+  top: 1123px
+}
+
+windTimePicker = frame : Today.todayWindTimePicker {
+  left: 0px,
+  top: 2246px
+}
+
+breathingTimePicker = frame : Today.todayBreathingTimePicker {
+  left: 620px,
+  top: 2246px
+}
+
+techniquePicker = frame : Today.todayTechniquePicker {
+  left: 1240px,
+  top: 2246px
+}
+
+techniquePickerCustom = frame : Today.todayTechniquePickerCustom {
+  left: 1860px,
+  top: 2246px
+}
+
+techniquePickerCustomFour = frame : Today.todayTechniquePickerCustomFour {
+  left: 2480px,
+  top: 2246px
+}
+
+customTechnique = frame : Today.todayCustomTechnique {
+  left: 3100px,
+  top: 2246px
+}
+
+customTechniqueFour = frame : Today.todayCustomTechniqueFour {
+  left: 0px,
+  top: 3369px
+}
+
+windCustomTechnique = frame : Today.todayWindCustomTechnique {
+  left: 620px,
+  top: 3369px
+}

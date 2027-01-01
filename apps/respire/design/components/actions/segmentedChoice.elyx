@@ -3,123 +3,316 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 
-// Three equal choices inside one outlined pill. Only the chosen segment is
-// filled with Breath; the rest stay quiet so the default is never an alarm.
+// Three pause durations as a radio list, one per row under the sheet title.
+// Each row is a 52px-minimum full-width target with a 22px radio circle at
+// left, the choice name, and its end time quiet on the right, separated by
+// hairline Rules. The chosen row carries a filled Breath dot and ring plus a
+// SemiBold label; unselected rows keep an empty RuleStrong ring and regular
+// weight, so the choice reads by shape and weight, never colour alone. Rows
+// have no pill outline or fill, so they never compete with the primary button.
 @variants(tonightChoice, offChoice)
 export segmentedChoice = frame {
-  doc: "Three-way choice with the first segment selected. Used for pause length: 1 hour, Tonight or Off.",
+  doc: "Three radio rows (1 hour · until 16:00, Tonight · until 08:00, Until I resume); 1 hour selected with a filled Breath radio, ring and SemiBold label, the others empty RuleStrong rings in regular Ink, hairlines between rows.",
   left: 0px,
   top: 0px,
-  width: 380px,
-  height: 48px,
-  layout: {stack: {item-gap: spacing.gap.xs}},
-  fill: colors.colors.surface,
-  border: colors.colors.rule,
-  corner-radius: metrics.radius.pill,
-  padding: spacing.gap.xs,
-  children: [firstOption, secondOption, thirdOption],
+  width: 372px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  children: [firstOption, ruleOne, secondOption, ruleTwo, thirdOption],
 
   firstOption = frame {
     width: 100%,
-    height: 40px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: colors.colors.breath,
-    corner-radius: metrics.radius.pill,
-    children: firstLabel,
+    height: .auto,
+    min-height: 52px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+    fill: .transparent,
+    padding: [6px, 0px],
+    children: [firstRadio, firstCopy],
 
-    firstLabel = text {
-      fill: colors.colors.ground,
-      contents: "1 hour",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    firstRadio = frame {
+      width: 24px,
+      height: 24px,
+      fill: .transparent,
+      children: [firstRing, firstDot],
+
+      firstRing = frame {
+        left: 1px,
+        top: 1px,
+        width: 22px,
+        height: 22px,
+        fill: .transparent,
+        border: {color: colors.colors.breath, width: 1.5px},
+        corner-radius: metrics.radius.pill
+      }
+
+      firstDot = frame {
+        left: 7px,
+        top: 7px,
+        width: 10px,
+        height: 10px,
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill
+      }
     }
+
+    firstCopy = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [firstName, firstMeta],
+
+      firstName = text {
+        fill: colors.colors.ink,
+        contents: "1 hour",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
+
+      firstMeta = text {
+        fill: colors.colors.inkMuted,
+        contents: "until 16:00",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  ruleOne = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
   }
 
   secondOption = frame {
     width: 100%,
-    height: 40px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
+    height: .auto,
+    min-height: 52px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
     fill: .transparent,
-    corner-radius: metrics.radius.pill,
-    children: secondLabel,
+    padding: [6px, 0px],
+    children: [secondRadio, secondCopy],
 
-    secondLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "Tonight",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    secondRadio = frame {
+      width: 24px,
+      height: 24px,
+      fill: .transparent,
+      children: [secondRing, secondDot],
+
+      secondRing = frame {
+        left: 1px,
+        top: 1px,
+        width: 22px,
+        height: 22px,
+        fill: .transparent,
+        border: {color: colors.colors.ruleStrong, width: 1.5px},
+        corner-radius: metrics.radius.pill
+      }
+
+      secondDot = frame {
+        left: 7px,
+        top: 7px,
+        width: 10px,
+        height: 10px,
+        display: .none,
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill
+      }
     }
+
+    secondCopy = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [secondName, secondMeta],
+
+      secondName = text {
+        fill: colors.colors.ink,
+        contents: "Tonight",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      secondMeta = text {
+        fill: colors.colors.inkMuted,
+        contents: "until 08:00",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  ruleTwo = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
   }
 
   thirdOption = frame {
     width: 100%,
-    height: 40px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
+    height: .auto,
+    min-height: 52px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
     fill: .transparent,
-    corner-radius: metrics.radius.pill,
-    children: thirdLabel,
+    padding: [6px, 0px],
+    children: [thirdRadio, thirdCopy],
 
-    thirdLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "Off",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    thirdRadio = frame {
+      width: 24px,
+      height: 24px,
+      fill: .transparent,
+      children: [thirdRing, thirdDot],
+
+      thirdRing = frame {
+        left: 1px,
+        top: 1px,
+        width: 22px,
+        height: 22px,
+        fill: .transparent,
+        border: {color: colors.colors.ruleStrong, width: 1.5px},
+        corner-radius: metrics.radius.pill
+      }
+
+      thirdDot = frame {
+        left: 7px,
+        top: 7px,
+        width: 10px,
+        height: 10px,
+        display: .none,
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill
+      }
+    }
+
+    thirdCopy = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: thirdName,
+
+      thirdName = text {
+        fill: colors.colors.ink,
+        contents: "Until I resume",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
     }
   }
 }
 
 export tonightChoice = frame : segmentedChoice {
-  doc: "The middle segment selected: pause until tomorrow.",
+  doc: "Tonight selected: the middle row carries the filled Breath radio and ring with a SemiBold label; 1 hour and Until I resume keep empty RuleStrong rings and regular Ink.",
   left: 0px,
-  top: 128px,
+  top: 240px,
 
   firstOption {
-    fill[0].color: .transparent,
+    firstRadio {
+      firstRing {
+        border[0].color: colors.colors.ruleStrong
+      }
 
-    firstLabel {
-      fill[0].color: colors.colors.inkMuted
+      firstDot {
+        display: .none
+      }
+    }
+
+    firstCopy {
+      firstName {
+        font-style: typo.fontWeight.regular
+      }
     }
   }
 
   secondOption {
-    fill[0].color: colors.colors.breath,
+    secondRadio {
+      secondRing {
+        border[0].color: colors.colors.breath
+      }
 
-    secondLabel {
-      fill[0].color: colors.colors.ground
+      secondDot {
+        display: .visible
+      }
+    }
+
+    secondCopy {
+      secondName {
+        font-style: typo.fontWeight.semiBold
+      }
     }
   }
 }
 
 export offChoice = frame : segmentedChoice {
-  doc: "The last segment selected: reminders off until turned back on.",
+  doc: "Until I resume selected: the last row carries the filled Breath radio and ring with a SemiBold label; 1 hour and Tonight keep empty RuleStrong rings and regular Ink.",
   left: 0px,
-  top: 256px,
+  top: 480px,
 
   firstOption {
-    fill[0].color: .transparent,
+    firstRadio {
+      firstRing {
+        border[0].color: colors.colors.ruleStrong
+      }
 
-    firstLabel {
-      fill[0].color: colors.colors.inkMuted
+      firstDot {
+        display: .none
+      }
     }
-  }
 
-  secondOption {
-    secondLabel {
-      fill[0].color: colors.colors.inkMuted
+    firstCopy {
+      firstName {
+        font-style: typo.fontWeight.regular
+      }
     }
   }
 
   thirdOption {
-    fill[0].color: colors.colors.breath,
+    thirdRadio {
+      thirdRing {
+        border[0].color: colors.colors.breath
+      }
 
-    thirdLabel {
-      fill[0].color: colors.colors.ground
+      thirdDot {
+        display: .visible
+      }
+    }
+
+    thirdCopy {
+      thirdName {
+        font-style: typo.fontWeight.semiBold
+      }
     }
   }
 }

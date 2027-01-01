@@ -2,47 +2,76 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
+import "components/objects/objectGlyph.elyx" as ObjectGlyph
 
 // The notification is where most of Respire is used, so it is drawn as a real
-// Surface card: one line of what to do now, then Done, Snooze and Skip. Water
-// swaps the phrasing to quick-add amounts.
-@variants(waterNotification)
+// flat card: one object glyph, one line of what to do now, then the actions.
+// Every action is a 48px target inside a wrapping row so four actions still fit
+// one line at default type and wrap instead of clipping when type grows.
+//
+// Copy decisions for the docs pass:
+// - Eye break carries the same optional second line as the sheet and session.
+// - Hydration swaps Done for its quick-add amounts (250 ml, 500 ml) and keeps
+//   Snooze and Skip; a separate Done would be ambiguous when every quick add
+//   already answers the reminder.
+// - Wind-down states the three steps as an imperative sentence.
+@variants(
+  eyeSecondLineNotification,
+  waterNotification,
+  breathingNotification,
+  deskNotification,
+  windDownNotification
+)
 export practiceNotification = frame {
-  doc: "Eye-break notification: RESPIRE · NOW eyebrow, reminder line, and three actions — Done, Snooze, Skip.",
+  doc: "Eye-break notification: Window glyph, RESPIRE · NOW eyebrow, reminder line, and three 48px actions — Done, Snooze, Skip. An optional second line stays hidden unless the instance enables it.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
-  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
   fill: colors.colors.surface,
+  border: colors.colors.rule,
   corner-radius: metrics.radius.card,
   padding: spacing.gap.lg,
-  children: [head, body, actions],
+  children: [head, body, secondLine, actions],
 
   head = frame {
     width: 100%,
     height: .auto,
     layout: {stack: {justify-content: .space-between, align-items: .center}},
     fill: .transparent,
-    children: [eyebrow, time],
+    children: [identity, time],
 
-    eyebrow = text {
-      fill: colors.colors.inkMuted,
-      contents: "RESPIRE · NOW",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
-      letter-spacing: typo.letterSpacing.label
+    identity = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, eyebrow],
+
+      glyph = frame : ObjectGlyph.objectGlyph {}
+
+      eyebrow = text {
+        fill: colors.colors.inkMuted,
+        contents: "RESPIRE · NOW",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
     }
 
     time = text {
       fill: colors.colors.inkMuted,
       contents: "14:20",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
     }
   }
 
@@ -51,7 +80,18 @@ export practiceNotification = frame {
     fill: colors.colors.ink,
     contents: "Look at something 20 feet away for 20 seconds.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  secondLine = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: "Then sit back to arm's length from the screen.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
   }
@@ -59,13 +99,20 @@ export practiceNotification = frame {
   actions = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    layout: {
+      stack: {
+        align-items: .center,
+        item-gap: spacing.gap.sm,
+        wrap: .true,
+        line-gap: spacing.gap.sm
+      }
+    },
     fill: .transparent,
-    children: [primary, secondary, skip],
+    children: [primary, secondary, extra, skip],
 
     primary = frame {
       width: .auto,
-      height: 40px,
+      height: 48px,
       layout: {stack: {justify-content: .center, align-items: .center}},
       fill: colors.colors.breath,
       corner-radius: metrics.radius.pill,
@@ -76,18 +123,18 @@ export practiceNotification = frame {
         fill: colors.colors.ground,
         contents: "Done",
         font-size: typo.fontSize.body,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
         line-height: typo.lineHeight.body
       }
     }
 
     secondary = frame {
       width: .auto,
-      height: 40px,
+      height: 48px,
       layout: {stack: {justify-content: .center, align-items: .center}},
       fill: colors.colors.surface,
-      border: colors.colors.rule,
+      border: colors.colors.ruleStrong,
       corner-radius: metrics.radius.pill,
       padding: [0px, spacing.gap.lg],
       children: secondaryLabel,
@@ -96,17 +143,39 @@ export practiceNotification = frame {
         fill: colors.colors.ink,
         contents: "Snooze",
         font-size: typo.fontSize.body,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
+    }
+
+    extra = frame {
+      width: .auto,
+      height: 48px,
+      display: .none,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.colors.surface,
+      border: colors.colors.ruleStrong,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.lg],
+      children: extraLabel,
+
+      extraLabel = text {
+        fill: colors.colors.ink,
+        contents: "Snooze",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
         line-height: typo.lineHeight.body
       }
     }
 
     skip = frame {
       width: .auto,
-      height: 40px,
+      height: 48px,
       layout: {stack: {justify-content: .center, align-items: .center}},
       fill: .transparent,
+      corner-radius: metrics.radius.pill,
       padding: [0px, spacing.gap.sm],
       children: skipLabel,
 
@@ -114,7 +183,7 @@ export practiceNotification = frame {
         fill: colors.colors.inkMuted,
         contents: "Skip",
         font-size: typo.fontSize.body,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.medium,
         line-height: typo.lineHeight.body
       }
@@ -122,14 +191,36 @@ export practiceNotification = frame {
   }
 }
 
-export waterNotification = frame : practiceNotification {
-  doc: "Hydration notification: same card, with quick-add amounts as the primary actions.",
+export eyeSecondLineNotification = frame : practiceNotification {
+  doc: "Eye-break notification with the optional second line on: the arm's-length sentence follows the first line, matching the Eye breaks sheet and session.",
   left: 0px,
-  top: 200px,
+  top: 220px,
 
-  head {
-    time {
-      contents: "15:00"
+  secondLine {
+    display: .visible
+  }
+}
+
+export waterNotification = frame : practiceNotification {
+  doc: "Hydration notification: Glass glyph at 15:00, reminder line, then quick-add amounts 250 ml (Breath) and 500 ml (outlined) followed by outlined Snooze and quiet Skip in one wrapping row. Quick adds replace Done — logging a glass is the answer.",
+  left: 0px,
+  top: 440px,
+
+  actions {
+    secondary {
+      secondaryLabel {
+        contents: "500 ml"
+      }
+    }
+
+    primary {
+      primaryLabel {
+        contents: "250 ml"
+      }
+    }
+
+    extra {
+      display: .visible
     }
   }
 
@@ -137,17 +228,77 @@ export waterNotification = frame : practiceNotification {
     contents: "Time for a glass of water."
   }
 
-  actions {
-    primary {
-      primaryLabel {
-        contents: "250 ml"
-      }
+  head {
+    time {
+      contents: "15:00"
     }
 
-    secondary {
-      secondaryLabel {
-        contents: "500 ml"
-      }
+    identity {
+      @with-variant(ObjectGlyph.objectGlyphGlass)
+      glyph {}
+    }
+  }
+}
+
+export breathingNotification = frame : practiceNotification {
+  doc: "Breathing notification: Lantern glyph at 16:00, the two-minute reminder and the same Done, Snooze, Skip actions.",
+  left: 0px,
+  top: 660px,
+
+  body {
+    contents: "Breathe for 2 minutes."
+  }
+
+  head {
+    time {
+      contents: "16:00"
+    }
+
+    identity {
+      @with-variant(ObjectGlyph.objectGlyphLantern)
+      glyph {}
+    }
+  }
+}
+
+export deskNotification = frame : practiceNotification {
+  doc: "Body reset notification: Figure glyph at 15:00, the routine waiting with its length and the same actions.",
+  left: 0px,
+  top: 880px,
+
+  body {
+    contents: "Neck and shoulders, 30 seconds."
+  }
+
+  head {
+    time {
+      contents: "15:00"
+    }
+
+    identity {
+      @with-variant(ObjectGlyph.objectGlyphFigure)
+      glyph {}
+    }
+  }
+}
+
+export windDownNotification = frame : practiceNotification {
+  doc: "Wind-down notification: Lamp glyph at 21:30, the three steps as one imperative sentence — Breathe, ease your neck and shoulders, then dim the lights. — and the same actions.",
+  left: 0px,
+  top: 1100px,
+
+  body {
+    contents: "Breathe, ease your neck and shoulders, then dim the lights."
+  }
+
+  head {
+    time {
+      contents: "21:30"
+    }
+
+    identity {
+      @with-variant(ObjectGlyph.objectGlyphLamp)
+      glyph {}
     }
   }
 }

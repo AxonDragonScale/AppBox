@@ -1,0 +1,221 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+import "components/cards/weekPhaseBand.elyx" as PhaseBand
+
+// One day of the week list: short day name, its start–end times in DM Mono,
+// an explicit Rest word on days without interval reminders, and the 24-hour
+// phase band underneath. Height is a minimum so larger type grows the row.
+// Open is marked by a Breath border on the expanded day tile, a SemiBold
+// Breath day name with a 2px underline and a turned chevron — the inline
+// editor growing inside the same tile is the final cue.
+@variants(
+  weekDayRowOpen,
+  weekDayRowRest,
+  weekDayRowRestOpen,
+  weekDayRowInPlaceOpen,
+  weekDayRowInPlaceRestOpen
+)
+export weekDayRow = frame {
+  doc: "Week day row, collapsed and reminding: 48px-minimum Ground tile with a RuleStrong outline, day name and inline 09:00–22:00 times in DM Mono, a right chevron and the 6px 24-hour phase band underneath.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 48px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 4px}},
+  fill: colors.colors.ground,
+  border: colors.colors.ruleStrong,
+  corner-radius: metrics.radius.inner,
+  padding: [8px, spacing.gap.md],
+  children: [topRow, band],
+
+  topRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [dayCell, times, restTag, chevron],
+
+    dayCell = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      fill: .transparent,
+      children: [day, mark],
+
+      day = text {
+        fill: colors.colors.ink,
+        contents: "Mon",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.body
+      }
+
+      mark = frame {
+        width: 14px,
+        height: 2px,
+        display: .none,
+        fill: colors.colors.breath,
+        corner-radius: metrics.radius.pill
+      }
+    }
+
+    times = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "09:00–22:00",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body,
+      font-features: .tabular-figures
+    }
+
+    restTag = text {
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "Rest",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.meta
+    }
+
+    chevron = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.colors.inkMuted,
+      contents: chevronIcon
+    }
+  }
+
+  band = frame : PhaseBand.weekPhaseBand {
+    width: 100%
+  }
+}
+
+export weekDayRowOpen = frame : weekDayRow {
+  doc: "Week day row, open for editing: Breath border, Wash plane, SemiBold Breath day name with a 2px underline and a turned chevron; in the week card the same cues sit on the expanded inline tile (weekDayRowInPlaceOpen).",
+  left: 0px,
+  top: 96px,
+  border[0].color: colors.colors.breath,
+  fill[0].color: colors.colors.wash,
+
+  topRow {
+    dayCell {
+      day {
+        fill[0].color: colors.colors.breath,
+        font-style: typo.fontWeight.semiBold
+      }
+
+      mark {
+        display: .visible
+      }
+    }
+
+    chevron {
+      transform: [0, -1, 20, 1, 0, 0]
+    }
+  }
+}
+
+export weekDayRowRest = frame : weekDayRow {
+  doc: "Week day row on a rest day: the explicit word Rest sits before the chevron, so reminders off never rests on colour or a missing mark.",
+  left: 0px,
+  top: 192px,
+
+  topRow {
+    restTag {
+      display: .visible
+    }
+  }
+}
+
+export weekDayRowRestOpen = frame : weekDayRow {
+  doc: "Open week day row on a rest day: the open cues plus the Rest word, matching the reminders switch off in the expanded editor.",
+  left: 0px,
+  top: 288px,
+  border[0].color: colors.colors.breath,
+  fill[0].color: colors.colors.wash,
+
+  topRow {
+    dayCell {
+      day {
+        fill[0].color: colors.colors.breath,
+        font-style: typo.fontWeight.semiBold
+      }
+
+      mark {
+        display: .visible
+      }
+    }
+
+    chevron {
+      transform: [0, -1, 20, 1, 0, 0]
+    }
+
+    restTag {
+      display: .visible
+    }
+  }
+}
+
+export weekDayRowInPlaceOpen = frame : weekDayRow {
+  doc: "Open day row laid flat inside its expanded accordion tile: no own fill, border or radius; Breath SemiBold day name, 2px underline and turned chevron, with the editor content continuing on the same Wash tile directly below.",
+  left: 0px,
+  top: 384px,
+  corner-radius: 0px,
+  border[0].visible: .false,
+  fill[0].visible: .false,
+
+  topRow {
+    dayCell {
+      day {
+        fill[0].color: colors.colors.breath,
+        font-style: typo.fontWeight.semiBold
+      }
+
+      mark {
+        display: .visible
+      }
+    }
+
+    chevron {
+      transform: [0, -1, 20, 1, 0, 0]
+    }
+  }
+}
+
+export weekDayRowInPlaceRestOpen = frame : weekDayRow {
+  doc: "Open rest-day row laid flat inside its expanded accordion tile: same open cues plus the Rest word, matching the switch off in the editor on the same tile.",
+  left: 0px,
+  top: 480px,
+  corner-radius: 0px,
+  border[0].visible: .false,
+  fill[0].visible: .false,
+
+  topRow {
+    dayCell {
+      day {
+        fill[0].color: colors.colors.breath,
+        font-style: typo.fontWeight.semiBold
+      }
+
+      mark {
+        display: .visible
+      }
+    }
+
+    chevron {
+      transform: [0, -1, 20, 1, 0, 0]
+    }
+
+    restTag {
+      display: .visible
+    }
+  }
+}

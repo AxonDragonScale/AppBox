@@ -1,4 +1,4 @@
-// A 4-point spacing scale. The screen gutter is separate: 16px on every edge.
+// A 4-point spacing scale. The screen gutter is 20px on every edge with a 12px gap between cards.
 file {}
 
 export gap = tokens {

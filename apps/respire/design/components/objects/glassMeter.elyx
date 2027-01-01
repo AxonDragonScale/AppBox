@@ -1,0 +1,93 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+
+// The glass on the shelf. The only object that shows a real amount; water is
+// BreathSoft with a 2px Breath meniscus and the silhouette uses the stronger
+// neutral rim so the empty glass reads in both themes. Onboarding and History
+// use the glyph.
+@variants(glassMeterEmpty, glassMeterHalf, glassMeterLogged, glassMeterFull)
+export glassMeter = frame {
+  doc: "Glass at 1.4 of 2.0 L (70%): 60×88 with a 2px RuleStrong glass rim, BreathSoft water and a 2px Breath meniscus.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.glassWidth,
+  height: metrics.size.glassHeight,
+  fill: .transparent,
+  border: {color: colors.colors.ruleStrong, width: 2px},
+  corner-radius: [6px, 6px, 18px, 18px],
+  children: [water, meniscus],
+
+  water = frame {
+    left: 2px,
+    bottom: 2px,
+    width: 56px,
+    height: 59px,
+    fill: colors.colors.breathSoft,
+    corner-radius: [4px, 4px, 16px, 16px]
+  }
+
+  meniscus = frame {
+    left: 2px,
+    bottom: 61px,
+    width: 56px,
+    height: 2px,
+    fill: colors.colors.breath,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export glassMeterEmpty = frame : glassMeter {
+  doc: "Glass at zero: empty outline and meniscus hidden; no water yet.",
+  left: 0px,
+  top: 150px,
+
+  water {
+    display: .none
+  }
+
+  meniscus {
+    display: .none
+  }
+}
+
+export glassMeterHalf = frame : glassMeter {
+  doc: "Glass half full: water rises to 42px.",
+  left: 0px,
+  top: 300px,
+
+  meniscus {
+    bottom: 44px
+  }
+
+  water {
+    height: 42px
+  }
+}
+
+export glassMeterLogged = frame : glassMeter {
+  doc: "Glass after a 250 ml quick add: water rises to 72px (1.7 of 2.0 L).",
+  left: 160px,
+  top: 300px,
+
+  meniscus {
+    bottom: 74px
+  }
+
+  water {
+    height: 72px
+  }
+}
+
+export glassMeterFull = frame : glassMeter {
+  doc: "Glass at the goal: water rises to 82px with the meniscus just under the rim.",
+  left: 0px,
+  top: 450px,
+
+  meniscus {
+    bottom: 84px
+  }
+
+  water {
+    height: 82px
+  }
+}

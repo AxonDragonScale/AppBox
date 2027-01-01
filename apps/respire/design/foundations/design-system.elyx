@@ -3,12 +3,14 @@ import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
 import "tokens/shape.elyx" as metrics
 
+// Windowsill design system: warm paper, one accent, flat tonal shelf cards,
+// three open-source faces and the motion rules every instrument follows.
 export cover = frame {
-  doc: "Cover: the premise in four lines — Respire, a quiet room with a clock in it, one accent, soft shapes, nothing scored.",
+  doc: "Cover: five ordinary objects on a warm windowsill; you tend them, and the room quietly moves from day to dusk.",
   left: 0px,
   top: 0px,
   width: 1000px,
-  height: 360px,
+  height: .auto,
   layout: {
     stack: {
       direction: .column,
@@ -22,11 +24,11 @@ export cover = frame {
 
   eyebrow = text {
     fill: colors.colors.inkMuted,
-    contents: "RESPIRE · DESIGN SYSTEM",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.micro,
+    contents: "RESPIRE · DESIGN SYSTEM · WINDOWSILL",
+    font-size: typo.fontSize.label,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.semiBold,
+    line-height: typo.lineHeight.label,
     letter-spacing: typo.letterSpacing.label
   }
 
@@ -34,673 +36,1703 @@ export cover = frame {
     fill: colors.colors.ink,
     contents: "Respire",
     font-size: 56,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
     line-height: 1.0714
   }
 
   premise = text {
+    width: 100%,
     fill: colors.colors.ink,
-    contents: "A quiet room with a clock in it.",
-    font-size: typo.fontSize.title,
-    font-family: "Roboto",
+    contents: "Five ordinary objects on a warm windowsill; you tend them, and the room quietly moves from day to dusk.",
+    font-size: typo.fontSize.practice,
+    font-family: typo.fontFamily.display,
     font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.title
+    line-height: typo.lineHeight.practice
   }
 
   promise = text {
+    width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "One accent. Soft shapes. Nothing scored.",
+    contents: "Warm paper surfaces · one accent · flat 28px shelf cards with 1px rules · nothing scored.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
   }
 }
 
 export colour = frame {
-  doc: "Colour: two palettes of seven tokens. Breath is reserved for what is moving — guide, water fill, active state; everything else is ink on a tinted ground.",
+  doc: "Colour: two palettes of nine roles, a theme-aware scrim and board-only canvas. Breath marks water, the active lantern, the current bead, the primary action and the active nav; RuleStrong outlines controls and state marks on every plane; everything else is ink on warm planes.",
   left: 0px,
-  top: 520px,
+  top: 322px,
   width: 1000px,
-  height: 620px,
+  height: .auto,
   layout: {
     stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.lg}
   },
   fill: colors.colors.ground,
   padding: 64px,
-  children: [heading, intro, gapFour, panels],
+  children: [heading, intro, panels, contrastTable],
 
   heading = text {
     fill: colors.colors.ink,
     contents: "Colour",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   intro = text {
     width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "Two palettes, one accent. Breath marks the guide, the water fill and the active state. Nothing else in the app takes colour.",
+    contents: "Nine roles: ground, surface, ink, inkMuted, rule, ruleStrong, breath, breathSoft and wash, plus a theme-aware scrim for sheet overlays and board-only canvas. RuleStrong is the neutral for interactive control outlines and state marks on Ground, Surface, Wash and BreathSoft. Breath is reserved for what is moving or active: water and its meniscus, the breathing lantern, the current step bead, the primary action and the active nav. No second hue and no red: errors are ink and words.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
-  }
-
-  gapFour = frame {
-    width: 100%,
-    height: 4px,
-    fill: .transparent
   }
 
   panels = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {item-gap: spacing.gap.xxl}},
+    layout: {stack: {align-items: .stretch, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [lightPanel, darkPanel],
+    children: [lightPanel, darkPanel]
+  }
 
-    lightPanel = frame {
+  lightPanel = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: colors.colors.surface,
+    border: colors.colors.rule,
+    corner-radius: metrics.radius.card,
+    padding: spacing.gap.xl,
+    children: [lightTitle, lightNote, lightRows],
+
+    lightTitle = text {
+      fill: colors.colors.ink,
+      contents: "Light",
+      font-size: typo.fontSize.practice,
+      font-family: typo.fontFamily.display,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.practice
+    }
+
+    lightNote = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Ground #EFE7DA · Surface #FAF6ED · canvas #E2D7C6 board-only",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    lightRows = frame {
       width: 100%,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
           align-items: .stretch,
-          item-gap: spacing.gap.sm
+          item-gap: spacing.gap.xs
         }
       },
-      fill: colors.colors.surface,
-      corner-radius: metrics.radius.card,
-      padding: spacing.gap.xl,
-      children: [lightTitle, lightNote, lightRows],
+      fill: .transparent,
+      children: [
+        lightGroundRow,
+        lightSurfaceRow,
+        lightInkRow,
+        lightInkMutedRow,
+        lightRuleRow,
+        lightRuleStrongRow,
+        lightBreathRow,
+        lightBreathSoftRow,
+        lightWashRow,
+        lightScrimRow
+      ]
+    }
 
-      lightTitle = text {
+    lightGroundRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightGroundSwatch, lightGroundName, lightGroundHex],
+
+      lightGroundSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.ground,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightGroundName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "ground · screen background",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightGroundHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#EFE7DA",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightSurfaceRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightSurfaceSwatch, lightSurfaceName, lightSurfaceHex],
+
+      lightSurfaceSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.surface,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightSurfaceName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "surface · cards, sheets",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightSurfaceHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#FAF6ED",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightInkRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightInkSwatch, lightInkName, lightInkHex],
+
+      lightInkSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.ink,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightInkName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "ink · primary text",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightInkHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#27231D",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightInkMutedRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightInkMutedSwatch, lightInkMutedName, lightInkMutedHex],
+
+      lightInkMutedSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.inkMuted,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightInkMutedName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "inkMuted · secondary text",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightInkMutedHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#635B4F",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightRuleRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightRuleSwatch, lightRuleName, lightRuleHex],
+
+      lightRuleSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.rule,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightRuleName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "rule · hairlines, borders",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightRuleHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#DCD1BF",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightRuleStrongRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightRuleStrongSwatch, lightRuleStrongName, lightRuleStrongHex],
+
+      lightRuleStrongSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.ruleStrong,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightRuleStrongName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "ruleStrong · controls, state marks",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightRuleStrongHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#877C6A",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightBreathRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightBreathSwatch, lightBreathName, lightBreathHex],
+
+      lightBreathSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.breath,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightBreathName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "breath · water, active, action",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightBreathHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#2C655D",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightBreathSoftRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightBreathSoftSwatch, lightBreathSoftName, lightBreathSoftHex],
+
+      lightBreathSoftSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.breathSoft,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightBreathSoftName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "breathSoft · water, lantern band",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightBreathSoftHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#D9E6DD",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightWashRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightWashSwatch, lightWashName, lightWashHex],
+
+      lightWashSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.wash,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightWashName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "wash · neutral wash plane",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightWashHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#E7DDCC",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    lightScrimRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [lightScrimSwatch, lightScrimName, lightScrimHex],
+
+      lightScrimSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: colors.colors.scrim,
+        border: colors.colors.rule,
+        corner-radius: 7px
+      }
+
+      lightScrimName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "scrim · overlay veil (ink 35%)",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      lightScrimHex = text {
+        fill: colors.colors.inkMuted,
+        contents: "#27231D59",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  darkPanel = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: #171411,
+    border: #39332a,
+    corner-radius: metrics.radius.card,
+    padding: spacing.gap.xl,
+    children: [darkTitle, darkNote, darkRows],
+
+    darkTitle = text {
+      fill: #f0e8da,
+      contents: "Dark",
+      font-size: typo.fontSize.practice,
+      font-family: typo.fontFamily.display,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.practice
+    }
+
+    darkNote = text {
+      width: 100%,
+      fill: #a89e8c,
+      contents: "Ground #171411 · Surface #221E19 · canvas #0F0D0A board-only",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    darkRows = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [
+        darkGroundRow,
+        darkSurfaceRow,
+        darkInkRow,
+        darkInkMutedRow,
+        darkRuleRow,
+        darkRuleStrongRow,
+        darkBreathRow,
+        darkBreathSoftRow,
+        darkWashRow,
+        darkScrimRow
+      ]
+    }
+
+    darkGroundRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkGroundSwatch, darkGroundName, darkGroundHex],
+
+      darkGroundSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #171411,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkGroundName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "ground · screen background",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkGroundHex = text {
+        fill: #a89e8c,
+        contents: "#171411",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkSurfaceRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkSurfaceSwatch, darkSurfaceName, darkSurfaceHex],
+
+      darkSurfaceSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #221e19,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkSurfaceName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "surface · cards, sheets",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkSurfaceHex = text {
+        fill: #a89e8c,
+        contents: "#221E19",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkInkRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkInkSwatch, darkInkName, darkInkHex],
+
+      darkInkSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #f0e8da,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkInkName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "ink · primary text",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkInkHex = text {
+        fill: #a89e8c,
+        contents: "#F0E8DA",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkInkMutedRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkInkMutedSwatch, darkInkMutedName, darkInkMutedHex],
+
+      darkInkMutedSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #a89e8c,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkInkMutedName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "inkMuted · secondary text",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkInkMutedHex = text {
+        fill: #a89e8c,
+        contents: "#A89E8C",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkRuleRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkRuleSwatch, darkRuleName, darkRuleHex],
+
+      darkRuleSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #39332a,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkRuleName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "rule · hairlines, borders",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkRuleHex = text {
+        fill: #a89e8c,
+        contents: "#39332A",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkRuleStrongRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkRuleStrongSwatch, darkRuleStrongName, darkRuleStrongHex],
+
+      darkRuleStrongSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #8c8170,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkRuleStrongName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "ruleStrong · controls, state marks",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkRuleStrongHex = text {
+        fill: #a89e8c,
+        contents: "#8C8170",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkBreathRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkBreathSwatch, darkBreathName, darkBreathHex],
+
+      darkBreathSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #83c9b7,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkBreathName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "breath · water, active, action",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkBreathHex = text {
+        fill: #a89e8c,
+        contents: "#83C9B7",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkBreathSoftRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkBreathSoftSwatch, darkBreathSoftName, darkBreathSoftHex],
+
+      darkBreathSoftSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #1a3833,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkBreathSoftName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "breathSoft · water, lantern band",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkBreathSoftHex = text {
+        fill: #a89e8c,
+        contents: "#1A3833",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkWashRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkWashSwatch, darkWashName, darkWashHex],
+
+      darkWashSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #2a241d,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkWashName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "wash · neutral wash plane",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkWashHex = text {
+        fill: #a89e8c,
+        contents: "#2A241D",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    darkScrimRow = frame {
+      width: 100%,
+      height: 30px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+      fill: .transparent,
+      children: [darkScrimSwatch, darkScrimName, darkScrimHex],
+
+      darkScrimSwatch = frame {
+        width: 32px,
+        height: 22px,
+        fill: #171411a6,
+        border: #39332a,
+        corner-radius: 7px
+      }
+
+      darkScrimName = text {
+        width: 100%,
+        fill: #f0e8da,
+        contents: "scrim · overlay veil (ground 65%)",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      darkScrimHex = text {
+        fill: #a89e8c,
+        contents: "#171411A6",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  contrastTable = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: colors.colors.surface,
+    border: colors.colors.rule,
+    corner-radius: metrics.radius.inner,
+    padding: spacing.gap.lg,
+    children: [contrastHeading, contrastCaption, contrastPairs],
+
+    contrastHeading = text {
+      fill: colors.colors.ink,
+      contents: "Contrast pairs · WCAG AA",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.meta
+    }
+
+    contrastCaption = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Ratios are measured against each plane. Ink, InkMuted and Breath text clear AA (4.5:1) on Ground, Surface, Wash and BreathSoft in both themes; RuleStrong outlines and state marks clear 3:1 on all four planes. Dark figures use literal dark hex values kept in sync with tokens/colors-dark.elyx. Scrim carries its own alpha (#RRGGBBAA): use it full-bleed at opacity 1 instead of fading an ink fill.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    contrastPairs = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {item-gap: spacing.gap.xxl}},
+      fill: .transparent,
+      children: [pairL, pairD]
+    }
+
+    pairL = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [
+        pairLTitle,
+        pairLHead,
+        pairLInkRow,
+        pairLInkMutedRow,
+        pairLBreathRow,
+        pairLRuleStrongRow
+      ],
+
+      pairLTitle = text {
         fill: colors.colors.ink,
         contents: "Light",
-        font-size: typo.fontSize.title,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.title
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      lightNote = text {
-        fill: colors.colors.inkMuted,
-        contents: "Ground #F4F6F2 · Surface #FFFFFF",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
-      }
-
-      lightRows = frame {
+      pairLHead = frame {
         width: 100%,
         height: .auto,
-        layout: {
-          stack: {
-            direction: .column,
-            align-items: .stretch,
-            item-gap: spacing.gap.xs
-          }
-        },
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
         children: [
-          groundRow,
-          surfaceRow,
-          inkRow,
-          inkMutedRow,
-          ruleRow,
-          breathRow,
-          breathSoftRow
-        ]
-      }
+          p_l_hrole,
+          p_l_hground,
+          p_l_hsurface,
+          p_l_hwash,
+          p_l_hbreathsoft
+        ],
 
-      groundRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [groundSwatch, groundName, groundHex],
-
-        groundSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.ground,
-          border: colors.colors.rule,
-          corner-radius: 8px
-        }
-
-        groundName = text {
-          width: 100%,
-          fill: colors.colors.ink,
-          contents: "ground · screen background",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
-        }
-
-        groundHex = text {
+        p_l_hrole = text {
+          width: 104px,
           fill: colors.colors.inkMuted,
-          contents: "#F4F6F2",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          contents: "on",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      surfaceRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [surfaceSwatch, surfaceName, surfaceHex],
-
-        surfaceSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.surface,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        surfaceName = text {
+        p_l_hground = text {
           width: 100%,
-          fill: colors.colors.ink,
-          contents: "surface · cards, sheets, nav",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          fill: colors.colors.inkMuted,
+          contents: "Ground",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
         }
 
-        surfaceHex = text {
+        p_l_hsurface = text {
+          width: 100%,
           fill: colors.colors.inkMuted,
-          contents: "#FFFFFF",
+          contents: "Surface",
           font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          font-family: typo.fontFamily.body,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.micro,
+          align: .right
+        }
+
+        p_l_hwash = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Wash",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
+        }
+
+        p_l_hbreathsoft = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "BreathSoft",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
         }
       }
 
-      inkRow = frame {
+      pairLInkRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [inkSwatch, inkName, inkHex],
+        children: [
+          p_l_ink_role,
+          p_l_ink_ground,
+          p_l_ink_surface,
+          p_l_ink_wash,
+          p_l_ink_breathsoft
+        ],
 
-        inkSwatch = frame {
-          width: 32px,
-          height: 24px,
+        p_l_ink_role = text {
+          width: 104px,
           fill: colors.colors.ink,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          contents: "ink",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        inkName = text {
+        p_l_ink_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "ink · primary text",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "12.73",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        inkHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#1B2422",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_l_ink_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "14.48",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_ink_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "11.61",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_ink_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "12.13",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      inkMutedRow = frame {
+      pairLInkMutedRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [inkMutedSwatch, inkMutedName, inkMutedHex],
+        children: [
+          p_l_inkMuted_role,
+          p_l_inkMuted_ground,
+          p_l_inkMuted_surface,
+          p_l_inkMuted_wash,
+          p_l_inkMuted_breathsoft
+        ],
 
-        inkMutedSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.inkMuted,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_l_inkMuted_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "inkMuted",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        inkMutedName = text {
+        p_l_inkMuted_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "inkMuted · secondary text",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "5.45",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        inkMutedHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#616F6C",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_l_inkMuted_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "6.20",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_inkMuted_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "4.97",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_inkMuted_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "5.20",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      ruleRow = frame {
+      pairLBreathRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [ruleSwatch, ruleName, ruleHex],
+        children: [
+          p_l_breath_role,
+          p_l_breath_ground,
+          p_l_breath_surface,
+          p_l_breath_wash,
+          p_l_breath_breathsoft
+        ],
 
-        ruleSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.rule,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_l_breath_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "breath",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        ruleName = text {
+        p_l_breath_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "rule · hairlines, tracks",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "5.47",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        ruleHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#E1E7E4",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_l_breath_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "6.23",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_breath_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "4.99",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_breath_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "5.22",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      breathRow = frame {
+      pairLRuleStrongRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [breathSwatch, breathName, breathHex],
+        children: [
+          p_l_ruleStrong_role,
+          p_l_ruleStrong_ground,
+          p_l_ruleStrong_surface,
+          p_l_ruleStrong_wash,
+          p_l_ruleStrong_breathsoft
+        ],
 
-        breathSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.breath,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_l_ruleStrong_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "ruleStrong",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        breathName = text {
+        p_l_ruleStrong_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "breath · guide, fills, active",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
-        }
-
-        breathHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#2A7362",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          contents: "3.34",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      breathSoftRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [breathSoftSwatch, breathSoftName, breathSoftHex],
-
-        breathSoftSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.breathSoft,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        breathSoftName = text {
+        p_l_ruleStrong_surface = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "breathSoft · guide ground, tints",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "3.80",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        breathSoftHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#DCEDE7",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_l_ruleStrong_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "3.05",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_l_ruleStrong_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "3.19",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
     }
 
-    darkPanel = frame {
+    pairD = frame {
       width: 100%,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
           align-items: .stretch,
-          item-gap: spacing.gap.sm
+          item-gap: spacing.gap.xs
         }
       },
-      fill: colors.colors.surface,
-      corner-radius: metrics.radius.card,
-      padding: spacing.gap.xl,
-      children: [darkTitle, darkNote, darkRows],
+      fill: .transparent,
+      children: [
+        pairDTitle,
+        pairDHead,
+        pairDInkRow,
+        pairDInkMutedRow,
+        pairDBreathRow,
+        pairDRuleStrongRow
+      ],
 
-      darkTitle = text {
+      pairDTitle = text {
         fill: colors.colors.ink,
         contents: "Dark",
-        font-size: typo.fontSize.title,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.title
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      darkNote = text {
-        fill: colors.colors.inkMuted,
-        contents: "Ground #0F1514 · Surface #182120",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
-      }
-
-      darkRows = frame {
+      pairDHead = frame {
         width: 100%,
         height: .auto,
-        layout: {
-          stack: {
-            direction: .column,
-            align-items: .stretch,
-            item-gap: spacing.gap.xs
-          }
-        },
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
         children: [
-          groundRow,
-          surfaceRow,
-          inkRow,
-          inkMutedRow,
-          ruleRow,
-          breathRow,
-          breathSoftRow
-        ]
-      }
+          p_d_hrole,
+          p_d_hground,
+          p_d_hsurface,
+          p_d_hwash,
+          p_d_hbreathsoft
+        ],
 
-      groundRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [groundSwatch, groundName, groundHex],
-
-        groundSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.ground,
-          border: colors.colors.rule,
-          corner-radius: 8px
-        }
-
-        groundName = text {
-          width: 100%,
-          fill: colors.colors.ink,
-          contents: "ground · screen background",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
-        }
-
-        groundHex = text {
+        p_d_hrole = text {
+          width: 104px,
           fill: colors.colors.inkMuted,
-          contents: "#0F1514",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          contents: "on",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      surfaceRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [surfaceSwatch, surfaceName, surfaceHex],
-
-        surfaceSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.surface,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        surfaceName = text {
+        p_d_hground = text {
           width: 100%,
-          fill: colors.colors.ink,
-          contents: "surface · cards, sheets, nav",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          fill: colors.colors.inkMuted,
+          contents: "Ground",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
         }
 
-        surfaceHex = text {
+        p_d_hsurface = text {
+          width: 100%,
           fill: colors.colors.inkMuted,
-          contents: "#182120",
+          contents: "Surface",
           font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          font-family: typo.fontFamily.body,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.micro,
+          align: .right
+        }
+
+        p_d_hwash = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Wash",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
+        }
+
+        p_d_hbreathsoft = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "BreathSoft",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .right
         }
       }
 
-      inkRow = frame {
+      pairDInkRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [inkSwatch, inkName, inkHex],
+        children: [
+          p_d_ink_role,
+          p_d_ink_ground,
+          p_d_ink_surface,
+          p_d_ink_wash,
+          p_d_ink_breathsoft
+        ],
 
-        inkSwatch = frame {
-          width: 32px,
-          height: 24px,
+        p_d_ink_role = text {
+          width: 104px,
           fill: colors.colors.ink,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          contents: "ink",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        inkName = text {
+        p_d_ink_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "ink · primary text",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "15.08",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        inkHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#E4EDE9",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_d_ink_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "13.61",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_ink_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "12.61",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_ink_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "10.41",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      inkMutedRow = frame {
+      pairDInkMutedRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [inkMutedSwatch, inkMutedName, inkMutedHex],
+        children: [
+          p_d_inkMuted_role,
+          p_d_inkMuted_ground,
+          p_d_inkMuted_surface,
+          p_d_inkMuted_wash,
+          p_d_inkMuted_breathsoft
+        ],
 
-        inkMutedSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.inkMuted,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_d_inkMuted_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "inkMuted",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        inkMutedName = text {
+        p_d_inkMuted_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "inkMuted · secondary text",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "6.93",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        inkMutedHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#8FA39D",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_d_inkMuted_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "6.26",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_inkMuted_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "5.80",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_inkMuted_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "4.79",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      ruleRow = frame {
+      pairDBreathRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [ruleSwatch, ruleName, ruleHex],
+        children: [
+          p_d_breath_role,
+          p_d_breath_ground,
+          p_d_breath_surface,
+          p_d_breath_wash,
+          p_d_breath_breathsoft
+        ],
 
-        ruleSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.rule,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_d_breath_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "breath",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        ruleName = text {
+        p_d_breath_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "rule · hairlines, tracks",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "9.61",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        ruleHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#243130",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_d_breath_surface = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "8.68",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_breath_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "8.04",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_breath_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "6.64",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
 
-      breathRow = frame {
+      pairDRuleStrongRow = frame {
         width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
         fill: .transparent,
-        children: [breathSwatch, breathName, breathHex],
+        children: [
+          p_d_ruleStrong_role,
+          p_d_ruleStrong_ground,
+          p_d_ruleStrong_surface,
+          p_d_ruleStrong_wash,
+          p_d_ruleStrong_breathsoft
+        ],
 
-        breathSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.breath,
-          border: colors.colors.rule,
-          corner-radius: 8px
+        p_d_ruleStrong_role = text {
+          width: 104px,
+          fill: colors.colors.ink,
+          contents: "ruleStrong",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
         }
 
-        breathName = text {
+        p_d_ruleStrong_ground = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "breath · guide, fills, active",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
-        }
-
-        breathHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#5FBFA4",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+          contents: "4.80",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      breathSoftRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-        fill: .transparent,
-        children: [breathSoftSwatch, breathSoftName, breathSoftHex],
-
-        breathSoftSwatch = frame {
-          width: 32px,
-          height: 24px,
-          fill: colors.colors.breathSoft,
-          border: colors.colors.rule,
-          corner-radius: 8px
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        breathSoftName = text {
+        p_d_ruleStrong_surface = text {
           width: 100%,
           fill: colors.colors.ink,
-          contents: "breathSoft · guide ground, tints",
-          font-size: typo.fontSize.body,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.body
+          contents: "4.33",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
 
-        breathSoftHex = text {
-          fill: colors.colors.inkMuted,
-          contents: "#123027",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
+        p_d_ruleStrong_wash = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "4.01",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
           font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
+          line-height: typo.lineHeight.data,
+          align: .right
+        }
+
+        p_d_ruleStrong_breathsoft = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "3.31",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          align: .right
         }
       }
     }
@@ -708,41 +1740,35 @@ export colour = frame {
 }
 
 export typography = frame {
-  doc: "Typography: one sans — Roboto. Six styles carry the hierarchy; labels are the only tracked style and the timer uses tabular figures.",
+  doc: "Typography: Fraunces for mastheads and practice titles, DM Sans for body and UI, DM Mono for numbers, timers and metadata. Labels are caps +0.06em; timers and totals are tabular.",
   left: 0px,
-  top: 1300px,
+  top: 1304px,
   width: 1000px,
-  height: 620px,
+  height: .auto,
   layout: {
     stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.sm}
   },
   fill: colors.colors.ground,
   padding: 64px,
-  children: [heading, intro, gapTwelve, rows],
+  children: [heading, intro, rows, footnote],
 
   heading = text {
     fill: colors.colors.ink,
     contents: "Typography",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   intro = text {
     width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "One sans — Roboto. Weight and size carry the hierarchy. Labels are short caps; the timer is the one number that ticks and uses tabular figures.",
+    contents: "Three OFL families: Fraunces carries display and titles, DM Sans carries body and UI, DM Mono carries numbers, timers and metadata. No text is clipped; cards and stacks grow with the system font scale.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
-  }
-
-  gapTwelve = frame {
-    width: 100%,
-    height: 12px,
-    fill: .transparent
   }
 
   rows = frame {
@@ -750,312 +1776,616 @@ export typography = frame {
     height: .auto,
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
-    children: [displayRow, timerRow, titleRow, bodyRow, labelRow, microRow]
+    children: [
+      row1,
+      row2,
+      rowTitle,
+      row3,
+      row4,
+      rowMeta,
+      row5,
+      rowMicro,
+      row6,
+      row7,
+      row8
+    ]
   }
 
-  displayRow = frame {
+  row1 = frame {
     width: 100%,
-    height: 64px,
+    height: 66px,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [displayMeta, displaySpecimen],
+    children: [meta1, specimen1],
 
-    displayMeta = frame {
-      width: 200px,
+    meta1 = frame {
+      width: 280px,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
       fill: .transparent,
-      children: [displayName, displaySpec],
+      children: [name1, spec1],
 
-      displayName = text {
+      name1 = text {
         fill: colors.colors.ink,
-        contents: "Display",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
+        contents: "Masthead",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      displaySpec = text {
+      spec1 = text {
         fill: colors.colors.inkMuted,
-        contents: "34 Light · 40",
+        contents: "34 Regular · 38 · Fraunces",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    displaySpecimen = text {
+    specimen1 = text {
       width: 100%,
       fill: colors.colors.ink,
-      contents: "History",
+      contents: "Respire",
       font-size: 34,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.light,
-      line-height: 1.1765
+      font-family: "Fraunces",
+      font-style: "Regular",
+      line-height: 1.1176
     }
   }
 
-  timerRow = frame {
+  row2 = frame {
     width: 100%,
-    height: 64px,
+    height: 66px,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [timerMeta, timerSpecimen],
+    children: [meta2, specimen2],
 
-    timerMeta = frame {
-      width: 200px,
+    meta2 = frame {
+      width: 280px,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
       fill: .transparent,
-      children: [timerName, timerSpec],
+      children: [name2, spec2],
 
-      timerName = text {
+      name2 = text {
         fill: colors.colors.ink,
-        contents: "Timer",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
+        contents: "Practice title",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      timerSpec = text {
+      spec2 = text {
         fill: colors.colors.inkMuted,
-        contents: "56 Light · 60 · tabular",
+        contents: "26 Medium · 30 · Fraunces",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    timerSpecimen = text {
-      width: 100%,
-      fill: colors.colors.ink,
-      contents: "0:12",
-      font-size: 56,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.light,
-      line-height: 1.0714,
-      font-features: .tabular-figures
-    }
-  }
-
-  titleRow = frame {
-    width: 100%,
-    height: 64px,
-    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
-    fill: .transparent,
-    children: [titleMeta, titleSpecimen],
-
-    titleMeta = frame {
-      width: 200px,
-      height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
-      fill: .transparent,
-      children: [titleName, titleSpec],
-
-      titleName = text {
-        fill: colors.colors.ink,
-        contents: "Title",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
-      }
-
-      titleSpec = text {
-        fill: colors.colors.inkMuted,
-        contents: "20 Medium · 28",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
-      }
-    }
-
-    titleSpecimen = text {
+    specimen2 = text {
       width: 100%,
       fill: colors.colors.ink,
       contents: "Wrists and forearms",
-      font-size: 20,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: 1.4
+      font-size: 26,
+      font-family: "Fraunces",
+      font-style: "Medium",
+      line-height: 1.1538
     }
   }
 
-  bodyRow = frame {
+  row3 = frame {
     width: 100%,
-    height: 64px,
+    height: 66px,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [bodyMeta, bodySpecimen],
+    children: [meta3, specimen3],
 
-    bodyMeta = frame {
-      width: 200px,
+    meta3 = frame {
+      width: 280px,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
       fill: .transparent,
-      children: [bodyName, bodySpec],
+      children: [name3, spec3],
 
-      bodyName = text {
+      name3 = text {
         fill: colors.colors.ink,
         contents: "Body",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      bodySpec = text {
+      spec3 = text {
         fill: colors.colors.inkMuted,
-        contents: "15 Regular · 22",
+        contents: "15 Regular · 22 · DM Sans",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    bodySpecimen = text {
+    specimen3 = text {
       width: 100%,
       fill: colors.colors.ink,
       contents: "Look at something 20 feet away for 20 seconds.",
       font-size: 15,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.regular,
+      font-family: "DM Sans",
+      font-style: "Regular",
       line-height: 1.4667
     }
   }
 
-  labelRow = frame {
+  row4 = frame {
     width: 100%,
-    height: 64px,
+    height: 66px,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [labelMeta, labelSpecimen],
+    children: [meta4, specimen4],
 
-    labelMeta = frame {
-      width: 200px,
+    meta4 = frame {
+      width: 280px,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
       fill: .transparent,
-      children: [labelName, labelSpec],
+      children: [name4, spec4],
 
-      labelName = text {
+      name4 = text {
         fill: colors.colors.ink,
-        contents: "Label",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
+        contents: "Body strong",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      labelSpec = text {
+      spec4 = text {
         fill: colors.colors.inkMuted,
-        contents: "12 Medium · 16 · tracked",
+        contents: "15 SemiBold · 22 · DM Sans",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    labelSpecimen = text {
+    specimen4 = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Reminders stay silent until it ends.",
+      font-size: 15,
+      font-family: "DM Sans",
+      font-style: "SemiBold",
+      line-height: 1.4667
+    }
+  }
+
+  row5 = frame {
+    width: 100%,
+    height: 66px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [meta5, specimen5],
+
+    meta5 = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [name5, spec5],
+
+      name5 = text {
+        fill: colors.colors.ink,
+        contents: "Label",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      spec5 = text {
+        fill: colors.colors.inkMuted,
+        contents: "12 SemiBold · 16 · +0.06em · DM Sans",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimen5 = text {
       width: 100%,
       fill: colors.colors.ink,
       contents: "RESPIRE · NOW",
       font-size: 12,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
+      font-family: "DM Sans",
+      font-style: "SemiBold",
       line-height: 1.3333,
-      letter-spacing: typo.letterSpacing.label
+      letter-spacing: 6%
     }
   }
 
-  microRow = frame {
+  row6 = frame {
     width: 100%,
-    height: 64px,
+    height: 66px,
     layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
     fill: .transparent,
-    children: [microMeta, microSpecimen],
+    children: [meta6, specimen6],
 
-    microMeta = frame {
-      width: 200px,
+    meta6 = frame {
+      width: 280px,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
       fill: .transparent,
-      children: [microName, microSpec],
+      children: [name6, spec6],
 
-      microName = text {
+      name6 = text {
         fill: colors.colors.ink,
-        contents: "Micro",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
+        contents: "Timer",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
       }
 
-      microSpec = text {
+      spec6 = text {
         fill: colors.colors.inkMuted,
-        contents: "12 Regular · 16",
+        contents: "52 Light · 56 · tabular · DM Mono",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    microSpecimen = text {
+    specimen6 = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "0:12",
+      font-size: 52,
+      font-family: "DM Mono",
+      font-style: "Light",
+      line-height: 1.0769,
+      font-features: .tabular-figures
+    }
+  }
+
+  row7 = frame {
+    width: 100%,
+    height: 66px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [meta7, specimen7],
+
+    meta7 = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [name7, spec7],
+
+      name7 = text {
+        fill: colors.colors.ink,
+        contents: "Water total",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      spec7 = text {
+        fill: colors.colors.inkMuted,
+        contents: "40 Light · 44 · tabular · DM Mono",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimen7 = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "1.4 L",
+      font-size: 40,
+      font-family: "DM Mono",
+      font-style: "Light",
+      line-height: 1.1,
+      font-features: .tabular-figures
+    }
+  }
+
+  row8 = frame {
+    width: 100%,
+    height: 66px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [meta8, specimen8],
+
+    meta8 = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [name8, spec8],
+
+      name8 = text {
+        fill: colors.colors.ink,
+        contents: "Data",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      spec8 = text {
+        fill: colors.colors.inkMuted,
+        contents: "13 Regular · 18 · tabular · DM Mono",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimen8 = text {
       width: 100%,
       fill: colors.colors.ink,
       contents: "3 of 6 · next 14:20",
+      font-size: 13,
+      font-family: "DM Mono",
+      font-style: "Regular",
+      line-height: 1.3846,
+      font-features: .tabular-figures
+    }
+  }
+
+  rowTitle = frame {
+    width: 100%,
+    height: 60px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaTitle, specimenTitle],
+
+    metaTitle = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameTitle, specTitle],
+
+      nameTitle = text {
+        fill: colors.colors.ink,
+        contents: "Title",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specTitle = text {
+        fill: colors.colors.inkMuted,
+        contents: "20 Medium · 26 · Fraunces",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenTitle = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Nothing recorded",
+      font-size: 20,
+      font-family: "Fraunces",
+      font-style: "Medium",
+      line-height: 1.3
+    }
+  }
+
+  rowMeta = frame {
+    width: 100%,
+    height: 52px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaMeta, specimenMeta],
+
+    metaMeta = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameMeta, specMeta],
+
+      nameMeta = text {
+        fill: colors.colors.ink,
+        contents: "Meta",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specMeta = text {
+        fill: colors.colors.inkMuted,
+        contents: "13 Regular · 18 · DM Sans",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenMeta = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "A reminder looks like this",
+      font-size: 13,
+      font-family: "DM Sans",
+      font-style: "Regular",
+      line-height: 1.3846
+    }
+  }
+
+  rowMicro = frame {
+    width: 100%,
+    height: 52px,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [metaMicro, specimenMicro],
+
+    metaMicro = frame {
+      width: 280px,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [nameMicro, specMicro],
+
+      nameMicro = text {
+        fill: colors.colors.ink,
+        contents: "Micro",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.meta
+      }
+
+      specMicro = text {
+        fill: colors.colors.inkMuted,
+        contents: "12 Regular · 16 · DM Sans",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    specimenMicro = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Nothing leaves the phone.",
       font-size: 12,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.regular,
+      font-family: "DM Sans",
+      font-style: "Regular",
       line-height: 1.3333
     }
   }
+
+  footnote = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Font files live in fonts/ with their OFL licences. Compose needs the same three families bundled as resources: Fraunces Regular and Medium, DM Sans Regular / Medium / SemiBold, DM Mono Light / Regular / Medium.",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
+  }
 }
 
-export shapeAndLayout = frame {
-  doc: "Shape, spacing and layout: soft cards, rounded buttons, the 4-point grid, and the 412×915 phone column with a 16px gutter.",
+export shapeAndMotion = frame {
+  doc: "Shape, surface and motion: 28px cards with 1px rules, 18px inner shapes, pill buttons and pebbles; flat tonal planes with no shadow; damped 240–280ms settle, one breathing lantern, reduced-motion snap.",
   left: 0px,
-  top: 2080px,
+  top: 2262px,
   width: 1000px,
-  height: 640px,
+  height: 765px,
   layout: {
     stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.lg}
   },
   fill: colors.colors.ground,
   padding: 64px,
-  children: [heading, intro, gapFour, radii, gapEight, spacingRow, layoutNote],
+  children: [heading, intro, radii, spacingRow, rule, motionColumns],
 
   heading = text {
     fill: colors.colors.ink,
-    contents: "Shape, spacing, layout",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    contents: "Shape, surface and motion",
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   intro = text {
     width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "Soft by default: cards 20, inner elements 12, buttons 16, pills and circles fully round. The grid is 4-point; a phone is 412 wide with a 16px gutter.",
+    contents: "Flat paper surfaces, no gradients, blur, elevation or drop shadows. Cards are told apart by 1px Rule borders and tonal planes (Surface, Wash, BreathSoft). Interactive controls use RuleStrong outlines; buttons and chips are pills.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
-  }
-
-  gapFour = frame {
-    width: 100%,
-    height: 4px,
-    fill: .transparent
   }
 
   radii = frame {
@@ -1063,15 +2393,15 @@ export shapeAndLayout = frame {
     height: .auto,
     layout: {stack: {item-gap: spacing.gap.lg}},
     fill: .transparent,
-    children: [cardTile, innerTile, buttonTile, pillTile],
+    children: [cardTile, innerTile, washTile, breathTile],
 
     cardTile = frame {
-      width: 100%,
+      width: 200px,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
-          align-items: .center,
+          align-items: .stretch,
           item-gap: spacing.gap.sm
         }
       },
@@ -1080,29 +2410,30 @@ export shapeAndLayout = frame {
 
       cardSample = frame {
         width: 100%,
-        height: 80px,
+        height: 96px,
         fill: colors.colors.surface,
         border: colors.colors.rule,
         corner-radius: metrics.radius.card
       }
 
       cardLabel = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Card · 20",
+        contents: "Shelf card · 28 · surface + 1px rule · 16px padding",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
     innerTile = frame {
-      width: 100%,
+      width: 200px,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
-          align-items: .center,
+          align-items: .stretch,
           item-gap: spacing.gap.sm
         }
       },
@@ -1111,88 +2442,86 @@ export shapeAndLayout = frame {
 
       innerSample = frame {
         width: 100%,
-        height: 80px,
-        fill: colors.colors.surface,
+        height: 76px,
+        fill: colors.colors.ground,
         border: colors.colors.rule,
         corner-radius: metrics.radius.inner
       }
 
       innerLabel = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Inner · 12",
+        contents: "Inner element · 18 · sheet, banner, inset pebble",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    buttonTile = frame {
-      width: 100%,
+    washTile = frame {
+      width: 200px,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
-          align-items: .center,
+          align-items: .stretch,
           item-gap: spacing.gap.sm
         }
       },
       fill: .transparent,
-      children: [buttonSample, buttonLabel],
+      children: [washSample, washLabel],
 
-      buttonSample = frame {
+      washSample = frame {
         width: 100%,
-        height: 80px,
-        fill: colors.colors.surface,
+        height: 76px,
+        fill: colors.colors.wash,
         border: colors.colors.rule,
-        corner-radius: metrics.radius.button
+        corner-radius: metrics.radius.card
       }
 
-      buttonLabel = text {
+      washLabel = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Button · 16",
+        contents: "Wash plane · dusk lamp card · #E7DDCC / #2A241D",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
 
-    pillTile = frame {
-      width: 100%,
+    breathTile = frame {
+      width: 200px,
       height: .auto,
       layout: {
         stack: {
           direction: .column,
-          align-items: .center,
+          align-items: .stretch,
           item-gap: spacing.gap.sm
         }
       },
       fill: .transparent,
-      children: [pillSample, pillLabel],
+      children: [breathSample, breathLabel],
 
-      pillSample = frame {
+      breathSample = frame {
         width: 100%,
-        height: 80px,
+        height: 76px,
         fill: colors.colors.breathSoft,
-        corner-radius: metrics.radius.pill
+        border: colors.colors.rule,
+        corner-radius: metrics.radius.card
       }
 
-      pillLabel = text {
+      breathLabel = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Pill · 999",
+        contents: "BreathSoft plane · breathing card 28 and water fill · pebbles are Ground with outlines · #D9E6DD / #1A3833",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }
     }
-  }
-
-  gapEight = frame {
-    width: 100%,
-    height: 8px,
-    fill: .transparent
   }
 
   spacingRow = frame {
@@ -1214,8 +2543,8 @@ export shapeAndLayout = frame {
   }
 
   xxsStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1227,10 +2556,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [xxsBar, xxsLabel],
 
-    xxsBar = frame {
-      width: 24px,
-      height: spacing.gap.xxs,
-      fill: colors.colors.breath,
+    xxsBar = shape {
+      width: 2px,
+      height: 2px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1238,15 +2568,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "2",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   xsStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1258,10 +2588,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [xsBar, xsLabel],
 
-    xsBar = frame {
-      width: 24px,
-      height: spacing.gap.xs,
-      fill: colors.colors.breath,
+    xsBar = shape {
+      width: 4px,
+      height: 4px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1269,15 +2600,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "4",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   smStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1289,10 +2620,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [smBar, smLabel],
 
-    smBar = frame {
-      width: 24px,
-      height: spacing.gap.sm,
-      fill: colors.colors.breath,
+    smBar = shape {
+      width: 8px,
+      height: 8px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1300,15 +2632,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "8",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   mdStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1320,10 +2652,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [mdBar, mdLabel],
 
-    mdBar = frame {
-      width: 24px,
-      height: spacing.gap.md,
-      fill: colors.colors.breath,
+    mdBar = shape {
+      width: 12px,
+      height: 12px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1331,15 +2664,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "12",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   lgStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1351,10 +2684,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [lgBar, lgLabel],
 
-    lgBar = frame {
-      width: 24px,
-      height: spacing.gap.lg,
-      fill: colors.colors.breath,
+    lgBar = shape {
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1362,15 +2696,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "16",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   xlStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1382,10 +2716,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [xlBar, xlLabel],
 
-    xlBar = frame {
-      width: 24px,
-      height: spacing.gap.xl,
-      fill: colors.colors.breath,
+    xlBar = shape {
+      width: 20px,
+      height: 20px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1393,15 +2728,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "20",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   xxlStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1413,10 +2748,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [xxlBar, xxlLabel],
 
-    xxlBar = frame {
+    xxlBar = shape {
       width: 24px,
-      height: spacing.gap.xxl,
-      fill: colors.colors.breath,
+      height: 24px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1424,15 +2760,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "24",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   xxxlStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1444,10 +2780,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [xxxlBar, xxxlLabel],
 
-    xxxlBar = frame {
-      width: 24px,
-      height: spacing.gap.xxxl,
-      fill: colors.colors.breath,
+    xxxlBar = shape {
+      width: 32px,
+      height: 32px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1455,15 +2792,15 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "32",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
   hugeStep = frame {
-    width: 48px,
-    height: 96px,
+    width: 40px,
+    height: 72px,
     layout: {
       stack: {
         direction: .column,
@@ -1475,10 +2812,11 @@ export shapeAndLayout = frame {
     fill: .transparent,
     children: [hugeBar, hugeLabel],
 
-    hugeBar = frame {
-      width: 24px,
-      height: spacing.gap.huge,
-      fill: colors.colors.breath,
+    hugeBar = shape {
+      width: 36px,
+      height: 48px,
+      fill: colors.colors.inkMuted,
+      type: .rect,
       corner-radius: 4px
     }
 
@@ -1486,31 +2824,141 @@ export shapeAndLayout = frame {
       fill: colors.colors.inkMuted,
       contents: "48",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.mono,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
-  layoutNote = text {
+  rule = frame {
     width: 100%,
-    fill: colors.colors.inkMuted,
-    contents: "Phone 412 × 915 · 16px gutter · 380px content · 64px nav. Larger screens centre the same column with more air, never a second column.",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro
+    height: 1px,
+    fill: colors.colors.rule
+  }
+
+  motionColumns = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.xxl}},
+    fill: .transparent,
+    children: [motionLeft, motionRight],
+
+    motionLeft = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [motionHeading, settleNote, entryNote, hapticsNote],
+
+      motionHeading = text {
+        fill: colors.colors.ink,
+        contents: "Motion",
+        font-size: typo.fontSize.practice,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.practice
+      }
+
+      settleNote = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Settle 240–280ms · cubic-bezier(0.22, 0, 0, 1). Damped, no bounce, no spring and no celebration.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      entryNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Cards rise 4dp and fade on entry. Water rises 240ms on log; undo is a snackbar, never a modal.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      hapticsNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Haptics at each breathing phase and body reset step boundary; one soft confirm at completion.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+    }
+
+    motionRight = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      children: [continuousHeading, lanternNote, beadsNote, reducedNote],
+
+      continuousHeading = text {
+        fill: colors.colors.ink,
+        contents: "The one that breathes",
+        font-size: typo.fontSize.practice,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.practice
+      }
+
+      lanternNote = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "The breathing lantern is the only continuous motion: it swells on inhale, holds, settles on exhale. Lantern size is phase, never progress.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      beadsNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Eye beads retire one per second. A body reset step pose changes by crossfade. The lamp dims by a neutral crossfade, never a glow.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      reducedNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Reduced motion: the lantern snaps between three fixed sizes at phase boundaries; pose crossfades 100ms; no swell.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+    }
   }
 }
 
 export appIcon = frame {
-  doc: "App icon: a ring on a soft ground. 512 master with ring 294 outside / 172 inside, plus the 128, 64 and 32 ladder.",
+  doc: "App icon: the Respire ring on a soft BreathSoft ground — brand continuity recoloured to the Windowsill tokens. 512 master with the 128, 64 and 32 ladder.",
   left: 0px,
-  top: 2880px,
+  top: 3027px,
   width: 1000px,
-  height: 850px,
+  height: .auto,
   layout: {
-    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.xl}
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.lg}
   },
   fill: colors.colors.ground,
   padding: 64px,
@@ -1519,18 +2967,18 @@ export appIcon = frame {
   heading = text {
     fill: colors.colors.ink,
     contents: "App icon",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   intro = text {
     width: 100%,
     fill: colors.colors.inkMuted,
-    contents: "A ring on a soft ground. The 512 master is the adaptive foreground on BreathSoft; monochrome uses the ring shape alone.",
+    contents: "The ring from v1 stays as brand continuity on the BreathSoft ground in Breath, with a dark adaptive icon beside the light one and a monochrome mark that uses the ring shape alone.",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.regular,
     line-height: typo.lineHeight.body
   }
@@ -1538,7 +2986,13 @@ export appIcon = frame {
   showcase = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {align-items: .center, item-gap: 48px}},
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.gap.huge
+      }
+    },
     fill: .transparent,
     children: [master, notes],
 
@@ -1570,32 +3024,54 @@ export appIcon = frame {
     notes = frame {
       width: 100%,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.lg
+        }
+      },
       fill: .transparent,
-      children: [masterLabel, masterSpec, ladder, ladderLabels],
+      children: [
+        masterLabel,
+        masterSpec,
+        ladder,
+        ladderLabels,
+        adaptiveHeading,
+        adaptiveRow,
+        adaptiveLabels,
+        adaptiveNote
+      ],
 
       masterLabel = text {
         fill: colors.colors.ink,
         contents: "512 master",
         font-size: typo.fontSize.title,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.display,
         font-style: typo.fontWeight.medium,
         line-height: typo.lineHeight.title
       }
 
       masterSpec = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
-        contents: "Ring 294 outside, 172 inside, on a BreathSoft ground.",
+        contents: "Ring 294 outside, 172 inside, on a BreathSoft ground. Adaptive foreground #D9E6DD / #1A3833 with the Breath ring #2C655D / #83C9B7.",
         font-size: typo.fontSize.body,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.body
       }
 
       ladder = frame {
-        width: .auto,
+        width: 100%,
         height: .auto,
-        layout: {stack: {align-items: .center, item-gap: spacing.gap.xl}},
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.xl
+          }
+        },
         fill: .transparent,
         children: [size128, size64, size32],
 
@@ -1676,10 +3152,167 @@ export appIcon = frame {
       }
 
       ladderLabels = text {
+        width: 100%,
         fill: colors.colors.inkMuted,
         contents: "128 · 64 · 32",
         font-size: typo.fontSize.micro,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro,
+        align: .center
+      }
+
+      adaptiveHeading = text {
+        fill: colors.colors.ink,
+        contents: "Adaptive icon",
+        font-size: typo.fontSize.title,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.title
+      }
+
+      adaptiveRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.xxxl
+          }
+        },
+        fill: .transparent,
+        children: [adaptiveLight, adaptiveDark, adaptiveMono],
+
+        adaptiveLight = frame {
+          width: 128px,
+          height: 128px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.colors.breathSoft,
+          corner-radius: 28px,
+          children: adaptiveLightOuter,
+
+          adaptiveLightOuter = frame {
+            width: 74px,
+            height: 74px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.colors.breath,
+            corner-radius: metrics.radius.pill,
+            children: adaptiveLightInner,
+
+            adaptiveLightInner = frame {
+              width: 43px,
+              height: 43px,
+              fill: colors.colors.breathSoft,
+              corner-radius: metrics.radius.pill
+            }
+          }
+        }
+
+        adaptiveDark = frame {
+          width: 128px,
+          height: 128px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: #1a3833,
+          corner-radius: 28px,
+          children: adaptiveDarkOuter,
+
+          adaptiveDarkOuter = frame {
+            width: 74px,
+            height: 74px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: #83c9b7,
+            corner-radius: metrics.radius.pill,
+            children: adaptiveDarkInner,
+
+            adaptiveDarkInner = frame {
+              width: 43px,
+              height: 43px,
+              fill: #1a3833,
+              corner-radius: metrics.radius.pill
+            }
+          }
+        }
+
+        adaptiveMono = frame {
+          width: 128px,
+          height: 128px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.colors.ground,
+          corner-radius: 28px,
+          children: adaptiveMonoOuter,
+
+          adaptiveMonoOuter = frame {
+            width: 74px,
+            height: 74px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.colors.ink,
+            corner-radius: metrics.radius.pill,
+            children: adaptiveMonoInner,
+
+            adaptiveMonoInner = frame {
+              width: 43px,
+              height: 43px,
+              fill: colors.colors.ground,
+              corner-radius: metrics.radius.pill
+            }
+          }
+        }
+      }
+
+      adaptiveLabels = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.xxxl
+          }
+        },
+        fill: .transparent,
+        children: [adaptiveLightLabel, adaptiveDarkLabel, adaptiveMonoLabel],
+
+        adaptiveLightLabel = text {
+          width: 128px,
+          fill: colors.colors.inkMuted,
+          contents: "Light",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .center
+        }
+
+        adaptiveDarkLabel = text {
+          width: 128px,
+          fill: colors.colors.inkMuted,
+          contents: "Dark",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .center
+        }
+
+        adaptiveMonoLabel = text {
+          width: 128px,
+          fill: colors.colors.inkMuted,
+          contents: "Monochrome",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro,
+          align: .center
+        }
+      }
+
+      adaptiveNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Adaptive foreground and ring: light #D9E6DD / #2C655D, dark #1A3833 / #83C9B7, using literal dark values as Elyx contexts apply to top-level layers only. Monochrome uses the ring shape alone so Android can tint it.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.micro
       }

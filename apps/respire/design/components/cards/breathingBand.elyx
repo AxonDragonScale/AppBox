@@ -1,0 +1,121 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/objects/lantern.elyx" as Lantern
+import "components/actions/button.elyx" as Button
+import "components/actions/adjustButton.elyx" as AdjustButton
+
+// Breathing as a low lantern band: the only BreathSoft band on Now. Breathe,
+// the default duration and technique with the quiet adjust control, a Begin
+// pill, and the paper lantern on the right. The card lantern is still; the
+// session lantern is the one that breathes. stateNote stays hidden until a
+// Now state needs a truthful schedule line ("Scheduled 15:00", "Paused until
+// 16:00", "Night until 08:00"); it fits inside the lantern's height so the card
+// never grows.
+export breathingBand = frame : ShelfCard.shelfCardBreath {
+  doc: "Breathing lantern band on BreathSoft: header with Breathe title and quiet adjust control, then 2 min · 4-7-8, Inhale 4 · hold 7 · exhale 8 support, Begin pill and 64×68 paper lantern on the right. stateNote hides unless a schedule state sets it.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(content, after = .nil)],
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [header, band],
+
+    header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {justify-content: .space-between}},
+      fill: .transparent,
+      children: [title, adjust],
+
+      title = text {
+        fill: colors.colors.ink,
+        contents: "Breathe",
+        font-size: typo.fontSize.practice,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.practice
+      }
+
+      adjust = frame : AdjustButton.adjustButton {
+        transform: [1, 0, 0, 0, 1, -7]
+      }
+    }
+
+    band = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [copy, begin, lantern],
+
+      copy = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [technique, stateNote, support],
+
+        technique = text {
+          fill: colors.colors.inkMuted,
+          contents: "2 min · 4-7-8",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+
+        stateNote = text {
+          width: 100%,
+          display: .none,
+          fill: colors.colors.inkMuted,
+          contents: "Scheduled 15:00",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+
+        support = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Inhale 4 · hold 7 · exhale 8",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      begin = frame : Button.primaryButton {
+        width: 80px,
+        height: 48px,
+        padding-top: 0px,
+        padding-left: spacing.gap.md,
+        padding-bottom: 0px,
+        padding-right: spacing.gap.md,
+
+        label {
+          contents: "Begin"
+        }
+      }
+
+      lantern = frame : Lantern.lanternBand {}
+    }
+  }
+}

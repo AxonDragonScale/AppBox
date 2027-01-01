@@ -1,0 +1,235 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/stepperRow.elyx" as StepperRow
+import "components/actions/stepper.elyx" as Stepper
+import "components/cards/optionRow.elyx" as OptionRow
+import "components/actions/button.elyx" as Button
+
+// Body reset settings in a bottom sheet over Now, reached from the routine
+// tile card's adjust control. Interval and which routines are in the rotation.
+// The one support line says when reminders run (While Day is on.), not the
+// interval the stepper already shows. The last remaining routine stays on: its
+// switch is locked and faded, and only in that state its row hint adds the
+// words last routine on — no footnote sits above Done.
+@variants(deskSettingsSheetLocked)
+export deskSettingsSheet = frame : Sheet.sheet {
+  doc: "Body reset settings sheet: support While Day is on, reminder interval 60 min, and four routine switches on — Stand and move, Neck and shoulders, Wrists and forearms, Jaw release — with generous gaps and a pinned Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Body reset"
+  }
+
+  support = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "While Day is on.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.xl
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [intervalGroup, rotationGroup],
+
+    intervalGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: intervalRow,
+
+      intervalRow = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Reminder interval"
+          }
+
+          stepper {
+            value {
+              contents: "60 min"
+            }
+          }
+        }
+      }
+    }
+
+    rotationGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [rotationLabel, standRow, neckRow, wristsRow, jawRow],
+
+      rotationLabel = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "ROUTINES IN ROTATION",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      standRow = frame : OptionRow.optionRowSwitchOn {
+        width: 100%,
+
+        contentRow {
+          copy {
+            label {
+              contents: "Stand and move"
+            }
+
+            hint {
+              display: .visible,
+              contents: "60 s · stand, walk a few steps, roll the shoulders"
+            }
+          }
+        }
+      }
+
+      neckRow = frame : OptionRow.optionRowSwitchOn {
+        width: 100%,
+
+        contentRow {
+          copy {
+            label {
+              contents: "Neck and shoulders"
+            }
+
+            hint {
+              display: .visible,
+              contents: "30 s · slow side tilt, shoulder drops"
+            }
+          }
+        }
+      }
+
+      wristsRow = frame : OptionRow.optionRowSwitchOn {
+        width: 100%,
+
+        contentRow {
+          copy {
+            label {
+              contents: "Wrists and forearms"
+            }
+
+            hint {
+              display: .visible,
+              contents: "30 s · wrist rolls, finger stretch"
+            }
+          }
+        }
+      }
+
+      jawRow = frame : OptionRow.optionRowSwitchOn {
+        width: 100%,
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          copy {
+            label {
+              contents: "Jaw release"
+            }
+
+            hint {
+              display: .visible,
+              contents: "20 s · unclench, drop the jaw, hold"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export deskSettingsSheetLocked = frame : deskSettingsSheet {
+  doc: "Body reset settings at the lower interval bound with three routines switched off: reminder interval 30 min with the − target faded, Jaw release on but locked (faded switch, cannot be turned off) with its row hint reading 20 s · last routine on.",
+  left: 0px,
+  top: 620px,
+
+  body {
+    rotationGroup {
+      @with-variant(OptionRow.optionRowSwitchLocked)
+      jawRow {
+        contentRow {
+          copy {
+            hint {
+              contents: "20 s · last routine on"
+            }
+          }
+        }
+      }
+
+      @with-variant(OptionRow.optionRow)
+      wristsRow {}
+
+      @with-variant(OptionRow.optionRow)
+      neckRow {}
+
+      @with-variant(OptionRow.optionRow)
+      standRow {}
+    }
+
+    intervalGroup {
+      intervalRow {
+        contentRow {
+          @with-variant(Stepper.stepperMin)
+          stepper {
+            value {
+              contents: "30 min"
+            }
+          }
+        }
+      }
+    }
+  }
+}

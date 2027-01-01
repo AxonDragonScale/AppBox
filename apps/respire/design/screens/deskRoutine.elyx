@@ -1,93 +1,816 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
-import "components/guides/breathGuide.elyx" as BreathGuide
-import "components/guides/stepDots.elyx" as StepDots
+import "components/objects/poseFigure.elyx" as PoseFigure
+import "components/primitives/stepBead.elyx" as StepBead
 import "components/actions/button.elyx" as Button
+import "screens/today.elyx" as Today
 
-// A desk-body routine: three short steps, auto-advancing on the same haptic
-// tick as breathing. Back and Next are the only actions.
+// A body-reset routine. The title names the routine; the support line is only
+// the current step's instruction, and the beads and step line show where the
+// run is. Steps advance on their own as each timer reaches zero, with the same
+// haptic tick as breathing; Back and Next step repeat the same move by hand
+// (Back on the first step is faded and inert; the last step's primary reads
+// Done and records the routine). Four routines: Wrists and forearms (2 steps),
+// Neck and shoulders (2 steps), Jaw release (3 steps), Stand and move (3 steps).
+// The stack column scrolls under a pinned action bar with 24px bottom safe area.
+@variants(
+  deskRoutineStepOne,
+  deskRoutineNeck,
+  deskRoutineNeckLast,
+  deskRoutineJaw,
+  deskRoutineJawTwo,
+  deskRoutineJawLast,
+  deskRoutineStand,
+  deskRoutineStandTwo,
+  deskRoutineStandLast,
+  deskRoutineComplete
+)
 export deskRoutineScreen = frame {
-  doc: "Desk routine session: DESK BODY caps, Wrists and forearms title and instruction, a still 280 guide, Step 2 of 3, 0:15 timer, step dots, Back and Next.",
+  doc: "Body reset routine session, Wrists and forearms step 2 of 2: BODY RESET caps, title Wrists and forearms, support Stretch each finger back for four seconds., wrists pose figure, two beads (done, current), Step 2 of 2, 0:15 timer, quiet Back and primary Done above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [header, guide, state, timer, dots, back, next],
+  children: [content, actionBar],
 
-  header = frame : SessionHeader.sessionHeader {
-    left: 16px,
-    top: 20px,
-
-    label {
-      contents: "DESK BODY"
-    }
-
-    title {
-      contents: "Wrists and forearms"
-    }
-
-    support {
-      contents: "Roll both wrists slowly, then stretch each finger back for four seconds."
-    }
-  }
-
-  guide = frame : BreathGuide.breathGuide {
-    left: 66px,
-    top: 232px
-  }
-
-  state = text {
+  content = frame {
     left: 0px,
-    top: 540px,
+    top: 0px,
     width: 412px,
-    fill: colors.colors.ink,
-    contents: "Step 2 of 3",
-    font-size: typo.fontSize.title,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.title,
-    align: .center
-  }
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [20px, 20px, 176px],
+    children: [
+      header,
+      spacerOne,
+      figureWrap,
+      spacerTwo,
+      beads,
+      stateGap,
+      state,
+      timer,
+      completeBlock
+    ],
 
-  timer = text {
-    left: 0px,
-    top: 576px,
-    width: 412px,
-    fill: colors.colors.ink,
-    contents: "0:15",
-    font-size: typo.fontSize.timer,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.timer,
-    font-features: .tabular-figures,
-    align: .center
-  }
+    header = frame : SessionHeader.sessionHeader {
+      width: 100%,
 
-  dots = frame : StepDots.stepDotsSecond {
-    left: 16px,
-    top: 652px
-  }
+      label {
+        contents: "BODY RESET"
+      }
 
-  back = frame : Button.quietButton {
-    left: 16px,
-    top: 851px,
-    width: 186px,
+      title {
+        contents: "Wrists and forearms"
+      }
 
-    label {
-      contents: "Back"
+      support {
+        contents: "Stretch each finger back for four seconds."
+      }
+    }
+
+    spacerOne = frame {
+      width: 100%,
+      height: 24px,
+      fill: .transparent
+    }
+
+    figureWrap = frame {
+      width: 100%,
+      height: 184px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      children: figure,
+
+      figure = frame : PoseFigure.poseFigureWrists {}
+    }
+
+    spacerTwo = frame {
+      width: 100%,
+      height: 20px,
+      fill: .transparent
+    }
+
+    beads = frame {
+      width: 100%,
+      height: 18px,
+      layout: {
+        stack: {justify-content: .center, align-items: .center, item-gap: 10px}
+      },
+      fill: .transparent,
+      children: [beadOne, linkOne, beadTwo, linkTwo, beadThree],
+
+      beadOne = frame : StepBead.stepBeadDone {}
+
+      linkOne = frame {
+        width: 22px,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      beadTwo = frame : StepBead.stepBeadCurrent {}
+
+      linkTwo = frame {
+        width: 22px,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      beadThree = frame : StepBead.stepBead {
+        display: .none
+      }
+    }
+
+    stateGap = frame {
+      width: 100%,
+      height: 14px,
+      fill: .transparent
+    }
+
+    state = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Step 2 of 2",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    timer = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "0:15",
+      font-size: typo.fontSize.timer,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.light,
+      line-height: typo.lineHeight.timer,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    completeBlock = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      padding: [72px, 0px, 0px],
+      children: [doneRail, doneNote],
+
+      doneRail = frame {
+        width: .auto,
+        height: 18px,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: 10px
+          }
+        },
+        fill: .transparent,
+        children: [doneOne, doneLink, doneTwo, doneLinkTwo, doneThree],
+
+        doneOne = frame : StepBead.stepBeadDone {}
+
+        doneLink = frame {
+          width: 22px,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
+        doneTwo = frame : StepBead.stepBeadDone {}
+
+        doneLinkTwo = frame {
+          width: 22px,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
+        doneThree = frame : StepBead.stepBeadDone {}
+      }
+
+      doneNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Routine recorded for today.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta,
+        align: .center
+      }
     }
   }
 
-  next = frame : Button.primaryButton {
-    left: 210px,
-    top: 851px,
-    width: 186px,
+  // Pinned bottom bar: hairline rule, 12px top air, 24px bottom safe area above
+  // the gesture inset. Back and Next step are 180px each; Done on completion
+  // spans the full 372px with Back hidden.
+  actionBar = frame {
+    left: 0px,
+    bottom: 0px,
+    width: 412px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [barRule, barInner],
 
-    label {
-      contents: "Next"
+    barRule = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    barInner = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding: [12px, 20px, 24px],
+      children: actions,
+
+      actions = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.md
+          }
+        },
+        fill: .transparent,
+        children: [back, next],
+
+        back = frame : Button.quietButton {
+          width: 180px,
+          connections[0].label: "Back",
+          connections[0].target: deskRoutineStepOne,
+
+          label {
+            contents: "Back"
+          }
+        }
+
+        next = frame : Button.primaryButton {
+          width: 180px,
+          connections[0].label: "Done",
+          connections[0].target: deskRoutineComplete,
+
+          label {
+            contents: "Done"
+          }
+        }
+      }
+    }
+  }
+}
+
+export deskRoutineStepOne = frame : deskRoutineScreen {
+  doc: "Wrists and forearms, step 1 of 2: support is only the first instruction (Roll both wrists slowly.), beads show current and later, Back is faded and inert on the first step, and Next step advances to step 2.",
+  left: 620px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineScreen,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          opacity: 0.38,
+          connections[0]: .nil
+        }
+      }
+    }
+  }
+
+  content {
+    state {
+      contents: "Step 1 of 2"
+    }
+
+    beads {
+      @with-variant(StepBead.stepBead)
+      beadTwo {}
+
+      @with-variant(StepBead.stepBeadCurrent)
+      beadOne {}
+    }
+
+    header {
+      support {
+        contents: "Roll both wrists slowly."
+      }
+    }
+  }
+}
+
+export deskRoutineNeck = frame : deskRoutineScreen {
+  doc: "Neck and shoulders, step 1 of 2: neck pose figure, two beads (current, later), support Slow side tilt to one side., timer 0:15, Back faded on the first step and Next step toward step 2.",
+  left: 1240px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineNeckLast,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          opacity: 0.38,
+          connections[0]: .nil
+        }
+      }
+    }
+  }
+
+  content {
+    state {
+      contents: "Step 1 of 2"
+    }
+
+    beads {
+      @with-variant(StepBead.stepBead)
+      beadTwo {}
+
+      @with-variant(StepBead.stepBeadCurrent)
+      beadOne {}
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigure)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Slow side tilt to one side."
+      }
+
+      title {
+        contents: "Neck and shoulders"
+      }
+    }
+  }
+}
+
+export deskRoutineNeckLast = frame : deskRoutineScreen {
+  doc: "Neck and shoulders, step 2 of 2: support Drop your shoulders., done and current beads, Back returns to step 1 and the primary reads Done, recording the routine.",
+  left: 1860px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        back {
+          connections[0].target: deskRoutineNeck
+        }
+      }
+    }
+  }
+
+  content {
+    figureWrap {
+      @with-variant(PoseFigure.poseFigure)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Drop your shoulders."
+      }
+
+      title {
+        contents: "Neck and shoulders"
+      }
+    }
+  }
+}
+
+export deskRoutineJaw = frame : deskRoutineScreen {
+  doc: "Jaw release, step 1 of 3: jaw pose figure, three beads (current, later, later), support Unclench your jaw., timer 0:07, Back faded on the first step and Next step toward step 2.",
+  left: 2480px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineJawTwo,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          opacity: 0.38,
+          connections[0]: .nil
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:07"
+    }
+
+    state {
+      contents: "Step 1 of 3"
+    }
+
+    beads {
+      beadThree {
+        display: .visible
+      }
+
+      @with-variant(StepBead.stepBead)
+      beadTwo {}
+
+      @with-variant(StepBead.stepBeadCurrent)
+      beadOne {}
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureJaw)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Unclench your jaw."
+      }
+
+      title {
+        contents: "Jaw release"
+      }
+    }
+  }
+}
+
+export deskRoutineJawTwo = frame : deskRoutineScreen {
+  doc: "Jaw release, step 2 of 3: support Drop your jaw slightly., done/current/later beads, timer 0:07, Back to step 1 and Next step to step 3.",
+  left: 3100px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineJawLast,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          connections[0].target: deskRoutineJaw
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:07"
+    }
+
+    state {
+      contents: "Step 2 of 3"
+    }
+
+    beads {
+      beadThree {
+        display: .visible
+      }
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureJaw)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Drop your jaw slightly."
+      }
+
+      title {
+        contents: "Jaw release"
+      }
+    }
+  }
+}
+
+export deskRoutineJawLast = frame : deskRoutineScreen {
+  doc: "Jaw release, step 3 of 3: support Hold, then let go., done/done/current beads, timer 0:06, Back to step 2 and primary Done recording the routine.",
+  left: 3720px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      actions {
+        back {
+          connections[0].target: deskRoutineJawTwo
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:06"
+    }
+
+    state {
+      contents: "Step 3 of 3"
+    }
+
+    beads {
+      @with-variant(StepBead.stepBeadCurrent)
+      beadThree {
+        display: .visible
+      }
+
+      @with-variant(StepBead.stepBeadDone)
+      beadTwo {}
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureJaw)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Hold, then let go."
+      }
+
+      title {
+        contents: "Jaw release"
+      }
+    }
+  }
+}
+
+export deskRoutineStand = frame : deskRoutineScreen {
+  doc: "Stand and move, step 1 of 3: standing pose figure, three beads (current, later, later), support Stand up., timer 0:20, Back faded on the first step and Next step toward step 2.",
+  left: 0px,
+  top: 1123px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineStandTwo,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          opacity: 0.38,
+          connections[0]: .nil
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:20"
+    }
+
+    state {
+      contents: "Step 1 of 3"
+    }
+
+    beads {
+      beadThree {
+        display: .visible
+      }
+
+      @with-variant(StepBead.stepBead)
+      beadTwo {}
+
+      @with-variant(StepBead.stepBeadCurrent)
+      beadOne {}
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureStand)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Stand up."
+      }
+
+      title {
+        contents: "Stand and move"
+      }
+    }
+  }
+}
+
+export deskRoutineStandTwo = frame : deskRoutineScreen {
+  doc: "Stand and move, step 2 of 3: support Walk a few steps., done/current/later beads, timer 0:20, Back to step 1 and Next step to step 3.",
+  left: 620px,
+  top: 1123px,
+
+  actionBar {
+    barInner {
+      actions {
+        next {
+          connections[0].target: deskRoutineStandLast,
+          connections[0].label: "Next step",
+
+          label {
+            contents: "Next step"
+          }
+        }
+
+        back {
+          connections[0].target: deskRoutineStand
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:20"
+    }
+
+    state {
+      contents: "Step 2 of 3"
+    }
+
+    beads {
+      beadThree {
+        display: .visible
+      }
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureStand)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Walk a few steps."
+      }
+
+      title {
+        contents: "Stand and move"
+      }
+    }
+  }
+}
+
+export deskRoutineStandLast = frame : deskRoutineScreen {
+  doc: "Stand and move, step 3 of 3: support Roll your shoulders., done/done/current beads, timer 0:20, Back to step 2 and primary Done recording the routine.",
+  left: 1240px,
+  top: 1123px,
+
+  actionBar {
+    barInner {
+      actions {
+        back {
+          connections[0].target: deskRoutineStandTwo
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      contents: "0:20"
+    }
+
+    state {
+      contents: "Step 3 of 3"
+    }
+
+    beads {
+      @with-variant(StepBead.stepBeadCurrent)
+      beadThree {
+        display: .visible
+      }
+
+      @with-variant(StepBead.stepBeadDone)
+      beadTwo {}
+    }
+
+    figureWrap {
+      @with-variant(PoseFigure.poseFigureStand)
+      figure {}
+    }
+
+    header {
+      support {
+        contents: "Roll your shoulders."
+      }
+
+      title {
+        contents: "Stand and move"
+      }
+    }
+  }
+}
+
+export deskRoutineComplete = frame : deskRoutineScreen {
+  doc: "Body reset routine complete: header reads BODY RESET / Complete / Recorded for today., the pose and timer step aside for a done bead rail and the line Routine recorded for today., and one quiet full-width Done returns to Now.",
+  left: 1860px,
+  top: 1123px,
+
+  actionBar {
+    barInner {
+      actions {
+        @with-variant(Button.quietButton)
+        next {
+          connections[0].target: Today.todayScreen,
+          width: 100%
+        }
+
+        back {
+          display: .none
+        }
+      }
+    }
+  }
+
+  content {
+    timer {
+      display: .none
+    }
+
+    state {
+      display: .none
+    }
+
+    stateGap {
+      display: .none
+    }
+
+    beads {
+      display: .none
+    }
+
+    spacerTwo {
+      display: .none
+    }
+
+    figureWrap {
+      display: .none
+    }
+
+    header {
+      support {
+        contents: "Recorded for today."
+      }
+
+      title {
+        contents: "Complete"
+      }
+    }
+
+    completeBlock {
+      display: .visible
     }
   }
 }

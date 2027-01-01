@@ -1,74 +1,67 @@
-import "tokens/colors.elyx" as colors
-import "tokens/typography.elyx" as typo
-import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
+import "components/primitives/pebbleButton.elyx" as PebbleButton
 
-// Three equal amount pills for one-tap water logging. 48px tall so each is a
-// full touch target, with an outline instead of a second accent.
+// Four pebble quick-adds for water: 250, 500, 750 ml and a quiet Custom
+// chip. Each has a 48px minimum touch target, grows with its label (so
+// 2,000 ml fits) and wraps onto a second line when larger type needs it.
 export quickAdd = frame {
-  doc: "Three equal quick-add pills (250 / 500 / 750 ml), 48px tall. The amount text is overridden per settings.",
+  doc: "Quick-add row: four equal-minimum pebbles (250 ml, 500 ml, 750 ml, Custom), each min 79px wide and auto-growing; wraps onto another line rather than clipping or squashing 2,000 ml at larger type. Undo lives in a snackbar, never a modal.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 340px,
   height: .auto,
-  layout: {stack: {item-gap: spacing.gap.sm}},
+  layout: {
+    stack: {
+      align-items: .center,
+      item-gap: spacing.gap.sm,
+      wrap: .true,
+      line-gap: spacing.gap.sm
+    }
+  },
   fill: .transparent,
-  children: [pill250, pill500, pill750],
+  children: [add250, add500, add750, addCustom],
 
-  pill250 = frame {
-    width: 100%,
-    height: 48px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: colors.colors.surface,
-    border: colors.colors.rule,
-    corner-radius: metrics.radius.pill,
-    children: label250,
+  add250 = frame : PebbleButton.pebbleButton {
+    width: .auto,
+    height: .auto,
+    min-width: 79px,
+    min-height: 48px,
 
-    label250 = text {
-      fill: colors.colors.ink,
-      contents: "250 ml",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    label {
+      contents: "250 ml"
     }
   }
 
-  pill500 = frame {
-    width: 100%,
-    height: 48px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: colors.colors.surface,
-    border: colors.colors.rule,
-    corner-radius: metrics.radius.pill,
-    children: label500,
+  add500 = frame : PebbleButton.pebbleButton {
+    width: .auto,
+    height: .auto,
+    min-width: 79px,
+    min-height: 48px,
 
-    label500 = text {
-      fill: colors.colors.ink,
-      contents: "500 ml",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    label {
+      contents: "500 ml"
     }
   }
 
-  pill750 = frame {
-    width: 100%,
-    height: 48px,
-    layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: colors.colors.surface,
-    border: colors.colors.rule,
-    corner-radius: metrics.radius.pill,
-    children: label750,
+  add750 = frame : PebbleButton.pebbleButton {
+    width: .auto,
+    height: .auto,
+    min-width: 79px,
+    min-height: 48px,
 
-    label750 = text {
-      fill: colors.colors.ink,
-      contents: "750 ml",
-      font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.body
+    label {
+      contents: "750 ml"
+    }
+  }
+
+  addCustom = frame : PebbleButton.pebbleButtonMuted {
+    width: .auto,
+    height: .auto,
+    min-width: 79px,
+    min-height: 48px,
+
+    label {
+      contents: "Custom"
     }
   }
 }

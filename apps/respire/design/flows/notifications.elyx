@@ -1,0 +1,230 @@
+import "tokens/colors.elyx" as colors
+import "components/feedback/notification.elyx" as Notification
+import "screens/eyeBreak.elyx" as EyeBreak
+import "screens/today.elyx" as Today
+import "screens/breathing.elyx" as Breathing
+import "screens/deskRoutine.elyx" as DeskRoutine
+import "screens/windDown.elyx" as WindDown
+
+// Where most of Respire is actually used: the five reminder notifications and
+// what each action leads to. The cards are instances of the Notification
+// component; connections live on each instance's actions here because the
+// component cannot import screens. Every action has a real destination:
+// - Eye break: Done or tapping the card opens the countdown (base or second
+//   line variant); Snooze and Skip return to Now.
+// - Hydration: 250 ml and 500 ml quick-adds log and land on Now's logged
+//   state with its Undo snackbar; Snooze and Skip return to Now. Quick adds
+//   replace Done; a separate Done would be ambiguous when every quick add
+//   answers the reminder.
+// - Breathing: Done or tapping opens the breathing session; Snooze and Skip
+//   return to Now.
+// - Body reset: Done or tapping opens Neck and shoulders (the routine the
+//   reminder names); Snooze and Skip return to Now.
+// - Wind-down: Done or tapping opens the wind-down runner; Snooze and Skip
+//   return to Now.
+// Left column: the cards, then a dark-appearance copy of the eye-break second
+// line notification. Right columns: the destination screens.
+file {
+  draw-connections: .true
+}
+
+eyeNotification = frame : Notification.practiceNotification {
+  left: 0px,
+  top: 0px,
+  connections[0].label: "Tap · open Eye break",
+  connections[0].target: EyeBreak.eyeBreakScreen,
+
+  actions {
+    primary {
+      connections[0].target: EyeBreak.eyeBreakScreen,
+      connections[0].label: "Done · start countdown"
+    }
+
+    secondary {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 5 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+eyeSecondLineNotification = frame : Notification.eyeSecondLineNotification {
+  left: 0px,
+  top: 202px,
+  connections[0].label: "Tap · open Eye break",
+  connections[0].target: EyeBreak.eyeBreakSecondLine,
+
+  actions {
+    primary {
+      connections[0].target: EyeBreak.eyeBreakSecondLine,
+      connections[0].label: "Done · start countdown"
+    }
+
+    secondary {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 5 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+waterNotification = frame : Notification.waterNotification {
+  left: 0px,
+  top: 438px,
+  connections[0].label: "Tap · open Now",
+  connections[0].target: Today.todayScreen,
+
+  actions {
+    primary {
+      connections[0].target: Today.todayLogged,
+      connections[0].label: "Log 250 ml"
+    }
+
+    secondary {
+      connections[0].target: Today.todayLogged,
+      connections[0].label: "Log 500 ml"
+    }
+
+    extra {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 15 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+breathingNotification = frame : Notification.breathingNotification {
+  left: 0px,
+  top: 640px,
+  connections[0].label: "Tap · open Breathing",
+  connections[0].target: Breathing.breathingScreen,
+
+  actions {
+    primary {
+      connections[0].target: Breathing.breathingScreen,
+      connections[0].label: "Done · start session"
+    }
+
+    secondary {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 10 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+deskNotification = frame : Notification.deskNotification {
+  left: 0px,
+  top: 842px,
+  connections[0].label: "Tap · open Neck and shoulders",
+  connections[0].target: DeskRoutine.deskRoutineNeck,
+
+  actions {
+    primary {
+      connections[0].target: DeskRoutine.deskRoutineNeck,
+      connections[0].label: "Done · open routine"
+    }
+
+    secondary {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 10 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+windDownNotification = frame : Notification.windDownNotification {
+  left: 0px,
+  top: 1044px,
+  connections[0].label: "Tap · open Wind-down",
+  connections[0].target: WindDown.windDownScreen,
+
+  actions {
+    primary {
+      connections[0].target: WindDown.windDownScreen,
+      connections[0].label: "Done · open sequence"
+    }
+
+    secondary {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Snooze 10 min"
+    }
+
+    skip {
+      connections[0].target: Today.todayScreen,
+      connections[0].label: "Skip"
+    }
+  }
+}
+
+@with-context(appearance="dark")
+darkPreview = frame {
+  left: 0px,
+  top: 1246px,
+  width: 404px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.ground,
+  corner-radius: 28px,
+  padding: 16px,
+  children: darkCard,
+
+  darkCard = frame : Notification.eyeSecondLineNotification {
+    width: 100%
+  }
+}
+
+today = frame : Today.todayScreen {
+  left: 612px,
+  top: 0px
+}
+
+todayLogged = frame : Today.todayLogged {
+  left: 612px,
+  top: 1123px
+}
+
+eyeBreak = frame : EyeBreak.eyeBreakScreen {
+  left: 612px,
+  top: 2246px
+}
+
+eyeBreakSecondLine = frame : EyeBreak.eyeBreakSecondLine {
+  left: 612px,
+  top: 3369px
+}
+
+breathing = frame : Breathing.breathingScreen {
+  left: 1232px,
+  top: 0px
+}
+
+deskRoutineNeck = frame : DeskRoutine.deskRoutineNeck {
+  left: 1232px,
+  top: 1123px
+}
+
+windDown = frame : WindDown.windDownScreen {
+  left: 1232px,
+  top: 2246px
+}

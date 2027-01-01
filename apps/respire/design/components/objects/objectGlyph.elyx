@@ -1,0 +1,121 @@
+import "tokens/colors.elyx" as colors
+import "icons/glyphGlass.svg" as glassIcon
+import "icons/glyphWindow.svg" as windowIcon
+import "icons/glyphLantern.svg" as lanternIcon
+import "icons/glyphLamp.svg" as lampIcon
+import "icons/glyphFigure.svg" as figureIcon
+
+// The Windowsill object kit as small neutral glyphs. One glyph per practice:
+// glass (hydration), window (eye breaks), figure (body reset), lantern
+// (breathing), lamp (wind-down).
+@variants(
+  objectGlyphGlass,
+  objectGlyphLantern,
+  objectGlyphLamp,
+  objectGlyphFigure
+)
+export objectGlyph = frame {
+  doc: "Window glyph at 20px in InkMuted. Variants swap the same five objects for history rows, notifications and labels.",
+  left: 0px,
+  top: 0px,
+  width: 20px,
+  height: 20px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: [glass, window, lantern, lamp, figure],
+
+  glass = asset {
+    width: 20px,
+    height: 20px,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: glassIcon
+  }
+
+  window = asset {
+    width: 20px,
+    height: 20px,
+    fill: colors.colors.inkMuted,
+    contents: windowIcon
+  }
+
+  lantern = asset {
+    width: 20px,
+    height: 20px,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: lanternIcon
+  }
+
+  lamp = asset {
+    width: 20px,
+    height: 20px,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: lampIcon
+  }
+
+  figure = asset {
+    width: 20px,
+    height: 20px,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: figureIcon
+  }
+}
+
+export objectGlyphGlass = frame : objectGlyph {
+  doc: "Glass glyph: hydration recorded or the water notification.",
+  left: 0px,
+  top: 60px,
+
+  window {
+    display: .none
+  }
+
+  glass {
+    display: .visible
+  }
+}
+
+export objectGlyphLantern = frame : objectGlyph {
+  doc: "Lantern glyph: breathing recorded or the breathing reminder.",
+  left: 80px,
+  top: 0px,
+
+  window {
+    display: .none
+  }
+
+  lantern {
+    display: .visible
+  }
+}
+
+export objectGlyphLamp = frame : objectGlyph {
+  doc: "Lamp glyph: wind-down recorded or its reminder.",
+  left: 160px,
+  top: 0px,
+
+  window {
+    display: .none
+  }
+
+  lamp {
+    display: .visible
+  }
+}
+
+export objectGlyphFigure = frame : objectGlyph {
+  doc: "Figure glyph: a body-reset reset recorded or its reminder.",
+  left: 80px,
+  top: 60px,
+
+  window {
+    display: .none
+  }
+
+  figure {
+    display: .visible
+  }
+}

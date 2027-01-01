@@ -1,0 +1,47 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A pickable chip inside a practice sheet (techniques, durations). 48px
+// minimum target; unselected sits on Ground with a RuleStrong outline, selected
+// is filled with Breath and carries a SemiBold label so state is not colour alone.
+@variants(choiceChipSelected)
+export choiceChip = frame {
+  doc: "Pickable chip, unselected: 48px-minimum Ground pill with a 1px RuleStrong outline and DM Sans Medium label; grows with its label.",
+  left: 0px,
+  top: 0px,
+  width: 162px,
+  height: .auto,
+  min-height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.colors.ground,
+  border: colors.colors.ruleStrong,
+  corner-radius: metrics.radius.pill,
+  padding: [8px, spacing.gap.md],
+  children: label,
+
+  label = text {
+    width: 100%,
+    fill: colors.colors.ink,
+    contents: "Box",
+    font-size: typo.fontSize.meta,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.meta,
+    align: .center
+  }
+}
+
+export choiceChipSelected = frame : choiceChip {
+  doc: "Pickable chip, selected: Breath fill with Ground text and a SemiBold label; the pattern line under the grid restates the choice.",
+  left: 0px,
+  top: 96px,
+  border[0].color: colors.colors.breath,
+  fill[0].color: colors.colors.breath,
+
+  label {
+    fill[0].color: colors.colors.ground,
+    font-style: typo.fontWeight.semiBold
+  }
+}

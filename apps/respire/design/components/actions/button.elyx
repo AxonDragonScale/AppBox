@@ -2,35 +2,36 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 
-// The app has two button tones: a filled primary that commits the step, and a
-// quiet bordered alternative that stops or backs out of one.
+// Two button tones: a filled primary pill that commits the step, and a quiet
+// outlined pill that backs out of or ends one. Both are 48px touch targets.
 @variants(quietButton)
 export primaryButton = frame {
-  doc: "Primary action: a 48px full-width pill in Breath. The label names what the tap does.",
+  doc: "Primary action: 372×48 pill in Breath with a DM Sans SemiBold label naming exactly what the tap does.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: 48px,
   layout: {stack: {justify-content: .center, align-items: .center}},
   fill: colors.colors.breath,
   corner-radius: metrics.radius.pill,
+  padding: [0px, 20px],
   children: label,
 
   label = text {
     fill: colors.colors.ground,
     contents: "Continue",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.semiBold,
     line-height: typo.lineHeight.body
   }
 }
 
 export quietButton = frame : primaryButton {
-  doc: "Quiet action: the same 48px pill on Surface with a Rule outline, used for Back, End session and Done where ending is secondary.",
+  doc: "Quiet action: the same 48px pill on Surface with a 1px RuleStrong outline, used for Back, Done and End session.",
   left: 0px,
   top: 128px,
-  border[0].color: colors.colors.rule,
+  border[0].color: colors.colors.ruleStrong,
   fill[0].color: colors.colors.surface,
 
   label {

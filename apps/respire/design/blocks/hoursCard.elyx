@@ -2,115 +2,275 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
-import "icons/chevronRight.svg" as chevronIcon
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/cards/weekDayRow.elyx" as WeekDayRow
+import "components/cards/weekPhaseBand.elyx" as PhaseBand
+import "components/cards/dayToggle.elyx" as DayToggle
+import "blocks/weekDayEditor.elyx" as WeekDayEditor
 
-// The hours card from onboarding step 2. Both ends of the day are picked
-// directly; the note under the rule spells out what follows from them.
-export hoursCard = frame {
-  doc: "Two time pickers split by a 1px rule — Day starts 09:00 and Day ends 22:00, each with a chevron — then the derived quiet hours and wind-down note.",
+// The shared weekly rhythm card: seven day rows, each with inline start–end
+// times, a Rest word when reminders are off and a 24-hour phase band. Tapping
+// a day row expands that same tile in place — one seamless accordion on the
+// Wash plane with the Breath border, holding the day's start and end fields,
+// reminders switch, night note and Copy to other days. Only one day opens at
+// a time and tapping it again collapses it. There is no mode toggle and no
+// separate inner card. Variants hold the overview and focused-day states,
+// copy trays, and edge times.
+@variants(
+  hoursCardMonday,
+  hoursCardByDay,
+  hoursCardWeekend,
+  hoursCardWeekendCopy,
+  hoursCardCopy,
+  hoursCardPastMidnight,
+  hoursCardFullDay,
+  hoursCardEarlyEnd,
+  hoursCardPastMidnightEdit,
+  hoursCardFullDayEdit,
+  hoursCardDefaultCopy,
+  hoursCardDefaultDirty,
+  hoursCardDefaultDirtyCopy,
+  hoursCardPastMidnightCopy,
+  hoursCardFullDayCopy
+)
+export hoursCard = frame : ShelfCard.shelfCard {
+  doc: "Week rhythm card, overview: seven day rows for the default week with 09:00–22:00 times, Rest on Sat–Sun, 24-hour phase bands, and the Night and wind-down note underneath.",
   left: 0px,
   top: 0px,
-  width: 380px,
-  height: .auto,
-  layout: {stack: {direction: .column, item-gap: spacing.gap.lg}},
-  fill: colors.colors.surface,
-  corner-radius: metrics.radius.card,
-  padding: spacing.gap.xl,
-  children: [topRow, rule, note],
+  padding-top: spacing.gap.md,
+  padding-left: spacing.gap.md,
+  padding-bottom: spacing.gap.md,
+  padding-right: spacing.gap.md,
+  layout.stack.item-gap: spacing.gap.sm,
+  overrides: [
+    insert(header, after = .nil),
+    insert(monGroup, after = header),
+    insert(tueGroup, after = monGroup),
+    insert(wedGroup, after = tueGroup),
+    insert(thuGroup, after = wedGroup),
+    insert(friGroup, after = thuGroup),
+    insert(satGroup, after = friGroup),
+    insert(sunGroup, after = satGroup),
+    insert(rule, after = sunGroup),
+    insert(note, after = rule)
+  ],
 
-  topRow = frame {
+  header = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {align-items: .center, item-gap: spacing.gap.lg}},
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
     fill: .transparent,
-    children: [startColumn, divider, endColumn],
+    children: headerTitle,
 
-    startColumn = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
-      fill: .transparent,
-      children: [startLabel, startValue],
+    headerTitle = text {
+      fill: colors.colors.ink,
+      contents: "Week",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.body
+    }
+  }
 
-      startLabel = text {
-        fill: colors.colors.inkMuted,
-        contents: "Day starts",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
+  monGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
       }
+    },
+    fill: .transparent,
+    children: [row, editor],
 
-      startValue = frame {
-        width: 100%,
-        height: .auto,
-        layout: {stack: {justify-content: .space-between, align-items: .center}},
-        fill: .transparent,
-        children: [startTime, startChevron],
-
-        startTime = text {
-          fill: colors.colors.ink,
-          contents: "09:00",
-          font-size: typo.fontSize.display,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.light,
-          line-height: typo.lineHeight.display
-        }
-
-        startChevron = asset {
-          width: 20px,
-          height: 20px,
-          fill: colors.colors.inkMuted,
-          contents: chevronIcon
+    row = frame : WeekDayRow.weekDayRow {
+      topRow {
+        dayCell {
+          day {
+            contents: "Mon"
+          }
         }
       }
     }
 
-    divider = frame {
-      width: 1px,
-      height: 56px,
-      fill: colors.colors.rule
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
+
+  tueGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [row, editor],
+
+    row = frame : WeekDayRow.weekDayRow {
+      topRow {
+        dayCell {
+          day {
+            contents: "Tue"
+          }
+        }
+      }
     }
 
-    endColumn = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, item-gap: spacing.gap.xs}},
-      fill: .transparent,
-      children: [endLabel, endValue],
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
 
-      endLabel = text {
-        fill: colors.colors.inkMuted,
-        contents: "Day ends",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.regular,
-        line-height: typo.lineHeight.micro
+  wedGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
       }
+    },
+    fill: .transparent,
+    children: [row, editor],
 
-      endValue = frame {
-        width: 100%,
-        height: .auto,
-        layout: {stack: {justify-content: .space-between, align-items: .center}},
-        fill: .transparent,
-        children: [endTime, endChevron],
-
-        endTime = text {
-          fill: colors.colors.ink,
-          contents: "22:00",
-          font-size: typo.fontSize.display,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.light,
-          line-height: typo.lineHeight.display
-        }
-
-        endChevron = asset {
-          width: 20px,
-          height: 20px,
-          fill: colors.colors.inkMuted,
-          contents: chevronIcon
+    row = frame : WeekDayRow.weekDayRow {
+      topRow {
+        dayCell {
+          day {
+            contents: "Wed"
+          }
         }
       }
+    }
+
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
+
+  thuGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [row, editor],
+
+    row = frame : WeekDayRow.weekDayRow {
+      topRow {
+        dayCell {
+          day {
+            contents: "Thu"
+          }
+        }
+      }
+    }
+
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
+
+  friGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [row, editor],
+
+    row = frame : WeekDayRow.weekDayRow {
+      topRow {
+        dayCell {
+          day {
+            contents: "Fri"
+          }
+        }
+      }
+    }
+
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
+
+  satGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [row, editor],
+
+    row = frame : WeekDayRow.weekDayRowRest {
+      topRow {
+        dayCell {
+          day {
+            contents: "Sat"
+          }
+        }
+      }
+    }
+
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
+    }
+  }
+
+  sunGroup = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    children: [row, editor],
+
+    row = frame : WeekDayRow.weekDayRowRest {
+      topRow {
+        dayCell {
+          day {
+            contents: "Sun"
+          }
+        }
+      }
+    }
+
+    editor = frame : WeekDayEditor.weekDayEditor {
+      display: .none
     }
   }
 
@@ -120,13 +280,1179 @@ export hoursCard = frame {
     fill: colors.colors.rule
   }
 
-  note = text {
+  note = frame {
     width: 100%,
-    fill: colors.colors.inkMuted,
-    contents: "Quiet from 22:00 to 08:00 · wind-down 21:30",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    fill: .transparent,
+    children: [noteText, windNote],
+
+    noteText = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Night 22:00–08:00",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    windNote = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Wind-down 21:30 · change on Now.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+}
+
+export hoursCardMonday = frame : hoursCard {
+  doc: "Week rhythm card, Monday open on the default week: 09:00–22:00 every day, reminders on Mon–Fri and Rest on Sat–Sun, with Monday's inline editor showing both time fields, the switch on and the Night and wind-down note.",
+  left: 0px,
+  top: 560px,
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
+  }
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+}
+
+export hoursCardByDay = frame : hoursCard {
+  doc: "Week rhythm card, Monday open over the split week: Mon–Fri 09:00–22:00 and Sat–Sun 10:00–23:00 shown as seven rows with their phase bands and Rest tags, Monday's editor on with the reminders switch on, and the grouped note in the day editor.",
+  left: 0px,
+  top: 1390px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
+  }
+}
+
+export hoursCardWeekend = frame : hoursCard {
+  doc: "Week rhythm card, Saturday open over the split week: Mon–Fri 09:00–22:00 and Sat–Sun 10:00–23:00, Saturday's editor showing 10:00–23:00 with the reminders switch off (Rest on its row) and the night 23:00–09:00 note.",
+  left: 0px,
+  top: 2220px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorOff)
+    editor {
+      noteBlock {
+        dayNote {
+          contents: "Night 23:00–09:00"
+        }
+      }
+
+      endField {
+        value {
+          contents: "23:00"
+        }
+      }
+
+      startField {
+        value {
+          contents: "10:00"
+        }
+      }
+
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceRestOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardWeekendCopy = frame : hoursCard {
+  doc: "Week rhythm card, Saturday's copy tray open to Friday over the split week: the tray names Friday, shows the six other days with Friday selected, keeps the week rows and bands visible, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 3050px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible,
+
+      copyTray {
+        toggleRow {
+          @with-variant(DayToggle.dayToggle)
+          sunToggle {}
+
+          satToggle {
+            display: .none
+          }
+
+          @with-variant(DayToggle.dayToggleSelected)
+          friToggle {}
+
+          monToggle {
+            display: .visible
+          }
+        }
+
+        copyHeader {
+          copyTitle {
+            contents: "Copy Saturday's times to Friday"
+          }
+        }
+      }
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceRestOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardCopy = frame : hoursCard {
+  doc: "Week rhythm card, Monday's copy tray open to Sunday over the split week: the tray names Sunday, shows the six other days with Sunday selected, keeps the week rows and bands visible, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 3850px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandWeekend)
+      band {}
+
+      topRow {
+        times {
+          contents: "10:00–23:00"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
+  }
+}
+
+export hoursCardPastMidnight = frame : hoursCard {
+  doc: "Week rhythm card edge case: every day 09:00–01:00 next day, with the wrapped phase band, the next-day qualifier on each row, and the note saying it runs past midnight with night 01:00–08:00 and when wind-down runs.",
+  left: 0px,
+  top: 4650px,
+
+  note {
+    noteText {
+      contents: "Runs past midnight · Night 01:00–08:00"
+    }
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardFullDay = frame : hoursCard {
+  doc: "Week rhythm card edge case: equal start and end (09:00–09:00 next day) is a full 24-hour day with no night hours; every row states next day, the band shows Evening wrapping through midnight, and the note states there are no night hours.",
+  left: 0px,
+  top: 5220px,
+
+  note {
+    noteText {
+      contents: "Full 24-hour day · no night hours"
+    }
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardEarlyEnd = frame : hoursCard {
+  doc: "Week rhythm card with an early day end (09:00–21:00): every row and band ends at 21:00, and the note states Night 21:00–08:00 and that wind-down moves to 20:30 because the day ends before 21:30.",
+  left: 0px,
+  top: 5790px,
+
+  note {
+    noteText {
+      contents: "Night 21:00–08:00 · wind-down moves to 20:30"
+    }
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandEarlyEnd)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–21:00"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardPastMidnightEdit = frame : hoursCard {
+  doc: "Week rhythm card, past-midnight edge with Monday open: every day 09:00–01:00 next day, Monday's editor stating Day ends 01:00 with next day beneath the label, night 01:00–08:00 and the wind-down note.",
+  left: 0px,
+  top: 6370px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorNextDay)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardFullDayEdit = frame : hoursCard {
+  doc: "Week rhythm card, full 24-hour edge with Monday open: every day 09:00–09:00 next day, Monday's editor stating Day ends 09:00 with next day beneath the label and the note Full 24-hour day · no night hours.",
+  left: 0px,
+  top: 7200px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorFullDay)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardDefaultCopy = frame : hoursCard {
+  doc: "Week rhythm card, Monday's copy tray open over the default week: the tray names Sunday while the default 09:00–22:00 rows and Rest tags stay visible, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 8020px,
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
+  }
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+}
+
+export hoursCardPastMidnightCopy = frame : hoursCard {
+  doc: "Week rhythm card, Monday's copy tray open over the past-midnight week: every row reads 09:00–01:00 next day with the wrapped phase band, the tray names Sunday, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 8810px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandPastMidnight)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–01:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardFullDayCopy = frame : hoursCard {
+  doc: "Week rhythm card, Monday's copy tray open over the full 24-hour day week: every row reads 09:00–09:00 next day with the full-day phase band, the tray names Sunday, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 9600px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  satGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  friGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  thuGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  wedGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  tueGroup {
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {
+      @with-variant(PhaseBand.weekPhaseBandFullDay)
+      band {}
+
+      topRow {
+        times {
+          contents: "09:00–09:00 · next day"
+        }
+      }
+    }
+  }
+}
+
+export hoursCardDefaultDirty = frame : hoursCard {
+  doc: "Week rhythm card over the default week with weekend reminders switched on: every day 09:00–22:00 with no Rest tags, and Monday's editor open with the reminders switch on at 09:00–22:00.",
+  left: 0px,
+  top: 10390px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    @with-variant(WeekDayRow.weekDayRow)
+    row {}
+  }
+
+  satGroup {
+    @with-variant(WeekDayRow.weekDayRow)
+    row {}
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
+  }
+}
+
+export hoursCardDefaultDirtyCopy = frame : hoursCard {
+  doc: "Week rhythm card, Monday's copy tray open over the edited default week with weekend reminders on: the tray names Sunday while all seven 09:00–22:00 rows stay visible with no Rest tags, and states that times only are copied and reminders are not.",
+  left: 0px,
+  top: 11210px,
+
+  note {
+    display: .none
+  }
+
+  rule {
+    display: .none
+  }
+
+  sunGroup {
+    @with-variant(WeekDayRow.weekDayRow)
+    row {}
+  }
+
+  satGroup {
+    @with-variant(WeekDayRow.weekDayRow)
+    row {}
+  }
+
+  monGroup {
+    border[0].color: colors.colors.breath,
+    fill[0].color: colors.colors.wash,
+    corner-radius: metrics.radius.inner,
+
+    @with-variant(WeekDayEditor.weekDayEditorCopy)
+    editor {
+      display: .visible
+    }
+
+    @with-variant(WeekDayRow.weekDayRowInPlaceOpen)
+    row {}
   }
 }

@@ -1,0 +1,233 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A calm 24-hour phase ribbon: the day's window in Ink, its Evening stretch
+// in RuleStrong, and Night as the Rule track underneath. Midnight sits
+// at the left edge and the next midnight at the right, so a day that runs past
+// midnight wraps honestly across the seam. Decorative at a glance; every time
+// it shows is restated in words beside it.
+@variants(
+  weekPhaseBandWeekend,
+  weekPhaseBandEarlyEnd,
+  weekPhaseBandPastMidnight,
+  weekPhaseBandFullDay
+)
+export weekPhaseBand = frame {
+  doc: "24-hour phase band for a 09:00–22:00 day: Rule track with the day window in Ink (09:00–18:00) and Evening in RuleStrong (18:00–22:00); Night stays as the track.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 6px,
+  fill: colors.colors.rule,
+  corner-radius: metrics.radius.pill,
+  children: [eveningWrap, day, evening],
+
+  eveningWrap = frame {
+    left: 0%,
+    top: 0px,
+    width: 0%,
+    height: 6px,
+    display: .none,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  day = frame {
+    left: 37.5%,
+    top: 0px,
+    width: 37.5%,
+    height: 6px,
+    fill: colors.colors.ink,
+    corner-radius: metrics.radius.pill
+  }
+
+  evening = frame {
+    left: 75%,
+    top: 0px,
+    width: 16.6667%,
+    height: 6px,
+    fill: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+}
+
+export weekPhaseBandWeekend = frame : weekPhaseBand {
+  doc: "Phase band for a 10:00–23:00 day: day window 10:00–18:00 in Ink, Evening 18:00–23:00 in RuleStrong, Night 23:00–10:00 on the Rule track.",
+  left: 0px,
+  top: 56px,
+
+  day {
+    left: 41.6667%,
+    width: 33.3333%
+  }
+
+  evening {
+    width: 20.8333%
+  }
+}
+
+export weekPhaseBandEarlyEnd = frame : weekPhaseBand {
+  doc: "Phase band for an early end at 21:00: day window 09:00–18:00, Evening 18:00–21:00, Night 21:00–09:00 on the track.",
+  left: 0px,
+  top: 112px,
+
+  evening {
+    width: 12.5%
+  }
+}
+
+export weekPhaseBandPastMidnight = frame : weekPhaseBand {
+  doc: "Phase band for a 09:00–01:00 day that runs past midnight: Evening wraps to 00:00–01:00 at the left edge and the day window runs 09:00–18:00, with night 01:00–09:00 on the track.",
+  left: 0px,
+  top: 168px,
+
+  eveningWrap {
+    width: 4.1667%,
+    display: .visible
+  }
+
+  evening {
+    width: 25%
+  }
+}
+
+export weekPhaseBandFullDay = frame : weekPhaseBand {
+  doc: "Phase band for a full 24-hour day 09:00–09:00: no Night track shows, Evening wraps 00:00–09:00 and 18:00–24:00 around the 09:00–18:00 day window.",
+  left: 0px,
+  top: 224px,
+
+  eveningWrap {
+    width: 37.5%,
+    display: .visible
+  }
+
+  evening {
+    width: 25%
+  }
+}
+
+export weekPhaseBandsBoard = frame {
+  doc: "Kit board of the five WeekPhaseBand variants stacked on Ground with plain labels: default 09:00–22:00, weekend 10:00–23:00, early end 21:00, past midnight 01:00 next day and full day 09:00–09:00 next day.",
+  left: 0px,
+  top: 320px,
+  width: 412px,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
+  fill: colors.colors.ground,
+  padding: spacing.gap.xl,
+  children: [defaultRow, weekendRow, earlyRow, pastRow, fullRow],
+
+  defaultRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [defaultLabel, defaultBand],
+
+    defaultLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Default · 09:00–22:00",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+
+    defaultBand = frame : weekPhaseBand {
+      width: 100%
+    }
+  }
+
+  weekendRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [weekendLabel, weekendBand],
+
+    weekendLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Weekend · 10:00–23:00",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+
+    weekendBand = frame : weekPhaseBandWeekend {
+      width: 100%
+    }
+  }
+
+  earlyRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [earlyLabel, earlyBand],
+
+    earlyLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Early end · 09:00–21:00",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+
+    earlyBand = frame : weekPhaseBandEarlyEnd {
+      width: 100%
+    }
+  }
+
+  pastRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [pastLabel, pastBand],
+
+    pastLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Past midnight · 09:00–01:00 next day",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+
+    pastBand = frame : weekPhaseBandPastMidnight {
+      width: 100%
+    }
+  }
+
+  fullRow = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [fullLabel, fullBand],
+
+    fullLabel = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Full day · 09:00–09:00 next day",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+
+    fullBand = frame : weekPhaseBandFullDay {
+      width: 100%
+    }
+  }
+}

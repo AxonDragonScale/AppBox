@@ -1,0 +1,461 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/choiceChip.elyx" as ChoiceChip
+import "components/cards/optionRow.elyx" as OptionRow
+import "components/actions/button.elyx" as Button
+
+// Breathing settings in a bottom sheet over Now, reached from the lantern
+// band's adjust control. Defaults for a one-tap session: technique, duration,
+// haptic pacing, soft tone and one optional scheduled slot with its own time
+// and technique. The sheet is capped and only its body scrolls, so Done stays
+// pinned at every type size. The scheduled slot compacts into two side-by-side
+// fields — TIME 15:00 and TECHNIQUE Box — so turning the slot on keeps the
+// whole sheet inside the cap. No support line or switch hints: the controls,
+// the selected technique's pattern and its intended-for hint carry the sheet.
+@variants(breathingSettingsSheetScheduled, breathingSettingsSheetCustom)
+export breathingSettingsSheet = frame : Sheet.sheet {
+  doc: "Breathing settings sheet: default technique 4-7-8 in a six-chip grid with its pattern at data 13 and its intended-for hint, duration 2 min, Haptic pacing on, Soft tone off, Scheduled session off, no support line, and a pinned Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Breathing"
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 516px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [techniqueGroup, durationGroup, switches],
+
+    techniqueGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [techniqueLabel, techniqueGrid, patternHint, intendedHint],
+
+      techniqueLabel = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "DEFAULT TECHNIQUE",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      techniqueGrid = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr],
+            column-gap: spacing.gap.sm,
+            row-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [
+          boxChip,
+          fourSevenEightChip,
+          coherentChip,
+          extendedChip,
+          sighChip,
+          customChip
+        ],
+
+        boxChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Box"
+          }
+        }
+
+        fourSevenEightChip = frame : ChoiceChip.choiceChipSelected {
+          width: 100%,
+
+          label {
+            contents: "4-7-8"
+          }
+        }
+
+        coherentChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Coherent"
+          }
+        }
+
+        extendedChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Extended exhale"
+          }
+        }
+
+        sighChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Physiological sigh"
+          }
+        }
+
+        customChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "Custom"
+          }
+        }
+      }
+
+      patternHint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Inhale 4 · hold 7 · exhale 8",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+
+      intendedHint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Intended for wind-down.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    durationGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [durationLabel, durationRow],
+
+      durationLabel = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "DEFAULT DURATION",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      durationRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {align-items: .stretch, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [oneMinChip, twoMinChip, threeMinChip, fiveMinChip],
+
+        oneMinChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "1 min"
+          }
+        }
+
+        twoMinChip = frame : ChoiceChip.choiceChipSelected {
+          width: 100%,
+
+          label {
+            contents: "2 min"
+          }
+        }
+
+        threeMinChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "3 min"
+          }
+        }
+
+        fiveMinChip = frame : ChoiceChip.choiceChip {
+          width: 100%,
+
+          label {
+            contents: "5 min"
+          }
+        }
+      }
+    }
+
+    switches = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: .transparent,
+      children: [hapticRow, toneRow, scheduledRow, scheduledFields],
+
+      hapticRow = frame : OptionRow.optionRowSwitchOn {
+        width: 100%,
+
+        contentRow {
+          copy {
+            label {
+              contents: "Haptic pacing"
+            }
+          }
+
+          padding-top: 4px,
+          padding-bottom: 4px
+        }
+      }
+
+      toneRow = frame : OptionRow.optionRow {
+        width: 100%,
+
+        contentRow {
+          copy {
+            label {
+              contents: "Soft tone"
+            }
+          }
+
+          padding-top: 4px,
+          padding-bottom: 4px
+        }
+      }
+
+      scheduledRow = frame : OptionRow.optionRow {
+        width: 100%,
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          copy {
+            label {
+              contents: "Scheduled session"
+            }
+          }
+
+          padding-top: 4px,
+          padding-bottom: 4px
+        }
+      }
+
+      scheduledFields = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {align-items: .stretch, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [timeField, techniqueField],
+
+        timeField = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 48px,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .stretch
+            }
+          },
+          fill: colors.colors.ground,
+          border: colors.colors.ruleStrong,
+          corner-radius: metrics.radius.pill,
+          padding: [4px, spacing.gap.md],
+          children: [timeCaption, timeValueRow],
+
+          timeCaption = text {
+            fill: colors.colors.inkMuted,
+            contents: "TIME",
+            font-size: typo.fontSize.label,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.semiBold,
+            line-height: typo.lineHeight.label,
+            letter-spacing: typo.letterSpacing.label
+          }
+
+          timeValueRow = frame {
+            width: 100%,
+            height: .auto,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: .transparent,
+            children: [timeValue, timeChevron],
+
+            timeValue = text {
+              fill: colors.colors.ink,
+              contents: "15:00",
+              font-size: typo.fontSize.body,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.body,
+              font-features: .tabular-figures
+            }
+
+            timeChevron = asset {
+              width: 18px,
+              height: 18px,
+              fill: colors.colors.inkMuted,
+              contents: chevronIcon
+            }
+          }
+        }
+
+        techniqueField = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 48px,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .stretch
+            }
+          },
+          fill: colors.colors.ground,
+          border: colors.colors.ruleStrong,
+          corner-radius: metrics.radius.pill,
+          padding: [4px, spacing.gap.md],
+          children: [techniqueCaption, techniqueValueRow],
+
+          techniqueCaption = text {
+            fill: colors.colors.inkMuted,
+            contents: "TECHNIQUE",
+            font-size: typo.fontSize.label,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.semiBold,
+            line-height: typo.lineHeight.label,
+            letter-spacing: typo.letterSpacing.label
+          }
+
+          techniqueValueRow = frame {
+            width: 100%,
+            height: .auto,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: .transparent,
+            children: [techniqueValue, techniqueChevron],
+
+            techniqueValue = text {
+              fill: colors.colors.ink,
+              contents: "Box",
+              font-size: typo.fontSize.body,
+              font-family: typo.fontFamily.body,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.body
+            }
+
+            techniqueChevron = asset {
+              width: 18px,
+              height: 18px,
+              fill: colors.colors.inkMuted,
+              contents: chevronIcon
+            }
+          }
+        }
+      }
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export breathingSettingsSheetScheduled = frame : breathingSettingsSheet {
+  doc: "Breathing settings with Scheduled session on: the compact pair of fields — TIME 15:00 and TECHNIQUE Box — sits under the switch, and the whole sheet still fits the 686px cap with Done pinned.",
+  left: 0px,
+  top: 760px,
+
+  body {
+    switches {
+      scheduledFields {
+        display: .visible
+      }
+
+      @with-variant(OptionRow.optionRowSwitchOn)
+      scheduledRow {}
+    }
+  }
+}
+
+export breathingSettingsSheetCustom = frame : breathingSettingsSheet {
+  doc: "Breathing settings with Custom chosen: the Custom chip is selected, 4-7-8 steps back, the pattern line restates the custom phases, and the hint reads Intended for anything else. The Custom chip opens the Custom technique editor sheet.",
+  left: 0px,
+  top: 1520px,
+
+  body {
+    techniqueGroup {
+      intendedHint {
+        contents: "Intended for anything else."
+      }
+
+      patternHint {
+        contents: "Inhale 4 · hold 4 · exhale 6"
+      }
+
+      techniqueGrid {
+        @with-variant(ChoiceChip.choiceChipSelected)
+        customChip {}
+
+        @with-variant(ChoiceChip.choiceChip)
+        fourSevenEightChip {}
+      }
+    }
+  }
+}

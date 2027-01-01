@@ -1,0 +1,166 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/stepper.elyx" as Stepper
+import "components/actions/button.elyx" as Button
+
+// The one water amount sheet: logging a custom glass from Now's Hydration
+// shelf, editing a glass in today's water log, or adding/correcting a glass on
+// a History day. One big DM Mono amount between − and + 48px steppers, a
+// primary that names exactly what it does, and quiet Cancel. The base Log
+// amount sheet and Edit log carry title, amount and actions only; the History
+// variants keep one contextual date line. Cancel leaves the record untouched.
+// Logging shows the quiet Undo snackbar on Now; there is no celebration.
+@variants(
+  waterAmountSheetEditLog,
+  waterAmountSheetHistoryAdd,
+  waterAmountSheetHistoryEdit
+)
+export waterAmountSheet = frame : Sheet.sheet {
+  doc: "Log amount sheet: title Log amount, the big centred DM Mono amount 300 ml between − and + steppers, primary Log 300 ml and quiet Cancel.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(log, after = body),
+    insert(cancel, after = log)
+  ],
+
+  title {
+    contents: "Log amount"
+  }
+
+  support = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: "For Thu 12.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    padding: [spacing.gap.lg, 0px],
+    children: amountStepper,
+
+    amountStepper = frame : Stepper.stepper {
+      width: .auto,
+      height: .auto,
+
+      value {
+        width: .auto,
+        contents: "300 ml",
+        font-size: typo.fontSize.total,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.total
+      }
+    }
+  }
+
+  log = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Log 300 ml"
+    }
+  }
+
+  cancel = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+}
+
+export waterAmountSheetEditLog = frame : waterAmountSheet {
+  doc: "Edit log sheet for today's water log: title Edit log, the entry's 250 ml amount between − and + steppers, primary Save change and quiet Cancel.",
+  left: 0px,
+  top: 460px,
+
+  title {
+    contents: "Edit log"
+  }
+
+  body {
+    amountStepper {
+      value {
+        contents: "250 ml"
+      }
+    }
+  }
+
+  log {
+    label {
+      contents: "Save change"
+    }
+  }
+}
+
+export waterAmountSheetHistoryAdd = frame : waterAmountSheet {
+  doc: "Add-water sheet over a History day: title Add water, support For Thu 12., the big amount stepper at 250 ml between − and + steppers, quiet Cancel and primary Add water.",
+  left: 0px,
+  top: 920px,
+
+  title {
+    contents: "Add water"
+  }
+
+  support {
+    contents: "For Thu 12.",
+    display: .visible
+  }
+
+  body {
+    amountStepper {
+      value {
+        contents: "250 ml"
+      }
+    }
+  }
+
+  log {
+    label {
+      contents: "Add water"
+    }
+  }
+}
+
+export waterAmountSheetHistoryEdit = frame : waterAmountSheet {
+  doc: "Edit-water sheet for a logged glass on a History day: title Edit water, support Thu 12 at 11:05., Amount 650 ml between − and + steppers, and Save as the primary action.",
+  left: 0px,
+  top: 1380px,
+
+  title {
+    contents: "Edit water"
+  }
+
+  support {
+    contents: "Thu 12 at 11:05.",
+    display: .visible
+  }
+
+  body {
+    amountStepper {
+      value {
+        contents: "650 ml"
+      }
+    }
+  }
+
+  log {
+    label {
+      contents: "Save"
+    }
+  }
+}

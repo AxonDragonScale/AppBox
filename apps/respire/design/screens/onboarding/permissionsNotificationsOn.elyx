@@ -2,64 +2,119 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "blocks/permissionsCard.elyx" as PermissionsCard
+import "components/cards/reminderPreview.elyx" as ReminderPreview
 import "components/guides/stepDots.elyx" as StepDots
 import "components/actions/button.elyx" as Button
 import "screens/onboarding/ready.elyx" as Ready
 import "screens/today.elyx" as Today
 
-// The permissions step one grant in: notifications read On in Breath, the
-// alarms row is untouched, and the button asks for exactly the missing one.
+// The permissions step one grant in: notifications read On in a BreathSoft
+// tag, the alarms row is untouched, and the button names the missing ask.
 export permissionsNotificationsOnScreen = frame {
-  doc: "Onboarding 3 · Permissions, notifications on: first row On, alarms still Not granted, button is Allow alarms and reminders.",
+  doc: "Onboarding 3 · Permissions, notifications on: Notifications card On, Alarms and reminders card Not granted with its consequence line and special-access note, Allow alarms and reminders.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [heading, exit, card, dots, action],
+  children: [heading, exit, content, dots, action],
 
   heading = text {
-    left: 16px,
+    left: 20px,
     top: 20px,
     fill: colors.colors.ink,
     contents: "Permissions",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   exit = text {
-    left: 316px,
-    top: 30px,
+    left: 312px,
+    top: 16px,
     width: 80px,
+    height: 48px,
     fill: colors.colors.inkMuted,
     contents: "Not now",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.medium,
     line-height: typo.lineHeight.body,
     align: .right,
-    connections: {
-      target: Today.todayScreen,
-      label: "Finish with notifications only"
+    vertical-align: .center,
+    connections: {target: Today.todayNotificationsOff, label: "Not now"}
+  }
+
+  content = frame {
+    left: 0px,
+    top: 70px,
+    width: 412px,
+    height: 708px,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [0px, 20px, 16px],
+    children: [intro, previewBlock, card, privacy],
+
+    intro = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Each is optional. Together they decide whether reminders appear and arrive on time.",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    previewBlock = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      fill: .transparent,
+      children: [caption, preview],
+
+      caption = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "A reminder looks like this.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      preview = frame : ReminderPreview.reminderPreview {
+        width: 100%
+      }
+    }
+
+    card = frame : PermissionsCard.permissionsCardNotificationsOn {
+      width: 100%
+    }
+
+    privacy = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "No internet permission. Nothing leaves the phone.",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
     }
   }
 
-  card = frame : PermissionsCard.permissionsCardNotificationsOn {
-    left: 16px,
-    top: 358px
-  }
-
   dots = frame : StepDots.stepDotsThird {
-    left: 16px,
+    left: 20px,
     top: 792px
   }
 
   action = frame : Button.primaryButton {
-    left: 16px,
-    top: 835px,
-    connections[0].label: "Alarms and reminders allowed",
+    left: 20px,
+    top: 851px,
+    connections[0].label: "Alarms allowed",
     connections[0].target: Ready.readyScreen,
 
     label {

@@ -1,0 +1,291 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/objects/windowGlyph.elyx" as WindowGlyph
+import "components/actions/adjustButton.elyx" as AdjustButton
+
+// Eye breaks as a low window band: arched window on the left, name and count or
+// next time, quiet adjust control at the right. Along the sill sits one bead
+// per break due today, linked by a hairline: a filled RuleStrong bead for a
+// break taken, a Breath ring with a centre dot for the next break, and a hollow
+// RuleStrong ring for the breaks still ahead. Six beats instead of twenty
+// identical dots — the count line names the same state in words.
+@variants(eyeBandDone)
+export eyeBand = frame : ShelfCard.shelfCard {
+  doc: "Eye-break window band: 44×52 arched window glyph, Eye breaks title, 3 of 6 · next 14:20, quiet adjust control at right, and six 10px sill beads on a hairline — three taken (filled RuleStrong), the next in Breath, two hollow rings ahead.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(content, after = .nil)],
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [topRow, sill],
+
+    topRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {item-gap: spacing.gap.lg}},
+      fill: .transparent,
+      children: [glyph, copy, adjust],
+
+      glyph = frame : WindowGlyph.windowGlyph {}
+
+      copy = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [title, meta],
+
+        title = text {
+          fill: colors.colors.ink,
+          contents: "Eye breaks",
+          font-size: typo.fontSize.practice,
+          font-family: typo.fontFamily.display,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.practice
+        }
+
+        meta = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "3 of 6 · next 14:20",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+      }
+
+      adjust = frame : AdjustButton.adjustButton {
+        transform: [1, 0, 0, 0, 1, -7]
+      }
+    }
+
+    sill = frame {
+      width: 100%,
+      height: 10px,
+      fill: .transparent,
+      children: [sillRule, beads],
+
+      sillRule = frame {
+        left: 0px,
+        top: 4px,
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      beads = frame {
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 10px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: .transparent,
+        children: [bead01, bead02, bead03, bead04, bead05, bead06],
+
+        bead01 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring01, dot01],
+
+          ring01 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.ruleStrong,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot01 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            display: .none,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+
+        bead02 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring02, dot02],
+
+          ring02 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.ruleStrong,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot02 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            display: .none,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+
+        bead03 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring03, dot03],
+
+          ring03 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.ruleStrong,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot03 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            display: .none,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+
+        bead04 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring04, dot04],
+
+          ring04 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.breathSoft,
+            border: {color: colors.colors.breath, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot04 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+
+        bead05 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring05, dot05],
+
+          ring05 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.surface,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot05 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            display: .none,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+
+        bead06 = frame {
+          width: 10px,
+          height: 10px,
+          fill: .transparent,
+          children: [ring06, dot06],
+
+          ring06 = shape {
+            width: 10px,
+            height: 10px,
+            fill: colors.colors.surface,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          dot06 = shape {
+            left: 3px,
+            top: 3px,
+            width: 4px,
+            height: 4px,
+            display: .none,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+      }
+    }
+  }
+}
+
+export eyeBandDone = frame : eyeBand {
+  doc: "Eye breaks done for today: the count reads 6 of 6 · Done for today and all six sill beads are filled RuleStrong — every break taken, no breath dot left.",
+  left: 0px,
+  top: 200px,
+
+  content {
+    sill {
+      beads {
+        bead04 {
+          ring04 {
+            fill[0].color: colors.colors.ruleStrong,
+            border[0].color: colors.colors.ruleStrong
+          }
+
+          dot04 {
+            display: .none
+          }
+        }
+
+        bead05 {
+          ring05 {
+            fill[0].color: colors.colors.ruleStrong,
+            border[0].color: colors.colors.ruleStrong
+          }
+        }
+
+        bead06 {
+          ring06 {
+            fill[0].color: colors.colors.ruleStrong,
+            border[0].color: colors.colors.ruleStrong
+          }
+        }
+      }
+    }
+
+    topRow {
+      copy {
+        meta {
+          contents: "6 of 6 · Done for today"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// The shared flat card shell: Surface, 1px Rule border, 28px corners and 16px
+// padding. No shadow, elevation, gradient or blur — tonal planes separate cards.
+@variants(shelfCardWash, shelfCardBreath)
+export shelfCard = frame {
+  doc: "Flat shelf card: Surface fill, 1px Rule border, 28px corners, 16px padding. Cards grow with type; never clip.",
+  left: 0px,
+  top: 0px,
+  width: metrics.size.content,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg
+}
+
+export shelfCardWash = frame : shelfCard {
+  doc: "Wash shelf card for dusk: the same flat 28px card on the warm Wash plane.",
+  left: 0px,
+  top: 120px,
+  fill[0].color: colors.colors.wash
+}
+
+export shelfCardBreath = frame : shelfCard {
+  doc: "BreathSoft shelf card: reserved for the breathing lantern band, the only tinted band on Now.",
+  left: 0px,
+  top: 200px,
+  fill[0].color: colors.colors.breathSoft
+}

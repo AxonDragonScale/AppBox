@@ -1,0 +1,221 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "icons/plus.svg" as plusIcon
+import "icons/minus.svg" as minusIcon
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/stepperRow.elyx" as StepperRow
+import "components/actions/stepper.elyx" as Stepper
+import "components/actions/button.elyx" as Button
+
+// The Custom technique editor, opened from the Custom chip in the Breathing and
+// Wind-down sheets. One quiet sheet edits the phases in order: up to four, each
+// 1–20 s. The default is three phases (Inhale 4, Hold 4, Exhale 6); the
+// four-phase variant adds a fourth Hold at 1 s with its − target faded and turns
+// Add phase into Remove phase 4. The pattern line restates the result; one
+// intended-for hint sits beneath it. Changes apply on tap, and Done returns to
+// whichever sheet opened it.
+@variants(customTechniqueSheetFour)
+export customTechniqueSheet = frame : Sheet.sheet {
+  doc: "Custom technique sheet: three phase steppers — Phase 1 · Inhale 4 s, Phase 2 · Hold 4 s, Phase 3 · Exhale 6 s — a 48px Add phase action, the restated pattern Inhale 4 · hold 4 · exhale 6, the hint Intended for anything else, and Done; no support line.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Custom technique"
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [phaseGroup, addAction, pattern, intendedHint],
+
+    phaseGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [phaseOne, phaseTwo, phaseThree, phaseFour],
+
+      phaseOne = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Phase 1 · Inhale"
+          }
+
+          stepper {
+            value {
+              contents: "4 s"
+            }
+          }
+        }
+      }
+
+      phaseTwo = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Phase 2 · Hold"
+          }
+
+          stepper {
+            value {
+              contents: "4 s"
+            }
+          }
+        }
+      }
+
+      phaseThree = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          label {
+            contents: "Phase 3 · Exhale"
+          }
+
+          stepper {
+            value {
+              contents: "6 s"
+            }
+          }
+        }
+      }
+
+      phaseFour = frame : StepperRow.stepperRow {
+        width: 100%,
+        display: .none,
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          label {
+            contents: "Phase 4 · Hold"
+          }
+
+          stepper {
+            value {
+              contents: "1 s"
+            }
+          }
+        }
+      }
+    }
+
+    addAction = frame {
+      width: 100%,
+      height: 48px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.xs}},
+      fill: .transparent,
+      children: [actionIcon, actionLabel],
+
+      actionIcon = asset {
+        width: 18px,
+        height: 18px,
+        fill: colors.colors.inkMuted,
+        contents: plusIcon
+      }
+
+      actionLabel = text {
+        fill: colors.colors.ink,
+        contents: "Add phase",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.body
+      }
+    }
+
+    pattern = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Inhale 4 · hold 4 · exhale 6",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+
+    intendedHint = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Intended for anything else.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export customTechniqueSheetFour = frame : customTechniqueSheet {
+  doc: "Custom technique with all four phases: a fourth Hold at 1 s with its − target faded (minimum phase length), the action reads Remove phase 4, and the pattern restates all four phases.",
+  left: 0px,
+  top: 640px,
+
+  body {
+    addAction {
+      actionIcon {
+        contents: minusIcon
+      }
+
+      actionLabel {
+        contents: "Remove phase 4"
+      }
+    }
+
+    pattern {
+      contents: "Inhale 4 · hold 4 · exhale 6 · hold 1"
+    }
+
+    phaseGroup {
+      phaseFour {
+        display: .visible,
+
+        contentRow {
+          @with-variant(Stepper.stepperMin)
+          stepper {}
+        }
+      }
+    }
+  }
+}

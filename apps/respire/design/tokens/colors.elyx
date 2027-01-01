@@ -1,13 +1,22 @@
 import "tokens/colors-dark.elyx" as dark
 
+// Windowsill palette: nine roles (ground, surface, ink, inkMuted, rule,
+// ruleStrong, breath, breathSoft, wash) plus a theme-aware scrim for overlays.
+// ruleStrong outlines controls and state marks on Ground, Surface, Wash and
+// BreathSoft; canvas is board-only and never used inside a screen or component.
+// Scrim carries its own alpha (8-digit hex); draw it as a full-bleed layer at
+// opacity 1 instead of putting opacity on an Ink fill.
 @variants(dark.darkColors)
 export colors = tokens {
-  canvas: #dde4dc,
-  ground: #f4f6f2,
-  surface: .white,
-  ink: #1b2422,
-  inkMuted: #616f6c,
-  rule: #e1e7e4,
-  breath: #2a7362,
-  breathSoft: #dcede7
+  canvas: #e2d7c6,
+  ground: #efe7da,
+  surface: #faf6ed,
+  ink: #27231d,
+  inkMuted: #635b4f,
+  rule: #dcd1bf,
+  ruleStrong: #877c6a,
+  breath: #2c655d,
+  breathSoft: #d9e6dd,
+  wash: #e7ddcc,
+  scrim: #27231d59
 }

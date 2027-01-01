@@ -1,0 +1,501 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// Water log, opened from the glass or total on the Hydration shelf. One
+// quiet sheet lists today's logs newest last, each with its time and amount, a
+// 48px Edit action (reopens the amount sheet in edit mode) and a 48px Delete
+// action (returns to Now with a quiet Undo snackbar). Four sample logs sum to
+// today's 1.4 L: 250 + 500 + 400 + 250 ml. The empty variant covers deleting
+// every entry: title, one plain line No water logged yet., and Done.
+@variants(hydrationLogSheetEmpty)
+export hydrationLogSheet = frame : Sheet.sheet {
+  doc: "Water log sheet: title Water log, support 1.4 L of 2.0 L · four logs, four entries (09:15 250 ml, 11:40 500 ml, 13:05 400 ml, 14:20 250 ml) each with Edit and Delete text actions, and Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.md,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Water log"
+  }
+
+  support = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "1.4 L of 2.0 L · four logs.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.xs
+      }
+    },
+    fill: .transparent,
+    children: [entries, emptyBody],
+
+    entries = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      children: [entry1, entry2, entry3, entry4],
+
+      entry1 = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [row1, rule1],
+
+        row1 = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 52px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.sm
+            }
+          },
+          fill: .transparent,
+          padding: [4px, 0px],
+          children: [copy1, actions1],
+
+          copy1 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [amount1, time1],
+
+            amount1 = text {
+              fill: colors.colors.ink,
+              contents: "250 ml",
+              font-size: typo.fontSize.title,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.title,
+              font-features: .tabular-figures
+            }
+
+            time1 = text {
+              fill: colors.colors.inkMuted,
+              contents: "09:15",
+              font-size: typo.fontSize.data,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.data,
+              font-features: .tabular-figures
+            }
+          }
+
+          actions1 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {align-items: .center}},
+            fill: .transparent,
+            children: [edit1, delete1],
+
+            edit1 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: editLabel1,
+
+              editLabel1 = text {
+                fill: colors.colors.ink,
+                contents: "Edit",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+
+            delete1 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: deleteLabel1,
+
+              deleteLabel1 = text {
+                fill: colors.colors.inkMuted,
+                contents: "Delete",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+          }
+        }
+
+        rule1 = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+      }
+
+      entry2 = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [row2, rule2],
+
+        row2 = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 52px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.sm
+            }
+          },
+          fill: .transparent,
+          padding: [4px, 0px],
+          children: [copy2, actions2],
+
+          copy2 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [amount2, time2],
+
+            amount2 = text {
+              fill: colors.colors.ink,
+              contents: "500 ml",
+              font-size: typo.fontSize.title,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.title,
+              font-features: .tabular-figures
+            }
+
+            time2 = text {
+              fill: colors.colors.inkMuted,
+              contents: "11:40",
+              font-size: typo.fontSize.data,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.data,
+              font-features: .tabular-figures
+            }
+          }
+
+          actions2 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {align-items: .center}},
+            fill: .transparent,
+            children: [edit2, delete2],
+
+            edit2 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: editLabel2,
+
+              editLabel2 = text {
+                fill: colors.colors.ink,
+                contents: "Edit",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+
+            delete2 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: deleteLabel2,
+
+              deleteLabel2 = text {
+                fill: colors.colors.inkMuted,
+                contents: "Delete",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+          }
+        }
+
+        rule2 = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+      }
+
+      entry3 = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [row3, rule3],
+
+        row3 = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 52px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.sm
+            }
+          },
+          fill: .transparent,
+          padding: [4px, 0px],
+          children: [copy3, actions3],
+
+          copy3 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [amount3, time3],
+
+            amount3 = text {
+              fill: colors.colors.ink,
+              contents: "400 ml",
+              font-size: typo.fontSize.title,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.title,
+              font-features: .tabular-figures
+            }
+
+            time3 = text {
+              fill: colors.colors.inkMuted,
+              contents: "13:05",
+              font-size: typo.fontSize.data,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.data,
+              font-features: .tabular-figures
+            }
+          }
+
+          actions3 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {align-items: .center}},
+            fill: .transparent,
+            children: [edit3, delete3],
+
+            edit3 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: editLabel3,
+
+              editLabel3 = text {
+                fill: colors.colors.ink,
+                contents: "Edit",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+
+            delete3 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: deleteLabel3,
+
+              deleteLabel3 = text {
+                fill: colors.colors.inkMuted,
+                contents: "Delete",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+          }
+        }
+
+        rule3 = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+      }
+
+      entry4 = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: row4,
+
+        row4 = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 52px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.sm
+            }
+          },
+          fill: .transparent,
+          padding: [4px, 0px],
+          children: [copy4, actions4],
+
+          copy4 = frame {
+            width: 100%,
+            height: .auto,
+            layout: {stack: {direction: .column, align-items: .stretch}},
+            fill: .transparent,
+            children: [amount4, time4],
+
+            amount4 = text {
+              fill: colors.colors.ink,
+              contents: "250 ml",
+              font-size: typo.fontSize.title,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.medium,
+              line-height: typo.lineHeight.title,
+              font-features: .tabular-figures
+            }
+
+            time4 = text {
+              fill: colors.colors.inkMuted,
+              contents: "14:20",
+              font-size: typo.fontSize.data,
+              font-family: typo.fontFamily.mono,
+              font-style: typo.fontWeight.regular,
+              line-height: typo.lineHeight.data,
+              font-features: .tabular-figures
+            }
+          }
+
+          actions4 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {align-items: .center}},
+            fill: .transparent,
+            children: [edit4, delete4],
+
+            edit4 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: editLabel4,
+
+              editLabel4 = text {
+                fill: colors.colors.ink,
+                contents: "Edit",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+
+            delete4 = frame {
+              width: .auto,
+              height: 48px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: .transparent,
+              padding: [0px, spacing.gap.sm],
+              children: deleteLabel4,
+
+              deleteLabel4 = text {
+                fill: colors.colors.inkMuted,
+                contents: "Delete",
+                font-size: typo.fontSize.body,
+                font-family: typo.fontFamily.body,
+                font-style: typo.fontWeight.medium,
+                line-height: typo.lineHeight.body
+              }
+            }
+          }
+        }
+      }
+    }
+
+    emptyBody = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "No water logged yet.",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export hydrationLogSheetEmpty = frame : hydrationLogSheet {
+  doc: "Water log with every entry deleted: the list gives way to one plain line No water logged yet. above Done, and nothing shows a zero.",
+  left: 0px,
+  top: 600px,
+
+  body {
+    entries {
+      display: .none
+    }
+
+    emptyBody {
+      display: .visible
+    }
+  }
+
+  support {
+    display: .none
+  }
+}

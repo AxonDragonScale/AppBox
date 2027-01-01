@@ -1,0 +1,49 @@
+import "tokens/colors.elyx" as colors
+import "icons/check.svg" as checkIcon
+
+// The explicit tick for the dim-the-lights step: 48px touch target around a
+// 26px outlined box. Variants: empty and checked.
+@variants(checkedTickBox)
+export tickBox = frame {
+  doc: "Tick box, empty: 48×48 touch target around a 26px 8px-radius RuleStrong box. The app cannot verify the lights — the tap is the record.",
+  left: 0px,
+  top: 0px,
+  width: 48px,
+  height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: box,
+
+  box = frame {
+    width: 26px,
+    height: 26px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    border: {color: colors.colors.ruleStrong, width: 1.5px},
+    corner-radius: 8px,
+    children: tick,
+
+    tick = asset {
+      width: 14px,
+      height: 14px,
+      display: .none,
+      fill: colors.colors.ground,
+      contents: checkIcon
+    }
+  }
+}
+
+export checkedTickBox = frame : tickBox {
+  doc: "Tick box, checked: Breath fill with a Ground check; explicit and reversible.",
+  left: 0px,
+  top: 100px,
+
+  box {
+    fill[0].color: colors.colors.breath,
+    border[0].color: colors.colors.breath,
+
+    tick {
+      display: .visible
+    }
+  }
+}

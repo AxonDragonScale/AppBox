@@ -1,0 +1,107 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/minus.svg" as minusIcon
+import "icons/plus.svg" as plusIcon
+
+// A value stepper for practice sheets: two outlined 48px targets around a
+// fixed 96px tabular DM Mono value column. Fixing the text width (rather than
+// auto width) makes align: center actually centre the value; 96px holds long
+// values such as 2,000 ml and 120 min at 1.3× type without clipping, with
+// symmetric spacing to both targets. Min/Max variants fade the exhausted target.
+@variants(stepperMin, stepperMax)
+export stepper = frame {
+  doc: "Value stepper: 48px outlined − and + targets flanking a fixed 96px centred DM Mono value column (tabular) that holds values such as 2,000 ml; each target is 48px and the current value is announced with its label.",
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: 48px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.xs}},
+  fill: .transparent,
+  children: [decrease, value, increase],
+
+  decrease = frame {
+    width: 48px,
+    height: 48px,
+    fill: .transparent,
+    children: [decreaseRing, decreaseIcon],
+
+    decreaseRing = frame {
+      left: 4px,
+      top: 4px,
+      width: 40px,
+      height: 40px,
+      fill: colors.colors.ground,
+      border: colors.colors.ruleStrong,
+      corner-radius: metrics.radius.pill
+    }
+
+    decreaseIcon = asset {
+      left: 14px,
+      top: 14px,
+      width: 20px,
+      height: 20px,
+      fill: colors.colors.ink,
+      contents: minusIcon
+    }
+  }
+
+  value = text {
+    width: 96px,
+    fill: colors.colors.ink,
+    contents: "20 min",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.mono,
+    font-style: typo.fontWeight.medium,
+    line-height: typo.lineHeight.body,
+    font-features: .tabular-figures,
+    align: .center
+  }
+
+  increase = frame {
+    width: 48px,
+    height: 48px,
+    fill: .transparent,
+    children: [increaseRing, increaseIcon],
+
+    increaseRing = frame {
+      left: 4px,
+      top: 4px,
+      width: 40px,
+      height: 40px,
+      fill: colors.colors.ground,
+      border: colors.colors.ruleStrong,
+      corner-radius: metrics.radius.pill
+    }
+
+    increaseIcon = asset {
+      left: 14px,
+      top: 14px,
+      width: 20px,
+      height: 20px,
+      fill: colors.colors.ink,
+      contents: plusIcon
+    }
+  }
+}
+
+export stepperMin = frame : stepper {
+  doc: "Stepper at its minimum: the − target is faded to 38% while keeping its 48px footprint, so the bottom of the range reads as intentionally unavailable; + stays active.",
+  left: 0px,
+  top: 120px,
+
+  decrease {
+    opacity: 0.38
+  }
+}
+
+export stepperMax = frame : stepper {
+  doc: "Stepper at its maximum: the + target is faded to 38% while keeping its 48px footprint; − stays active.",
+  left: 260px,
+  top: 120px,
+
+  increase {
+    opacity: 0.38
+  }
+}

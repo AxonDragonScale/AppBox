@@ -1,13 +1,29 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
-import "components/guides/modePill.elyx" as ModePill
+import "tokens/spacing.elyx" as spacing
+import "components/guides/sillLine.elyx" as SillLine
 import "components/guides/navBar.elyx" as NavBar
 import "components/feedback/banner.elyx" as Banner
+import "components/feedback/snackbar.elyx" as Snackbar
 import "components/cards/hydrationCard.elyx" as HydrationCard
-import "components/cards/practiceCard.elyx" as PracticeCard
+import "components/objects/glassMeter.elyx" as GlassMeter
+import "components/cards/eyeBand.elyx" as EyeBand
+import "components/cards/deskBodyCard.elyx" as DeskBodyCard
+import "components/cards/breathingBand.elyx" as BreathingBand
+import "components/cards/windCard.elyx" as WindCard
 import "blocks/pauseSheet.elyx" as PauseSheet
 import "blocks/permissionsSheet.elyx" as PermissionsSheet
+import "blocks/hydrationSettingsSheet.elyx" as HydrationSettingsSheet
+import "blocks/eyeSettingsSheet.elyx" as EyeSettingsSheet
+import "blocks/deskSettingsSheet.elyx" as DeskSettingsSheet
+import "blocks/breathingSettingsSheet.elyx" as BreathingSettingsSheet
+import "blocks/windSettingsSheet.elyx" as WindSettingsSheet
+import "blocks/hydrationLogSheet.elyx" as HydrationLogSheet
+import "blocks/waterAmountSheet.elyx" as WaterAmountSheet
+import "blocks/timePickerSheet.elyx" as TimePickerSheet
+import "blocks/customTechniqueSheet.elyx" as CustomTechniqueSheet
+import "blocks/techniquePickerSheet.elyx" as TechniquePickerSheet
 import "screens/eyeBreak.elyx" as EyeBreak
 import "screens/breathing.elyx" as Breathing
 import "screens/deskRoutine.elyx" as DeskRoutine
@@ -15,24 +31,85 @@ import "screens/windDown.elyx" as WindDown
 import "screens/history.elyx" as History
 import "screens/settings.elyx" as Settings
 
-// Today is the one screen that holds the whole day: the real mode and next
-// reminder, a banner only when delivery is blocked, hydration first, then the
-// four guided and prompted practices. Variants add only the state that differs.
+// Now is the warm windowsill: five ordinary objects in a column. The header
+// names the mode plainly, a banner appears only when delivery is blocked, and
+// each practice has its own instrument with a quiet adjust control that opens
+// that practice's settings sheet.
+//
+// Layout contract: the content column scrolls (851px viewport). Cards live in
+// one 12px-gap stack so the Evening-led states can move Wind-down to the top
+// without redrawing the widgets. Banners live in a single column above the
+// cards, in priority order — Notifications off, Paused, Do Not Disturb — with
+// an 8px gap. Up to three can be true at once; each is the same 64px card with
+// title, reason and one 48px text action. One banner keeps a small Wind-down
+// peek above the nav at default type; two or three push the cards down and the
+// column scrolls, so nothing clips or overlaps the nav, snackbar or sheets.
+// Every state keeps text and controls at full AA contrast: Night and
+// pause are told by copy and by each widget's state line, never by fading a
+// whole card.
+//
+// Overlays share one full-bleed scrim (colors.scrim at opacity 1) and one
+// bottom sheet area. Logging water opens a sheet or shows a quiet Undo
+// snackbar; today's log opens from the glass or total.
 @variants(
   todayNotificationsOff,
   todayDoNotDisturb,
   todayPaused,
+  todayPausedTonight,
+  todayPausedUntilResumed,
   todayPausedSheet,
-  todayPermissionsSheet
+  todayPausedSheetTonight,
+  todayPausedSheetOff,
+  todayPermissionsSheet,
+  todayPermissionsSheetOn,
+  todayPermissionsSheetBlocked,
+  todayPermissionsSheetReady,
+  todayLogged,
+  todayLogDeleted,
+  todayHydrationLog,
+  todayHydrationLogEmpty,
+  todayHydrationLogEdit,
+  todayHydrationCustom,
+  todayHydrationSheet,
+  todayHydrationSheetMax,
+  todayEyeSheet,
+  todayEyeSheetSecondOff,
+  todayDeskSheet,
+  todayDeskSheetLocked,
+  todayBreathingSheet,
+  todayBreathingSheetScheduled,
+  todayBreathingSheetCustom,
+  todayWindSheet,
+  todayWindSheetDark,
+  todayWindSheetCustom,
+  todayWindTimePicker,
+  todayBreathingTimePicker,
+  todayTechniquePicker,
+  todayTechniquePickerCustom,
+  todayTechniquePickerCustomFour,
+  todayCustomTechnique,
+  todayCustomTechniqueFour,
+  todayWindCustomTechnique,
+  todayEvening,
+  todayQuietHours,
+  todayComplete,
+  todayOverGoal,
+  todayBreathingScheduled,
+  todayNotificationsOffDnd,
+  todayPausedNotificationsOff,
+  todayPausedDnd,
+  todayPausedNotificationsOffDnd,
+  todayQuietHoursBanners,
+  todayBannersDark
 )
 export todayScreen = frame {
-  doc: "Today, Work mode: mode pill, hydration card, four practice cards and the Today nav tab. No banner while reminders can arrive.",
+  doc: "Now, Day: Respire header and sill, the five practice instruments, and a quiet 44dp adjust control in each widget header that opens that practice's settings sheet. No banner while reminders arrive; 1.4 L of 2.0 L logged, 3 of 6 eye breaks with the next in Breath, next body reset Wrists and forearms, 2 min · 4-7-8 and Wind-down at 21:30 with its top sliver above the nav.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [page, overlay],
+  children: [page, snackbarSlot, overlay],
 
   page = frame {
     left: 0px,
@@ -48,28 +125,21 @@ export todayScreen = frame {
       height: 851px,
       layout: {stack: {direction: .column, align-items: .stretch}},
       fill: .transparent,
-      padding: [20px, 16px, 0px],
+      overflow: .scroll,
+      padding: [4px, 20px, 12px],
       children: [
         headerRow,
-        gap8,
-        pillRow,
-        gap12,
+        sill,
+        quietNoteWrap,
+        gapAboveBanner,
         bannerSlot,
-        bannerGap,
-        hydration,
-        gapBetweenCardsOne,
-        eyeCard,
-        gapBetweenCardsTwo,
-        deskCard,
-        gapBetweenCardsThree,
-        breathCard,
-        gapBetweenCardsFour,
-        windCard
+        gapBelowBanner,
+        cards
       ],
 
       headerRow = frame {
         width: 100%,
-        height: 40px,
+        height: 48px,
         layout: {stack: {justify-content: .space-between, align-items: .center}},
         fill: .transparent,
         children: [wordmark, pauseAction],
@@ -77,148 +147,158 @@ export todayScreen = frame {
         wordmark = text {
           fill: colors.colors.ink,
           contents: "Respire",
-          font-size: typo.fontSize.display,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.light,
-          line-height: typo.lineHeight.display
+          font-size: typo.fontSize.masthead,
+          font-family: typo.fontFamily.display,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.masthead
         }
 
         pauseAction = frame {
-          width: 80px,
-          height: 40px,
+          width: 84px,
+          height: 48px,
           layout: {stack: {justify-content: .end, align-items: .center}},
           fill: .transparent,
+          connections: {target: todayPausedSheet, label: "Pause"},
           children: pauseText,
 
           pauseText = text {
             fill: colors.colors.inkMuted,
             contents: "Pause",
             font-size: typo.fontSize.body,
-            font-family: "Roboto",
+            font-family: typo.fontFamily.body,
             font-style: typo.fontWeight.medium,
             line-height: typo.lineHeight.body
           }
         }
       }
 
-      gap8 = frame {
+      sill = frame : SillLine.sillLine {
         width: 100%,
-        height: 8px,
-        fill: .transparent
+
+        line {
+          label {
+            contents: "Day · next 14:20"
+          }
+        }
       }
 
-      pillRow = frame {
-        width: 100%,
-        height: 32px,
-        layout: {stack: {align-items: .center}},
-        fill: .transparent,
-        children: modePill,
-
-        modePill = frame : ModePill.modePill {}
-      }
-
-      gap12 = frame {
-        width: 100%,
-        height: 12px,
-        fill: .transparent
-      }
-
-      bannerSlot = frame {
+      // Calm Night note under the sill. Hidden by default; the Night state
+      // shows it at full contrast and swaps the sill's sun glyph for a moon.
+      quietNoteWrap = frame {
         width: 100%,
         height: .auto,
         display: .none,
         layout: {stack: {direction: .column, align-items: .stretch}},
         fill: .transparent,
-        children: bannerInstance,
+        padding: [6px, 0px, 0px],
+        children: quietNote,
 
-        bannerInstance = frame : Banner.banner {}
+        quietNote = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Night until 08:00. Every practice still works by hand.",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
       }
 
-      bannerGap = frame {
+      // 12px air between sill and cards with no banner; 6 / stack / 6 when
+      // banners are showing. One 64px banner leaves a small Wind-down peek;
+      // two or three push the cards down inside the scroll column.
+      gapAboveBanner = frame {
         width: 100%,
-        height: 8px,
+        height: 12px,
+        fill: .transparent
+      }
+
+      // Up to three banners can be true at once. They stack in priority order:
+      // Notifications off (a hard block you can fix here), Paused (an intentional
+      // app state), then Do Not Disturb (a transient system state). Each is the
+      // same calm 64px card; an 8px gap separates them, and the stack sits in the
+      // scrolling content so two or three banners push the cards down rather than
+      // clipping or overlapping anything. States show only the banners that apply.
+      bannerSlot = frame {
+        width: 100%,
+        height: .auto,
         display: .none,
-        fill: .transparent
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.sm
+          }
+        },
+        fill: .transparent,
+        children: [bannerNotifications, bannerPaused, bannerDnd],
+
+        bannerNotifications = frame : Banner.banner {
+          width: 100%,
+          display: .none,
+
+          content {
+            action {
+              connections[0].target: todayPermissionsSheet,
+              connections[0].label: "Turn on"
+            }
+          }
+        }
+
+        bannerPaused = frame : Banner.banner {
+          width: 100%,
+          display: .none,
+
+          content {
+            action {
+              connections[0].target: todayScreen,
+              connections[0].label: "Resume",
+
+              actionLabel {
+                contents: "Resume"
+              }
+            }
+
+            copy {
+              title {
+                contents: "Paused until 16:00"
+              }
+
+              body {
+                contents: "Every practice still works by hand."
+              }
+            }
+          }
+        }
+
+        bannerDnd = frame : Banner.banner {
+          width: 100%,
+          display: .none,
+
+          content {
+            action {
+              actionLabel {
+                contents: "Open settings"
+              }
+            }
+
+            copy {
+              title {
+                contents: "Do Not Disturb is on"
+              }
+
+              body {
+                contents: "Reminders stay silent until it ends."
+              }
+            }
+          }
+        }
       }
 
-      hydration = frame : HydrationCard.hydrationCard {}
-
-      gapBetweenCardsOne = frame {
+      gapBelowBanner = frame {
         width: 100%,
-        height: 12px,
+        height: 0px,
         fill: .transparent
-      }
-
-      eyeCard = frame : PracticeCard.practiceCard {
-        connections[0].label: "Eye breaks",
-        connections[0].target: EyeBreak.eyeBreakScreen
-      }
-
-      gapBetweenCardsTwo = frame {
-        width: 100%,
-        height: 12px,
-        fill: .transparent
-      }
-
-      deskCard = frame : PracticeCard.startedPracticeCard {
-        connections[0].label: "Desk body",
-        connections[0].target: DeskRoutine.deskRoutineScreen,
-
-        header {
-          title {
-            contents: "Desk body"
-          }
-        }
-      }
-
-      gapBetweenCardsThree = frame {
-        width: 100%,
-        height: 12px,
-        fill: .transparent
-      }
-
-      breathCard = frame : PracticeCard.donePracticeCard {
-        connections[0].label: "Breathing",
-        connections[0].target: Breathing.breathingScreen,
-
-        meta {
-          contents: "Not scheduled"
-        }
-
-        header {
-          count {
-            contents: "12 min"
-          }
-
-          title {
-            contents: "Breathing"
-          }
-        }
-      }
-
-      gapBetweenCardsFour = frame {
-        width: 100%,
-        height: 12px,
-        fill: .transparent
-      }
-
-      windCard = frame : PracticeCard.pendingPracticeCard {
-        connections[0].label: "Wind-down",
-        connections[0].target: WindDown.windDownScreen,
-
-        meta {
-          contents: "3 steps · breathe, neck, dim the lights"
-        }
-
-        header {
-          count {
-            contents: "21:30"
-          }
-
-          title {
-            contents: "Wind-down"
-          }
-        }
       }
     }
 
@@ -237,6 +317,29 @@ export todayScreen = frame {
     }
   }
 
+  // Quiet Undo snackbar floating above the nav. Hidden unless a log just
+  // happened or a log entry was deleted.
+  snackbarSlot = frame {
+    left: 20px,
+    bottom: 76px,
+    width: 372px,
+    display: .none,
+    children: snackbarInstance,
+
+    snackbarInstance = frame : Snackbar.snackbarAction {
+      width: 100%,
+
+      action {
+        connections[0].target: todayScreen,
+        connections[0].label: "Undo"
+      }
+
+      message {
+        contents: "Water logged"
+      }
+    }
+  }
+
   overlay = frame {
     left: 0px,
     top: 0px,
@@ -245,13 +348,14 @@ export todayScreen = frame {
     display: .none,
     children: [scrim, sheetArea],
 
+    // Full-bleed theme-aware scrim token at opacity 1: ink 35% in light,
+    // ground 65% in dark. Never an Ink fill with layer opacity.
     scrim = frame {
       left: 0px,
       top: 0px,
       width: 412px,
       height: 915px,
-      opacity: 0.35,
-      fill: colors.colors.ink
+      fill: colors.colors.scrim
     }
 
     sheetArea = frame {
@@ -263,61 +367,322 @@ export todayScreen = frame {
         stack: {direction: .column, justify-content: .end, align-items: .center}
       },
       fill: .transparent,
-      padding: 16px,
-      children: [pauseBlock, permissionsBlock],
+      padding: 20px,
+      children: [
+        hydrationBlock,
+        eyeBlock,
+        deskBlock,
+        breathBlock,
+        windBlock,
+        pauseBlock,
+        permissionsBlock,
+        hydrationCustomBlock,
+        hydrationLogBlock,
+        customTechniqueBlock,
+        techniquePickerBlock,
+        timePickerBlock
+      ],
+
+      hydrationBlock = frame : HydrationSettingsSheet.hydrationSettingsSheet {
+        display: .none,
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      eyeBlock = frame : EyeSettingsSheet.eyeSettingsSheet {
+        display: .none,
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      deskBlock = frame : DeskSettingsSheet.deskSettingsSheet {
+        display: .none,
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      breathBlock = frame : BreathingSettingsSheet.breathingSettingsSheet {
+        display: .none,
+
+        body {
+          techniqueGroup {
+            techniqueGrid {
+              customChip {
+                connections[0].target: todayCustomTechnique,
+                connections[0].label: "Custom technique"
+              }
+            }
+          }
+
+          switches {
+            scheduledFields {
+              timeField {
+                connections[0].target: todayBreathingTimePicker,
+                connections[0].label: "Scheduled time"
+              }
+
+              techniqueField {
+                connections[0].target: todayTechniquePicker,
+                connections[0].label: "Scheduled technique"
+              }
+            }
+          }
+        }
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      windBlock = frame : WindSettingsSheet.windSettingsSheet {
+        display: .none,
+
+        body {
+          timeGroup {
+            timeField {
+              connections[0].target: todayWindTimePicker,
+              connections[0].label: "Wind-down time"
+            }
+          }
+
+          techniqueGroup {
+            techniqueGrid {
+              customChip {
+                connections[0].target: todayWindCustomTechnique,
+                connections[0].label: "Custom technique"
+              }
+            }
+          }
+        }
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
 
       pauseBlock = frame : PauseSheet.pauseSheet {
-        display: .none
+        display: .none,
+
+        pause {
+          connections[0].target: todayPaused,
+          connections[0].label: "Pause until 16:00"
+        }
+
+        cancel {
+          connections[0].target: todayScreen,
+          connections[0].label: "Cancel"
+        }
       }
 
       permissionsBlock = frame : PermissionsSheet.permissionsSheet {
-        display: .none
+        display: .none,
+
+        allow {
+          connections[0].target: todayPermissionsSheetOn,
+          connections[0].label: "Allow notifications"
+        }
+
+        done {
+          connections[0].target: todayNotificationsOff,
+          connections[0].label: "Done"
+        }
+      }
+
+      hydrationCustomBlock = frame : WaterAmountSheet.waterAmountSheet {
+        display: .none,
+
+        log {
+          connections[0].target: todayLogged,
+          connections[0].label: "Log 300 ml"
+        }
+
+        cancel {
+          connections[0].target: todayScreen,
+          connections[0].label: "Cancel"
+        }
+      }
+
+      hydrationLogBlock = frame : HydrationLogSheet.hydrationLogSheet {
+        display: .none,
+
+        body {
+          entries {
+            entry1 {
+              row1 {
+                actions1 {
+                  edit1 {
+                    connections[0].target: todayHydrationLogEdit,
+                    connections[0].label: "Edit"
+                  }
+
+                  delete1 {
+                    connections[0].target: todayLogDeleted,
+                    connections[0].label: "Delete"
+                  }
+                }
+              }
+            }
+
+            entry2 {
+              row2 {
+                actions2 {
+                  edit2 {
+                    connections[0].target: todayHydrationLogEdit,
+                    connections[0].label: "Edit"
+                  }
+
+                  delete2 {
+                    connections[0].target: todayLogDeleted,
+                    connections[0].label: "Delete"
+                  }
+                }
+              }
+            }
+
+            entry3 {
+              row3 {
+                actions3 {
+                  edit3 {
+                    connections[0].target: todayHydrationLogEdit,
+                    connections[0].label: "Edit"
+                  }
+
+                  delete3 {
+                    connections[0].target: todayLogDeleted,
+                    connections[0].label: "Delete"
+                  }
+                }
+              }
+            }
+
+            entry4 {
+              row4 {
+                actions4 {
+                  edit4 {
+                    connections[0].target: todayHydrationLogEdit,
+                    connections[0].label: "Edit"
+                  }
+
+                  delete4 {
+                    connections[0].target: todayLogDeleted,
+                    connections[0].label: "Delete"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        done {
+          connections[0].target: todayScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      customTechniqueBlock = frame : CustomTechniqueSheet.customTechniqueSheet {
+        display: .none,
+
+        done {
+          connections[0].target: todayBreathingSheetCustom,
+          connections[0].label: "Done"
+        }
+      }
+
+      techniquePickerBlock = frame : TechniquePickerSheet.techniquePickerSheet {
+        display: .none,
+
+        body {
+          techniqueGrid {
+            customChip {
+              connections[0].target: todayTechniquePickerCustom,
+              connections[0].label: "Custom technique"
+            }
+          }
+        }
+
+        done {
+          connections[0].target: todayBreathingSheetScheduled,
+          connections[0].label: "Done"
+        }
+      }
+
+      timePickerBlock = frame : TimePickerSheet.timePickerSheetWindDown {
+        display: .none,
+
+        done {
+          connections[0].target: todayWindSheet,
+          connections[0].label: "Done"
+        }
       }
     }
   }
 }
 
 export todayNotificationsOff = frame : todayScreen {
-  doc: "Today with notifications off: one banner above the hydration card names the reason and the single Turn on action.",
+  doc: "Now with notifications off: one 64px banner above the hydration shelf names the reason and the single Turn on action; 6px air above and below keeps Wind-down peeking above the nav, and the column scrolls for the rest.",
   left: 820px,
   top: 0px,
 
   page {
     content {
-      bannerSlot {
-        display: .visible
+      gapAboveBanner {
+        height: 6px
       }
 
-      bannerGap {
-        display: .visible
+      gapBelowBanner {
+        height: 6px
+      }
+
+      bannerSlot {
+        display: .visible,
+
+        bannerNotifications {
+          display: .visible
+        }
       }
     }
   }
 }
 
 export todayDoNotDisturb = frame : todayScreen {
-  doc: "Today while Do Not Disturb is on: the banner names the system state, not a failure of the app, and offers Open settings.",
+  doc: "Now while Do Not Disturb is on: one 64px banner names the system state, not a failure of the app, and offers Open settings, which leaves for the system Do Not Disturb screen outside the app.",
   left: 1640px,
   top: 0px,
 
   page {
     content {
-      bannerGap {
-        display: .visible
+      gapBelowBanner {
+        height: 6px
+      }
+
+      gapAboveBanner {
+        height: 6px
       }
 
       bannerSlot {
         display: .visible,
 
-        @with-variant(Banner.bannerSettings)
-        bannerInstance {}
+        bannerDnd {
+          display: .visible
+        }
       }
     }
   }
 }
 
 export todayPaused = frame : todayScreen {
-  doc: "Today while all reminders are paused: the mode line says when the pause ends, the banner offers Resume, and the header action becomes Resume.",
+  doc: "Now paused for 1 hour (until 16:00): one 64px banner reads Paused until 16:00 with Reason Every practice still works by hand. and Resume; sill names the pause, header reads Resume, and every widget's state line reads Paused until 16:00 at full contrast while still usable by hand.",
   left: 2460px,
   top: 0px,
 
@@ -325,53 +690,380 @@ export todayPaused = frame : todayScreen {
     content {
       headerRow {
         pauseAction {
+          connections[0].target: todayScreen,
+          connections[0].label: "Resume",
+
           pauseText {
             contents: "Resume"
           }
         }
       }
 
-      pillRow {
-        modePill {
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 16:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
           label {
-            contents: "Work · paused until 16:00"
+            contents: "Day · paused until 16:00"
           }
         }
       }
 
       bannerSlot {
-        bannerInstance {
-          copy {
-            title {
-              contents: "Paused until 16:00"
+        display: .visible,
+
+        bannerPaused {
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+export todayPausedTonight = frame : todayScreen {
+  doc: "Now paused for tonight (from 15:00 until tomorrow 08:00): the 64px banner reads Paused until tomorrow 08:00 with its reason line and Resume, sill reads Day · paused until tomorrow 08:00, and each widget's state line says Paused until 08:00 at full contrast.",
+  left: 3280px,
+  top: 0px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayScreen,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
             }
 
-            body {
-              contents: "No reminders fire until then."
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 08:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 08:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 08:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 08:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 08:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            copy {
+              title {
+                contents: "Paused until tomorrow 08:00"
+              }
             }
           }
 
-          action {
-            actionLabel {
-              contents: "Resume"
-            }
-          }
+          display: .visible
         }
 
         display: .visible
       }
 
-      bannerGap {
+      sill {
+        line {
+          label {
+            contents: "Day · paused until tomorrow 08:00"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayPausedUntilResumed = frame : todayScreen {
+  doc: "Now paused until Resume is tapped: the 64px banner reads Paused until you resume with its reason line and Resume, sill reads Day · paused until you resume, and each widget's state line says Paused until you resume, all at full contrast with manual actions working.",
+  left: 4100px,
+  top: 0px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayScreen,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until you resume"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until you resume",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until you resume"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until you resume",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until you resume"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            copy {
+              title {
+                contents: "Paused until you resume"
+              }
+            }
+          }
+
+          display: .visible
+        }
+
         display: .visible
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Day · paused until you resume"
+          }
+        }
       }
     }
   }
 }
 
 export todayPausedSheet = frame : todayScreen {
-  doc: "Today with the Pause reminders sheet open over a 35% Ink scrim. The sheet chooses 1 hour, Tonight or Off, then confirms with Pause.",
-  left: 3280px,
-  top: 0px,
+  doc: "Now with the Pause reminders sheet open over the full-bleed colors.scrim scrim. 1 hour is selected in the radio list (until 16:00), the primary reads Pause until 16:00 (leading to the paused state), and a quiet Cancel closes without changing anything.",
+  left: 0px,
+  top: 1100px,
 
   overlay {
     display: .visible,
@@ -384,10 +1076,54 @@ export todayPausedSheet = frame : todayScreen {
   }
 }
 
+export todayPausedSheetTonight = frame : todayScreen {
+  doc: "Now with the Pause reminders sheet open and Tonight selected in the radio list: the row meta reads until 08:00, the primary reads Pause for tonight and leads to the paused-until-morning state.",
+  left: 820px,
+  top: 1100px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(PauseSheet.pauseSheetTonight)
+      pauseBlock {
+        pause {
+          connections[0].target: todayPausedTonight,
+          connections[0].label: "Pause for tonight"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayPausedSheetOff = frame : todayScreen {
+  doc: "Now with the Pause reminders sheet open and Until I resume selected in the radio list: the primary reads Pause until I resume, leading to the paused-until-resumed state; Cancel still closes.",
+  left: 1640px,
+  top: 1100px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(PauseSheet.pauseSheetOff)
+      pauseBlock {
+        pause {
+          connections[0].target: todayPausedUntilResumed,
+          connections[0].label: "Pause until I resume"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
 export todayPermissionsSheet = frame : todayScreen {
-  doc: "Today with the Permissions sheet open: the same rows as onboarding, one Allow notifications action and a quiet Done.",
-  left: 4100px,
-  top: 0px,
+  doc: "Now with the Permissions sheet open, both permissions off: the same two separate cards as onboarding, one Allow notifications action leading to the notifications-on state, and a quiet Done back to Now with notifications still off and the banner showing.",
+  left: 2460px,
+  top: 1100px,
 
   overlay {
     display: .visible,
@@ -400,9 +1136,1744 @@ export todayPermissionsSheet = frame : todayScreen {
   }
 }
 
+export todayPermissionsSheetOn = frame : todayScreen {
+  doc: "Now with the Permissions sheet showing notifications on and alarms not granted: Allow alarms and reminders leads to the ready state, Done closes back to Now.",
+  left: 3280px,
+  top: 1100px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(PermissionsSheet.permissionsSheetNotificationsOn)
+      permissionsBlock {
+        done {
+          connections[0].target: todayScreen
+        }
+
+        allow {
+          connections[0].target: todayPermissionsSheetReady,
+          connections[0].label: "Allow alarms and reminders"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayPermissionsSheetBlocked = frame : todayScreen {
+  doc: "Now with the Permissions sheet after notifications were refused twice: Notifications Off with the allow-in-settings hint, primary Open notification settings leading to the notifications-on state once allowed, and quiet Done returning to Now with notifications off.",
+  left: 4100px,
+  top: 1100px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(PermissionsSheet.permissionsSheetBlocked)
+      permissionsBlock {
+        allow {
+          connections[0].label: "Open notification settings"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayPermissionsSheetReady = frame : todayScreen {
+  doc: "Now with the Permissions sheet when both permissions are on: On and Granted tags, no primary ask, only quiet Done back to clean Now.",
+  left: 4920px,
+  top: 1100px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(PermissionsSheet.permissionsSheetReady)
+      permissionsBlock {
+        done {
+          connections[0].target: todayScreen
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayLogged = frame : todayScreen {
+  doc: "Now right after logging water (sample: a 250 ml quick add, 1.4 → 1.7 L): the glass rises and the quiet Snackbar pill sits above the nav reading Water logged with a 48px Undo that returns to the unlogged Now. No celebration.",
+  left: 4100px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        hydration {
+          content {
+            topRow {
+              stats {
+                totalRow {
+                  total {
+                    contents: "1.7 L"
+                  }
+                }
+              }
+
+              @with-variant(GlassMeter.glassMeterLogged)
+              glass {}
+            }
+          }
+        }
+      }
+    }
+  }
+
+  snackbarSlot {
+    display: .visible
+  }
+}
+
+export todayLogDeleted = frame : todayScreen {
+  doc: "Now right after deleting the 400 ml 13:05 entry from today's log: the glass drops to half (1.0 of 2.0 L) and the quiet Snackbar reads 400 ml log deleted with Undo returning to Now.",
+  left: 4920px,
+  top: 2200px,
+
+  snackbarSlot {
+    snackbarInstance {
+      message {
+        contents: "400 ml log deleted"
+      }
+    }
+
+    display: .visible
+  }
+
+  page {
+    content {
+      cards {
+        hydration {
+          content {
+            topRow {
+              stats {
+                totalRow {
+                  total {
+                    contents: "1.0 L"
+                  }
+                }
+              }
+
+              @with-variant(GlassMeter.glassMeterHalf)
+              glass {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayHydrationLog = frame : todayScreen {
+  doc: "Now with the Water log sheet open from the glass or total: four entries (09:15 250 ml, 11:40 500 ml, 13:05 400 ml, 14:20 250 ml), each with a 48px Edit that opens the edit sheet and Delete that removes it with an Undo snackbar; quiet Done closes.",
+  left: 4920px,
+  top: 5500px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      hydrationLogBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayHydrationLogEmpty = frame : todayScreen {
+  doc: "Now with the water log sheet open after every entry was deleted: the list gives way to one plain line No water logged yet. above Done, and Done closes.",
+  left: 0px,
+  top: 6600px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(HydrationLogSheet.hydrationLogSheetEmpty)
+      hydrationLogBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayHydrationLogEdit = frame : todayScreen {
+  doc: "Now with the edit sheet open from a log entry: Edit log, the entry's 250 ml between − and + steppers, primary Save change and quiet Cancel, both returning to today's log.",
+  left: 820px,
+  top: 6600px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(WaterAmountSheet.waterAmountSheetEditLog)
+      hydrationCustomBlock {
+        cancel {
+          connections[0].target: todayHydrationLog
+        }
+
+        log {
+          connections[0].target: todayHydrationLog,
+          connections[0].label: "Save change"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayHydrationCustom = frame : todayScreen {
+  doc: "Now with the Log amount sheet open from the Custom pebble: title Log amount, the big centred DM Mono amount 300 ml between − and + steppers, primary Log 300 ml leading to the logged snackbar state, and quiet Cancel back to Now.",
+  left: 1640px,
+  top: 6600px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      hydrationCustomBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayHydrationSheet = frame : todayScreen {
+  doc: "Now with the Hydration settings sheet open over the scrim: daily goal 2.0 L and First / Second / Third quick add pebbles 250 / 500 / 750 ml with steppers, airy groups and pinned Done.",
+  left: 0px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      hydrationBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayHydrationSheetMax = frame : todayScreen {
+  doc: "Now with the Hydration settings sheet at both upper bounds: goal 5.0 L and Third quick add at 2,000 ml, with the + targets faded; values hold at 1.3× text and Done stays pinned.",
+  left: 0px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(HydrationSettingsSheet.hydrationSettingsSheetMax)
+      hydrationBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayEyeSheet = frame : todayScreen {
+  doc: "Now with the Eye breaks settings sheet open: reminder interval 20 min, Second line switch on with the arm's-length sentence, and the live reminder preview showing both lines, with a pinned Done.",
+  left: 820px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      eyeBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayEyeSheetSecondOff = frame : todayScreen {
+  doc: "Now with the Eye breaks settings sheet and Second line off: the switch reads off and the preview shows the first line alone, so the choice is visible rather than implied.",
+  left: 820px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(EyeSettingsSheet.eyeSettingsSheetSecondOff)
+      eyeBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayDeskSheet = frame : todayScreen {
+  doc: "Now with the Body reset settings sheet open: support While Day is on, reminder interval 60 min and the four routines in rotation all switched on, with no range hint and pinned Done.",
+  left: 1640px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      deskBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayDeskSheetLocked = frame : todayScreen {
+  doc: "Now with the Body reset settings sheet at 30 min with three routines off: Jaw release stays on as the last routine, its switch locked and faded, and its row hint reads 20 s · last routine on.",
+  left: 1640px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(DeskSettingsSheet.deskSettingsSheetLocked)
+      deskBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayBreathingSheet = frame : todayScreen {
+  doc: "Now with the Breathing settings sheet open: default technique 4-7-8 with its pattern at data 13, duration 2 min, Haptic pacing on, Soft tone off, Scheduled session off and pinned Done.",
+  left: 2460px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      breathBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayBreathingSheetScheduled = frame : todayScreen {
+  doc: "Now with the Breathing settings sheet and Scheduled session on: the compact TIME 15:00 and TECHNIQUE Box fields sit under the switch, the whole sheet stays under the 686px cap and Done stays pinned.",
+  left: 3280px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(BreathingSettingsSheet.breathingSettingsSheetScheduled)
+      breathBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayBreathingSheetCustom = frame : todayScreen {
+  doc: "Now with the Breathing settings sheet after choosing Custom: the Custom chip is selected and the pattern line restates Inhale 4 · hold 4 · exhale 6; Done closes, the Custom chip reopens the editor.",
+  left: 2460px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(BreathingSettingsSheet.breathingSettingsSheetCustom)
+      breathBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayWindSheet = frame : todayScreen {
+  doc: "Now with the Wind-down settings sheet open: Time 21:30 opening the shared time picker state, the short day-end note, technique 4-7-8 selected with its pattern at data 13 and intended-for hint, and pinned Done.",
+  left: 4100px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      windBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export todayWindSheetDark = frame : todayScreen {
+  doc: "Now in dark appearance with the Wind-down settings sheet open: the same sheet and dusk card from dark tokens over the dark scrim token, with the 4-7-8 chip and Done in Breath and Ink.",
+  left: 4920px,
+  top: 3300px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      windBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayWindSheetCustom = frame : todayScreen {
+  doc: "Now with the Wind-down settings sheet after choosing Custom: the Custom chip is selected and the pattern line restates Inhale 4 · hold 4 · exhale 6; Done closes and the Custom chip reopens the editor.",
+  left: 3280px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(WindSettingsSheet.windSettingsSheetCustom)
+      windBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayWindTimePicker = frame : todayScreen {
+  doc: "Now with the shared 24-hour Wind-down time picker open from the Time field in apply-on-tap mode: 21:30 in DM Mono 32 Light, Hour 21 and Minute 30 steppers and Done returning to the Wind-down sheet.",
+  left: 3280px,
+  top: 5500px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      timePickerBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayBreathingTimePicker = frame : todayScreen {
+  doc: "Now with the shared 24-hour scheduled time picker open from the TIME field in apply-on-tap mode: 15:00, Hour 15 and Minute 00 and Done returning to the scheduled Breathing sheet.",
+  left: 4100px,
+  top: 5500px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(TimePickerSheet.timePickerSheetScheduled)
+      timePickerBlock {
+        done {
+          connections[0].target: todayBreathingSheetScheduled
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayTechniquePicker = frame : todayScreen {
+  doc: "Now with the Scheduled technique picker open from the TECHNIQUE field: six chips with Box selected, pattern Inhale 4 · hold 4 · exhale 4 · hold 4 with its intended-for hint, Done returning to the scheduled Breathing sheet; Custom opens the Custom technique editor.",
+  left: 820px,
+  top: 5500px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      techniquePickerBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayTechniquePickerCustom = frame : todayScreen {
+  doc: "Now with the Custom technique editor open from the Scheduled technique picker: three phases (Inhale 4, Hold 4, Exhale 6), Add phase, the restated pattern and Done returning to the picker.",
+  left: 1640px,
+  top: 5500px,
+
+  overlay {
+    sheetArea {
+      customTechniqueBlock {
+        done {
+          connections[0].target: todayTechniquePicker,
+          connections[0].label: "Done"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+}
+
+export todayTechniquePickerCustomFour = frame : todayScreen {
+  doc: "Now with the Custom technique editor at four phases from the Scheduled technique picker: Phase 4 · Hold at 1 s with − faded, Remove phase 4, and the four-phase pattern restated.",
+  left: 2460px,
+  top: 5500px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(CustomTechniqueSheet.customTechniqueSheetFour)
+      customTechniqueBlock {
+        done {
+          connections[0].target: todayTechniquePicker
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayCustomTechnique = frame : todayScreen {
+  doc: "Now with the Custom technique editor open from the Breathing sheet: three phases, Add phase, pattern Inhale 4 · hold 4 · exhale 6 and Done returning to the Breathing sheet with Custom selected.",
+  left: 4100px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      customTechniqueBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayCustomTechniqueFour = frame : todayScreen {
+  doc: "Now with the Custom technique editor at four phases from the Breathing sheet: Phase 4 · Hold at 1 s with its − target faded, the action reads Remove phase 4, and Done returns to the Breathing sheet with Custom selected.",
+  left: 4920px,
+  top: 4400px,
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      @with-variant(CustomTechniqueSheet.customTechniqueSheetFour)
+      customTechniqueBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayWindCustomTechnique = frame : todayScreen {
+  doc: "Now with the Custom technique editor open from the Wind-down sheet: three phases, Add phase, pattern restated and Done returning to the Wind-down sheet with Custom selected.",
+  left: 0px,
+  top: 5500px,
+
+  overlay {
+    sheetArea {
+      customTechniqueBlock {
+        done {
+          connections[0].target: todayWindSheetCustom,
+          connections[0].label: "Done"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+}
+
+export todayBreathingScheduled = frame : todayScreen {
+  doc: "Now with a daily scheduled breathing session turned on: the Breathe band shows its default 2 min · 4-7-8 and a schedule line reading Scheduled 15:00 on the BreathSoft band; Begin still starts immediately.",
+  left: 3280px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  display: .visible,
+                  contents: "Scheduled 15:00"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayEvening = frame : todayScreen {
+  doc: "Now in Evening: sill reads Evening · next 21:30, Wind-down leads the sill (first card, lit lamp, 21:30), then Hydration, Breathe, and the two daytime practices stated only in words: Eye breaks Back tomorrow 09:20 with the day's beads filled, Body reset Back tomorrow 10:00 with no next-routine dot. Tiles and pebbles still work by hand.",
+  left: 0px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        overrides: [
+          move(cards.windCard, after = .nil),
+          move(cards.breathCard, after = cards.hydration)
+        ],
+
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Back tomorrow 10:00"
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(EyeBand.eyeBandDone)
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Back tomorrow 09:20"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Evening · next 21:30"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayQuietHours = frame : todayScreen {
+  doc: "Now in Night: sill swaps the sun for a moon and reads Night · until 08:00, a calm note says Night until 08:00. Every practice still works by hand, and cards stay at full contrast — Wind-down (done for tonight) leads, Hydration Back at 09:00, Breathe Night until 08:00, Eye breaks Back at 09:20, Body reset Back at 10:00. Nothing fires.",
+  left: 820px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        overrides: [
+          move(cards.windCard, after = .nil),
+          move(cards.breathCard, after = cards.hydration)
+        ],
+
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Back at 10:00"
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(EyeBand.eyeBandDone)
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Back at 09:20"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Night until 08:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Back at 09:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(WindCard.windCardDone)
+        windCard {}
+      }
+
+      sill {
+        line {
+          dayGlyph {
+            display: .none
+          }
+
+          label {
+            contents: "Night · until 08:00"
+          }
+
+          nightGlyph {
+            display: .visible
+          }
+        }
+      }
+
+      quietNoteWrap {
+        display: .visible
+      }
+    }
+  }
+}
+
+export todayComplete = frame : todayScreen {
+  doc: "Now at the end of a completed day: sill reads Evening · done for today, Wind-down leads with Done for tonight (dim lamp, all beads checked), Hydration is at its goal — 2.0 L of 2.0 L beside the full glass — Eye breaks read Back tomorrow 09:20 with all six beads filled, Body reset Back tomorrow 10:00, Breathe at its default. Plain, no celebration.",
+  left: 1640px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        overrides: [
+          move(cards.windCard, after = .nil),
+          move(cards.breathCard, after = cards.hydration)
+        ],
+
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Back tomorrow 10:00"
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(EyeBand.eyeBandDone)
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Back tomorrow 09:20"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                totalRow {
+                  total {
+                    contents: "2.0 L"
+                  }
+                }
+              }
+
+              @with-variant(GlassMeter.glassMeterFull)
+              glass {}
+            }
+          }
+        }
+
+        @with-variant(WindCard.windCardDone)
+        windCard {}
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Evening · done for today"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayOverGoal = frame : todayScreen {
+  doc: "Now past the water goal at day's end: the full glass and 2.3 L of 2.0 L sit beside a plain meta line reading 300 ml over — no warning, no cap, no colour — with Wind-down done, Eye breaks filled and Back tomorrow 09:20, Body reset Back tomorrow 10:00.",
+  left: 2460px,
+  top: 2200px,
+
+  page {
+    content {
+      cards {
+        overrides: [
+          move(cards.windCard, after = .nil),
+          move(cards.breathCard, after = cards.hydration)
+        ],
+
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Back tomorrow 10:00"
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(EyeBand.eyeBandDone)
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Back tomorrow 09:20"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                totalRow {
+                  total {
+                    contents: "2.3 L"
+                  }
+                }
+
+                meta {
+                  display: .visible
+                }
+              }
+
+              @with-variant(GlassMeter.glassMeterFull)
+              glass {}
+            }
+          }
+        }
+
+        @with-variant(WindCard.windCardDone)
+        windCard {}
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Evening · done for today"
+          }
+        }
+      }
+    }
+  }
+}
+
 @with-context(appearance="dark")
 export todayDark = frame : todayScreen {
-  doc: "Today in dark appearance: the same composition, pinned dark, with Breath lifting to its dark token.",
+  doc: "Now in dark appearance: the same composition and quiet adjust controls on the dark ground, with BreathLight marking water, the active lantern and the primary action; scrims and sheets use the dark tokens.",
+  left: 3280px,
+  top: 6600px
+}
+
+export todayNotificationsOffDnd = frame : todayScreen {
+  doc: "Now with notifications off and Do Not Disturb on at the same time: two 64px banners stack 8px apart in priority order — Notifications off with Turn on, then Do Not Disturb is on with Open settings — above the cards in the scrolling column; neither hides the other.",
   left: 4920px,
-  top: 0px
+  top: 0px,
+
+  page {
+    content {
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      bannerSlot {
+        display: .visible,
+
+        bannerNotifications {
+          display: .visible
+        }
+
+        bannerDnd {
+          display: .visible
+        }
+      }
+    }
+  }
+}
+
+export todayPausedNotificationsOff = frame : todayScreen {
+  doc: "Now paused until 16:00 with notifications also off: two 64px banners stack in priority order — Notifications off (Turn on) first, then Paused until 16:00 (Resume) — with an 8px gap in the scrolling column; header and sill read Resume and paused, and widget state lines name the pause.",
+  left: 0px,
+  top: 7700px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayNotificationsOff,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            action {
+              connections[0].target: todayNotificationsOff,
+              connections[0].label: "Resume"
+            }
+          }
+
+          display: .visible
+        }
+
+        display: .visible,
+
+        bannerNotifications {
+          display: .visible
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 16:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Day · paused until 16:00"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayPausedDnd = frame : todayScreen {
+  doc: "Now paused until 16:00 with Do Not Disturb also on: two 64px banners stack in priority order — Paused until 16:00 (Resume) first, then Do Not Disturb is on (Open settings) — with an 8px gap in the scrolling column; header, sill and widget state lines still name the pause.",
+  left: 820px,
+  top: 7700px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayDoNotDisturb,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            action {
+              connections[0].target: todayDoNotDisturb,
+              connections[0].label: "Resume"
+            }
+          }
+
+          display: .visible
+        }
+
+        display: .visible,
+
+        bannerDnd {
+          display: .visible
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 16:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Day · paused until 16:00"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayPausedNotificationsOffDnd = frame : todayScreen {
+  doc: "Now with all three banners at once: Notifications off (Turn on), Paused until 16:00 (Resume) and Do Not Disturb is on (Open settings) stack 8px apart in priority order above the cards; the column scrolls, so nothing clips or overlaps the pinned nav, and every card stays at full contrast with its paused state line.",
+  left: 1640px,
+  top: 7700px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayNotificationsOffDnd,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            action {
+              connections[0].target: todayNotificationsOffDnd,
+              connections[0].label: "Resume"
+            }
+          }
+
+          display: .visible
+        }
+
+        display: .visible,
+
+        bannerNotifications {
+          display: .visible
+        }
+
+        bannerDnd {
+          display: .visible
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 16:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Day · paused until 16:00"
+          }
+        }
+      }
+    }
+  }
+}
+
+export todayQuietHoursBanners = frame : todayScreen {
+  doc: "Now in Night with notifications off and Do Not Disturb on: the moon sill and calm Night note sit above two stacked 64px banners (Notifications off then Do Not Disturb), then the full-contrast cards led by Wind-down (done for tonight); the column scrolls clear of the pinned nav.",
+  left: 2460px,
+  top: 7700px,
+
+  page {
+    content {
+      cards {
+        overrides: [
+          move(cards.windCard, after = .nil),
+          move(cards.breathCard, after = cards.hydration)
+        ],
+
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Back at 10:00"
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(EyeBand.eyeBandDone)
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Back at 09:20"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Night until 08:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Back at 09:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        @with-variant(WindCard.windCardDone)
+        windCard {}
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      sill {
+        line {
+          dayGlyph {
+            display: .none
+          }
+
+          label {
+            contents: "Night · until 08:00"
+          }
+
+          nightGlyph {
+            display: .visible
+          }
+        }
+      }
+
+      bannerSlot {
+        display: .visible,
+
+        bannerDnd {
+          display: .visible
+        }
+
+        bannerNotifications {
+          display: .visible
+        }
+      }
+
+      quietNoteWrap {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export todayBannersDark = frame : todayScreen {
+  doc: "Now in dark appearance with all three banners stacked — Notifications off, Paused until 16:00 and Do Not Disturb is on — showing the same 64px cards, typography and spacing from dark tokens on the dark ground, with the column scrolling under the pinned nav.",
+  left: 3280px,
+  top: 7700px,
+
+  page {
+    content {
+      headerRow {
+        pauseAction {
+          connections[0].target: todayNotificationsOffDnd,
+          connections[0].label: "Resume",
+
+          pauseText {
+            contents: "Resume"
+          }
+        }
+      }
+
+      bannerSlot {
+        bannerPaused {
+          content {
+            action {
+              connections[0].target: todayNotificationsOffDnd,
+              connections[0].label: "Resume"
+            }
+          }
+
+          display: .visible
+        }
+
+        display: .visible,
+
+        bannerNotifications {
+          display: .visible
+        }
+
+        bannerDnd {
+          display: .visible
+        }
+      }
+
+      gapAboveBanner {
+        height: 6px
+      }
+
+      gapBelowBanner {
+        height: 6px
+      }
+
+      cards {
+        deskCard {
+          content {
+            tiles {
+              wristsTile {
+                nextDot {
+                  display: .none
+                }
+              }
+            }
+
+            header {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        hydration {
+          content {
+            topRow {
+              stats {
+                meta {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+
+                layout.stack.item-gap: 0
+              }
+            }
+          }
+        }
+
+        eyeCard {
+          content {
+            topRow {
+              copy {
+                meta {
+                  contents: "Paused until 16:00"
+                }
+              }
+            }
+          }
+        }
+
+        breathCard {
+          content {
+            band {
+              copy {
+                stateNote {
+                  contents: "Paused until 16:00",
+                  display: .visible
+                }
+              }
+            }
+          }
+        }
+
+        windCard {
+          content {
+            column {
+              header {
+                copy {
+                  meta {
+                    contents: "Paused until 16:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      sill {
+        line {
+          label {
+            contents: "Day · paused until 16:00"
+          }
+        }
+      }
+    }
+  }
+}
+
+cards = frame {
+  width: 100%,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
+  fill: .transparent,
+  children: [hydration, eyeCard, deskCard, breathCard, windCard],
+
+  hydration = frame : HydrationCard.hydrationCard {
+    width: 100%,
+
+    content {
+      topRow {
+        glass {
+          connections[0].target: todayHydrationLog,
+          connections[0].label: "Water log"
+        }
+
+        stats {
+          connections[0].target: todayHydrationLog,
+          connections[0].label: "Water log"
+        }
+
+        adjust {
+          connections[0].target: todayHydrationSheet,
+          connections[0].label: "Adjust hydration"
+        }
+      }
+
+      quickAdd {
+        add250 {
+          connections[0].target: todayLogged,
+          connections[0].label: "Log 250 ml"
+        }
+
+        add500 {
+          connections[0].target: todayLogged,
+          connections[0].label: "Log 500 ml"
+        }
+
+        add750 {
+          connections[0].target: todayLogged,
+          connections[0].label: "Log 750 ml"
+        }
+
+        addCustom {
+          connections[0].target: todayHydrationCustom,
+          connections[0].label: "Log amount"
+        }
+      }
+    }
+  }
+
+  eyeCard = frame : EyeBand.eyeBand {
+    width: 100%,
+    connections[0].label: "Eye breaks",
+    connections[0].target: EyeBreak.eyeBreakScreen,
+
+    content {
+      topRow {
+        adjust {
+          connections[0].target: todayEyeSheet,
+          connections[0].label: "Adjust eye breaks"
+        }
+      }
+    }
+  }
+
+  deskCard = frame : DeskBodyCard.deskBodyCard {
+    width: 100%,
+
+    content {
+      header {
+        adjust {
+          connections[0].target: todayDeskSheet,
+          connections[0].label: "Adjust body reset"
+        }
+      }
+
+      tiles {
+        neckTile {
+          connections[0].target: DeskRoutine.deskRoutineNeck,
+          connections[0].label: "Neck and shoulders"
+        }
+
+        wristsTile {
+          connections[0].target: DeskRoutine.deskRoutineScreen,
+          connections[0].label: "Wrists and forearms"
+        }
+
+        jawTile {
+          connections[0].target: DeskRoutine.deskRoutineJaw,
+          connections[0].label: "Jaw release"
+        }
+
+        standTile {
+          connections[0].target: DeskRoutine.deskRoutineStand,
+          connections[0].label: "Stand and move"
+        }
+      }
+    }
+  }
+
+  breathCard = frame : BreathingBand.breathingBand {
+    width: 100%,
+
+    content {
+      header {
+        adjust {
+          connections[0].target: todayBreathingSheet,
+          connections[0].label: "Adjust breathing"
+        }
+      }
+
+      band {
+        begin {
+          connections[0].target: Breathing.breathingScreen,
+          connections[0].label: "Begin"
+        }
+      }
+    }
+  }
+
+  windCard = frame : WindCard.windCard {
+    width: 100%,
+    connections[0].label: "Wind-down",
+    connections[0].target: WindDown.windDownScreen,
+
+    content {
+      column {
+        header {
+          trailing {
+            adjust {
+              connections[0].target: todayWindSheet,
+              connections[0].label: "Adjust wind-down"
+            }
+          }
+        }
+      }
+    }
+  }
 }

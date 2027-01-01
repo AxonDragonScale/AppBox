@@ -7,10 +7,11 @@
     "encoding": "hex"
   },
   "canvasColor": { "file": "tokens/colors.elyx", "token": "colors.canvas" },
+  "fonts": { "include": ["fonts"] },
   "defaults": {
     "text": {
       "font": {
-        "family": "Roboto",
+        "family": "DM Sans",
         "style": "Regular"
       },
       "fontSize": 15,

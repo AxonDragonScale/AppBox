@@ -1,0 +1,151 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/choiceChip.elyx" as ChoiceChip
+import "components/actions/button.elyx" as Button
+
+// The scheduled technique picker, opened from the Scheduled technique row in
+// the Breathing sheet. The same six-chip grid as the default technique: one tap
+// selects and the pattern line restates it; Done (or the scrim) closes back to
+// the Breathing sheet with the choice kept. Custom opens the shared Custom
+// technique editor. Selecting applies on tap; there is no Save.
+export techniquePickerSheet = frame : Sheet.sheet {
+  doc: "Scheduled technique picker: six technique chips — Box selected, 4-7-8, Coherent, Extended exhale, Physiological sigh, Custom — the restated pattern Inhale 4 · hold 4 · exhale 4 · hold 4, its intended-for hint, and Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Scheduled technique"
+  }
+
+  support = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Used for the daily session at 15:00.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.sm
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [techniqueGrid, pattern, intendedHint],
+
+    techniqueGrid = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        grid: {
+          columns: [1fr, 1fr],
+          column-gap: spacing.gap.sm,
+          row-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [
+        boxChip,
+        fourSevenEightChip,
+        coherentChip,
+        extendedChip,
+        sighChip,
+        customChip
+      ],
+
+      boxChip = frame : ChoiceChip.choiceChipSelected {
+        width: 100%,
+
+        label {
+          contents: "Box"
+        }
+      }
+
+      fourSevenEightChip = frame : ChoiceChip.choiceChip {
+        width: 100%,
+
+        label {
+          contents: "4-7-8"
+        }
+      }
+
+      coherentChip = frame : ChoiceChip.choiceChip {
+        width: 100%,
+
+        label {
+          contents: "Coherent"
+        }
+      }
+
+      extendedChip = frame : ChoiceChip.choiceChip {
+        width: 100%,
+
+        label {
+          contents: "Extended exhale"
+        }
+      }
+
+      sighChip = frame : ChoiceChip.choiceChip {
+        width: 100%,
+
+        label {
+          contents: "Physiological sigh"
+        }
+      }
+
+      customChip = frame : ChoiceChip.choiceChip {
+        width: 100%,
+
+        label {
+          contents: "Custom"
+        }
+      }
+    }
+
+    pattern = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Inhale 4 · hold 4 · exhale 4 · hold 4",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+
+    intendedHint = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Intended for a steady reset between tasks.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}

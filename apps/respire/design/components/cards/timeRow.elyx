@@ -1,0 +1,76 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/clock.svg" as clockIcon
+import "icons/chevronRight.svg" as chevronIcon
+
+// A 24-hour time field inside a practice sheet: a full-width 48px-minimum
+// Ground pill outlined in RuleStrong, with the row label at left and a clock
+// cue, DM Mono time and chevron at right. It reads as one quiet control, not a
+// display figure. Content overrides keep the contentRow/copy/label/value names.
+export timeRow = frame {
+  doc: "Time field: full-width 48px-minimum Ground pill with a 1px RuleStrong outline, Ink label at left, and a clock cue, DM Mono 20 Medium tabular time and chevron at right; opens the 24-hour time picker.",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  children: contentRow,
+
+  contentRow = frame {
+    width: 100%,
+    height: .auto,
+    min-height: 48px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: copy,
+
+    copy = frame {
+      width: 100%,
+      height: .auto,
+      min-height: 48px,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: colors.colors.ground,
+      border: colors.colors.ruleStrong,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.lg],
+      children: [label, clock, value, chevron],
+
+      label = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Time",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body
+      }
+
+      clock = asset {
+        width: 18px,
+        height: 18px,
+        fill: colors.colors.inkMuted,
+        contents: clockIcon
+      }
+
+      value = text {
+        fill: colors.colors.ink,
+        contents: "21:30",
+        font-size: typo.fontSize.title,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.title,
+        font-features: .tabular-figures
+      }
+
+      chevron = asset {
+        width: 20px,
+        height: 20px,
+        fill: colors.colors.inkMuted,
+        contents: chevronIcon
+      }
+    }
+  }
+}

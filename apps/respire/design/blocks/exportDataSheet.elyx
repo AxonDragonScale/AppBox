@@ -1,0 +1,345 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// Export data in Settings: a quiet sheet that says what the backup holds, the
+// dated file name Android's save picker suggests (respire-backup-YYYY-MM-DD.json,
+// version 1 JSON) and that the file goes only where the person chooses. The
+// primary action hands off to Android's system save picker (Storage Access
+// Framework, no storage permission); the app never sees a path. Back from the
+// picker with no file returns to Settings with no message; a chosen location
+// shows the transient exporting state and then returns to Settings with the
+// quiet Export saved pill. A write failure shows the failed variant; no red and
+// no fake destination path. The body scrolls under a 478px cap so the actions
+// stay pinned at larger type.
+@variants(exportDataSheetEmpty, exportDataSheetExporting, exportDataSheetFailed)
+export exportDataSheet = frame : Sheet.sheet {
+  doc: "Export info sheet: title Export data, support, What's included card (Water log, Practice history, Settings), the FILE card with respire-backup-2027-01-01.json and Version 1 backup, privacy note, primary Choose where to save and quiet Cancel.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.md,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(save, after = body),
+    insert(cancel, after = save)
+  ],
+
+  title {
+    contents: "Export data"
+  }
+
+  support = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "A backup of what Respire keeps on this phone.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [includedCard, fileCard, bodyNote],
+
+    includedCard = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.inner,
+      padding: spacing.gap.lg,
+      children: [includedTitle, waterRow, practiceRow, settingsRow],
+
+      includedTitle = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "What's included",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
+
+      waterRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [waterLabel, waterDetail],
+
+        waterLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Water log",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        waterDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Every logged glass, with its amount and time.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      practiceRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [practiceLabel, practiceDetail],
+
+        practiceLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Practice history",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        practiceDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Eye breaks, body resets, breathing and wind-down records.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      settingsRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [settingsLabel, settingsDetail],
+
+        settingsLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Settings",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        settingsDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Weekly schedule, reminder sound and vibration, and practice preferences.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+    }
+
+    fileCard = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xxs
+        }
+      },
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.inner,
+      padding: [spacing.gap.md, spacing.gap.lg],
+      children: [fileCaption, fileName, fileMeta],
+
+      fileCaption = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "FILE",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      fileName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "respire-backup-2027-01-01.json",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data
+      }
+
+      fileMeta = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Version 1 backup, named for today. You can rename it in the picker.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
+    }
+
+    bodyNote = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Android asks where to save it. Respire has no internet permission; the file goes only where you choose.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  save = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Choose where to save"
+    }
+  }
+
+  cancel = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+}
+
+export exportDataSheetEmpty = frame : exportDataSheet {
+  doc: "Export info sheet with no records yet: support says the backup includes settings only, Water log and Practice history read No entries yet, export stays available with the same actions.",
+  left: 0px,
+  top: 760px,
+
+  support {
+    contents: "No records yet. The backup includes your settings."
+  }
+
+  body {
+    includedCard {
+      waterRow {
+        waterDetail {
+          contents: "No entries yet."
+        }
+      }
+
+      practiceRow {
+        practiceDetail {
+          contents: "No entries yet."
+        }
+      }
+    }
+  }
+}
+
+export exportDataSheetExporting = frame : exportDataSheet {
+  doc: "Transient export-in-progress sheet after Android's save picker returns a location: support Saving your backup., the file card with Version 1 backup, a quiet Writing the file where you chose. line and no actions; closes to Settings with Export saved or to the failed variant.",
+  left: 0px,
+  top: 1520px,
+
+  body {
+    includedCard {
+      display: .none
+    }
+
+    fileCard {
+      fileMeta {
+        contents: "Version 1 backup."
+      }
+    }
+
+    bodyNote {
+      contents: "Writing the file where you chose."
+    }
+  }
+
+  save {
+    display: .none
+  }
+
+  cancel {
+    display: .none
+  }
+
+  support {
+    contents: "Saving your backup."
+  }
+}
+
+export exportDataSheetFailed = frame : exportDataSheet {
+  doc: "Export failure sheet: title Couldn't save the backup, plain line that the file wasn't saved and data on the phone is unchanged, quiet line that Android didn't finish writing, primary Try another location and quiet Done.",
+  left: 0px,
+  top: 1900px,
+
+  body {
+    includedCard {
+      display: .none
+    }
+
+    fileCard {
+      display: .none
+    }
+
+    bodyNote {
+      contents: "Android didn't finish writing the file. Try another location, or check that the storage is available."
+    }
+  }
+
+  title {
+    contents: "Couldn't save the backup"
+  }
+
+  support {
+    contents: "The backup file wasn't saved. Your data on this phone is unchanged."
+  }
+
+  save {
+    label {
+      contents: "Try another location"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Done"
+    }
+  }
+}

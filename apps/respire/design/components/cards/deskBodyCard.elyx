@@ -1,0 +1,102 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/primitives/pebbleTile.elyx" as PebbleTile
+import "components/actions/adjustButton.elyx" as AdjustButton
+
+// Body reset as a routine tile card: header with the quiet adjust control plus a
+// 2×2 grid of pebble tiles, one per routine, each with its pose glyph. Tapping
+// a tile starts that routine; the adjust control opens Body reset settings. The
+// meta line names the next reset and its routine, and that tile carries a small
+// Breath dot so the next one is visible at a glance.
+export deskBodyCard = frame : ShelfCard.shelfCard {
+  doc: "Body reset tile card: Body reset over Next 15:00 · Wrists and forearms beside the quiet adjust control, then a 2×2 grid of 48px-minimum pebble tiles — Neck and shoulders, Wrists, Jaw, Stand and move; the next routine's tile carries a small Breath dot.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(content, after = .nil)],
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    fill: .transparent,
+    children: [header, tiles],
+
+    header = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {item-gap: spacing.gap.lg}},
+      fill: .transparent,
+      children: [copy, adjust],
+
+      copy = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        fill: .transparent,
+        children: [title, meta],
+
+        title = text {
+          fill: colors.colors.ink,
+          contents: "Body reset",
+          font-size: typo.fontSize.practice,
+          font-family: typo.fontFamily.display,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.practice
+        }
+
+        meta = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Next 15:00 · Wrists and forearms",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+      }
+
+      adjust = frame : AdjustButton.adjustButton {
+        transform: [1, 0, 0, 0, 1, -7]
+      }
+    }
+
+    tiles = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        grid: {
+          columns: [1fr, 1fr],
+          column-gap: spacing.gap.sm,
+          row-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [neckTile, wristsTile, jawTile, standTile],
+
+      neckTile = frame : PebbleTile.pebbleTile {
+        width: 100%
+      }
+
+      wristsTile = frame : PebbleTile.pebbleTileWrists {
+        width: 100%,
+
+        nextDot {
+          display: .visible
+        }
+      }
+
+      jawTile = frame : PebbleTile.pebbleTileJaw {
+        width: 100%
+      }
+
+      standTile = frame : PebbleTile.pebbleTileStand {
+        width: 100%
+      }
+    }
+  }
+}

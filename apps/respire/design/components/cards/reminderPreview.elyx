@@ -1,0 +1,164 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/objects/objectGlyph.elyx" as ObjectGlyph
+
+// A static sample of an eye-break reminder, so the notification permission
+// has something concrete to point at. The action words sit inside faint ghost
+// pills that match the notification layout, but without a RuleStrong outline
+// or solid Breath fill — no control cues, so the sample never reads as tappable.
+@variants(reminderPreviewSecondLine)
+export reminderPreview = frame {
+  doc: "Reminder preview: a static eye-break notification card with Window glyph, RESPIRE · NOW, 14:20, reminder line and faint non-interactive ghost pills for Done, Snooze and Skip (tonal BreathSoft, hairline Rule, plain text).",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.card,
+  padding: spacing.gap.lg,
+  children: [head, body, secondLine, foot],
+
+  head = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: .transparent,
+    children: [identity, time],
+
+    identity = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+      fill: .transparent,
+      children: [glyph, eyebrow],
+
+      glyph = frame : ObjectGlyph.objectGlyph {}
+
+      eyebrow = text {
+        fill: colors.colors.inkMuted,
+        contents: "RESPIRE · NOW",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+    }
+
+    time = text {
+      fill: colors.colors.inkMuted,
+      contents: "14:20",
+      font-size: typo.fontSize.data,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.data,
+      font-features: .tabular-figures
+    }
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.ink,
+    contents: "Look at something 20 feet away for 20 seconds.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  secondLine = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: "Then sit back to arm's length from the screen.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  // Ghost action row: same order and pill shapes as the real notification,
+  // deliberately quiet (BreathSoft tonal pill, Rule hairline, plain text) so
+  // it reads as a picture of actions, never as controls.
+  foot = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [ghostDone, ghostSnooze, ghostSkip],
+
+    ghostDone = frame {
+      width: .auto,
+      height: 36px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.colors.breathSoft,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, 14px],
+      children: ghostDoneLabel,
+
+      ghostDoneLabel = text {
+        fill: colors.colors.breath,
+        contents: "Done",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
+      }
+    }
+
+    ghostSnooze = frame {
+      width: .auto,
+      height: 36px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, 14px],
+      children: ghostSnoozeLabel,
+
+      ghostSnoozeLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Snooze",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
+      }
+    }
+
+    ghostSkip = frame {
+      width: .auto,
+      height: 36px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: .transparent,
+      corner-radius: metrics.radius.pill,
+      padding: [0px, spacing.gap.sm],
+      children: ghostSkipLabel,
+
+      ghostSkipLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "Skip",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.medium,
+        line-height: typo.lineHeight.meta
+      }
+    }
+  }
+}
+
+export reminderPreviewSecondLine = frame : reminderPreview {
+  doc: "Reminder preview with the optional eye-break second line: the same card adds Then sit back to arm's length from the screen. under the first reminder line.",
+  left: 0px,
+  top: 280px,
+
+  secondLine {
+    display: .visible
+  }
+}

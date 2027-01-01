@@ -1,20 +1,31 @@
 import "tokens/colors.elyx" as colors
-import "tokens/shape.elyx" as metrics
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
 import "components/feedback/sheet.elyx" as Sheet
+import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/cards/permissionRow.elyx" as PermissionRow
 import "components/actions/button.elyx" as Button
 
-// The permissions sheet over Today: the same rows as onboarding and Settings,
-// with one primary action for whichever permission is still missing.
+// The permissions sheet over Now or Settings: the same two separate cards,
+// state tags, reasons and footnotes as onboarding, with one primary action for
+// whichever permission is still missing and a quiet Done. Each permission owns
+// its own flat card; the special-access note sits in the alarms card it
+// explains and the works-by-hand footer sits below both cards.
+@variants(
+  permissionsSheetNotificationsOn,
+  permissionsSheetBlocked,
+  permissionsSheetNotificationsOff,
+  permissionsSheetReady
+)
 export permissionsSheet = frame : Sheet.sheet {
-  doc: "Permissions sheet: same two permission rows and reasons as onboarding, one Allow notifications action and a quiet Done.",
+  doc: "Permissions sheet, both off: two separate cards — Notifications Off and Alarms and reminders Not granted with its special-access note — then the works-by-hand footer, Allow notifications as the one primary action and a quiet Done.",
   left: 0px,
   top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
   overrides: [
-    insert(notifRow, after = Sheet.sheet.title),
-    insert(rule, after = notifRow),
-    insert(alarmsRow, after = rule),
-    insert(allow, after = alarmsRow),
+    insert(cards, after = Sheet.sheet.title),
+    insert(footerNote, after = cards),
+    insert(allow, after = footerNote),
     insert(done, after = allow)
   ],
 
@@ -22,46 +33,92 @@ export permissionsSheet = frame : Sheet.sheet {
     contents: "Permissions"
   }
 
-  notifRow = frame : PermissionRow.permissionRow {
+  cards = frame {
     width: 100%,
-
-    head {
-      label {
-        contents: "Notifications"
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.md
       }
+    },
+    fill: .transparent,
+    children: [notifCard, alarmsCard],
 
-      status {
-        contents: "Off"
+    notifCard = frame : ShelfCard.shelfCard {
+      width: 100%,
+      overrides: [insert(notifRow, after = .nil)],
+
+      notifRow = frame : PermissionRow.permissionRow {
+        width: 100%,
+
+        head {
+          label {
+            contents: "Notifications"
+          }
+
+          status {
+            statusLabel {
+              contents: "Off"
+            }
+          }
+        }
+
+        reason {
+          contents: "Lets reminders appear on screen. Without it, reminders are scheduled but none appear."
+        }
       }
     }
 
-    reason {
-      contents: "Reminders arrive as notifications. Without it, none appear."
+    alarmsCard = frame : ShelfCard.shelfCard {
+      width: 100%,
+      layout.stack.item-gap: spacing.gap.sm,
+      overrides: [
+        insert(alarmsRow, after = .nil),
+        insert(specialNote, after = alarmsRow)
+      ],
+
+      alarmsRow = frame : PermissionRow.permissionRow {
+        width: 100%,
+
+        head {
+          label {
+            contents: "Alarms and reminders"
+          }
+
+          status {
+            statusLabel {
+              contents: "Not granted"
+            }
+          }
+        }
+
+        reason {
+          contents: "Delivers reminders on time. Without it, reminders may arrive a few minutes late."
+        }
+      }
+
+      specialNote = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Android grants alarms and reminders as special access, in its own settings screen.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro
+      }
     }
   }
 
-  rule = frame {
+  footerNote = text {
     width: 100%,
-    height: metrics.size.rule,
-    fill: colors.colors.rule
-  }
-
-  alarmsRow = frame : PermissionRow.permissionRow {
-    width: 100%,
-
-    head {
-      label {
-        contents: "Alarms and reminders"
-      }
-
-      status {
-        contents: "Not granted"
-      }
-    }
-
-    reason {
-      contents: "Fires on time; without it, a few minutes late."
-    }
+    fill: colors.colors.inkMuted,
+    contents: "Without both, every practice still works by hand. Allow either later from Now or Settings.",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
   }
 
   allow = frame : Button.primaryButton {
@@ -78,5 +135,110 @@ export permissionsSheet = frame : Sheet.sheet {
     label {
       contents: "Done"
     }
+  }
+}
+
+export permissionsSheetNotificationsOn = frame : permissionsSheet {
+  doc: "Permissions sheet with notifications on: Notifications card On, Alarms and reminders card still Not granted with its note, and the one action Allow alarms and reminders.",
+  left: 0px,
+  top: 560px,
+
+  allow {
+    label {
+      contents: "Allow alarms and reminders"
+    }
+  }
+
+  cards {
+    notifCard {
+      @with-variant(PermissionRow.permissionRowOn)
+      notifRow {}
+    }
+  }
+}
+
+export permissionsSheetBlocked = frame : permissionsSheet {
+  doc: "Permissions sheet after notifications were refused twice: Notifications card Off with the allow-in-settings hint, Alarms card Not granted, action Open notification settings.",
+  left: 0px,
+  top: 1120px,
+
+  allow {
+    label {
+      contents: "Open notification settings"
+    }
+  }
+
+  cards {
+    notifCard {
+      @with-variant(PermissionRow.permissionRowBlocked)
+      notifRow {}
+    }
+  }
+}
+
+export permissionsSheetNotificationsOff = frame : permissionsSheet {
+  doc: "Permissions sheet with notifications off but alarms granted: Notifications Off card, Alarms Granted card without its special-access note, and Allow notifications as the one action.",
+  left: 0px,
+  top: 1680px,
+
+  cards {
+    alarmsCard {
+      specialNote {
+        display: .none
+      }
+
+      @with-variant(PermissionRow.permissionRowOn)
+      alarmsRow {
+        head {
+          status {
+            statusLabel {
+              contents: "Granted"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footerNote {
+    contents: "Every practice still works by hand. Allow notifications here or in the app's settings."
+  }
+}
+
+export permissionsSheetReady = frame : permissionsSheet {
+  doc: "Permissions sheet when both are granted: Notifications On and Alarms and reminders Granted in their own cards, notes hidden, footer says either can change later in Settings, no primary ask and only Done.",
+  left: 0px,
+  top: 2240px,
+
+  allow {
+    display: .none
+  }
+
+  cards {
+    alarmsCard {
+      specialNote {
+        display: .none
+      }
+
+      @with-variant(PermissionRow.permissionRowOn)
+      alarmsRow {
+        head {
+          status {
+            statusLabel {
+              contents: "Granted"
+            }
+          }
+        }
+      }
+    }
+
+    notifCard {
+      @with-variant(PermissionRow.permissionRowOn)
+      notifRow {}
+    }
+  }
+
+  footerNote {
+    contents: "Reminders and alarms are on. You can change either later in Settings."
   }
 }

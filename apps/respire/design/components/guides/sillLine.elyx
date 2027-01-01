@@ -1,0 +1,59 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "icons/day.svg" as dayIcon
+import "icons/moon.svg" as moonIcon
+
+// The header's hairline sill and plain phase line: a small neutral day glyph,
+// then the current phase and next reminder in DM Sans. No pill, no badge. Night
+// swaps the day glyph for a quiet crescent moon; the words still carry the
+// state.
+export sillLine = frame {
+  doc: "Hairline sill with a 16px neutral glyph and the phase line (Day · next 14:20) in DM Sans. Paused and Night states override the copy; Night swaps the sun for a moon.",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  fill: .transparent,
+  children: [rule, line],
+
+  rule = frame {
+    width: 100%,
+    height: 1px,
+    fill: colors.colors.rule
+  }
+
+  line = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+    fill: .transparent,
+    children: [dayGlyph, nightGlyph, label],
+
+    dayGlyph = asset {
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.inkMuted,
+      contents: dayIcon
+    }
+
+    nightGlyph = asset {
+      width: 16px,
+      height: 16px,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: moonIcon
+    }
+
+    label = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Day · next 14:20",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
+  }
+}

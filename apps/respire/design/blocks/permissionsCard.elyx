@@ -1,89 +1,157 @@
 import "tokens/colors.elyx" as colors
-import "tokens/shape.elyx" as metrics
+import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/cards/permissionRow.elyx" as PermissionRow
 
-// The same card carries the permission state through onboarding: both off,
-// notifications on, then both granted. One card, one job; no per-row buttons.
-@variants(permissionsCardNotificationsOn, permissionsCardReady)
+// The permissions block carries state only: two separate flat cards, one for
+// Notifications and one for Alarms and reminders, each with its own PermissionRow
+// (name, state tag, one plain consequence line). The special-access footnote
+// lives inside the alarms card it explains; the works-by-hand footer sits below
+// both cards. No per-row buttons and no toggles; the screen's one primary button
+// asks. Copy still works hand-first, never red and never scolding.
+@variants(
+  permissionsCardNotificationsOn,
+  permissionsCardReady,
+  permissionsCardBlocked
+)
 export permissionsCard = frame {
-  doc: "Permissions card, initial state: Notifications Off and Alarms and reminders Not granted, each with its one-line reason in a 20px Surface card.",
+  doc: "Permissions, both off: two separate cards — Notifications Off with its reason, Alarms and reminders Not granted with its reason and special-access note — then the works-by-hand footer below both.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
-  layout: {stack: {direction: .column, item-gap: spacing.gap.md}},
-  fill: colors.colors.surface,
-  corner-radius: metrics.radius.card,
-  padding: spacing.gap.lg,
-  children: [notifRow, rule, alarmsRow],
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
+  fill: .transparent,
+  children: [notifCard, alarmsCard, footerNote],
 
-  notifRow = frame : PermissionRow.permissionRow {
+  notifCard = frame : ShelfCard.shelfCard {
     width: 100%,
+    overrides: [insert(notifRow, after = .nil)],
 
-    head {
-      label {
-        contents: "Notifications"
+    notifRow = frame : PermissionRow.permissionRow {
+      width: 100%,
+
+      head {
+        label {
+          contents: "Notifications"
+        }
+
+        status {
+          statusLabel {
+            contents: "Off"
+          }
+        }
       }
 
-      status {
-        contents: "Off"
+      reason {
+        contents: "Lets reminders appear on screen. Without it, reminders are scheduled but none appear."
       }
-    }
-
-    reason {
-      contents: "Reminders arrive as notifications. Without it, none appear."
     }
   }
 
-  rule = frame {
+  alarmsCard = frame : ShelfCard.shelfCard {
     width: 100%,
-    height: metrics.size.rule,
-    fill: colors.colors.rule
+    layout.stack.item-gap: spacing.gap.sm,
+    overrides: [
+      insert(alarmsRow, after = .nil),
+      insert(specialNote, after = alarmsRow)
+    ],
+
+    alarmsRow = frame : PermissionRow.permissionRow {
+      width: 100%,
+
+      head {
+        label {
+          contents: "Alarms and reminders"
+        }
+
+        status {
+          statusLabel {
+            contents: "Not granted"
+          }
+        }
+      }
+
+      reason {
+        contents: "Delivers reminders on time. Without it, reminders may arrive a few minutes late."
+      }
+    }
+
+    specialNote = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Android grants alarms and reminders as special access, in its own settings screen.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
   }
 
-  alarmsRow = frame : PermissionRow.permissionRow {
+  footerNote = text {
     width: 100%,
-
-    head {
-      label {
-        contents: "Alarms and reminders"
-      }
-
-      status {
-        contents: "Not granted"
-      }
-    }
-
-    reason {
-      contents: "Fires on time; without it, a few minutes late."
-    }
+    fill: colors.colors.inkMuted,
+    contents: "Without both, every practice still works by hand. Allow either later from Now or Settings.",
+    font-size: typo.fontSize.micro,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.micro
   }
 }
 
 export permissionsCardNotificationsOn = frame : permissionsCard {
-  doc: "Permissions card after notifications are granted: first row On in Breath, alarms row untouched, same button slot outside the card.",
+  doc: "Notifications card On in a BreathSoft tag; Alarms card still Not granted with its reason and special-access note; footer unchanged.",
   left: 0px,
-  top: 220px,
+  top: 420px,
 
-  @with-variant(PermissionRow.permissionRowOn)
-  notifRow {}
+  notifCard {
+    @with-variant(PermissionRow.permissionRowOn)
+    notifRow {}
+  }
 }
 
 export permissionsCardReady = frame : permissionsCard {
-  doc: "Permissions card when both grants land: Notifications On and Alarms and reminders Granted, both state words in Breath.",
+  doc: "Both cards ready: Notifications On and Alarms and reminders Granted in BreathSoft tags; the special-access note is gone from the alarms card and the footer says either can change later in Settings.",
   left: 0px,
-  top: 440px,
+  top: 800px,
 
-  @with-variant(PermissionRow.permissionRowOn)
-  alarmsRow {
-    head {
-      status {
-        contents: "Granted"
+  alarmsCard {
+    specialNote {
+      display: .none
+    }
+
+    @with-variant(PermissionRow.permissionRowOn)
+    alarmsRow {
+      head {
+        status {
+          statusLabel {
+            contents: "Granted"
+          }
+        }
       }
     }
   }
 
-  @with-variant(PermissionRow.permissionRowOn)
-  notifRow {}
+  footerNote {
+    contents: "You can change either later in Settings."
+  }
+
+  notifCard {
+    @with-variant(PermissionRow.permissionRowOn)
+    notifRow {}
+  }
+}
+
+export permissionsCardBlocked = frame : permissionsCard {
+  doc: "Notifications card after the request was refused twice: still Off with the allow-in-settings hint in Ink; Alarms card Not granted with its reason and special-access note; footer unchanged.",
+  left: 0px,
+  top: 1200px,
+
+  notifCard {
+    @with-variant(PermissionRow.permissionRowBlocked)
+    notifRow {}
+  }
 }

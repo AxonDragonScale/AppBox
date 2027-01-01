@@ -1,28 +1,28 @@
 import "screens/today.elyx" as Today
 
-// Today and every state that changes only what sits around its card column:
-// a delivery banner, a pause banner, the Pause sheet, the Permissions sheet
-// and the dark appearance. The underlying page and nav stay put.
+// Now and every state that changes what sits around or inside its windowsill
+// column: single, double and triple delivery-banner stacks, the three pause
+// results, the Pause sheet in each choice (radio list), the
+// Permissions sheet in its four two-card states, the water-logging loop
+// (logged snackbar, log list, edit, empty, deleted), and the Evening, Night,
+// complete and over-goal days. Dark appearance and its triple-banner preview
+// are top-level previews in screens/today.elyx. Practice settings sheets and
+// pickers are wired in flows/practiceConfig.elyx; sessions in flows/sessions.elyx.
+// Connections live on Now's own actions in screens/today.elyx.
+// Row one: main states and the three pauses.
+// Row two: pause choices and the four permissions sheet states.
+// Row three: Evening, Night, complete, over goal, scheduled breathing, logged, deleted.
+// Row four: the Water log sheet, its empty state, edit and custom amount.
+// Row five: multi-banner stacks in priority order — Notifications off then Do
+// Not Disturb; Paused with Notifications off; Paused with Do Not Disturb; all
+// three at once; and Night with Notifications off and Do Not Disturb.
 file {
   draw-connections: .true
 }
 
 today = frame : Today.todayScreen {
   left: 0px,
-  top: 0px,
-
-  page {
-    content {
-      headerRow {
-        pauseAction {
-          pauseText {
-            connections[0].target: Today.todayPausedSheet,
-            connections[0].label: "Pause all"
-          }
-        }
-      }
-    }
-  }
+  top: 0px
 }
 
 notificationsOff = frame : Today.todayNotificationsOff {
@@ -40,17 +40,127 @@ paused = frame : Today.todayPaused {
   top: 0px
 }
 
+pausedTonight = frame : Today.todayPausedTonight {
+  left: 2480px,
+  top: 0px
+}
+
+pausedUntilResumed = frame : Today.todayPausedUntilResumed {
+  left: 3100px,
+  top: 0px
+}
+
 pauseSheet = frame : Today.todayPausedSheet {
   left: 0px,
-  top: 1100px
+  top: 1123px
+}
+
+pauseSheetTonight = frame : Today.todayPausedSheetTonight {
+  left: 620px,
+  top: 1123px
+}
+
+pauseSheetOff = frame : Today.todayPausedSheetOff {
+  left: 1240px,
+  top: 1123px
 }
 
 permissionsSheet = frame : Today.todayPermissionsSheet {
-  left: 620px,
-  top: 1100px
+  left: 1860px,
+  top: 1123px
 }
 
-todayDark = frame : Today.todayDark {
+permissionsSheetOn = frame : Today.todayPermissionsSheetOn {
+  left: 2480px,
+  top: 1123px
+}
+
+permissionsSheetBlocked = frame : Today.todayPermissionsSheetBlocked {
+  left: 3100px,
+  top: 1123px
+}
+
+permissionsSheetReady = frame : Today.todayPermissionsSheetReady {
+  left: 3720px,
+  top: 1123px
+}
+
+todayEvening = frame : Today.todayEvening {
+  left: 0px,
+  top: 2246px
+}
+
+todayQuietHours = frame : Today.todayQuietHours {
+  left: 620px,
+  top: 2246px
+}
+
+todayComplete = frame : Today.todayComplete {
   left: 1240px,
-  top: 1100px
+  top: 2246px
+}
+
+todayOverGoal = frame : Today.todayOverGoal {
+  left: 1860px,
+  top: 2246px
+}
+
+todayBreathingScheduled = frame : Today.todayBreathingScheduled {
+  left: 2480px,
+  top: 2246px
+}
+
+todayLogged = frame : Today.todayLogged {
+  left: 3100px,
+  top: 2246px
+}
+
+todayLogDeleted = frame : Today.todayLogDeleted {
+  left: 3720px,
+  top: 2246px
+}
+
+hydrationLog = frame : Today.todayHydrationLog {
+  left: 0px,
+  top: 3369px
+}
+
+hydrationLogEmpty = frame : Today.todayHydrationLogEmpty {
+  left: 620px,
+  top: 3369px
+}
+
+hydrationLogEdit = frame : Today.todayHydrationLogEdit {
+  left: 1240px,
+  top: 3369px
+}
+
+hydrationCustom = frame : Today.todayHydrationCustom {
+  left: 1860px,
+  top: 3369px
+}
+
+notificationsOffDnd = frame : Today.todayNotificationsOffDnd {
+  left: 0px,
+  top: 4492px
+}
+
+pausedNotificationsOff = frame : Today.todayPausedNotificationsOff {
+  left: 620px,
+  top: 4492px
+}
+
+pausedDnd = frame : Today.todayPausedDnd {
+  left: 1240px,
+  top: 4492px
+}
+
+pausedNotificationsOffDnd = frame : Today.todayPausedNotificationsOffDnd {
+  left: 1860px,
+  top: 4492px
+}
+
+quietHoursBanners = frame : Today.todayQuietHoursBanners {
+  left: 2480px,
+  top: 4492px
 }

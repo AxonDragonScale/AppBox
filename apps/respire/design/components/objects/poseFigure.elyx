@@ -1,0 +1,92 @@
+import "tokens/colors.elyx" as colors
+import "icons/poseNeck.svg" as neckIcon
+import "icons/poseWrists.svg" as wristsIcon
+import "icons/poseJaw.svg" as jawIcon
+import "icons/poseStand.svg" as standIcon
+
+// Large line-art pose figure for a body-reset session step: one figure with a
+// static movement arc — never animated. The same four routines as PoseGlyph.
+@variants(poseFigureWrists, poseFigureJaw, poseFigureStand)
+export poseFigure = frame {
+  doc: "Pose figure, neck and shoulders: 184px line figure on the ground with a static movement arc.",
+  left: 0px,
+  top: 0px,
+  width: 184px,
+  height: 184px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: [neck, wrists, jaw, stand],
+
+  neck = asset {
+    width: 184px,
+    height: 184px,
+    fill: colors.colors.ink,
+    contents: neckIcon
+  }
+
+  wrists = asset {
+    width: 184px,
+    height: 184px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: wristsIcon
+  }
+
+  jaw = asset {
+    width: 184px,
+    height: 184px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: jawIcon
+  }
+
+  stand = asset {
+    width: 184px,
+    height: 184px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: standIcon
+  }
+}
+
+export poseFigureWrists = frame : poseFigure {
+  doc: "Pose figure, wrists and forearms: roll both wrists slowly, scroll and stretch.",
+  left: 0px,
+  top: 260px,
+
+  neck {
+    display: .none
+  }
+
+  wrists {
+    display: .visible
+  }
+}
+
+export poseFigureJaw = frame : poseFigure {
+  doc: "Pose figure, jaw release: unclench, drop the jaw and hold.",
+  left: 0px,
+  top: 520px,
+
+  neck {
+    display: .none
+  }
+
+  jaw {
+    display: .visible
+  }
+}
+
+export poseFigureStand = frame : poseFigure {
+  doc: "Pose figure, stand and move: stand, walk a few steps, roll the shoulders.",
+  left: 0px,
+  top: 780px,
+
+  neck {
+    display: .none
+  }
+
+  stand {
+    display: .visible
+  }
+}

@@ -1,0 +1,815 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// Import data in Settings. Import always replaces everything after the person
+// has seen what the file holds, so nothing is silently overwritten. The flow
+// hands off to Android's system file picker (Storage Access Framework, no
+// storage permission): overview sheet -> Choose file opens the picker ->
+// transient reading state -> replace confirm with the file's date, version and
+// counts (or the empty-backup confirm) -> Settings returns with the quiet
+// Data imported pill. Cancel or Back from the picker changes nothing. The
+// whole file is validated in memory first; an unreadable, non-Respire,
+// corrupt, newer-format or unsaved import shows one of the honest error
+// variants and leaves the phone's data untouched. No red, no error icons.
+@variants(
+  importDataSheetReading,
+  importDataSheetConfirm,
+  importDataSheetConfirmEmpty,
+  importDataSheetWrongFile,
+  importDataSheetDamaged,
+  importDataSheetNewerVersion,
+  importDataSheetSaveFailed
+)
+export importDataSheet = frame : Sheet.sheet {
+  doc: "Import overview sheet: title Import data, support, What importing does card (Replaces everything, Rebuilds reminders, Stays on this phone), note that Android's picker opens next and nothing changes until confirmed, primary Choose file and quiet Cancel.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.md,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(choose, after = body),
+    insert(cancel, after = choose)
+  ],
+
+  title {
+    contents: "Import data"
+  }
+
+  support = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Restore a backup file saved from Respire.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [
+      effectCard,
+      pickedFile,
+      summaryCard,
+      consequence,
+      reassure,
+      emptyNote,
+      note
+    ],
+
+    effectCard = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.inner,
+      padding: spacing.gap.lg,
+      children: [effectTitle, replaceRow, remindersRow, localRow],
+
+      effectTitle = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "What importing does",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.body
+      }
+
+      replaceRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [replaceLabel, replaceDetail],
+
+        replaceLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Replaces everything",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        replaceDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Every water and practice record, and all settings, are replaced by the backup's.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      remindersRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [remindersLabel, remindersDetail],
+
+        remindersLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Rebuilds reminders",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        remindersDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Reminder schedules restart from the backup's timetable.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      localRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        children: [localLabel, localDetail],
+
+        localLabel = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Stays on this phone",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.body
+        }
+
+        localDetail = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "The file is read here. Nothing is uploaded.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+    }
+
+    pickedFile = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.inner,
+      padding: [spacing.gap.md, spacing.gap.lg],
+      children: pickedFileName,
+
+      pickedFileName = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "respire-backup-2026-12-28.json",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data
+      }
+    }
+
+    summaryCard = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: colors.colors.ground,
+      border: colors.colors.rule,
+      corner-radius: metrics.radius.inner,
+      padding: spacing.gap.lg,
+      children: [summaryHead, summaryRule, countRows],
+
+      summaryHead = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.xxs
+          }
+        },
+        fill: .transparent,
+        children: [summaryFile, summaryMeta],
+
+        summaryFile = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "respire-backup-2026-12-28.json",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data
+        }
+
+        summaryMeta = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Exported 28 Dec 2026 · Respire 1.0.0",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      summaryRule = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      countRows = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .stretch,
+            item-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [daysRow, waterRow, practiceRow, settingsRow],
+
+        daysRow = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 28px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.md
+            }
+          },
+          fill: .transparent,
+          children: [daysLabel, daysValue],
+
+          daysLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Recorded days",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          daysValue = text {
+            fill: colors.colors.ink,
+            contents: "12 days",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+
+        waterRow = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 28px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.md
+            }
+          },
+          fill: .transparent,
+          children: [waterLabel, waterValue],
+
+          waterLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Water log",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          waterValue = text {
+            fill: colors.colors.ink,
+            contents: "14 entries",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+
+        practiceRow = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 28px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.md
+            }
+          },
+          fill: .transparent,
+          children: [practiceLabel, practiceValue],
+
+          practiceLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Practice history",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          practiceValue = text {
+            fill: colors.colors.ink,
+            contents: "38 entries",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+
+        settingsRow = frame {
+          width: 100%,
+          height: .auto,
+          min-height: 28px,
+          layout: {
+            stack: {
+              justify-content: .space-between,
+              align-items: .center,
+              item-gap: spacing.gap.md
+            }
+          },
+          fill: .transparent,
+          children: [settingsLabel, settingsValue],
+
+          settingsLabel = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Settings",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.body
+          }
+
+          settingsValue = text {
+            fill: colors.colors.ink,
+            contents: "Included",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+      }
+    }
+
+    consequence = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.ink,
+      contents: "Every record and setting on this phone is replaced, and your reminder schedule is rebuilt from the backup. This can't be undone.",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    reassure = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "Nothing on this phone has changed.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    emptyNote = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "This backup has no recorded days. Importing replaces your records with none and restores the backup's settings.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+
+    note = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Android's file picker opens next. You'll see what's in the file before anything changes.",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  choose = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Choose file"
+    }
+  }
+
+  cancel = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+}
+
+export importDataSheetReading = frame : importDataSheet {
+  doc: "Transient reading sheet after Android's file picker returns a file: support Reading the backup., the picked file name, a quiet Checking the file before anything changes. line and no actions; nothing is written until Replace data.",
+  left: 0px,
+  top: 760px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      contents: "Checking the file before anything changes."
+    }
+
+    pickedFile {
+      display: .visible
+    }
+  }
+
+  choose {
+    display: .none
+  }
+
+  cancel {
+    display: .none
+  }
+
+  support {
+    contents: "Reading the backup."
+  }
+}
+
+export importDataSheetConfirm = frame : importDataSheet {
+  doc: "Import confirm sheet for a valid backup: title Replace all data?, file summary with export date and app version, counts (12 recorded days, 14 water entries, 38 practice entries, Settings Included), plain consequence that everything is replaced and the schedule rebuilt, primary Replace data and quiet Keep it.",
+  left: 0px,
+  top: 1520px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      contents: "Nothing changes until you tap Replace data."
+    }
+
+    summaryCard {
+      display: .visible
+    }
+
+    consequence {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Replace all data?"
+  }
+
+  support {
+    contents: "This backup will replace what's on this phone."
+  }
+
+  choose {
+    label {
+      contents: "Replace data"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Keep it"
+    }
+  }
+}
+
+export importDataSheetConfirmEmpty = frame : importDataSheet {
+  doc: "Import confirm sheet for a valid backup with no recorded days: counts read None, No entries, No entries and Included, an empty-backup note says records are replaced with none and settings restored; primary Replace data and quiet Keep it.",
+  left: 0px,
+  top: 2280px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    summaryCard {
+      summaryHead {
+        summaryFile {
+          contents: "respire-backup-2026-12-20.json"
+        }
+
+        summaryMeta {
+          contents: "Exported 20 Dec 2026 · Respire 1.0.0"
+        }
+      }
+
+      countRows {
+        daysRow {
+          daysValue {
+            contents: "None"
+          }
+        }
+
+        waterRow {
+          waterValue {
+            contents: "No entries"
+          }
+        }
+
+        practiceRow {
+          practiceValue {
+            contents: "No entries"
+          }
+        }
+      }
+
+      display: .visible
+    }
+
+    consequence {
+      contents: "Every record and setting on this phone is replaced by this backup's.",
+      display: .visible
+    }
+
+    note {
+      contents: "Nothing changes until you tap Replace data."
+    }
+
+    emptyNote {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Replace all data?"
+  }
+
+  support {
+    contents: "This backup will replace what's on this phone."
+  }
+
+  choose {
+    label {
+      contents: "Replace data"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Keep it"
+    }
+  }
+}
+
+export importDataSheetWrongFile = frame : importDataSheet {
+  doc: "Import error sheet for a file that isn't a Respire backup: title Not a Respire backup, plain words that it wasn't exported from Respire, reassurance that nothing on the phone has changed, primary Choose another file and quiet Done.",
+  left: 0px,
+  top: 3040px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      display: .none
+    }
+
+    consequence {
+      contents: "Choose a backup file saved with Export data. Other files can't be imported.",
+      display: .visible
+    }
+
+    reassure {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Not a Respire backup"
+  }
+
+  support {
+    contents: "This file wasn't exported from Respire."
+  }
+
+  choose {
+    label {
+      contents: "Choose another file"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export importDataSheetDamaged = frame : importDataSheet {
+  doc: "Import error sheet for a damaged or incomplete backup: title Backup couldn't be read, support says it is incomplete or damaged, body says it was not imported and nothing on the phone has changed; primary Choose another file and quiet Done.",
+  left: 0px,
+  top: 3800px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      display: .none
+    }
+
+    consequence {
+      contents: "It can't be opened safely, so none of it was imported.",
+      display: .visible
+    }
+
+    reassure {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Backup couldn't be read"
+  }
+
+  support {
+    contents: "This backup file is incomplete or damaged."
+  }
+
+  choose {
+    label {
+      contents: "Choose another file"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export importDataSheetNewerVersion = frame : importDataSheet {
+  doc: "Import error sheet for a backup from a newer app version: title Backup needs a newer Respire, support says a newer version made it, body asks to update Respire then try again and says nothing on the phone has changed; primary Choose another file and quiet Done.",
+  left: 0px,
+  top: 4560px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      display: .none
+    }
+
+    consequence {
+      contents: "Update Respire, then try importing this file again.",
+      display: .visible
+    }
+
+    reassure {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Backup needs a newer Respire"
+  }
+
+  support {
+    contents: "This backup was made by a newer version of Respire."
+  }
+
+  choose {
+    label {
+      contents: "Choose another file"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export importDataSheetSaveFailed = frame : importDataSheet {
+  doc: "Import error sheet when a validated backup could not be saved: title Couldn't import data, plain words that Android didn't finish saving, nothing on the phone has changed, primary Try again and quiet Done.",
+  left: 0px,
+  top: 5320px,
+
+  body {
+    effectCard {
+      display: .none
+    }
+
+    note {
+      display: .none
+    }
+
+    consequence {
+      contents: "Try again, or choose another file.",
+      display: .visible
+    }
+
+    reassure {
+      display: .visible
+    }
+  }
+
+  title {
+    contents: "Couldn't import data"
+  }
+
+  support {
+    contents: "Android didn't finish saving the backup's data."
+  }
+
+  choose {
+    label {
+      contents: "Try again"
+    }
+  }
+
+  cancel {
+    label {
+      contents: "Done"
+    }
+  }
+}

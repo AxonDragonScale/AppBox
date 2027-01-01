@@ -1,75 +1,158 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
 import "components/cards/settingsRow.elyx" as SettingsRow
 import "components/guides/navBar.elyx" as NavBar
+import "blocks/permissionsSheet.elyx" as PermissionsSheet
+import "blocks/clearHistorySheet.elyx" as ClearHistorySheet
+import "blocks/exportDataSheet.elyx" as ExportDataSheet
+import "blocks/importDataSheet.elyx" as ImportDataSheet
+import "screens/today.elyx" as Today
+import "screens/history.elyx" as History
+import "screens/schedule.elyx" as Schedule
 
-// Settings is a plain list of facts and one-tap rows. It shows the real state
-// of delivery permissions as words, never as a toggle that silently fails.
+// Settings is a plain list of app-level facts and one-tap rows, each section on
+// a flat Surface card with a 1px Rule border inside a fixed 412×915 screen with
+// the content column scrolling under a pinned nav. It holds only global
+// sections — Schedule (day timetable editor), Reminders (sound, vibration and
+// delivery permission states), Data (Export data, Import data, Clear history)
+// and About. Permission rows open the permissions sheet in every state; Export
+// and Import explain and confirm in quiet sheets before Android's system file
+// picker, and Clear history asks once in a quiet sheet. Export saved and Data
+// imported appear as compact inline pills beside DATA, like Schedule saved.
+@variants(
+  settingsScheduleSaved,
+  settingsScheduleSavedEarlyEnd,
+  settingsScheduleSavedPastMidnight,
+  settingsScheduleSavedFullDay,
+  settingsScheduleSavedEveryDay,
+  settingsNotificationsOff,
+  settingsExactAlarmsOff,
+  settingsPermissionsSheet,
+  settingsNotificationsOffSheet,
+  settingsExactAlarmsSheet,
+  settingsClearHistorySheet,
+  settingsExportSheet,
+  settingsExportEmptySheet,
+  settingsExportingSheet,
+  settingsExportSaved,
+  settingsExportFailedSheet,
+  settingsImportSheet,
+  settingsImportReadingSheet,
+  settingsImportConfirmSheet,
+  settingsImportConfirmEmptySheet,
+  settingsImportComplete,
+  settingsImportWrongFileSheet,
+  settingsImportDamagedSheet,
+  settingsImportNewerVersionSheet,
+  settingsImportSaveFailedSheet,
+  settingsExportSheetDark,
+  settingsImportSheetDark,
+  settingsImportConfirmSheetDark,
+  settingsDarkScreen
+)
 export settingsScreen = frame {
-  doc: "Settings, full scroll: Schedule, Reminders, Practices, Data and About in one column on Ground with the Settings nav tab active.",
+  doc: "Settings, top of the scrollable 412×915 page: editable Schedule row, Reminders with sound, vibration and tappable Notifications On / Alarms Granted rows, Data rows Export data, Import data and Clear history, and About on Ground, Settings tab active.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
-  height: .auto,
-  layout: {stack: {direction: .column, align-items: .stretch}},
+  height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [content, nav],
+  children: [content, nav, overlay],
 
   content = frame {
-    width: 100%,
-    height: .auto,
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 851px,
     layout: {stack: {direction: .column, align-items: .stretch}},
     fill: .transparent,
-    padding: [20px, 16px, 24px],
+    overflow: .scroll,
+    padding: [20px, 20px, 24px],
     children: [
       title,
       gapTitle,
-      scheduleLabel,
+      scheduleHeader,
       gapLabel,
-      scheduleRows,
+      scheduleCard,
       gapSection,
       remindersLabel,
       gapLabelTwo,
-      reminderRows,
+      reminderCard,
       gapSectionTwo,
-      practicesLabel,
-      gapLabelThree,
-      practiceRows,
-      gapSectionThree,
-      dataLabel,
+      dataHeader,
       gapLabelFour,
-      dataRows,
+      dataCard,
       gapSectionFour,
       aboutLabel,
       gapLabelFive,
-      aboutRows,
+      aboutCard,
+      gapNote,
       aboutNote
     ],
 
     title = text {
       fill: colors.colors.ink,
       contents: "Settings",
-      font-size: typo.fontSize.display,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.light,
-      line-height: typo.lineHeight.display
+      font-size: typo.fontSize.masthead,
+      font-family: typo.fontFamily.display,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.masthead
     }
 
     gapTitle = frame {
       width: 100%,
-      height: 28px,
+      height: 20px,
       fill: .transparent
     }
 
-    scheduleLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "SCHEDULE",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
-      letter-spacing: typo.letterSpacing.label
+    // A fixed-height header row: the compact saved pill appears beside SCHEDULE
+    // without changing the row height, so saving causes no layout shift.
+    scheduleHeader = frame {
+      width: 100%,
+      height: 24px,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [scheduleLabel, savedStatus],
+
+      scheduleLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "SCHEDULE",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
+      }
+
+      savedStatus = frame {
+        width: .auto,
+        height: 24px,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.colors.surface,
+        border: colors.colors.rule,
+        corner-radius: metrics.radius.pill,
+        padding: [0px, 10px],
+        children: savedText,
+
+        savedText = text {
+          fill: colors.colors.ink,
+          contents: "Schedule saved",
+          font-size: typo.fontSize.label,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.label
+        }
+      }
     }
 
     gapLabel = frame {
@@ -78,75 +161,36 @@ export settingsScreen = frame {
       fill: .transparent
     }
 
-    scheduleRows = frame {
+    scheduleCard = frame : ShelfCard.shelfCard {
       width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      fill: .transparent,
-      children: [workWindow, evening, quietHours, windDownTime],
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [insert(scheduleEntry, after = .nil)],
 
-      workWindow = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Work window"
-          }
+      scheduleEntry = frame : SettingsRow.summarySettingsRow {
+        width: 100%,
+        connections[0].label: "Schedule",
+        connections[0].target: Schedule.scheduleScreen,
 
-          value {
-            contents: "Mon–Fri 09:00–18:00"
-          }
-        }
-      }
-
-      evening = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Evening"
-          }
-
-          value {
-            contents: "18:00–22:00"
-          }
-        }
-      }
-
-      quietHours = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Quiet hours"
-          }
-
-          value {
-            contents: "22:00–08:00"
-          }
-        }
-      }
-
-      windDownTime = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Wind-down time"
-          }
-
-          value {
-            contents: "21:30"
-          }
+        rule {
+          display: .none
         }
       }
     }
 
     gapSection = frame {
       width: 100%,
-      height: 28px,
+      height: 16px,
       fill: .transparent
     }
 
     remindersLabel = text {
       fill: colors.colors.inkMuted,
       contents: "REMINDERS",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
+      font-size: typo.fontSize.label,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.label,
       letter-spacing: typo.letterSpacing.label
     }
 
@@ -156,41 +200,98 @@ export settingsScreen = frame {
       fill: .transparent
     }
 
-    reminderRows = frame {
+    reminderCard = frame : ShelfCard.shelfCard {
       width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      fill: .transparent,
-      children: [remindersOn, notifications, alarms],
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [
+        insert(soundOn, after = .nil),
+        insert(vibrationOn, after = soundOn),
+        insert(notifications, after = vibrationOn),
+        insert(alarms, after = notifications),
+        insert(reminderNote, after = alarms)
+      ],
 
-      remindersOn = frame : SettingsRow.switchOnSettingsRow {
+      reminderNote = frame {
+        width: 100%,
+        height: .auto,
+        display: .none,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: .transparent,
+        padding: [0px, 0px, 12px],
+        children: reminderNoteText,
+
+        reminderNoteText = text {
+          width: 100%,
+          fill: colors.colors.inkMuted,
+          contents: "Reminders may arrive a few minutes late.",
+          font-size: typo.fontSize.micro,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.micro
+        }
+      }
+
+      soundOn = frame : SettingsRow.switchOnSettingsRow {
+        width: 100%,
+
         contentRow {
           label {
-            contents: "Reminders"
+            contents: "Sound"
+          }
+        }
+      }
+
+      vibrationOn = frame : SettingsRow.switchOnSettingsRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Vibration"
           }
         }
       }
 
       notifications = frame : SettingsRow.valueSettingsRow {
+        width: 100%,
+        connections[0].label: "Notifications",
+        connections[0].target: settingsPermissionsSheet,
+
         contentRow {
           label {
             contents: "Notifications"
           }
 
           value {
-            contents: "Allowed"
+            contents: "On"
+          }
+
+          chevron {
+            display: .visible
           }
         }
       }
 
       alarms = frame : SettingsRow.valueSettingsRow {
+        width: 100%,
+        connections[0].label: "Alarms and reminders",
+        connections[0].target: settingsPermissionsSheet,
+
+        rule {
+          display: .none
+        }
+
         contentRow {
           label {
             contents: "Alarms and reminders"
           }
 
           value {
-            contents: "Allowed"
+            contents: "Granted"
+          }
+
+          chevron {
+            display: .visible
           }
         }
       }
@@ -198,114 +299,55 @@ export settingsScreen = frame {
 
     gapSectionTwo = frame {
       width: 100%,
-      height: 28px,
+      height: 16px,
       fill: .transparent
     }
 
-    practicesLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "PRACTICES",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
-      letter-spacing: typo.letterSpacing.label
-    }
-
-    gapLabelThree = frame {
+    // A fixed-height header row like SCHEDULE's: Export saved or Data imported
+    // appears beside DATA as a compact pill without changing the row height.
+    dataHeader = frame {
       width: 100%,
-      height: 8px,
-      fill: .transparent
-    }
-
-    practiceRows = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
+      height: 24px,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
       fill: .transparent,
-      children: [
-        hydrationGoal,
-        eyeBreaks,
-        deskBody,
-        breathingSlot,
-        windDownSlot
-      ],
+      children: [dataLabel, dataStatus],
 
-      hydrationGoal = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Hydration goal"
-          }
-
-          value {
-            contents: "2.0 L"
-          }
-        }
+      dataLabel = text {
+        fill: colors.colors.inkMuted,
+        contents: "DATA",
+        font-size: typo.fontSize.label,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.semiBold,
+        line-height: typo.lineHeight.label,
+        letter-spacing: typo.letterSpacing.label
       }
 
-      eyeBreaks = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Eye breaks"
-          }
+      dataStatus = frame {
+        width: .auto,
+        height: 24px,
+        display: .none,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.colors.surface,
+        border: colors.colors.rule,
+        corner-radius: metrics.radius.pill,
+        padding: [0px, 10px],
+        children: dataStatusText,
 
-          value {
-            contents: "Every 20 min"
-          }
+        dataStatusText = text {
+          fill: colors.colors.ink,
+          contents: "Export saved",
+          font-size: typo.fontSize.label,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.semiBold,
+          line-height: typo.lineHeight.label
         }
       }
-
-      deskBody = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Desk body"
-          }
-
-          value {
-            contents: "Every 60 min"
-          }
-        }
-      }
-
-      breathingSlot = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Breathing"
-          }
-
-          value {
-            contents: "Not scheduled"
-          }
-        }
-      }
-
-      windDownSlot = frame : SettingsRow.valueSettingsRow {
-        contentRow {
-          label {
-            contents: "Wind-down"
-          }
-
-          value {
-            contents: "21:30"
-          }
-        }
-      }
-    }
-
-    gapSectionThree = frame {
-      width: 100%,
-      height: 28px,
-      fill: .transparent
-    }
-
-    dataLabel = text {
-      fill: colors.colors.inkMuted,
-      contents: "DATA",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
-      letter-spacing: typo.letterSpacing.label
     }
 
     gapLabelFour = frame {
@@ -314,14 +356,49 @@ export settingsScreen = frame {
       fill: .transparent
     }
 
-    dataRows = frame {
+    dataCard = frame : ShelfCard.shelfCard {
       width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      fill: .transparent,
-      children: clearHistory,
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [
+        insert(exportData, after = .nil),
+        insert(importData, after = exportData),
+        insert(clearHistory, after = importData)
+      ],
+
+      exportData = frame : SettingsRow.settingsRow {
+        width: 100%,
+        connections[0].label: "Export data",
+        connections[0].target: settingsExportSheet,
+
+        contentRow {
+          label {
+            contents: "Export data"
+          }
+        }
+      }
+
+      importData = frame : SettingsRow.settingsRow {
+        width: 100%,
+        connections[0].label: "Import data",
+        connections[0].target: settingsImportSheet,
+
+        contentRow {
+          label {
+            contents: "Import data"
+          }
+        }
+      }
 
       clearHistory = frame : SettingsRow.settingsRow {
+        width: 100%,
+        connections[0].label: "Clear history",
+        connections[0].target: settingsClearHistorySheet,
+
+        rule {
+          display: .none
+        }
+
         contentRow {
           label {
             contents: "Clear history"
@@ -332,17 +409,17 @@ export settingsScreen = frame {
 
     gapSectionFour = frame {
       width: 100%,
-      height: 28px,
+      height: 16px,
       fill: .transparent
     }
 
     aboutLabel = text {
       fill: colors.colors.inkMuted,
       contents: "ABOUT",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
-      line-height: typo.lineHeight.micro,
+      font-size: typo.fontSize.label,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.label,
       letter-spacing: typo.letterSpacing.label
     }
 
@@ -352,14 +429,19 @@ export settingsScreen = frame {
       fill: .transparent
     }
 
-    aboutRows = frame {
+    aboutCard = frame : ShelfCard.shelfCard {
       width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      fill: .transparent,
-      children: versionRow,
+      padding-top: 0px,
+      padding-bottom: 0px,
+      overrides: [insert(versionRow, after = .nil)],
 
       versionRow = frame : SettingsRow.valueSettingsRow {
+        width: 100%,
+
+        rule {
+          display: .none
+        }
+
         contentRow {
           label {
             contents: "Version"
@@ -372,16 +454,971 @@ export settingsScreen = frame {
       }
     }
 
+    gapNote = frame {
+      width: 100%,
+      height: 12px,
+      fill: .transparent
+    }
+
     aboutNote = text {
       width: 100%,
       fill: colors.colors.inkMuted,
       contents: "Nothing leaves the phone. No account, no telemetry and no medical claims.",
       font-size: typo.fontSize.micro,
-      font-family: "Roboto",
+      font-family: typo.fontFamily.body,
       font-style: typo.fontWeight.regular,
       line-height: typo.lineHeight.micro
     }
   }
 
-  nav = frame : NavBar.navBarSettings {}
+  nav = frame : NavBar.navBarSettings {
+    left: 0px,
+    top: 851px,
+
+    tabs {
+      todayTab {
+        connections[0].target: Today.todayScreen,
+        connections[0].label: "Now"
+      }
+
+      historyTab {
+        connections[0].target: History.historyScreen,
+        connections[0].label: "History"
+      }
+    }
+  }
+
+  overlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    display: .none,
+    children: [scrim, sheetArea],
+
+    scrim = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      fill: colors.colors.scrim
+    }
+
+    sheetArea = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      layout: {
+        stack: {direction: .column, justify-content: .end, align-items: .center}
+      },
+      fill: .transparent,
+      padding: 20px,
+      children: [
+        permissionsReadyBlock,
+        permissionsNotificationsOffBlock,
+        permissionsNotificationsOnBlock,
+        clearHistoryBlock,
+        exportSheetBlock,
+        exportEmptyBlock,
+        exportingBlock,
+        exportFailedBlock,
+        importSheetBlock,
+        importReadingBlock,
+        importConfirmBlock,
+        importEmptyConfirmBlock,
+        importWrongFileBlock,
+        importDamagedBlock,
+        importNewerVersionBlock,
+        importSaveFailedBlock
+      ],
+
+      permissionsReadyBlock = frame : PermissionsSheet.permissionsSheetReady {
+        display: .none,
+
+        done {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      permissionsNotificationsOffBlock = frame : PermissionsSheet.permissionsSheetNotificationsOff {
+        display: .none,
+
+        allow {
+          connections[0].target: settingsPermissionsSheet,
+          connections[0].label: "Allow notifications"
+        }
+
+        done {
+          connections[0].target: settingsNotificationsOff,
+          connections[0].label: "Done"
+        }
+      }
+
+      permissionsNotificationsOnBlock = frame : PermissionsSheet.permissionsSheetNotificationsOn {
+        display: .none,
+
+        allow {
+          connections[0].target: settingsPermissionsSheet,
+          connections[0].label: "Allow alarms and reminders"
+        }
+
+        done {
+          connections[0].target: settingsExactAlarmsOff,
+          connections[0].label: "Done"
+        }
+      }
+
+      clearHistoryBlock = frame : ClearHistorySheet.clearHistorySheet {
+        display: .none,
+
+        clear {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Clear history"
+        }
+
+        keep {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Keep it"
+        }
+      }
+
+      exportSheetBlock = frame : ExportDataSheet.exportDataSheet {
+        display: .none,
+
+        save {
+          connections[0].target: settingsExportingSheet,
+          connections[1].target: settingsScreen,
+          connections[0].label: "Choose where to save",
+          connections[1].label: "Cancel save picker"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Cancel"
+        }
+      }
+
+      exportEmptyBlock = frame : ExportDataSheet.exportDataSheetEmpty {
+        display: .none,
+
+        save {
+          connections[0].target: settingsExportingSheet,
+          connections[1].target: settingsScreen,
+          connections[0].label: "Choose where to save",
+          connections[1].label: "Cancel save picker"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Cancel"
+        }
+      }
+
+      exportingBlock = frame : ExportDataSheet.exportDataSheetExporting {
+        display: .none,
+        connections[0].label: "Backup written · Export saved",
+        connections[0].target: settingsExportSaved,
+        connections[1].label: "Write failed · Couldn't save the backup",
+        connections[1].target: settingsExportFailedSheet
+      }
+
+      exportFailedBlock = frame : ExportDataSheet.exportDataSheetFailed {
+        display: .none,
+
+        save {
+          connections[0].target: settingsExportingSheet,
+          connections[1].target: settingsScreen,
+          connections[0].label: "Try another location",
+          connections[1].label: "Cancel save picker"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      importSheetBlock = frame : ImportDataSheet.importDataSheet {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportReadingSheet,
+          connections[1].target: settingsScreen,
+          connections[0].label: "Choose file",
+          connections[1].label: "Cancel file picker"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Cancel"
+        }
+      }
+
+      importReadingBlock = frame : ImportDataSheet.importDataSheetReading {
+        display: .none,
+        connections[0].label: "Valid backup · Replace all data?",
+        connections[0].target: settingsImportConfirmSheet,
+        connections[1].label: "Valid empty backup · Replace all data?",
+        connections[1].target: settingsImportConfirmEmptySheet,
+        connections[2].label: "Not a Respire backup",
+        connections[2].target: settingsImportWrongFileSheet,
+        connections[3].label: "Backup couldn't be read",
+        connections[3].target: settingsImportDamagedSheet,
+        connections[4].label: "Backup needs a newer Respire",
+        connections[4].target: settingsImportNewerVersionSheet
+      }
+
+      importConfirmBlock = frame : ImportDataSheet.importDataSheetConfirm {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportComplete,
+          connections[1].target: settingsImportSaveFailedSheet,
+          connections[0].label: "Replace data",
+          connections[1].label: "Save fails · Couldn't import data"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Keep it"
+        }
+      }
+
+      importEmptyConfirmBlock = frame : ImportDataSheet.importDataSheetConfirmEmpty {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportComplete,
+          connections[1].target: settingsImportSaveFailedSheet,
+          connections[0].label: "Replace data",
+          connections[1].label: "Save fails · Couldn't import data"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Keep it"
+        }
+      }
+
+      importWrongFileBlock = frame : ImportDataSheet.importDataSheetWrongFile {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportReadingSheet,
+          connections[0].label: "Choose another file"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      importDamagedBlock = frame : ImportDataSheet.importDataSheetDamaged {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportReadingSheet,
+          connections[0].label: "Choose another file"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      importNewerVersionBlock = frame : ImportDataSheet.importDataSheetNewerVersion {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportReadingSheet,
+          connections[0].label: "Choose another file"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+
+      importSaveFailedBlock = frame : ImportDataSheet.importDataSheetSaveFailed {
+        display: .none,
+
+        choose {
+          connections[0].target: settingsImportComplete,
+          connections[0].label: "Try again"
+        }
+
+        cancel {
+          connections[0].target: settingsScreen,
+          connections[0].label: "Done"
+        }
+      }
+    }
+  }
+}
+
+export settingsScheduleSaved = frame : settingsScreen {
+  doc: "Settings after saving: Schedule reads the split week and a compact Schedule saved pill sits beside SCHEDULE in the same fixed header row, with no layout shift.",
+  left: 620px,
+  top: 0px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Mon–Fri 09:00–22:00"
+            }
+
+            summaryTwo {
+              display: .visible,
+              contents: "Sat–Sun 10:00–23:00"
+            }
+          }
+        }
+      }
+    }
+
+    scheduleHeader {
+      savedStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsScheduleSavedEarlyEnd = frame : settingsScreen {
+  doc: "Settings after saving the early-end week: Schedule reads Every day 09:00–21:00 with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
+  left: 0px,
+  top: 5723px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Every day 09:00–21:00"
+            }
+          }
+        }
+      }
+    }
+
+    scheduleHeader {
+      savedStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsScheduleSavedPastMidnight = frame : settingsScreen {
+  doc: "Settings after saving the past-midnight week: Schedule reads Every day 09:00–01:00 next day with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
+  left: 620px,
+  top: 5723px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Every day 09:00–01:00 next day"
+            }
+          }
+        }
+      }
+    }
+
+    scheduleHeader {
+      savedStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsScheduleSavedFullDay = frame : settingsScreen {
+  doc: "Settings after saving the full 24-hour week: Schedule reads Every day 09:00–09:00 next day with Reminders Mon–Fri and a compact Schedule saved pill beside SCHEDULE in the same header row.",
+  left: 1240px,
+  top: 5723px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Every day 09:00–09:00 next day"
+            }
+          }
+        }
+      }
+    }
+
+    scheduleHeader {
+      savedStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsScheduleSavedEveryDay = frame : settingsScreen {
+  doc: "Settings after saving a week with Reminders every day: Schedule reads Every day 09:00–22:00 with Reminders Every day and a compact Schedule saved pill beside SCHEDULE in the same header row.",
+  left: 1860px,
+  top: 5723px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Every day 09:00–22:00"
+            }
+
+            workNote {
+              contents: "Reminders Every day"
+            }
+          }
+        }
+      }
+    }
+
+    scheduleHeader {
+      savedStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsNotificationsOff = frame : settingsScreen {
+  doc: "Settings with notifications off: Notifications reads Off with a chevron to the permissions sheet; the row is still tappable; alarms stay Granted.",
+  left: 0px,
+  top: 1150px,
+
+  content {
+    reminderCard {
+      notifications {
+        connections[0].target: settingsNotificationsOffSheet,
+        connections[0].label: "Notifications",
+
+        contentRow {
+          value {
+            contents: "Off"
+          }
+        }
+      }
+
+      alarms {
+        connections[0].target: settingsNotificationsOffSheet,
+        connections[0].label: "Alarms and reminders"
+      }
+    }
+  }
+}
+
+export settingsExactAlarmsOff = frame : settingsScreen {
+  doc: "Settings with exact alarms off: Alarms and reminders reads Not granted with a chevron and the quiet fallback note Reminders may arrive a few minutes late; Notifications stays On.",
+  left: 620px,
+  top: 1150px,
+
+  content {
+    reminderCard {
+      notifications {
+        connections[0].target: settingsExactAlarmsSheet,
+        connections[0].label: "Notifications"
+      }
+
+      alarms {
+        connections[0].target: settingsExactAlarmsSheet,
+        connections[0].label: "Alarms and reminders",
+
+        contentRow {
+          value {
+            contents: "Not granted"
+          }
+        }
+      }
+
+      reminderNote {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsPermissionsSheet = frame : settingsScreen {
+  doc: "Settings with the permissions sheet open in its all-on state: both rows On / Granted, no primary ask, footer says either can change later, quiet Done over a token scrim.",
+  left: 1240px,
+  top: 1150px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      permissionsReadyBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsNotificationsOffSheet = frame : settingsScreen {
+  doc: "Settings with notifications off and the permissions sheet open: Notifications Off, Alarms Granted, Allow notifications as the one action leading to the ready sheet, and quiet Done returning to Settings with notifications off over a token scrim.",
+  left: 1860px,
+  top: 1150px,
+
+  nav {
+    display: .none
+  }
+
+  content {
+    reminderCard {
+      notifications {
+        contentRow {
+          value {
+            contents: "Off"
+          }
+        }
+      }
+    }
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      permissionsNotificationsOffBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsExactAlarmsSheet = frame : settingsScreen {
+  doc: "Settings with exact alarms off and the permissions sheet open: Notifications On, Alarms and reminders Not granted, Allow alarms and reminders as the one action leading to the ready sheet, and quiet Done returning to Settings with exact alarms off over a token scrim.",
+  left: 2480px,
+  top: 1150px,
+
+  nav {
+    display: .none
+  }
+
+  content {
+    reminderCard {
+      alarms {
+        contentRow {
+          value {
+            contents: "Not granted"
+          }
+        }
+      }
+
+      reminderNote {
+        display: .visible
+      }
+    }
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      permissionsNotificationsOnBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsClearHistorySheet = frame : settingsScreen {
+  doc: "Settings with the Clear all history? confirm sheet open over a token scrim: explains every recorded day and scheduled reminder is deleted, primary Clear history and quiet Keep it.",
+  left: 3100px,
+  top: 1150px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      clearHistoryBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export settingsDarkScreen = frame : settingsScreen {
+  doc: "Settings in dark appearance: the same editable Schedule row, Reminders, Data and About on the deep umber ground from tokens, with the Settings tab active.",
+  left: 1240px,
+  top: 0px
+}
+
+export settingsExportSheet = frame : settingsScreen {
+  doc: "Settings with the Export data sheet open over a token scrim: What's included (Water log, Practice history, Settings), the FILE card respire-backup-2027-01-01.json, privacy line, primary Choose where to save for Android's save picker and quiet Cancel.",
+  left: 0px,
+  top: 2300px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      exportSheetBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsExportEmptySheet = frame : settingsScreen {
+  doc: "Settings with the Export data sheet open when nothing is recorded yet: support says the backup includes settings only, Water log and Practice history read No entries yet; same primary Choose where to save and quiet Cancel over a token scrim.",
+  left: 620px,
+  top: 2300px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      exportEmptyBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsExportingSheet = frame : settingsScreen {
+  doc: "Settings with the transient export-in-progress sheet open: Saving your backup., the file name and Writing the file where you chose. with no actions; lands on Export saved or the failed sheet.",
+  left: 1240px,
+  top: 2300px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      exportingBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsExportSaved = frame : settingsScreen {
+  doc: "Settings after a backup is written: a compact Export saved pill sits beside DATA in the same fixed-height header row, with no layout shift and no dialog; the phone's data is unchanged.",
+  left: 1860px,
+  top: 2300px,
+
+  content {
+    dataHeader {
+      dataStatus {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsExportFailedSheet = frame : settingsScreen {
+  doc: "Settings with the export failure sheet open over a token scrim: Couldn't save the backup, the file wasn't saved and data on the phone is unchanged, primary Try another location for Android's save picker and quiet Done.",
+  left: 2480px,
+  top: 2300px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      exportFailedBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportSheet = frame : settingsScreen {
+  doc: "Settings with the Import data overview sheet open over a token scrim: What importing does (Replaces everything, Rebuilds reminders, Stays on this phone), note that Android's file picker opens next, primary Choose file and quiet Cancel.",
+  left: 3100px,
+  top: 2300px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importSheetBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportReadingSheet = frame : settingsScreen {
+  doc: "Settings with the transient reading sheet open after Android's file picker returns a file: Reading the backup., the chosen file name and Checking the file before anything changes.; no actions and nothing written yet.",
+  left: 0px,
+  top: 3450px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importReadingBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportConfirmSheet = frame : settingsScreen {
+  doc: "Settings with the Replace all data? confirm sheet for a valid backup: file name, Exported 28 Dec 2026 · Respire 1.0.0, counts (12 recorded days, 14 water entries, 38 practice entries, Settings Included), replace consequence and schedule rebuild, primary Replace data and quiet Keep it.",
+  left: 620px,
+  top: 3450px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importConfirmBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportConfirmEmptySheet = frame : settingsScreen {
+  doc: "Settings with the Replace all data? confirm sheet for a valid backup that has no recorded days: counts read None, No entries, No entries, Included; a quiet note explains records are replaced with none and settings restored; primary Replace data and quiet Keep it.",
+  left: 1240px,
+  top: 3450px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importEmptyConfirmBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportComplete = frame : settingsScreen {
+  doc: "Settings after a successful import: a compact Data imported pill sits beside DATA with no layout shift and the Schedule row reads the backup's split week; nothing on the phone was partially written.",
+  left: 1860px,
+  top: 3450px,
+
+  content {
+    scheduleCard {
+      scheduleEntry {
+        contentRow {
+          copy {
+            summaryOne {
+              contents: "Mon–Fri 09:00–22:00"
+            }
+
+            summaryTwo {
+              contents: "Sat–Sun 10:00–23:00",
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+
+    dataHeader {
+      dataStatus {
+        dataStatusText {
+          contents: "Data imported"
+        }
+
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportWrongFileSheet = frame : settingsScreen {
+  doc: "Settings with the import wrong-file sheet open over a token scrim: Not a Respire backup, plain words that another file can't be imported, Nothing on this phone has changed., primary Choose another file and quiet Done.",
+  left: 2480px,
+  top: 3450px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importWrongFileBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportDamagedSheet = frame : settingsScreen {
+  doc: "Settings with the damaged-backup sheet open over a token scrim: Backup couldn't be read, the file is incomplete or damaged and none of it was imported, Nothing on this phone has changed., primary Choose another file and quiet Done.",
+  left: 3100px,
+  top: 3450px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importDamagedBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportNewerVersionSheet = frame : settingsScreen {
+  doc: "Settings with the newer-version sheet open over a token scrim: Backup needs a newer Respire, made by a newer version, update then try again, Nothing on this phone has changed., primary Choose another file and quiet Done.",
+  left: 0px,
+  top: 4600px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importNewerVersionBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+export settingsImportSaveFailedSheet = frame : settingsScreen {
+  doc: "Settings with the save-failed import sheet open over a token scrim: Couldn't import data, Android didn't finish saving, try again or choose another file, Nothing on this phone has changed., primary Try again and quiet Done.",
+  left: 620px,
+  top: 4600px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importSaveFailedBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export settingsExportSheetDark = frame : settingsScreen {
+  doc: "Export data sheet over Settings in dark appearance from tokens: the same included list, file card, privacy line and actions on the dark sheet over the dark scrim.",
+  left: 1240px,
+  top: 4600px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      exportSheetBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export settingsImportSheetDark = frame : settingsScreen {
+  doc: "Import data overview sheet over Settings in dark appearance from tokens: the same What importing does card, note and actions on the dark sheet over the dark scrim.",
+  left: 1860px,
+  top: 4600px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importSheetBlock {
+        display: .visible
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export settingsImportConfirmSheetDark = frame : settingsScreen {
+  doc: "Replace all data? confirm sheet over Settings in dark appearance from tokens: the same file summary, counts, replace consequence and actions on the dark sheet over the dark scrim.",
+  left: 2480px,
+  top: 4600px,
+
+  nav {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      importConfirmBlock {
+        display: .visible
+      }
+    }
+  }
 }

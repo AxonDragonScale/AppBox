@@ -1,0 +1,91 @@
+import "tokens/colors.elyx" as colors
+import "icons/lamp.svg" as lampIcon
+
+// The dusk lamp: a solid ink lamp on a flat neutral halo disc. No glow blur —
+// dimming is a neutral crossfade to the dim variant where the halo drops to Wash.
+@variants(lampObjectDim)
+export lampObject = frame {
+  doc: "Lamp object for the wash wind-down card: 72px Surface halo disc with an Ink lamp silhouette.",
+  left: 0px,
+  top: 0px,
+  width: 76px,
+  height: 76px,
+  fill: .transparent,
+  children: [halo, lamp],
+
+  halo = shape {
+    left: 2px,
+    top: 2px,
+    width: 72px,
+    height: 72px,
+    fill: colors.colors.surface,
+    type: .ellipse
+  }
+
+  lamp = asset {
+    left: 16px,
+    top: 12px,
+    width: 44px,
+    height: 52px,
+    fill: colors.colors.ink,
+    contents: lampIcon
+  }
+}
+
+export lampObjectDim = frame : lampObject {
+  doc: "Lamp object, dimmed: halo drops to Wash and the lamp silhouette rests in InkMuted.",
+  left: 0px,
+  top: 120px,
+
+  halo {
+    fill[0].color: colors.colors.wash
+  }
+
+  lamp {
+    fill[0].color: colors.colors.inkMuted
+  }
+}
+
+// Larger lamp with halo for the wind-down session.
+@variants(lampFigureDim)
+export lampFigure = frame {
+  doc: "Lamp figure for the wind-down session: 140px Surface halo disc and an Ink lamp silhouette.",
+  left: 0px,
+  top: 260px,
+  width: 156px,
+  height: 152px,
+  fill: .transparent,
+  children: [bigHalo, bigLamp],
+
+  bigHalo = shape {
+    left: 8px,
+    top: 4px,
+    width: 140px,
+    height: 140px,
+    fill: colors.colors.surface,
+    type: .ellipse
+  }
+
+  bigLamp = asset {
+    left: 38px,
+    top: 28px,
+    width: 80px,
+    height: 94px,
+    fill: colors.colors.ink,
+    contents: lampIcon
+  }
+}
+
+export lampFigureDim = frame : lampFigure {
+  doc: "Lamp figure, dimmed: neutral crossfade of the halo to Wash and the lamp to InkMuted.",
+  left: 220px,
+  top: 260px,
+
+  bigHalo {
+    fill[0].color: colors.colors.wash
+  }
+
+  bigLamp {
+    fill[0].color: colors.colors.inkMuted
+  }
+}

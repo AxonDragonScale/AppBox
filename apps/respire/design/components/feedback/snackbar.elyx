@@ -1,0 +1,73 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+
+// A quiet status pill: one short line, optional one-word action at the right,
+// no icon, no celebration. Settings shows the plain saved state inline under
+// the title; Now hydration uses the Action variant for Undo.
+@variants(snackbarAction)
+export snackbar = frame {
+  doc: "Quiet status pill: flat Surface, 1px Rule border, 18px corners, 48px minimum height and one short ink line such as Schedule saved. Action stays hidden on this default.",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  min-height: 48px,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: spacing.gap.md
+    }
+  },
+  fill: colors.colors.surface,
+  border: colors.colors.rule,
+  corner-radius: metrics.radius.inner,
+  padding: [0px, spacing.gap.lg],
+  children: [message, action],
+
+  message = text {
+    width: 100%,
+    fill: colors.colors.ink,
+    contents: "Schedule saved",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  action = frame {
+    width: .auto,
+    height: 48px,
+    display: .none,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.pill,
+    padding: [0px, spacing.gap.xs],
+    children: actionLabel,
+
+    actionLabel = text {
+      fill: colors.colors.breath,
+      contents: "Undo",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
+      line-height: typo.lineHeight.body
+    }
+  }
+}
+
+export snackbarAction = frame : snackbar {
+  doc: "Status pill with action: a short status line on the left (Water logged) and a 48px Breath text action Undo on the right, for Now's hydration log. Same quiet Surface pill, Rule border and 18px corners; no icon, no motion.",
+  left: 0px,
+  top: 96px,
+
+  message {
+    contents: "Water logged"
+  }
+
+  action {
+    display: .visible
+  }
+}

@@ -4,9 +4,21 @@ import "screens/breathing.elyx" as Breathing
 import "screens/deskRoutine.elyx" as DeskRoutine
 import "screens/windDown.elyx" as WindDown
 
-// The four practice cards on Today each open a full-screen session outside the
-// nav. All four share one skeleton; only the label, guide state and action row
-// change.
+// The practice cards and tiles on Now each open their own Windowsill
+// instrument outside the nav, and every session wires its own exits and steps:
+// eye breaks (base and second line) Done and tap-anywhere return to Now;
+// breathing moves through Inhale, Hold, Exhale, the paused interruption state
+// (Resume returns to Hold at the same remaining time / End session), Complete
+// and Ended early; each body reset tile opens its
+// routine — Wrists and forearms, Neck and shoulders, Jaw release, Stand and
+// move — with Back / Next step / Done between steps and a shared Complete;
+// wind-down runs Breathe, Neck and shoulders, Dim the lights, then Complete or
+// a partial record, with Not tonight leaving to Now.
+// Row one: Now, eye breaks, breathing phases.
+// Row two: breathing results, wrists and neck routines.
+// Row three: jaw and stand routines, complete, wind-down runner start.
+// Row four: wind-down steps, complete and partial.
+// Row five: breathing resumed from pause, back at Hold 1:30.
 file {
   draw-connections: .true
 }
@@ -21,17 +33,122 @@ eyeBreak = frame : EyeBreak.eyeBreakScreen {
   top: 0px
 }
 
-breathing = frame : Breathing.breathingScreen {
+eyeBreakSecondLine = frame : EyeBreak.eyeBreakSecondLine {
   left: 1240px,
   top: 0px
 }
 
-deskRoutine = frame : DeskRoutine.deskRoutineScreen {
+breathing = frame : Breathing.breathingScreen {
+  left: 1860px,
+  top: 0px
+}
+
+breathingHold = frame : Breathing.breathingHold {
+  left: 2480px,
+  top: 0px
+}
+
+breathingExhale = frame : Breathing.breathingExhale {
+  left: 3100px,
+  top: 0px
+}
+
+breathingPaused = frame : Breathing.breathingPaused {
+  left: 3720px,
+  top: 0px
+}
+
+breathingPausedResumed = frame : Breathing.breathingPausedResumed {
   left: 0px,
-  top: 1100px
+  top: 4492px
+}
+
+breathingComplete = frame : Breathing.breathingComplete {
+  left: 0px,
+  top: 1123px
+}
+
+breathingEndedEarly = frame : Breathing.breathingEndedEarly {
+  left: 620px,
+  top: 1123px
+}
+
+deskRoutine = frame : DeskRoutine.deskRoutineScreen {
+  left: 1240px,
+  top: 1123px
+}
+
+deskRoutineStepOne = frame : DeskRoutine.deskRoutineStepOne {
+  left: 1860px,
+  top: 1123px
+}
+
+deskRoutineNeck = frame : DeskRoutine.deskRoutineNeck {
+  left: 2480px,
+  top: 1123px
+}
+
+deskRoutineNeckLast = frame : DeskRoutine.deskRoutineNeckLast {
+  left: 3100px,
+  top: 1123px
+}
+
+deskRoutineJaw = frame : DeskRoutine.deskRoutineJaw {
+  left: 3720px,
+  top: 1123px
+}
+
+deskRoutineJawTwo = frame : DeskRoutine.deskRoutineJawTwo {
+  left: 0px,
+  top: 2246px
+}
+
+deskRoutineJawLast = frame : DeskRoutine.deskRoutineJawLast {
+  left: 620px,
+  top: 2246px
+}
+
+deskRoutineStand = frame : DeskRoutine.deskRoutineStand {
+  left: 1240px,
+  top: 2246px
+}
+
+deskRoutineStandTwo = frame : DeskRoutine.deskRoutineStandTwo {
+  left: 1860px,
+  top: 2246px
+}
+
+deskRoutineStandLast = frame : DeskRoutine.deskRoutineStandLast {
+  left: 2480px,
+  top: 2246px
+}
+
+deskRoutineComplete = frame : DeskRoutine.deskRoutineComplete {
+  left: 3100px,
+  top: 2246px
 }
 
 windDown = frame : WindDown.windDownScreen {
+  left: 3720px,
+  top: 2246px
+}
+
+windDownNeck = frame : WindDown.windDownNeck {
+  left: 0px,
+  top: 3369px
+}
+
+windDownLights = frame : WindDown.windDownLights {
   left: 620px,
-  top: 1100px
+  top: 3369px
+}
+
+windDownComplete = frame : WindDown.windDownComplete {
+  left: 1240px,
+  top: 3369px
+}
+
+windDownPartial = frame : WindDown.windDownPartial {
+  left: 1860px,
+  top: 3369px
 }

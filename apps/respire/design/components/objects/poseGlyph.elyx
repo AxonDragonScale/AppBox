@@ -1,0 +1,91 @@
+import "tokens/colors.elyx" as colors
+import "icons/poseNeck.svg" as neckIcon
+import "icons/poseWrists.svg" as wristsIcon
+import "icons/poseJaw.svg" as jawIcon
+import "icons/poseStand.svg" as standIcon
+
+// Tiny line-art pose glyphs for the four body-reset routines.
+@variants(poseGlyphWrists, poseGlyphJaw, poseGlyphStand)
+export poseGlyph = frame {
+  doc: "Pose glyph, neck and shoulders: a 26px ink line figure with its movement arc.",
+  left: 0px,
+  top: 0px,
+  width: 26px,
+  height: 26px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: [neck, wrists, jaw, stand],
+
+  neck = asset {
+    width: 26px,
+    height: 26px,
+    fill: colors.colors.ink,
+    contents: neckIcon
+  }
+
+  wrists = asset {
+    width: 26px,
+    height: 26px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: wristsIcon
+  }
+
+  jaw = asset {
+    width: 26px,
+    height: 26px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: jawIcon
+  }
+
+  stand = asset {
+    width: 26px,
+    height: 26px,
+    display: .none,
+    fill: colors.colors.ink,
+    contents: standIcon
+  }
+}
+
+export poseGlyphWrists = frame : poseGlyph {
+  doc: "Pose glyph, wrists and forearms.",
+  left: 0px,
+  top: 60px,
+
+  neck {
+    display: .none
+  }
+
+  wrists {
+    display: .visible
+  }
+}
+
+export poseGlyphJaw = frame : poseGlyph {
+  doc: "Pose glyph, jaw release.",
+  left: 0px,
+  top: 120px,
+
+  neck {
+    display: .none
+  }
+
+  jaw {
+    display: .visible
+  }
+}
+
+export poseGlyphStand = frame : poseGlyph {
+  doc: "Pose glyph, stand and move.",
+  left: 0px,
+  top: 180px,
+
+  neck {
+    display: .none
+  }
+
+  stand {
+    display: .visible
+  }
+}

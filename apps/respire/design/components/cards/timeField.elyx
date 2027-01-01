@@ -1,0 +1,84 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+
+// A generous full-width 24-hour time field inside the day editor: label at the
+// left (with an optional next-day qualifier beneath it), DM Mono 32 Light time
+// beside a quiet chevron at the right. The whole row is the 56px-minimum
+// target and grows with larger type.
+@variants(timeFieldNextDay)
+export timeField = frame {
+  doc: "Day editor time field: full-width 56px-minimum Surface field outlined in RuleStrong, day-part label at left, DM Mono 32 Light tabular time and chevron at right; opens the shared 24-hour picker.",
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: .auto,
+  min-height: 56px,
+  layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+  fill: colors.colors.surface,
+  border: colors.colors.ruleStrong,
+  corner-radius: metrics.radius.inner,
+  padding: [8px, spacing.gap.lg],
+  children: [copy, value, chevron],
+
+  copy = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    children: [label, nextDay],
+
+    label = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Day starts",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    nextDay = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "next day",
+      font-size: typo.fontSize.micro,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.micro
+    }
+  }
+
+  value = text {
+    width: .auto,
+    fill: colors.colors.ink,
+    contents: "09:00",
+    font-size: typo.fontSize.clock,
+    font-family: typo.fontFamily.mono,
+    font-style: typo.fontWeight.light,
+    line-height: typo.lineHeight.clock,
+    font-features: .tabular-figures
+  }
+
+  chevron = asset {
+    width: 20px,
+    height: 20px,
+    fill: colors.colors.inkMuted,
+    contents: chevronIcon
+  }
+}
+
+export timeFieldNextDay = frame : timeField {
+  doc: "Day editor time field with the next-day qualifier: Day ends over the word next day, for any end time at or before the start time.",
+  left: 0px,
+  top: 96px,
+
+  copy {
+    nextDay {
+      display: .visible
+    }
+  }
+}

@@ -4,166 +4,356 @@ import "tokens/shape.elyx" as metrics
 import "components/cards/historyDay.elyx" as HistoryDay
 import "components/feedback/emptyState.elyx" as EmptyState
 import "components/guides/navBar.elyx" as NavBar
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/actions/button.elyx" as Button
+import "screens/today.elyx" as Today
+import "screens/settings.elyx" as Settings
+import "screens/historyDay.elyx" as HistoryDayScreen
 
-// History is a plain list of days, newest first. Recorded days carry a Breath
-// dot and a muted summary; blank days are blank, never a zero or a warning.
-@variants(historyEmpty)
+// History is a plain list of days, newest first, under a pinned header and
+// above the pinned History nav. Recorded days carry a date header with a quiet
+// chevron that opens the day's detail and correction screen, then one roomy
+// labeled line per recorded practice (tiny neutral object glyph, practice name,
+// plain-language count or amount); only recorded practices appear, so days
+// without a wind-down simply stop at Breathing. Blank days stay genuinely
+// blank. No streak, no score, no percentages.
+@variants(historyEmpty, historyDarkScreen)
 export historyScreen = frame {
-  doc: "History with records: title, 'Your days, not a score.', eight day rows (four recorded, two blank, two recorded) and History active in the nav.",
+  doc: "History with records: pinned title and 'Your days, not a score.' over a scrollable list of roomy day rows, each with a date header, quiet chevron and labeled lines for Water, Eye breaks, Body resets, Breathing and Wind-down; History active in the nav.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
+  overflow: .clip,
   children: page,
 
   page = frame {
     width: 412px,
     height: 915px,
-    layout: {stack: {direction: .column, align-items: .stretch}},
     fill: colors.colors.ground,
-    children: [content, nav],
+    children: [header, listArea, nav],
 
-    content = frame {
-      width: 100%,
-      height: 851px,
-      layout: {stack: {direction: .column, align-items: .stretch}},
+    header = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
       fill: .transparent,
-      padding: [20px, 16px, 0px],
-      children: [title, gapFour, subtitle, gapThirty, daysList, emptySlot],
+      padding: [20px, 20px, 4px],
+      children: [title, subtitle],
 
       title = text {
         fill: colors.colors.ink,
         contents: "History",
-        font-size: typo.fontSize.display,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.light,
-        line-height: typo.lineHeight.display
-      }
-
-      gapFour = frame {
-        width: 100%,
-        height: 4px,
-        fill: .transparent
+        font-size: typo.fontSize.masthead,
+        font-family: typo.fontFamily.display,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.masthead
       }
 
       subtitle = text {
         fill: colors.colors.inkMuted,
         contents: "Your days, not a score.",
         font-size: typo.fontSize.body,
-        font-family: "Roboto",
+        font-family: typo.fontFamily.body,
         font-style: typo.fontWeight.regular,
         line-height: typo.lineHeight.body
       }
+    }
 
-      gapThirty = frame {
-        width: 100%,
-        height: 30px,
-        fill: .transparent
-      }
+    listArea = frame {
+      left: 0px,
+      top: 112px,
+      width: 412px,
+      height: 739px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      overflow: .scroll,
+      padding: [0px, 20px, 20px],
+      children: [listCard, emptySlot],
 
-      daysList = frame {
+      listCard = frame : ShelfCard.shelfCard {
         width: 100%,
-        height: .auto,
-        layout: {
-          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
-        },
-        fill: .transparent,
-        children: [
-          dayThu12,
-          dayWed11,
-          dayTue10,
-          dayMon09,
-          daySun08,
-          daySat07,
-          dayFri06,
-          dayThu05
+        padding-top: 8px,
+        padding-bottom: 8px,
+        overrides: [
+          insert(dayThu12, after = .nil),
+          insert(dayRuleOne, after = dayThu12),
+          insert(dayWed11, after = dayRuleOne),
+          insert(dayRuleTwo, after = dayWed11),
+          insert(dayTue10, after = dayRuleTwo),
+          insert(dayRuleThree, after = dayTue10),
+          insert(dayMon09, after = dayRuleThree),
+          insert(dayRuleFour, after = dayMon09),
+          insert(daySun08, after = dayRuleFour),
+          insert(dayRuleFive, after = daySun08),
+          insert(daySat07, after = dayRuleFive),
+          insert(dayRuleSix, after = daySat07),
+          insert(dayFri06, after = dayRuleSix),
+          insert(dayRuleSeven, after = dayFri06),
+          insert(dayThu05, after = dayRuleSeven)
         ],
 
         dayThu12 = frame : HistoryDay.historyDay {
-          textBlock {
-            date {
-              contents: "Thu 12"
-            }
+          width: 100%,
+          connections[0].label: "Open Thu 12",
+          connections[0].target: HistoryDayScreen.historyDayScreen
+        }
 
-            detail {
-              contents: "1.9 L · 5 breaks · 3 resets · 6 min breath"
-            }
-          }
+        dayRuleOne = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
         }
 
         dayWed11 = frame : HistoryDay.historyDay {
-          textBlock {
+          width: 100%,
+          connections[0].label: "Open Wed 11",
+          connections[0].target: HistoryDayScreen.historyDayWed11Screen,
+
+          metrics {
+            windRow {
+              display: .none
+            }
+
+            waterRow {
+              waterValue {
+                contents: "1.2 of 2.0 L"
+              }
+            }
+
+            eyeRow {
+              eyeValue {
+                contents: "3 of 6"
+              }
+            }
+
+            deskRow {
+              deskValue {
+                contents: "2 of 4"
+              }
+            }
+
+            breathRow {
+              breathValue {
+                contents: "4 min"
+              }
+            }
+          }
+
+          topRow {
             date {
               contents: "Wed 11"
             }
-
-            detail {
-              contents: "1.2 L · 3 breaks · 2 resets · 4 min breath"
-            }
           }
+        }
+
+        dayRuleTwo = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
         }
 
         dayTue10 = frame : HistoryDay.historyDay {
-          textBlock {
+          width: 100%,
+          connections[0].label: "Open Tue 10",
+          connections[0].target: HistoryDayScreen.historyDayTue10Screen,
+
+          topRow {
             date {
               contents: "Tue 10"
             }
+          }
 
-            detail {
-              contents: "2.1 L · 6 breaks · 4 resets · 8 min breath"
+          metrics {
+            waterRow {
+              waterValue {
+                contents: "2.1 of 2.0 L"
+              }
+            }
+
+            eyeRow {
+              eyeValue {
+                contents: "6 of 6"
+              }
+            }
+
+            deskRow {
+              deskValue {
+                contents: "4 of 4"
+              }
+            }
+
+            breathRow {
+              breathValue {
+                contents: "8 min"
+              }
             }
           }
+        }
+
+        dayRuleThree = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
         }
 
         dayMon09 = frame : HistoryDay.historyDay {
-          textBlock {
+          width: 100%,
+          connections[0].label: "Open Mon 09",
+          connections[0].target: HistoryDayScreen.historyDayMon09Screen,
+
+          topRow {
             date {
               contents: "Mon 09"
             }
+          }
 
-            detail {
-              contents: "1.6 L · 4 breaks · 2 resets · 6 min breath"
+          metrics {
+            waterRow {
+              waterValue {
+                contents: "1.6 of 2.0 L"
+              }
+            }
+
+            eyeRow {
+              eyeValue {
+                contents: "4 of 6"
+              }
+            }
+
+            deskRow {
+              deskValue {
+                contents: "2 of 4"
+              }
             }
           }
         }
 
+        dayRuleFour = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
         daySun08 = frame : HistoryDay.emptyHistoryDay {
-          textBlock {
+          width: 100%,
+
+          topRow {
             date {
               contents: "Sun 08"
             }
           }
         }
 
+        dayRuleFive = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
         daySat07 = frame : HistoryDay.emptyHistoryDay {
-          textBlock {
+          width: 100%,
+
+          topRow {
             date {
               contents: "Sat 07"
             }
           }
         }
 
+        dayRuleSix = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
         dayFri06 = frame : HistoryDay.historyDay {
-          textBlock {
-            date {
-              contents: "Fri 06"
+          width: 100%,
+          connections[0].label: "Open Fri 06",
+          connections[0].target: HistoryDayScreen.historyDayFri06Screen,
+
+          metrics {
+            windRow {
+              display: .none
             }
 
-            detail {
-              contents: "1.8 L · 5 breaks · 3 resets · 5 min breath"
+            waterRow {
+              waterValue {
+                contents: "1.8 of 2.0 L"
+              }
+            }
+
+            eyeRow {
+              eyeValue {
+                contents: "5 of 6"
+              }
+            }
+
+            deskRow {
+              deskValue {
+                contents: "3 of 4"
+              }
+            }
+
+            breathRow {
+              breathValue {
+                contents: "5 min"
+              }
+            }
+          }
+
+          topRow {
+            date {
+              contents: "Fri 06"
             }
           }
         }
 
+        dayRuleSeven = frame {
+          width: 100%,
+          height: 1px,
+          fill: colors.colors.rule
+        }
+
         dayThu05 = frame : HistoryDay.historyDay {
-          textBlock {
+          width: 100%,
+          connections[0].label: "Open Thu 05",
+          connections[0].target: HistoryDayScreen.historyDayThu05Screen,
+
+          topRow {
             date {
               contents: "Thu 05"
             }
+          }
 
-            detail {
-              contents: "1.5 L · 4 breaks · 2 resets · 4 min breath"
+          metrics {
+            waterRow {
+              waterValue {
+                contents: "1.5 of 2.0 L"
+              }
+            }
+
+            eyeRow {
+              eyeValue {
+                contents: "4 of 6"
+              }
+            }
+
+            deskRow {
+              deskValue {
+                contents: "2 of 4"
+              }
+            }
+
+            breathRow {
+              breathValue {
+                contents: "4 min"
+              }
             }
           }
         }
@@ -173,32 +363,76 @@ export historyScreen = frame {
         width: 100%,
         height: .auto,
         display: .none,
-        layout: {stack: {direction: .column}},
+        layout: {stack: {direction: .column, item-gap: 16px}},
         fill: .transparent,
-        children: emptyState,
+        children: [emptyState, emptyAction],
 
-        emptyState = frame : EmptyState.emptyState {}
+        emptyState = frame : EmptyState.emptyState {
+          width: 100%,
+
+          body {
+            contents: "Your days will appear here once you log water or finish a session."
+          }
+        }
+
+        emptyAction = frame : Button.quietButton {
+          width: 160px,
+          connections[0].label: "Go to Now",
+          connections[0].target: Today.todayScreen,
+
+          label {
+            contents: "Go to Now"
+          }
+        }
       }
     }
 
-    nav = frame : NavBar.navBarHistory {}
+    nav = frame : NavBar.navBarHistory {
+      left: 0px,
+      top: 851px,
+
+      tabs {
+        todayTab {
+          connections[0].target: Today.todayScreen,
+          connections[0].label: "Now"
+        }
+
+        settingsTab {
+          connections[0].target: Settings.settingsScreen,
+          connections[0].label: "Settings"
+        }
+      }
+    }
   }
 }
 
 export historyEmpty = frame : historyScreen {
-  doc: "History with nothing recorded yet: the list gives way to one plain line, no zeroes, no illustration and the same History nav.",
-  left: 820px,
+  doc: "History with nothing recorded yet: the list gives way to one plain line, one explanation and a quiet Go to Now action, balanced in the content area with no zeroes, no illustration and the same pinned History nav.",
+  left: 620px,
   top: 0px,
 
   page {
-    content {
-      daysList {
+    listArea {
+      listCard {
         display: .none
       }
+
+      layout.stack.justify-content: .center,
+      padding-top: 0px,
+      padding-left: 20px,
+      padding-bottom: 80px,
+      padding-right: 20px,
 
       emptySlot {
         display: .visible
       }
     }
   }
+}
+
+@with-context(appearance="dark")
+export historyDarkScreen = frame : historyScreen {
+  doc: "History in dark appearance: the same recorded and blank day rows, hairlines, muted labels and pinned History nav from tokens on deep umber ground.",
+  left: 1240px,
+  top: 0px
 }

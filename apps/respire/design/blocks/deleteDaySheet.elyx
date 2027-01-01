@@ -1,0 +1,50 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// A destructive clear from a History day asks once, in the same quiet sheet
+// vocabulary as Clear history. The copy lives on the instance; the day and
+// single-entry deletes share this surface.
+export deleteDaySheet = frame : Sheet.sheet {
+  doc: "Delete-confirm sheet over a History day: title Delete Thu 12?, one plain line that the day's entries are removed for good, primary Delete day and quiet Keep it.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(remove, after = body),
+    insert(keep, after = remove)
+  ],
+
+  title {
+    contents: "Delete Thu 12?"
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Every entry recorded on this day will be removed. This can't be undone.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  remove = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Delete day"
+    }
+  }
+
+  keep = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Keep it"
+    }
+  }
+}

@@ -2,88 +2,398 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "components/guides/sessionHeader.elyx" as SessionHeader
-import "components/guides/breathGuide.elyx" as BreathGuide
 import "components/actions/button.elyx" as Button
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "screens/today.elyx" as Today
 
-// 20·20·20 session: look away for 20 seconds. Tapping anywhere finishes early
-// and still records the break.
+// 20·20·20 session: the screen becomes the window. A wide horizon with one
+// tiny far point, twenty beads retiring one per second; tapping anywhere ends
+// early and still records the break. No breathing circle. The content column
+// is a stack that scrolls under a pinned action bar; the bar keeps 24px of
+// bottom safe area for the gesture inset. The optional second line mirrors the
+// Eye breaks sheet: when on, both sentences sit in the header block.
+@variants(eyeBreakSecondLine)
 export eyeBreakScreen = frame {
-  doc: "Eye break session: caps name, Eye break title, instruction, an exhaling 280 guide, Look away state, 0:12 timer, early-finish note and Done.",
+  doc: "Eye break session: 20 · 20 · 20 caps, Eye break title and instruction, a taller 336px window panel with strengthened horizon, far point and 20 beads (8 retired hollow rings, 12 filled Breath remaining), Look away, 0:12 timer, early-finish note and pinned Done above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [header, guide, state, timer, note, done],
+  children: [content, actionBar],
 
-  header = frame : SessionHeader.sessionHeader {
-    left: 16px,
-    top: 20px,
+  content = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [20px, 20px, 176px],
+    connections: {
+      target: Today.todayScreen,
+      label: "Tap anywhere · finish early"
+    },
+    children: [
+      header,
+      secondLine,
+      gapOne,
+      windowScene,
+      gapTwo,
+      state,
+      timer,
+      gapThree,
+      note
+    ],
 
-    label {
-      contents: "20 · 20 · 20"
+    header = frame : SessionHeader.sessionHeader {
+      width: 100%,
+
+      label {
+        contents: "20 · 20 · 20"
+      }
+
+      title {
+        contents: "Eye break"
+      }
+
+      support {
+        contents: "Look at something 20 feet away for 20 seconds."
+      }
     }
 
-    title {
-      contents: "Eye break"
+    secondLine = text {
+      width: 100%,
+      display: .none,
+      fill: colors.colors.inkMuted,
+      contents: "Then sit back to arm's length from the screen.",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
     }
 
-    support {
-      contents: "Look at something 20 feet away for 20 seconds."
+    gapOne = frame {
+      width: 100%,
+      height: 16px,
+      fill: .transparent
+    }
+
+    windowScene = frame : ShelfCard.shelfCard {
+      width: 100%,
+      height: 336px,
+      overflow: .clip,
+      padding-top: 0px,
+      padding-left: 0px,
+      padding-bottom: 0px,
+      padding-right: 0px,
+      overrides: [insert(scene, after = .nil)],
+
+      scene = frame {
+        width: 100%,
+        height: 336px,
+        fill: .transparent,
+        children: [land, horizon, farPoint, beads],
+
+        land = frame {
+          left: 0px,
+          bottom: 0px,
+          width: 372px,
+          height: 104px,
+          fill: colors.colors.wash
+        }
+
+        horizon = frame {
+          left: 0px,
+          bottom: 104px,
+          width: 372px,
+          height: 2px,
+          fill: colors.colors.inkMuted
+        }
+
+        farPoint = shape {
+          left: 272px,
+          top: 148px,
+          width: 6px,
+          height: 6px,
+          fill: colors.colors.breath,
+          type: .ellipse
+        }
+
+        beads = frame {
+          left: 50px,
+          bottom: 22px,
+          width: .auto,
+          height: 6px,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          fill: .transparent,
+          children: [
+            bead01,
+            bead02,
+            bead03,
+            bead04,
+            bead05,
+            bead06,
+            bead07,
+            bead08,
+            bead09,
+            bead10,
+            bead11,
+            bead12,
+            bead13,
+            bead14,
+            bead15,
+            bead16,
+            bead17,
+            bead18,
+            bead19,
+            bead20
+          ],
+
+          bead01 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead02 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead03 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead04 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead05 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead06 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead07 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead08 = shape {
+            width: 6px,
+            height: 6px,
+            fill: .transparent,
+            border: {color: colors.colors.ruleStrong, width: 1.5px},
+            type: .ellipse
+          }
+
+          bead09 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead10 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead11 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead12 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead13 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead14 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead15 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead16 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead17 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead18 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead19 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+
+          bead20 = shape {
+            width: 6px,
+            height: 6px,
+            fill: colors.colors.breath,
+            type: .ellipse
+          }
+        }
+      }
+    }
+
+    gapTwo = frame {
+      width: 100%,
+      height: 28px,
+      fill: .transparent
+    }
+
+    state = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Look away",
+      font-size: typo.fontSize.practice,
+      font-family: typo.fontFamily.display,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.practice,
+      align: .center
+    }
+
+    timer = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "0:12",
+      font-size: typo.fontSize.timer,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.light,
+      line-height: typo.lineHeight.timer,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    gapThree = frame {
+      width: 100%,
+      height: 8px,
+      fill: .transparent
+    }
+
+    note = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Tap anywhere to finish early. It still counts.",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta,
+      align: .center
     }
   }
 
-  guide = frame : BreathGuide.breathGuideExhale {
-    left: 66px,
-    top: 232px
-  }
-
-  state = text {
+  // Pinned bottom bar: hairline rule, 12px top air, 24px bottom safe area above
+  // the gesture inset. Content scrolls underneath it when type grows.
+  actionBar = frame {
     left: 0px,
-    top: 540px,
+    bottom: 0px,
     width: 412px,
-    fill: colors.colors.ink,
-    contents: "Look away",
-    font-size: typo.fontSize.title,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.medium,
-    line-height: typo.lineHeight.title,
-    align: .center
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [barRule, barInner],
+
+    barRule = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    barInner = frame {
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: .transparent,
+      padding: [12px, 20px, 24px],
+      children: done,
+
+      done = frame : Button.quietButton {
+        width: 100%,
+        connections[0].label: "Done",
+        connections[0].target: Today.todayScreen,
+
+        label {
+          contents: "Done"
+        }
+      }
+    }
   }
+}
 
-  timer = text {
-    left: 0px,
-    top: 576px,
-    width: 412px,
-    fill: colors.colors.ink,
-    contents: "0:12",
-    font-size: typo.fontSize.timer,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.timer,
-    font-features: .tabular-figures,
-    align: .center
-  }
+export eyeBreakSecondLine = frame : eyeBreakScreen {
+  doc: "Eye break session with the optional second line on: the header block carries both reminder sentences and the window, timer and pinned Done stay put.",
+  left: 620px,
+  top: 0px,
 
-  note = text {
-    left: 0px,
-    top: 652px,
-    width: 412px,
-    fill: colors.colors.inkMuted,
-    contents: "Tap anywhere to finish early. It still counts.",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro,
-    align: .center
-  }
-
-  done = frame : Button.quietButton {
-    left: 16px,
-    top: 851px,
-
-    label {
-      contents: "Done"
+  content {
+    secondLine {
+      display: .visible
     }
   }
 }

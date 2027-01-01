@@ -1,70 +1,352 @@
 import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/spacing.elyx" as spacing
+import "icons/chevronRight.svg" as chevronIcon
+import "components/objects/objectGlyph.elyx" as ObjectGlyph
 
-// One day in the record. No streak, no score: a date, a plain detail line and
-// an 8px mark whose weight tells recorded from blank.
+// One day in the record. No streak, no score: a date header with a clear
+// chevron, then one labeled line per recorded practice — neutral object glyph,
+// practice name, and a plain-language DM Mono amount or X-of-Y count — with
+// generous padding and line spacing. Only recorded metrics appear; a blank day
+// keeps just its muted date and "Nothing recorded". No percentages, no zeroes,
+// no colour-only state.
 @variants(emptyHistoryDay)
 export historyDay = frame {
-  doc: "Recorded day: ink date, muted detail line and a Breath dot; 380×64 with no card around it.",
+  doc: "Recorded day row: Ink date and a 20px chevron header over labeled lines for Water, Eye breaks, Body resets, Breathing and Wind-down (object glyph, muted label, Ink DM Mono value), with 16px vertical padding and roomy spacing.",
   left: 0px,
   top: 0px,
-  width: 380px,
-  height: 64px,
-  layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+  width: 372px,
+  height: .auto,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: spacing.gap.md}
+  },
   fill: .transparent,
-  children: [textBlock, mark],
+  padding: [spacing.gap.lg, 0px],
+  children: [topRow, metrics, detail],
 
-  textBlock = frame {
+  topRow = frame {
     width: 100%,
     height: .auto,
-    layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacing.gap.sm
+      }
+    },
     fill: .transparent,
-    children: [date, detail],
+    children: [date, trailing],
 
     date = text {
       fill: colors.colors.ink,
       contents: "Thu 12",
       font-size: typo.fontSize.body,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.medium,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.semiBold,
       line-height: typo.lineHeight.body
     }
 
-    detail = text {
-      fill: colors.colors.inkMuted,
-      contents: "1.9 L · 5 breaks · 3 resets · 6 min breath",
-      font-size: typo.fontSize.micro,
-      font-family: "Roboto",
-      font-style: typo.fontWeight.regular,
-      line-height: typo.lineHeight.micro
+    trailing = frame {
+      width: .auto,
+      height: 20px,
+      layout: {stack: {align-items: .center}},
+      fill: .transparent,
+      children: chevron,
+
+      chevron = asset {
+        width: 20px,
+        height: 20px,
+        fill: colors.colors.inkMuted,
+        contents: chevronIcon
+      }
     }
   }
 
-  mark = shape {
-    width: 8px,
-    height: 8px,
-    fill: colors.colors.breath,
-    type: .ellipse
+  metrics = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    fill: .transparent,
+    children: [waterRow, eyeRow, deskRow, breathRow, windRow],
+
+    waterRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [waterTopic, waterValue],
+
+      waterTopic = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [waterGlyph, waterLabel],
+
+        waterGlyph = frame : ObjectGlyph.objectGlyphGlass {}
+
+        waterLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Water",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
+      }
+
+      waterValue = text {
+        fill: colors.colors.ink,
+        contents: "1.9 of 2.0 L",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    eyeRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [eyeTopic, eyeValue],
+
+      eyeTopic = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [eyeGlyph, eyeLabel],
+
+        eyeGlyph = frame : ObjectGlyph.objectGlyph {}
+
+        eyeLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Eye breaks",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
+      }
+
+      eyeValue = text {
+        fill: colors.colors.ink,
+        contents: "5 of 6",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    deskRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [deskTopic, deskValue],
+
+      deskTopic = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [deskGlyph, deskLabel],
+
+        deskGlyph = frame : ObjectGlyph.objectGlyphFigure {}
+
+        deskLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Body resets",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
+      }
+
+      deskValue = text {
+        fill: colors.colors.ink,
+        contents: "3 of 4",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    breathRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [breathTopic, breathValue],
+
+      breathTopic = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [breathGlyph, breathLabel],
+
+        breathGlyph = frame : ObjectGlyph.objectGlyphLantern {}
+
+        breathLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Breathing",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
+      }
+
+      breathValue = text {
+        fill: colors.colors.ink,
+        contents: "6 min",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+
+    windRow = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [windTopic, windValue],
+
+      windTopic = frame {
+        width: .auto,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [windGlyph, windLabel],
+
+        windGlyph = frame : ObjectGlyph.objectGlyphLamp {}
+
+        windLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Wind-down",
+          font-size: typo.fontSize.meta,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.meta
+        }
+      }
+
+      windValue = text {
+        fill: colors.colors.ink,
+        contents: "Done",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  detail = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: "Nothing recorded",
+    font-size: typo.fontSize.meta,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.meta
   }
 }
 
 export emptyHistoryDay = frame : historyDay {
-  doc: "Blank day: muted date and detail, Rule dot. Blank days are not zeroes and carry no warning colour.",
+  doc: "Blank day: muted date and Nothing recorded with the same 16px padding; no glyphs, no metrics, no chevron, no zeroes and no warning colour. Blank days stay genuinely blank.",
   left: 0px,
-  top: 150px,
+  top: 240px,
+  layout.stack.item-gap: spacing.gap.xs,
+  overrides: [remove(historyDay.metrics)],
 
-  textBlock {
+  topRow {
     date {
       fill[0].color: colors.colors.inkMuted
     }
 
-    detail {
-      contents: "Nothing recorded"
+    trailing {
+      display: .none
     }
   }
 
-  mark {
-    fill[0].color: colors.colors.rule
+  detail {
+    display: .visible
+  }
+}
+
+export historyDayRecordedBoard = frame {
+  doc: "Kit board of the recorded HistoryDay row on a Ground backing so the transparent row reads cleanly outside a card.",
+  left: 0px,
+  top: 380px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.ground,
+  padding: [spacing.gap.lg, spacing.gap.xl],
+  children: recordedRow,
+
+  recordedRow = frame : historyDay {
+    width: 100%
+  }
+}
+
+export historyDayBlankBoard = frame {
+  doc: "Kit board of the blank HistoryDay row on a Ground backing: muted date and Nothing recorded, with no glyphs, metrics or chevron.",
+  left: 0px,
+  top: 680px,
+  width: 412px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.ground,
+  padding: [spacing.gap.lg, spacing.gap.xl],
+  children: blankRow,
+
+  blankRow = frame : emptyHistoryDay {
+    width: 100%
   }
 }

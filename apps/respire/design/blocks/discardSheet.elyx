@@ -1,0 +1,47 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// Leaving the Schedule editor with unsaved edits: one quiet sheet, one job.
+// Keep editing is the primary action; Discard changes leaves without saving.
+export discardSheet = frame : Sheet.sheet {
+  doc: "Discard-changes sheet over the Schedule editor: title Discard changes?, one plain line that the edits are not saved, primary Keep editing and quiet Discard changes.",
+  left: 0px,
+  top: 0px,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(keep, after = body),
+    insert(discard, after = keep)
+  ],
+
+  title {
+    contents: "Discard changes?"
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "Your edits to this week aren't saved.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  keep = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Keep editing"
+    }
+  }
+
+  discard = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Discard changes"
+    }
+  }
+}

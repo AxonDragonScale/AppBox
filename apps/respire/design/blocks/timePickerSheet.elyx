@@ -1,0 +1,298 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/stepperRow.elyx" as StepperRow
+import "components/actions/button.elyx" as Button
+
+// The one Windowsill 24-hour time picker, shared by onboarding Hours, the
+// Schedule editor and the Wind-down and Breathing practice sheets. A big
+// DM Mono clock readout, Hour and Minute stepper rows (0–23 and 00–55 by 5)
+// and quiet actions. Flat paper — no clock face, dial or stock Material
+// dialog. State reads by the readout, tabular value and labels, never colour.
+// Draft pickers keep one clear context title (e.g. Monday · starts) with no
+// extra support line and no note under the steppers; only the practice
+// variants show their quiet support line.
+//
+// Two interaction modes on the same component:
+// - Draft fields (onboarding Hours, Schedule editor) commit with Cancel / Set,
+//   because the surrounding screen still owns a draft or a pinned Save.
+// - Apply-on-tap practice fields (Wind-down time, scheduled Breathing time)
+//   commit on tap and close with a single full-width quiet Done.
+@variants(
+  timePickerSheetDayEnds,
+  timePickerSheetWindDown,
+  timePickerSheetScheduled
+)
+export timePickerSheet = frame : Sheet.sheet {
+  doc: "Shared 24-hour time picker at 09:00 in draft mode: one title, DM Mono 32 Light readout, Hour 09 and Minute 00 48px stepper rows with fixed 72px centred values, quiet Cancel and primary Set.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.md,
+  overrides: [
+    insert(support, after = Sheet.sheet.title),
+    insert(body, after = support),
+    insert(actions, after = body),
+    insert(done, after = actions)
+  ],
+
+  title {
+    contents: "Day starts"
+  }
+
+  // Hidden in draft mode so the title is the only context line; practice
+  // variants show it again for their own quiet subtitle.
+  support = text {
+    width: 100%,
+    display: .none,
+    fill: colors.colors.inkMuted,
+    contents: "24-hour time.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [readout, steppers],
+
+    readout = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "09:00",
+      font-size: typo.fontSize.clock,
+      font-family: typo.fontFamily.mono,
+      font-style: typo.fontWeight.light,
+      line-height: typo.lineHeight.clock,
+      font-features: .tabular-figures,
+      align: .center
+    }
+
+    steppers = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [hourRow, minuteRow],
+
+      hourRow = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          stepper {
+            value {
+              width: 72px,
+              contents: "09"
+            }
+          }
+
+          label {
+            contents: "Hour"
+          }
+        }
+      }
+
+      minuteRow = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          stepper {
+            value {
+              width: 72px,
+              contents: "00"
+            }
+          }
+
+          label {
+            contents: "Minute"
+          }
+        }
+
+        rule {
+          display: .none
+        }
+      }
+    }
+  }
+
+  actions = frame {
+    width: 100%,
+    height: .auto,
+    layout: {grid: {columns: [1fr, 1fr], column-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [cancel, confirm],
+
+    cancel = frame : Button.quietButton {
+      width: 100%,
+
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    confirm = frame : Button.primaryButton {
+      width: 100%,
+
+      label {
+        contents: "Set"
+      }
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+    display: .none,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export timePickerSheetDayEnds = frame : timePickerSheet {
+  doc: "24-hour time picker, draft mode at 22:00 for Day ends: title Day ends, readout 22:00, Hour 22 and Minute 00, quiet Cancel and primary Set.",
+  left: 0px,
+  top: 520px,
+
+  title {
+    contents: "Day ends"
+  }
+
+  body {
+    readout {
+      contents: "22:00"
+    }
+
+    steppers {
+      hourRow {
+        contentRow {
+          stepper {
+            value {
+              contents: "22"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export timePickerSheetWindDown = frame : timePickerSheet {
+  doc: "Wind-down time picker in apply-on-tap mode: title Wind-down time, support When the evening sequence starts., readout 21:30, Hour 21 and Minute 30, and a full-width quiet Done.",
+  left: 0px,
+  top: 1040px,
+
+  actions {
+    display: .none
+  }
+
+  title {
+    contents: "Wind-down time"
+  }
+
+  support {
+    contents: "When the evening sequence starts.",
+    display: .visible
+  }
+
+  body {
+    readout {
+      contents: "21:30"
+    }
+
+    steppers {
+      hourRow {
+        contentRow {
+          stepper {
+            value {
+              contents: "21"
+            }
+          }
+        }
+      }
+
+      minuteRow {
+        contentRow {
+          stepper {
+            value {
+              contents: "30"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  done {
+    display: .visible
+  }
+}
+
+export timePickerSheetScheduled = frame : timePickerSheet {
+  doc: "Scheduled Breathing time picker in apply-on-tap mode: title Scheduled time, support When the daily breathing reminder arrives., readout 15:00, Hour 15 and Minute 00 and Done.",
+  left: 0px,
+  top: 1560px,
+
+  actions {
+    display: .none
+  }
+
+  title {
+    contents: "Scheduled time"
+  }
+
+  support {
+    contents: "When the daily breathing reminder arrives.",
+    display: .visible
+  }
+
+  body {
+    readout {
+      contents: "15:00"
+    }
+
+    steppers {
+      hourRow {
+        contentRow {
+          stepper {
+            value {
+              contents: "15"
+            }
+          }
+        }
+      }
+
+      minuteRow {
+        contentRow {
+          stepper {
+            value {
+              contents: "00"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  done {
+    display: .visible
+  }
+}

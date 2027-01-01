@@ -2,45 +2,103 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "blocks/permissionsCard.elyx" as PermissionsCard
+import "components/cards/reminderPreview.elyx" as ReminderPreview
 import "components/guides/stepDots.elyx" as StepDots
 import "components/actions/button.elyx" as Button
 import "screens/today.elyx" as Today
 
-// Both permissions granted: no exit, no celebration. The same card reads On and
-// Granted, and Start opens Today with no banner.
+// Both permissions granted: no exit, no celebration. The intro says reminders
+// and alarms are on, the rows read On and Granted, the special-access footnote
+// is gone, the footer says either can change later in Settings, and Start opens
+// Now clean with no banner.
 export readyScreen = frame {
-  doc: "Onboarding 4 · Ready: both permission rows granted in Breath and Start as the only action; Today opens clean.",
+  doc: "Onboarding 3 · Ready: intro says reminders and alarms are on, both cards On / Granted, the special-access note hidden, footer says either changes later in Settings, Start opens Now clean.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [heading, card, dots, action],
+  children: [heading, content, dots, action],
 
   heading = text {
-    left: 16px,
+    left: 20px,
     top: 20px,
     fill: colors.colors.ink,
     contents: "Ready",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
-  card = frame : PermissionsCard.permissionsCardReady {
-    left: 16px,
-    top: 358px
+  content = frame {
+    left: 0px,
+    top: 70px,
+    width: 412px,
+    height: 708px,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [0px, 20px, 16px],
+    children: [intro, previewBlock, card, privacy],
+
+    intro = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "Reminders and alarms are on.",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    previewBlock = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      fill: .transparent,
+      children: [caption, preview],
+
+      caption = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "A reminder looks like this.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta
+      }
+
+      preview = frame : ReminderPreview.reminderPreview {
+        width: 100%
+      }
+    }
+
+    card = frame : PermissionsCard.permissionsCardReady {
+      width: 100%
+    }
+
+    privacy = text {
+      width: 100%,
+      fill: colors.colors.inkMuted,
+      contents: "No internet permission. Nothing leaves the phone.",
+      font-size: typo.fontSize.meta,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.meta
+    }
   }
 
   dots = frame : StepDots.stepDotsThird {
-    left: 16px,
+    left: 20px,
     top: 792px
   }
 
   action = frame : Button.primaryButton {
-    left: 16px,
-    top: 835px,
+    left: 20px,
+    top: 851px,
     connections[0].label: "Start",
     connections[0].target: Today.todayScreen,
 

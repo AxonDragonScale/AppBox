@@ -3,266 +3,857 @@ import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 import "components/guides/sessionHeader.elyx" as SessionHeader
+import "components/objects/lamp.elyx" as Lamp
+import "components/objects/lantern.elyx" as Lantern
+import "components/objects/poseFigure.elyx" as PoseFigure
+import "components/primitives/stepBead.elyx" as StepBead
+import "components/actions/tickBox.elyx" as TickBox
 import "components/actions/button.elyx" as Button
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "screens/today.elyx" as Today
 
 // One sequence, not three interruptions: breathe, neck and shoulders, dim the
-// lights. Step 2 is current, step 1 is done, step 3 waits.
+// lights. It runs as a real in-screen runner — each step has its own state with
+// its instrument and a timer, a quiet Skip this step, a quiet Not tonight exit
+// top-right, and a primary that names the next destination (Start Neck and
+// shoulders, Continue to Dim the lights, Done). The step card keeps the status
+// column (Done / Now / Later, with Done / Skipped on the closing states) and
+// the 48px tick box right-aligned to the same edge; the lights row carries no
+// extra "Tick when done" note while running, and beads are plain rings with no
+// stems. The content column scrolls under a
+// pinned action bar with 24px bottom safe area.
+@variants(windDownNeck, windDownLights, windDownComplete, windDownPartial)
 export windDownScreen = frame {
-  doc: "Wind-down session: 21:30 caps, Wind-down title, three steps in one Surface card with done/now/later badges, a Step 2 of 3 · 30 s line and Continue.",
+  doc: "Wind-down runner, step 1 Breathe: 21:30 caps, title Wind-down, support Three steps. Skip any of them., steps card with Breathe Now (4-7-8 · 2 min) and two Later rows, the inhaling lantern, Inhale · 4 s, 1:41 session timer and 1:41 left · cycle 2 of 6, quiet Not tonight top-right, and pinned Skip this step over primary Start Neck and shoulders above the 24px safe area.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [header, stepsCard, stage, action],
+  children: [content, notTonight, actionBar],
 
-  header = frame : SessionHeader.sessionHeader {
-    left: 16px,
-    top: 20px,
-
-    label {
-      contents: "21:30"
-    }
-
-    title {
-      contents: "Wind-down"
-    }
-
-    support {
-      contents: "Three steps. Skip any of them."
-    }
-  }
-
-  stepsCard = frame {
-    left: 16px,
-    top: 152px,
-    width: 380px,
-    height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}},
-    fill: colors.colors.surface,
-    corner-radius: metrics.radius.card,
-    padding: spacing.gap.xl,
-    children: [stepOne, ruleOne, stepTwo, ruleTwo, stepThree],
-
-    stepOne = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-      fill: .transparent,
-      padding: [spacing.gap.lg, 0px],
-      children: [badgeOne, copyOne, statusOne],
-
-      badgeOne = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: colors.colors.breath,
-        corner-radius: metrics.radius.pill,
-        children: numberOne,
-
-        numberOne = text {
-          fill: colors.colors.ground,
-          contents: "1",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      copyOne = frame {
-        width: 100%,
-        height: .auto,
-        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
-        fill: .transparent,
-        children: [titleOne, detailOne],
-
-        titleOne = text {
-          fill: colors.colors.ink,
-          contents: "Breathe",
-          font-size: typo.fontSize.title,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.title
-        }
-
-        detailOne = text {
-          fill: colors.colors.inkMuted,
-          contents: "4-7-8 · 2 min",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      statusOne = text {
-        fill: colors.colors.breath,
-        contents: "Done",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
-      }
-    }
-
-    ruleOne = frame {
-      width: 100%,
-      height: 1px,
-      fill: colors.colors.rule
-    }
-
-    stepTwo = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-      fill: .transparent,
-      padding: [spacing.gap.lg, 0px],
-      children: [badgeTwo, copyTwo, statusTwo],
-
-      badgeTwo = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: colors.colors.breathSoft,
-        corner-radius: metrics.radius.pill,
-        children: numberTwo,
-
-        numberTwo = text {
-          fill: colors.colors.breath,
-          contents: "2",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      copyTwo = frame {
-        width: 100%,
-        height: .auto,
-        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
-        fill: .transparent,
-        children: [titleTwo, detailTwo],
-
-        titleTwo = text {
-          fill: colors.colors.ink,
-          contents: "Neck and shoulders",
-          font-size: typo.fontSize.title,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.title
-        }
-
-        detailTwo = text {
-          fill: colors.colors.inkMuted,
-          contents: "30 s · desk routine",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      statusTwo = text {
-        fill: colors.colors.breath,
-        contents: "Now",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
-      }
-    }
-
-    ruleTwo = frame {
-      width: 100%,
-      height: 1px,
-      fill: colors.colors.rule
-    }
-
-    stepThree = frame {
-      width: 100%,
-      height: .auto,
-      layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
-      fill: .transparent,
-      padding: [spacing.gap.lg, 0px],
-      children: [badgeThree, copyThree, statusThree],
-
-      badgeThree = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: colors.colors.ground,
-        border: colors.colors.rule,
-        corner-radius: metrics.radius.pill,
-        children: numberThree,
-
-        numberThree = text {
-          fill: colors.colors.inkMuted,
-          contents: "3",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      copyThree = frame {
-        width: 100%,
-        height: .auto,
-        layout: {stack: {direction: .column, item-gap: spacing.gap.xxs}},
-        fill: .transparent,
-        children: [titleThree, detailThree],
-
-        titleThree = text {
-          fill: colors.colors.ink,
-          contents: "Dim the lights",
-          font-size: typo.fontSize.title,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.medium,
-          line-height: typo.lineHeight.title
-        }
-
-        detailThree = text {
-          fill: colors.colors.inkMuted,
-          contents: "Tick when done",
-          font-size: typo.fontSize.micro,
-          font-family: "Roboto",
-          font-style: typo.fontWeight.regular,
-          line-height: typo.lineHeight.micro
-        }
-      }
-
-      statusThree = text {
-        fill: colors.colors.inkMuted,
-        contents: "Later",
-        font-size: typo.fontSize.micro,
-        font-family: "Roboto",
-        font-style: typo.fontWeight.medium,
-        line-height: typo.lineHeight.micro
-      }
-    }
-  }
-
-  stage = text {
+  content = frame {
     left: 0px,
-    top: 462px,
+    top: 0px,
     width: 412px,
-    fill: colors.colors.inkMuted,
-    contents: "Step 2 of 3 · 30 s",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro,
-    align: .center
+    height: 915px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [20px, 20px, 186px],
+    children: [
+      header,
+      spacerTop,
+      stepsCard,
+      spacerMid,
+      breatheStage,
+      neckStage,
+      lightsStage,
+      completeStage
+    ],
+
+    header = frame : SessionHeader.sessionHeader {
+      width: 100%,
+
+      label {
+        contents: "21:30"
+      }
+
+      title {
+        contents: "Wind-down"
+      }
+
+      support {
+        contents: "Three steps. Skip any of them."
+      }
+    }
+
+    spacerTop = frame {
+      width: 100%,
+      height: 12px,
+      fill: .transparent
+    }
+
+    stepsCard = frame : ShelfCard.shelfCard {
+      width: 100%,
+      overrides: [
+        insert(stepOne, after = .nil),
+        insert(ruleOne, after = stepOne),
+        insert(stepTwo, after = ruleOne),
+        insert(ruleTwo, after = stepTwo),
+        insert(stepThree, after = ruleTwo)
+      ],
+
+      stepOne = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 48px,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        fill: .transparent,
+        children: [beadOne, copyOne, statusWrapOne],
+
+        beadOne = frame : StepBead.stepBeadCurrent {}
+
+        copyOne = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [titleOne, detailOne],
+
+          titleOne = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Breathe",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.body
+          }
+
+          detailOne = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "4-7-8 · 2 min",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro
+          }
+        }
+
+        statusWrapOne = frame {
+          width: 48px,
+          height: 48px,
+          layout: {stack: {justify-content: .end, align-items: .center}},
+          fill: .transparent,
+          children: statusOne,
+
+          statusOne = text {
+            fill: colors.colors.breath,
+            contents: "Now",
+            font-size: typo.fontSize.meta,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.semiBold,
+            line-height: typo.lineHeight.meta,
+            align: .right
+          }
+        }
+      }
+
+      ruleOne = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      stepTwo = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 48px,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        fill: .transparent,
+        children: [beadTwo, copyTwo, statusWrapTwo],
+
+        beadTwo = frame : StepBead.stepBead {}
+
+        copyTwo = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [titleTwo, detailTwo],
+
+          titleTwo = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Neck and shoulders",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.body
+          }
+
+          detailTwo = text {
+            width: 100%,
+            fill: colors.colors.inkMuted,
+            contents: "30 s · body reset routine",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro
+          }
+        }
+
+        statusWrapTwo = frame {
+          width: 48px,
+          height: 48px,
+          layout: {stack: {justify-content: .end, align-items: .center}},
+          fill: .transparent,
+          children: statusTwo,
+
+          statusTwo = text {
+            fill: colors.colors.inkMuted,
+            contents: "Later",
+            font-size: typo.fontSize.meta,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.semiBold,
+            line-height: typo.lineHeight.meta,
+            align: .right
+          }
+        }
+      }
+
+      ruleTwo = frame {
+        width: 100%,
+        height: 1px,
+        fill: colors.colors.rule
+      }
+
+      stepThree = frame {
+        width: 100%,
+        height: .auto,
+        min-height: 48px,
+        layout: {stack: {align-items: .center, item-gap: spacing.gap.md}},
+        fill: .transparent,
+        children: [beadThree, copyThree, tickThree],
+
+        beadThree = frame : StepBead.stepBead {}
+
+        copyThree = frame {
+          width: 100%,
+          height: .auto,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: .transparent,
+          children: [titleThree, detailThree],
+
+          titleThree = text {
+            width: 100%,
+            fill: colors.colors.ink,
+            contents: "Dim the lights",
+            font-size: typo.fontSize.body,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.body
+          }
+
+          detailThree = text {
+            width: 100%,
+            display: .none,
+            fill: colors.colors.inkMuted,
+            contents: "Done",
+            font-size: typo.fontSize.micro,
+            font-family: typo.fontFamily.body,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.micro
+          }
+        }
+
+        tickThree = frame : TickBox.tickBox {}
+      }
+    }
+
+    spacerMid = frame {
+      width: 100%,
+      height: 12px,
+      fill: .transparent
+    }
+
+    breatheStage = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [breatheLanternWrap, phaseRow, timer, folio],
+
+      breatheLanternWrap = frame {
+        width: 100%,
+        height: 252px,
+        layout: {stack: {justify-content: .center}},
+        fill: .transparent,
+        children: breatheLantern,
+
+        breatheLantern = frame : Lantern.lanternInhale {}
+      }
+
+      phaseRow = frame {
+        width: 100%,
+        height: .auto,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.gap.xs
+          }
+        },
+        fill: .transparent,
+        children: [phaseWord, phaseSpan],
+
+        phaseWord = text {
+          fill: colors.colors.ink,
+          contents: "Inhale",
+          font-size: typo.fontSize.masthead,
+          font-family: typo.fontFamily.display,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.masthead
+        }
+
+        phaseSpan = text {
+          fill: colors.colors.inkMuted,
+          contents: "· 4 s",
+          font-size: typo.fontSize.data,
+          font-family: typo.fontFamily.mono,
+          font-style: typo.fontWeight.regular,
+          line-height: typo.lineHeight.data,
+          font-features: .tabular-figures
+        }
+      }
+
+      timer = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "1:41",
+        font-size: typo.fontSize.timer,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.timer,
+        font-features: .tabular-figures,
+        align: .center
+      }
+
+      folio = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "1:41 left · cycle 2 of 6",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures,
+        align: .center
+      }
+    }
+
+    neckStage = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.xs
+        }
+      },
+      fill: .transparent,
+      children: [neckFigureWrap, neckLine, neckTimer, neckFolio],
+
+      neckFigureWrap = frame {
+        width: 100%,
+        height: 184px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: neckFigure,
+
+        neckFigure = frame : PoseFigure.poseFigure {}
+      }
+
+      neckLine = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Slow side tilt, shoulders drop.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body,
+        align: .center
+      }
+
+      neckTimer = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "0:15",
+        font-size: typo.fontSize.timer,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.light,
+        line-height: typo.lineHeight.timer,
+        font-features: .tabular-figures,
+        align: .center
+      }
+
+      neckFolio = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Step 1 of 2 · 30 s",
+        font-size: typo.fontSize.data,
+        font-family: typo.fontFamily.mono,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.data,
+        font-features: .tabular-figures,
+        align: .center
+      }
+    }
+
+    lightsStage = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      padding: [12px, 0px, 0px],
+      children: [lightsLampWrap, lightsText, lightsHint],
+
+      lightsLampWrap = frame {
+        width: 100%,
+        height: 152px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: lightsLamp,
+
+        lightsLamp = frame : Lamp.lampFigure {}
+      }
+
+      lightsText = text {
+        width: 100%,
+        fill: colors.colors.ink,
+        contents: "Turn on the phone's warm light or bedtime mode and lower the room lights.",
+        font-size: typo.fontSize.body,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.body,
+        align: .center
+      }
+
+      lightsHint = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Then tick Dim the lights above.",
+        font-size: typo.fontSize.micro,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.micro,
+        align: .center
+      }
+    }
+
+    completeStage = frame {
+      width: 100%,
+      height: .auto,
+      display: .none,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: spacing.gap.md
+        }
+      },
+      fill: .transparent,
+      padding: [36px, 0px, 0px],
+      children: [doneLampWrap, doneLine],
+
+      doneLampWrap = frame {
+        width: 100%,
+        height: 152px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        children: doneLamp,
+
+        doneLamp = frame : Lamp.lampFigureDim {}
+      }
+
+      doneLine = text {
+        width: 100%,
+        fill: colors.colors.inkMuted,
+        contents: "Recorded for tonight.",
+        font-size: typo.fontSize.meta,
+        font-family: typo.fontFamily.body,
+        font-style: typo.fontWeight.regular,
+        line-height: typo.lineHeight.meta,
+        align: .center
+      }
+    }
   }
 
-  action = frame : Button.primaryButton {
-    left: 16px,
-    top: 851px,
+  // Quiet exit, pinned top-right like onboarding's Skip: leaves to Now without
+  // finishing the sequence. Hidden on the complete states where Done is the exit.
+  notTonight = frame {
+    top: 8px,
+    right: 8px,
+    width: .auto,
+    height: 48px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: .transparent,
+    corner-radius: metrics.radius.pill,
+    padding: [0px, spacing.gap.sm],
+    connections: {target: Today.todayScreen, label: "Not tonight"},
+    children: notTonightLabel,
 
-    label {
-      contents: "Continue"
+    notTonightLabel = text {
+      fill: colors.colors.inkMuted,
+      contents: "Not tonight",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.medium,
+      line-height: typo.lineHeight.body
+    }
+  }
+
+  // Pinned bottom bar: hairline rule, 12px top air, 24px bottom safe area above
+  // the gesture inset. A quiet 48px Skip this step sits over the primary action.
+  actionBar = frame {
+    left: 0px,
+    bottom: 0px,
+    width: 412px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.colors.ground,
+    children: [barRule, barInner],
+
+    barRule = frame {
+      width: 100%,
+      height: 1px,
+      fill: colors.colors.rule
+    }
+
+    barInner = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      padding: [12px, 20px, 24px],
+      children: [skip, primary],
+
+      skip = frame {
+        width: 100%,
+        height: 48px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: .transparent,
+        connections: {target: windDownNeck, label: "Skip this step"},
+        children: skipLabel,
+
+        skipLabel = text {
+          fill: colors.colors.inkMuted,
+          contents: "Skip this step",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.body
+        }
+      }
+
+      primary = frame : Button.primaryButton {
+        width: 100%,
+        connections[0].label: "Start Neck and shoulders",
+        connections[0].target: windDownNeck,
+
+        label {
+          contents: "Start Neck and shoulders"
+        }
+      }
+    }
+  }
+}
+
+export windDownNeck = frame : windDownScreen {
+  doc: "Wind-down runner, step 2 Neck and shoulders: the steps card marks Breathe Done and Neck Now, the neck pose figure and instruction Slow side tilt, shoulders drop. replace the lantern, timer 0:15, and the bar offers Skip this step over Continue to Dim the lights.",
+  left: 620px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      primary {
+        connections[0].target: windDownLights,
+        connections[0].label: "Continue to Dim the lights",
+
+        label {
+          contents: "Continue to Dim the lights"
+        }
+      }
+
+      skip {
+        connections[0].target: windDownLights
+      }
+    }
+  }
+
+  content {
+    stepsCard {
+      stepTwo {
+        statusWrapTwo {
+          statusTwo {
+            fill[0].color: colors.colors.breath,
+            contents: "Now"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadCurrent)
+        beadTwo {}
+      }
+
+      stepOne {
+        statusWrapOne {
+          statusOne {
+            fill[0].color: colors.colors.inkMuted,
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadOne {}
+      }
+    }
+
+    breatheStage {
+      display: .none
+    }
+
+    neckStage {
+      display: .visible
+    }
+  }
+}
+
+export windDownLights = frame : windDownScreen {
+  doc: "Wind-down runner, step 3 Dim the lights: Breathe and Neck read Done, Dim the lights is Now with its tick box ready (no extra Tick when done note), the lit lamp and the warm-light instruction show, and the bar offers Skip this step over primary Done.",
+  left: 1240px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      primary {
+        connections[0].target: windDownComplete,
+        connections[0].label: "Done",
+
+        label {
+          contents: "Done"
+        }
+      }
+
+      skip {
+        connections[0].target: windDownPartial
+      }
+    }
+  }
+
+  content {
+    breatheStage {
+      display: .none
+    }
+
+    lightsStage {
+      display: .visible
+    }
+
+    stepsCard {
+      stepThree {
+        @with-variant(StepBead.stepBeadCurrent)
+        beadThree {}
+      }
+
+      stepTwo {
+        statusWrapTwo {
+          statusTwo {
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadTwo {}
+      }
+
+      stepOne {
+        statusWrapOne {
+          statusOne {
+            fill[0].color: colors.colors.inkMuted,
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadOne {}
+      }
+    }
+  }
+}
+
+export windDownComplete = frame : windDownScreen {
+  doc: "Wind-down complete: header support reads That's all for tonight., all three rows read Done, the tick box is checked, the dim lamp and Recorded for tonight. show, the top-right exit is gone, and one quiet Done returns to Now. No celebration.",
+  left: 1860px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      @with-variant(Button.quietButton)
+      primary {
+        connections[0].target: Today.todayScreen,
+        connections[0].label: "Done",
+
+        label {
+          contents: "Done"
+        }
+      }
+
+      skip {
+        display: .none
+      }
+    }
+  }
+
+  notTonight {
+    display: .none
+  }
+
+  content {
+    breatheStage {
+      display: .none
+    }
+
+    completeStage {
+      display: .visible
+    }
+
+    stepsCard {
+      stepThree {
+        @with-variant(TickBox.checkedTickBox)
+        tickThree {}
+
+        copyThree {
+          detailThree {
+            display: .visible
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadThree {}
+      }
+
+      stepTwo {
+        statusWrapTwo {
+          statusTwo {
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadTwo {}
+      }
+
+      stepOne {
+        statusWrapOne {
+          statusOne {
+            fill[0].color: colors.colors.inkMuted,
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadOne {}
+      }
+    }
+
+    header {
+      support {
+        contents: "That's all for tonight."
+      }
+    }
+  }
+}
+
+export windDownPartial = frame : windDownScreen {
+  doc: "Wind-down partly finished: Breathe and Neck read Done while Dim the lights reads Skipped with its box left empty; header support reads Recorded for tonight. once beside the dim lamp (no second closing line), and one quiet Done returns to Now. The steps that were done are kept.",
+  left: 2480px,
+  top: 0px,
+
+  actionBar {
+    barInner {
+      @with-variant(Button.quietButton)
+      primary {
+        connections[0].target: Today.todayScreen,
+        connections[0].label: "Done",
+
+        label {
+          contents: "Done"
+        }
+      }
+
+      skip {
+        display: .none
+      }
+    }
+  }
+
+  notTonight {
+    display: .none
+  }
+
+  content {
+    completeStage {
+      doneLine {
+        display: .none
+      }
+
+      display: .visible
+    }
+
+    breatheStage {
+      display: .none
+    }
+
+    stepsCard {
+      stepThree {
+        copyThree {
+          detailThree {
+            contents: "Skipped",
+            display: .visible
+          }
+        }
+      }
+
+      stepTwo {
+        statusWrapTwo {
+          statusTwo {
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadTwo {}
+      }
+
+      stepOne {
+        statusWrapOne {
+          statusOne {
+            fill[0].color: colors.colors.inkMuted,
+            contents: "Done"
+          }
+        }
+
+        @with-variant(StepBead.stepBeadDone)
+        beadOne {}
+      }
+    }
+
+    header {
+      support {
+        contents: "Recorded for tonight."
+      }
     }
   }
 }

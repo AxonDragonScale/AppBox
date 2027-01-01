@@ -1,0 +1,215 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/primitives/shelfCard.elyx" as ShelfCard
+import "components/objects/lamp.elyx" as Lamp
+import "components/primitives/stepBead.elyx" as StepBead
+import "components/actions/adjustButton.elyx" as AdjustButton
+
+// Wind-down as a wash dusk card: lamp object on a flat neutral halo at left,
+// Wind-down and 21:30 on the left with the quiet adjust control top-right,
+// and three steps marked by beads. The adjust control opens Wind-down settings
+// (time and breathing technique); the dim-lights step is a plain label, with
+// completion shown by the checked beads and dimmed lamp, never an extra word.
+@variants(windCardDone)
+export windCard = frame : ShelfCard.shelfCardWash {
+  doc: "Wind-down lamp card on Wash: 76px lamp object with Surface halo at left; header with practice-size Wind-down over a 21:30 meta line and the quiet adjust control top-right; three step beads — Breathe, Neck and shoulders, Dim the lights.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(content, after = .nil)],
+
+  content = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.gap.md}},
+    fill: .transparent,
+    children: [lamp, column],
+
+    lamp = frame : Lamp.lampObject {}
+
+    column = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      fill: .transparent,
+      children: [header, stepOne, stepTwo, stepThree],
+
+      header = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {justify-content: .space-between}},
+        fill: .transparent,
+        children: [copy, trailing],
+
+        copy = frame {
+          width: 100%,
+          height: .auto,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          fill: .transparent,
+          children: [title, meta],
+
+          title = text {
+            fill: colors.colors.ink,
+            contents: "Wind-down",
+            font-size: typo.fontSize.practice,
+            font-family: typo.fontFamily.display,
+            font-style: typo.fontWeight.medium,
+            line-height: typo.lineHeight.practice
+          }
+
+          meta = text {
+            fill: colors.colors.inkMuted,
+            contents: "21:30",
+            font-size: typo.fontSize.data,
+            font-family: typo.fontFamily.mono,
+            font-style: typo.fontWeight.regular,
+            line-height: typo.lineHeight.data,
+            font-features: .tabular-figures
+          }
+        }
+
+        trailing = frame {
+          width: .auto,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          fill: .transparent,
+          children: adjust,
+
+          adjust = frame : AdjustButton.adjustButton {
+            transform: [1, 0, 0, 0, 1, -7]
+          }
+        }
+      }
+
+      stepOne = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [railOne, labelOne],
+
+        railOne = frame {
+          width: 18px,
+          height: 22px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: beadOne,
+
+          beadOne = frame : StepBead.stepBead {}
+        }
+
+        labelOne = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Breathe",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.body
+        }
+      }
+
+      stepTwo = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [railTwo, labelTwo],
+
+        railTwo = frame {
+          width: 18px,
+          height: 22px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: beadTwo,
+
+          beadTwo = frame : StepBead.stepBead {}
+        }
+
+        labelTwo = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Neck and shoulders",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.body
+        }
+      }
+
+      stepThree = frame {
+        width: 100%,
+        height: .auto,
+        layout: {stack: {item-gap: spacing.gap.sm}},
+        fill: .transparent,
+        children: [railThree, labelThree],
+
+        railThree = frame {
+          width: 18px,
+          height: 22px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: .transparent,
+          children: beadThree,
+
+          beadThree = frame : StepBead.stepBead {}
+        }
+
+        labelThree = text {
+          width: 100%,
+          fill: colors.colors.ink,
+          contents: "Dim the lights",
+          font-size: typo.fontSize.body,
+          font-family: typo.fontFamily.body,
+          font-style: typo.fontWeight.medium,
+          line-height: typo.lineHeight.body
+        }
+      }
+    }
+  }
+}
+
+export windCardDone = frame : windCard {
+  doc: "Wind-down done for tonight: the header meta reads Done for tonight, the lamp dims to InkMuted on a Wash halo, and all three beads carry checks; no extra row word, score or streak.",
+  left: 0px,
+  top: 240px,
+
+  content {
+    column {
+      stepThree {
+        railThree {
+          @with-variant(StepBead.stepBeadDone)
+          beadThree {}
+        }
+      }
+
+      stepTwo {
+        railTwo {
+          @with-variant(StepBead.stepBeadDone)
+          beadTwo {}
+        }
+      }
+
+      stepOne {
+        railOne {
+          @with-variant(StepBead.stepBeadDone)
+          beadOne {}
+        }
+      }
+
+      header {
+        copy {
+          meta {
+            contents: "Done for tonight"
+          }
+        }
+      }
+    }
+
+    @with-variant(Lamp.lampObjectDim)
+    lamp {}
+  }
+}

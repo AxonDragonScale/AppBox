@@ -1,0 +1,50 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/actions/button.elyx" as Button
+
+// Clearing history in Settings asks once. It states plainly that every recorded
+// day and every scheduled reminder goes, with the destructive clear as the
+// primary pill and Keep it as the quiet way out. No red and no scolding.
+export clearHistorySheet = frame : Sheet.sheet {
+  doc: "Clear-history confirm sheet: title Clear all history?, one plain paragraph that every recorded day and scheduled reminder is deleted and cannot be undone, primary Clear history and quiet Keep it.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(clear, after = body),
+    insert(keep, after = clear)
+  ],
+
+  title {
+    contents: "Clear all history?"
+  }
+
+  body = text {
+    width: 100%,
+    fill: colors.colors.inkMuted,
+    contents: "This deletes every recorded day, including water, breaks, breathing and wind-down. Scheduled reminders are cleared too. This can't be undone.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+
+  clear = frame : Button.primaryButton {
+    width: 100%,
+
+    label {
+      contents: "Clear history"
+    }
+  }
+
+  keep = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Keep it"
+    }
+  }
+}

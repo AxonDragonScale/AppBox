@@ -1,0 +1,53 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/shape.elyx" as metrics
+import "tokens/spacing.elyx" as spacing
+import "components/actions/stepper.elyx" as Stepper
+
+// A labelled stepper row for practice sheets: label on the left, − value +
+// stepper on the right, a Rule hairline under, 48px minimum height. The block
+// that owns it states limits and steps in a quiet note.
+export stepperRow = frame {
+  doc: "Stepper row: label left and a 48px − value + stepper right, 48px minimum height, Rule hairline under. The value and label are set on the instance.",
+  left: 0px,
+  top: 0px,
+  width: 372px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: .transparent,
+  children: [contentRow, rule],
+
+  contentRow = frame {
+    width: 100%,
+    height: .auto,
+    min-height: 48px,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: spacing.gap.md
+      }
+    },
+    fill: .transparent,
+    padding: [4px, 0px],
+    children: [label, stepper],
+
+    label = text {
+      width: 100%,
+      fill: colors.colors.ink,
+      contents: "Reminder interval",
+      font-size: typo.fontSize.body,
+      font-family: typo.fontFamily.body,
+      font-style: typo.fontWeight.regular,
+      line-height: typo.lineHeight.body
+    }
+
+    stepper = frame : Stepper.stepper {}
+  }
+
+  rule = frame {
+    width: 100%,
+    height: metrics.size.rule,
+    fill: colors.colors.rule
+  }
+}

@@ -1,0 +1,43 @@
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "components/actions/backButton.elyx" as BackButton
+
+// The header shared by full-screen sub-pages outside the nav: a 48px back
+// control at the far left, a Fraunces masthead and one quiet support line.
+export subPageHeader = frame {
+  doc: "Sub-page header: 48px back control left, Fraunces masthead title and one muted support line beside it, for full-screen pages outside the nav.",
+  left: 0px,
+  top: 0px,
+  width: 412px,
+  height: 84px,
+  fill: .transparent,
+  children: [back, title, support],
+
+  back = frame : BackButton.backButton {
+    left: 8px,
+    top: 12px
+  }
+
+  title = text {
+    left: 60px,
+    top: 15px,
+    fill: colors.colors.ink,
+    contents: "Schedule",
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
+  }
+
+  support = text {
+    left: 60px,
+    top: 57px,
+    width: 332px,
+    fill: colors.colors.inkMuted,
+    contents: "When your week runs.",
+    font-size: typo.fontSize.body,
+    font-family: typo.fontFamily.body,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.body
+  }
+}

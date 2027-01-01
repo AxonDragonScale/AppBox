@@ -1,30 +1,23 @@
-import "tokens/colors.elyx" as colors
-import "tokens/typography.elyx" as typo
 import "components/feedback/sheet.elyx" as Sheet
 import "components/actions/segmentedChoice.elyx" as SegmentedChoice
 import "components/actions/button.elyx" as Button
 
-// Pause all, reached from Today's header. One sheet, one job: choose how long,
-// then confirm. The segment defaults to the shortest quiet period.
+// Pause all, reached from Now's header. One sheet, one job: choose how long
+// from a radio list that names each option and its end time, then confirm.
+// The primary button follows the chosen option: 1 hour ends at 16:00 (one hour
+// after the sample's 15:00), Tonight ends at morning 08:00, and Until I resume
+// holds until the header Resume is tapped. A quiet Cancel closes the sheet
+// without changing anything. No support paragraph sits above the radio list.
+@variants(pauseSheetTonight, pauseSheetOff)
 export pauseSheet = frame : Sheet.sheet {
-  doc: "Pause reminders sheet: title, one sentence on what pause keeps, the three-part pause choice and a full-width Pause button.",
+  doc: "Pause reminders sheet, 1 hour selected: a three-row radio list (1 hour until 16:00, Tonight until 08:00, Until I resume), the primary button reads Pause until 16:00 and quiet Cancel sits below.",
   left: 0px,
   top: 0px,
   overrides: [
-    insert(body, after = Sheet.sheet.title),
-    insert(choice, after = body),
-    insert(pause, after = choice)
+    insert(choice, after = Sheet.sheet.title),
+    insert(pause, after = choice),
+    insert(cancel, after = pause)
   ],
-
-  body = text {
-    width: 100%,
-    fill: colors.colors.inkMuted,
-    contents: "Nothing fires until you turn it back on. The schedule keeps its place.",
-    font-size: typo.fontSize.micro,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.regular,
-    line-height: typo.lineHeight.micro
-  }
 
   choice = frame : SegmentedChoice.segmentedChoice {
     width: 100%
@@ -34,7 +27,45 @@ export pauseSheet = frame : Sheet.sheet {
     width: 100%,
 
     label {
-      contents: "Pause"
+      contents: "Pause until 16:00"
     }
   }
+
+  cancel = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Cancel"
+    }
+  }
+}
+
+export pauseSheetTonight = frame : pauseSheet {
+  doc: "Pause reminders sheet with Tonight selected: the radio list marks Tonight (until 08:00) and the primary reads Pause for tonight.",
+  left: 0px,
+  top: 440px,
+
+  pause {
+    label {
+      contents: "Pause for tonight"
+    }
+  }
+
+  @with-variant(SegmentedChoice.tonightChoice)
+  choice {}
+}
+
+export pauseSheetOff = frame : pauseSheet {
+  doc: "Pause reminders sheet with Until I resume selected: the radio list marks Until I resume, the primary reads Pause until I resume, and quiet Cancel closes without changing anything.",
+  left: 0px,
+  top: 880px,
+
+  pause {
+    label {
+      contents: "Pause until I resume"
+    }
+  }
+
+  @with-variant(SegmentedChoice.offChoice)
+  choice {}
 }

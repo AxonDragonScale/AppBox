@@ -1,14 +1,16 @@
 import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
 import "tokens/spacing.elyx" as spacing
 
-// Three onboarding dots, centred over the primary action. The active dot is
-// Breath; the others are Rule. No numbers, no arrows.
+// Three onboarding step markers, centred over the primary action. The active
+// step is a short 20×8 Breath pill; the others are 8px RuleStrong dots, so
+// position reads by shape and weight of mark as well as colour. No numbers.
 @variants(stepDotsSecond, stepDotsThird)
 export stepDots = frame {
-  doc: "Step dots with the first dot active (Welcome).",
+  doc: "Step markers with the first active as a 20×8 Breath pill (Welcome); the other two are 8px RuleStrong dots visible on Ground in both themes.",
   left: 0px,
   top: 0px,
-  width: 380px,
+  width: 372px,
   height: .auto,
   layout: {
     stack: {
@@ -21,51 +23,56 @@ export stepDots = frame {
   children: [dotOne, dotTwo, dotThree],
 
   dotOne = shape {
-    width: 8px,
+    width: 20px,
     height: 8px,
     fill: colors.colors.breath,
-    type: .ellipse
+    type: .ellipse,
+    corner-radius: metrics.radius.pill
   }
 
   dotTwo = shape {
     width: 8px,
     height: 8px,
-    fill: colors.colors.rule,
+    fill: colors.colors.ruleStrong,
     type: .ellipse
   }
 
   dotThree = shape {
     width: 8px,
     height: 8px,
-    fill: colors.colors.rule,
+    fill: colors.colors.ruleStrong,
     type: .ellipse
   }
 }
 
 export stepDotsSecond = frame : stepDots {
-  doc: "Step dots with the middle dot active (Hours).",
+  doc: "Step markers with the middle step active as a 20×8 Breath pill (Hours); the first and third are 8px RuleStrong dots.",
   left: 0px,
   top: 80px,
 
   dotOne {
-    fill[0].color: colors.colors.rule
+    fill[0].color: colors.colors.ruleStrong,
+    width: 8px
   }
 
   dotTwo {
-    fill[0].color: colors.colors.breath
+    fill[0].color: colors.colors.breath,
+    width: 20px
   }
 }
 
 export stepDotsThird = frame : stepDots {
-  doc: "Step dots with the last dot active (Permissions and Ready).",
+  doc: "Step markers with the last step active as a 20×8 Breath pill (Permissions and Ready); the first two are 8px RuleStrong dots.",
   left: 0px,
   top: 160px,
 
   dotOne {
-    fill[0].color: colors.colors.rule
+    fill[0].color: colors.colors.ruleStrong,
+    width: 8px
   }
 
   dotThree {
-    fill[0].color: colors.colors.breath
+    fill[0].color: colors.colors.breath,
+    width: 20px
   }
 }

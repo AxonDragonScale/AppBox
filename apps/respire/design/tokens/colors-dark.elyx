@@ -4,12 +4,15 @@ import "tokens/colors.elyx" as base
 file {}
 
 export darkColors = tokens : base.colors {
-  canvas: #070b0a,
-  ground: #0f1514,
-  surface: #182120,
-  ink: #e4ede9,
-  inkMuted: #8fa39d,
-  rule: #243130,
-  breath: #5fbfa4,
-  breathSoft: #123027
+  canvas: #0f0d0a,
+  ground: #171411,
+  surface: #221e19,
+  ink: #f0e8da,
+  inkMuted: #a89e8c,
+  rule: #39332a,
+  ruleStrong: #8c8170,
+  breath: #83c9b7,
+  breathSoft: #1a3833,
+  wash: #2a241d,
+  scrim: #171411a6
 }

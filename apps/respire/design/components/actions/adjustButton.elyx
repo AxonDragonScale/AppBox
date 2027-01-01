@@ -1,0 +1,36 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shape.elyx" as metrics
+import "icons/adjust.svg" as adjustIcon
+
+// The quiet adjust affordance in each practice widget's header: a 44×44
+// target with a 36px outlined circle and the neutral sliders glyph. It opens
+// that practice's settings sheet; the rest of the widget stays its action.
+// Deliberately a touch under the 48px guideline so the header stays calm.
+export adjustButton = frame {
+  doc: "Quiet adjust affordance: 44×44 touch target holding a 36px Ground circle outlined in RuleStrong with an 18px InkMuted sliders glyph.",
+  left: 0px,
+  top: 0px,
+  width: 44px,
+  height: 44px,
+  fill: .transparent,
+  children: [ring, glyph],
+
+  ring = frame {
+    left: 4px,
+    top: 4px,
+    width: 36px,
+    height: 36px,
+    fill: colors.colors.ground,
+    border: colors.colors.ruleStrong,
+    corner-radius: metrics.radius.pill
+  }
+
+  glyph = asset {
+    left: 13px,
+    top: 13px,
+    width: 18px,
+    height: 18px,
+    fill: colors.colors.inkMuted,
+    contents: adjustIcon
+  }
+}

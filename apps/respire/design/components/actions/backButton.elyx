@@ -1,0 +1,22 @@
+import "tokens/colors.elyx" as colors
+import "icons/chevronLeft.svg" as chevronLeftIcon
+
+// The back control at the start of a full-screen sub-page header: a 48×48
+// transparent touch target with the 20px neutral chevron pointing left.
+export backButton = frame {
+  doc: "Back control: 48×48 transparent target holding a 20px Ink chevron pointing left; the screen names its destination in connections and the label.",
+  left: 0px,
+  top: 0px,
+  width: 48px,
+  height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: .transparent,
+  children: chevron,
+
+  chevron = asset {
+    width: 20px,
+    height: 20px,
+    fill: colors.colors.ink,
+    contents: chevronLeftIcon
+  }
+}

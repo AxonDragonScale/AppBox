@@ -2,61 +2,1084 @@ import "tokens/colors.elyx" as colors
 import "tokens/typography.elyx" as typo
 import "tokens/shape.elyx" as metrics
 import "blocks/hoursCard.elyx" as HoursCard
-import "components/guides/stepDots.elyx" as StepDots
 import "components/actions/button.elyx" as Button
+import "blocks/rhythmSummary.elyx" as RhythmSummary
+import "blocks/timePickerSheet.elyx" as TimePickerSheet
+import "components/guides/stepDots.elyx" as StepDots
 import "screens/onboarding/permissions.elyx" as Permissions
 import "screens/today.elyx" as Today
 
-// Step 2 asks the one thing the app cannot guess: the hours the day runs.
-// The card shows both ends and the quiet hours that follow from them.
+// Step 2 asks when the week runs. The week is one calm list of seven day rows;
+// tapping a day expands its tile in place into one inline editor, and tapping the open row collapses it; Copy to other days
+// opens a self-contained tray in the same spot. The card and summary scroll
+// between the pinned heading and the pinned dots/Continue; Continue hides
+// while copying. Time fields open the shared 24-hour picker sheet.
+@variants(
+  hoursByDayScreen,
+  hoursCopyScreen,
+  hoursWeekendScreen,
+  hoursWeekendCopyScreen,
+  hoursPastMidnightScreen,
+  hoursFullDayScreen,
+  hoursStartPickerScreen,
+  hoursEndPickerScreen,
+  hoursDayEditScreen,
+  hoursPastMidnightEditScreen,
+  hoursFullDayEditScreen,
+  hoursDefaultCopyScreen,
+  hoursPastMidnightCopyScreen,
+  hoursFullDayCopyScreen,
+  hoursByDayStartPickerScreen,
+  hoursByDayEndPickerScreen,
+  hoursWeekendStartPickerScreen,
+  hoursWeekendEndPickerScreen,
+  hoursPastMidnightStartPickerScreen,
+  hoursPastMidnightEndPickerScreen,
+  hoursFullDayStartPickerScreen,
+  hoursFullDayEndPickerScreen
+)
 export hoursScreen = frame {
-  doc: "Onboarding 2 · Hours: Day starts 09:00 and Day ends 22:00 in one card with the derived quiet hours, Continue and Skip.",
+  doc: "Onboarding 2 · Hours, overview of the default week: seven day rows with 09:00–22:00 and phase bands, Rest on Sat–Sun, Night and wind-down note, the What this sets summary and pinned dots and Continue.",
   left: 0px,
   top: 0px,
   width: metrics.size.screenWidth,
   height: metrics.size.screenHeight,
   fill: colors.colors.ground,
-  children: [heading, exit, card, dots, action],
+  children: [heading, exit, content, dots, action, overlay],
 
   heading = text {
-    left: 16px,
+    left: 20px,
     top: 20px,
     fill: colors.colors.ink,
     contents: "Hours",
-    font-size: typo.fontSize.display,
-    font-family: "Roboto",
-    font-style: typo.fontWeight.light,
-    line-height: typo.lineHeight.display
+    font-size: typo.fontSize.masthead,
+    font-family: typo.fontFamily.display,
+    font-style: typo.fontWeight.regular,
+    line-height: typo.lineHeight.masthead
   }
 
   exit = text {
-    left: 316px,
-    top: 30px,
+    left: 312px,
+    top: 16px,
     width: 80px,
+    height: 48px,
     fill: colors.colors.inkMuted,
     contents: "Skip",
     font-size: typo.fontSize.body,
-    font-family: "Roboto",
+    font-family: typo.fontFamily.body,
     font-style: typo.fontWeight.medium,
     line-height: typo.lineHeight.body,
     align: .right,
-    connections: {target: Today.todayScreen, label: "Use 09:00–22:00"}
+    vertical-align: .center,
+    connections: {
+      target: Today.todayNotificationsOff,
+      label: "Skip · 09:00–22:00"
+    }
   }
 
-  card = frame : HoursCard.hoursCard {
-    left: 16px,
-    top: 352px
+  content = frame {
+    left: 0px,
+    top: 70px,
+    width: 412px,
+    height: 714px,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 12px}},
+    fill: .transparent,
+    overflow: .scroll,
+    padding: [0px, 20px, 16px],
+    children: [card, summary],
+
+    card = frame : HoursCard.hoursCard {
+      width: 100%,
+
+      monGroup {
+        row {
+          connections[0].target: hoursDayEditScreen,
+          connections[0].label: "Edit Monday"
+        }
+      }
+    }
+
+    summary = frame : RhythmSummary.rhythmSummary {
+      width: 100%
+    }
   }
 
   dots = frame : StepDots.stepDotsSecond {
-    left: 16px,
+    left: 20px,
     top: 792px
   }
 
   action = frame : Button.primaryButton {
-    left: 16px,
-    top: 835px,
+    left: 20px,
+    top: 851px,
     connections[0].label: "Continue",
     connections[0].target: Permissions.permissionsScreen
   }
+
+  overlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 412px,
+    height: 915px,
+    display: .none,
+    children: [scrim, sheetArea],
+
+    scrim = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      fill: colors.colors.scrim
+    }
+
+    sheetArea = frame {
+      left: 0px,
+      top: 0px,
+      width: 412px,
+      height: 915px,
+      layout: {
+        stack: {direction: .column, justify-content: .end, align-items: .center}
+      },
+      fill: .transparent,
+      padding: 20px,
+      children: pickerBlock,
+
+      pickerBlock = frame : TimePickerSheet.timePickerSheet {
+        display: .none,
+
+        actions {
+          cancel {
+            connections[0].target: hoursDayEditScreen,
+            connections[0].label: "Cancel"
+          }
+
+          confirm {
+            connections[0].target: hoursDayEditScreen,
+            connections[0].label: "Set 09:00"
+          }
+        }
+
+        title {
+          contents: "Monday · starts"
+        }
+
+        body {
+          readout {
+            contents: "09:00"
+          }
+
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "09"
+                  }
+                }
+              }
+            }
+
+            minuteRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursDayEditScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, Monday open for editing on the default week: Day starts 09:00, Day ends 22:00, the reminders switch on, the night 22:00–08:00 note with the wind-down pointer, Copy to other days, and the summary below.",
+  left: 1860px,
+  top: 1150px,
+
+  content {
+    @with-variant(HoursCard.hoursCardMonday)
+    card {
+      monGroup {
+        editor {
+          endField {
+            connections[0].target: hoursEndPickerScreen,
+            connections[0].label: "Day ends"
+          }
+
+          startField {
+            connections[0].target: hoursStartPickerScreen,
+            connections[0].label: "Day starts"
+          }
+
+          editorHeader {
+            copyAction {
+              connections[0].target: hoursDefaultCopyScreen,
+              connections[0].label: "Copy to other days"
+            }
+          }
+        }
+
+        row {
+          connections[0].target: hoursScreen,
+          connections[0].label: "Collapse Monday"
+        }
+      }
+    }
+  }
+}
+
+export hoursByDayScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, Monday open over the split week: Mon–Fri 09:00–22:00, Sat–Sun 10:00–23:00 with Rest tags and their own phase bands, Monday's editor with the reminders switch on, Copy to other days, and the grouped summary.",
+  left: 620px,
+  top: 0px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardByDay)
+    card {
+      monGroup {
+        editor {
+          endField {
+            connections[0].target: hoursByDayEndPickerScreen,
+            connections[0].label: "Day ends"
+          }
+
+          startField {
+            connections[0].target: hoursByDayStartPickerScreen,
+            connections[0].label: "Day starts"
+          }
+
+          editorHeader {
+            copyAction {
+              connections[0].target: hoursCopyScreen,
+              connections[0].label: "Copy to other days"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursCopyScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, copy tray open on Monday over the split week: Monday 09:00–22:00 as origin, Sunday 10:00–23:00 selected as a visibly different target, tray reads Copy Monday's times to Sunday with All days, Cancel and filled Copy inside the card; Continue is hidden.",
+  left: 1240px,
+  top: 0px,
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardCopy)
+    card {
+      monGroup {
+        editor {
+          copyTray {
+            copyFooter {
+              copyConfirm {
+                connections[0].target: hoursByDayScreen,
+                connections[0].label: "Copy Monday to Sunday"
+              }
+
+              cancel {
+                connections[0].target: hoursByDayScreen,
+                connections[0].label: "Cancel"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursWeekendScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, Saturday open over the split week: Mon–Fri 09:00–22:00, Sat–Sun 10:00–23:00, Saturday's editor at 10:00–23:00 with the reminders switch off (a rest day, Rest on its row), the night 23:00–09:00 note, and the grouped summary.",
+  left: 1860px,
+  top: 0px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardWeekend)
+    card {
+      satGroup {
+        editor {
+          endField {
+            connections[0].target: hoursWeekendEndPickerScreen,
+            connections[0].label: "Saturday end"
+          }
+
+          startField {
+            connections[0].target: hoursWeekendStartPickerScreen,
+            connections[0].label: "Saturday start"
+          }
+
+          editorHeader {
+            copyAction {
+              connections[0].target: hoursWeekendCopyScreen,
+              connections[0].label: "Copy to other days"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursWeekendCopyScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, weekend copy tray open on Saturday over the split week: Saturday 10:00–23:00 as origin, Friday 09:00–22:00 selected as a visibly different target, tray reads Copy Saturday's times to Friday; Continue is hidden.",
+  left: 2480px,
+  top: 0px,
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardWeekendCopy)
+    card {
+      satGroup {
+        editor {
+          copyTray {
+            copyFooter {
+              copyConfirm {
+                connections[0].target: hoursWeekendScreen,
+                connections[0].label: "Copy Saturday to Friday"
+              }
+
+              cancel {
+                connections[0].target: hoursWeekendScreen,
+                connections[0].label: "Cancel"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursPastMidnightScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours edge case: every day runs 09:00–01:00 next day; each row states next day and wraps its phase band, the note says runs past midnight with night 01:00–08:00, and the summary says next day.",
+  left: 3100px,
+  top: 0px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardPastMidnight)
+    card {
+      monGroup {
+        row {
+          connections[0].target: hoursPastMidnightEditScreen
+        }
+      }
+    }
+  }
+}
+
+export hoursFullDayScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours edge case: 09:00–09:00 next day is a full 24-hour day; each row states next day, the note says full 24-hour day with no night hours, and the summary says next day.",
+  left: 3720px,
+  top: 0px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDay)
+    card {
+      monGroup {
+        row {
+          connections[0].target: hoursFullDayEditScreen
+        }
+      }
+    }
+  }
+}
+
+export hoursPastMidnightEditScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours edge edit: every day 09:00–01:00 next day with Monday open; the Day ends field reads 01:00 over the words next day, the note says runs past midnight with night 01:00–08:00 and the wind-down pointer, and the summary says next day.",
+  left: 2480px,
+  top: 1150px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardPastMidnightEdit)
+    card {
+      monGroup {
+        editor {
+          endField {
+            connections[0].target: hoursPastMidnightEndPickerScreen,
+            connections[0].label: "Day ends"
+          }
+
+          startField {
+            connections[0].target: hoursPastMidnightStartPickerScreen,
+            connections[0].label: "Day starts"
+          }
+
+          editorHeader {
+            copyAction {
+              connections[0].target: hoursPastMidnightCopyScreen,
+              connections[0].label: "Copy to other days"
+            }
+          }
+        }
+
+        row {
+          connections[0].target: hoursPastMidnightScreen,
+          connections[0].label: "Collapse Monday"
+        }
+      }
+    }
+  }
+}
+
+export hoursFullDayEditScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours edge edit: 09:00–09:00 next day as a full 24-hour day with Monday open; the Day ends field reads 09:00 over the words next day, the note says full 24-hour day with no night hours, and the summary says next day.",
+  left: 3100px,
+  top: 1150px,
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDayEdit)
+    card {
+      monGroup {
+        editor {
+          endField {
+            connections[0].target: hoursFullDayEndPickerScreen,
+            connections[0].label: "Day ends"
+          }
+
+          startField {
+            connections[0].target: hoursFullDayStartPickerScreen,
+            connections[0].label: "Day starts"
+          }
+
+          editorHeader {
+            copyAction {
+              connections[0].target: hoursFullDayCopyScreen,
+              connections[0].label: "Copy to other days"
+            }
+          }
+        }
+
+        row {
+          connections[0].target: hoursFullDayScreen,
+          connections[0].label: "Collapse Monday"
+        }
+      }
+    }
+  }
+}
+
+export hoursStartPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open editor on the default week with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00 steppers centred between − and +, readout 09:00 and quiet Cancel with primary Set that both return to Monday's editor; the picker covers the dots and Continue.",
+  left: 0px,
+  top: 1150px,
+
+  action {
+    display: .none
+  }
+
+  overlay {
+    display: .visible,
+
+    sheetArea {
+      pickerBlock {
+        display: .visible
+      }
+    }
+  }
+
+  content {
+    @with-variant(HoursCard.hoursCardMonday)
+    card {}
+  }
+}
+
+export hoursEndPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open editor on the default week with the shared 24-hour Monday · ends picker open at 22:00: Hour 22 and Minute 00 steppers centred between − and +, readout 22:00 and quiet Cancel with primary Set that both return to Monday's editor; the picker covers the dots and Continue.",
+  left: 620px,
+  top: 1150px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].label: "Set 22:00"
+          }
+        }
+
+        body {
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "22"
+                  }
+                }
+              }
+            }
+          }
+
+          readout {
+            contents: "22:00"
+          }
+        }
+
+        title {
+          contents: "Monday · ends"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(HoursCard.hoursCardMonday)
+    card {}
+  }
+}
+
+export hoursDefaultCopyScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, copy tray open on Monday over the default week: Monday 09:00–22:00 as origin, Sunday selected with the default 09:00–22:00 rows and Rest tags still visible, tray reads Copy Monday's times to Sunday; Continue is hidden and Copy or Cancel returns to Monday's editor.",
+  left: 0px,
+  top: 2300px,
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(HoursCard.hoursCardDefaultCopy)
+    card {
+      monGroup {
+        editor {
+          copyTray {
+            copyFooter {
+              copyConfirm {
+                connections[0].target: hoursDayEditScreen,
+                connections[0].label: "Copy Monday to Sunday"
+              }
+
+              cancel {
+                connections[0].target: hoursDayEditScreen,
+                connections[0].label: "Cancel"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursPastMidnightCopyScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, copy tray open on Monday over the past-midnight week: every row reads 09:00–01:00 next day as origin, Sunday selected, tray reads Copy Monday's times to Sunday; Continue is hidden and Copy or Cancel returns to Monday's edge editor.",
+  left: 620px,
+  top: 2300px,
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardPastMidnightCopy)
+    card {
+      monGroup {
+        editor {
+          copyTray {
+            copyFooter {
+              copyConfirm {
+                connections[0].target: hoursPastMidnightEditScreen,
+                connections[0].label: "Copy Monday to Sunday"
+              }
+
+              cancel {
+                connections[0].target: hoursPastMidnightEditScreen,
+                connections[0].label: "Cancel"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursFullDayCopyScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours, copy tray open on Monday over the full 24-hour day week: every row reads 09:00–09:00 next day as origin, Sunday selected, tray reads Copy Monday's times to Sunday; Continue is hidden and Copy or Cancel returns to Monday's full-day editor.",
+  left: 1240px,
+  top: 2300px,
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDayCopy)
+    card {
+      monGroup {
+        editor {
+          copyTray {
+            copyFooter {
+              copyConfirm {
+                connections[0].target: hoursFullDayEditScreen,
+                connections[0].label: "Copy Monday to Sunday"
+              }
+
+              cancel {
+                connections[0].target: hoursFullDayEditScreen,
+                connections[0].label: "Cancel"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export hoursByDayStartPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open editor on the split week with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the split-week Monday editor.",
+  left: 0px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursByDayScreen
+          }
+
+          cancel {
+            connections[0].target: hoursByDayScreen
+          }
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardByDay)
+    card {}
+  }
+}
+
+export hoursByDayEndPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open editor on the split week with the shared 24-hour Monday · ends picker open at 22:00: Hour 22 and Minute 00, readout 22:00, and Cancel / Set returning to the split-week Monday editor.",
+  left: 620px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursByDayScreen,
+            connections[0].label: "Set 22:00"
+          }
+
+          cancel {
+            connections[0].target: hoursByDayScreen
+          }
+        }
+
+        body {
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "22"
+                  }
+                }
+              }
+            }
+          }
+
+          readout {
+            contents: "22:00"
+          }
+        }
+
+        title {
+          contents: "Monday · ends"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardByDay)
+    card {}
+  }
+}
+
+export hoursWeekendStartPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Saturday's open rest-day editor on the split week with the shared 24-hour Saturday · starts picker open at 10:00: Hour 10 and Minute 00, readout 10:00, and Cancel / Set returning to Saturday's editor.",
+  left: 1240px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursWeekendScreen,
+            connections[0].label: "Set 10:00"
+          }
+
+          cancel {
+            connections[0].target: hoursWeekendScreen
+          }
+        }
+
+        body {
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "10"
+                  }
+                }
+              }
+            }
+          }
+
+          readout {
+            contents: "10:00"
+          }
+        }
+
+        title {
+          contents: "Saturday · starts"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardWeekend)
+    card {}
+  }
+}
+
+export hoursWeekendEndPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Saturday's open rest-day editor on the split week with the shared 24-hour Saturday · ends picker open at 23:00: Hour 23 and Minute 00, readout 23:00, and Cancel / Set returning to Saturday's editor.",
+  left: 1860px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursWeekendScreen,
+            connections[0].label: "Set 23:00"
+          }
+
+          cancel {
+            connections[0].target: hoursWeekendScreen
+          }
+        }
+
+        body {
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "23"
+                  }
+                }
+              }
+            }
+          }
+
+          readout {
+            contents: "23:00"
+          }
+        }
+
+        title {
+          contents: "Saturday · ends"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryWeekend)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardWeekend)
+    card {}
+  }
+}
+
+export hoursPastMidnightStartPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open past-midnight editor with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the past-midnight editor.",
+  left: 2480px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursPastMidnightEditScreen
+          }
+
+          cancel {
+            connections[0].target: hoursPastMidnightEditScreen
+          }
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardPastMidnightEdit)
+    card {}
+  }
+}
+
+export hoursPastMidnightEndPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open past-midnight editor with the shared 24-hour Monday · ends next day picker open at 01:00: Hour 01 and Minute 00, readout 01:00, and Cancel / Set returning to the past-midnight editor.",
+  left: 3100px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursPastMidnightEditScreen,
+            connections[0].label: "Set 01:00"
+          }
+
+          cancel {
+            connections[0].target: hoursPastMidnightEditScreen
+          }
+        }
+
+        body {
+          steppers {
+            hourRow {
+              contentRow {
+                stepper {
+                  value {
+                    contents: "01"
+                  }
+                }
+              }
+            }
+          }
+
+          readout {
+            contents: "01:00"
+          }
+        }
+
+        title {
+          contents: "Monday · ends next day"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryPastMidnight)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardPastMidnightEdit)
+    card {}
+  }
+}
+
+export hoursFullDayStartPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open full-day editor with the shared 24-hour Monday · starts picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the full-day editor.",
+  left: 3720px,
+  top: 3450px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursFullDayEditScreen
+          }
+
+          cancel {
+            connections[0].target: hoursFullDayEditScreen
+          }
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDayEdit)
+    card {}
+  }
+}
+
+export hoursFullDayEndPickerScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours over Monday's open full-day editor with the shared 24-hour Monday · ends next day picker open at 09:00: Hour 09 and Minute 00, readout 09:00, and Cancel / Set returning to the full-day editor.",
+  left: 0px,
+  top: 4600px,
+
+  overlay {
+    sheetArea {
+      pickerBlock {
+        actions {
+          confirm {
+            connections[0].target: hoursFullDayEditScreen
+          }
+
+          cancel {
+            connections[0].target: hoursFullDayEditScreen
+          }
+        }
+
+        title {
+          contents: "Monday · ends next day"
+        }
+
+        display: .visible
+      }
+    }
+
+    display: .visible
+  }
+
+  action {
+    display: .none
+  }
+
+  content {
+    @with-variant(RhythmSummary.rhythmSummaryFullDay)
+    summary {}
+
+    @with-variant(HoursCard.hoursCardFullDayEdit)
+    card {}
+  }
+}
+
+@with-context(appearance="dark")
+export hoursDarkScreen = frame : hoursScreen {
+  doc: "Onboarding 2 · Hours in dark appearance: the same week overview and What this sets summary from tokens, with the phase bands and primary action in their dark roles.",
+  left: 1240px,
+  top: 1150px
 }

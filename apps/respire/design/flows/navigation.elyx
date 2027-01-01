@@ -1,9 +1,19 @@
 import "screens/today.elyx" as Today
 import "screens/history.elyx" as History
 import "screens/settings.elyx" as Settings
+import "screens/schedule.elyx" as Schedule
+import "screens/historyDay.elyx" as HistoryDay
 
-// The three top-level destinations. Today's nav bar connects to History and
-// Settings; History keeps its empty state beside the recorded one.
+// The three top-level destinations and their pushed pages. Each screen's nav
+// tabs carry connections to the other two destinations; History rows open the
+// History day detail and correction sub-page, whose sheets edit, add and
+// delete entries or the day. The Schedule editor is a full-screen sub-page
+// outside the nav, reached from Settings' Schedule row and returning there on
+// Back or Save. Practice settings are bottom sheets over Now, not destinations.
+// Row one: Now, History, Settings.
+// Row two: History empty, History day detail and its add/edit/delete overlays.
+// Row three: the Schedule editor and the other recorded History day details
+// (Wed 11, Tue 10, Mon 09, Fri 06, Thu 05) matching each History row's date and data.
 file {
   draw-connections: .true
 }
@@ -24,6 +34,66 @@ settings = frame : Settings.settingsScreen {
 }
 
 historyEmpty = frame : History.historyEmpty {
+  left: 0px,
+  top: 1300px
+}
+
+historyDetail = frame : HistoryDay.historyDayScreen {
   left: 620px,
   top: 1300px
+}
+
+historyAddWater = frame : HistoryDay.historyDayAddWaterScreen {
+  left: 1240px,
+  top: 1300px
+}
+
+historyEditWater = frame : HistoryDay.historyDayEditWaterScreen {
+  left: 1860px,
+  top: 1300px
+}
+
+historyDeleteWater = frame : HistoryDay.historyDayDeleteWaterScreen {
+  left: 2480px,
+  top: 1300px
+}
+
+historyDeletePractice = frame : HistoryDay.historyDayDeletePracticeScreen {
+  left: 3100px,
+  top: 1300px
+}
+
+historyDeleteDay = frame : HistoryDay.historyDayDeleteDayScreen {
+  left: 3720px,
+  top: 1300px
+}
+
+scheduleEditor = frame : Schedule.scheduleScreen {
+  left: 0px,
+  top: 2450px
+}
+
+historyDetailWed11 = frame : HistoryDay.historyDayWed11Screen {
+  left: 620px,
+  top: 3650px
+}
+
+historyDetailTue10 = frame : HistoryDay.historyDayTue10Screen {
+  left: 1240px,
+  top: 3650px
+}
+
+historyDetailMon09 = frame : HistoryDay.historyDayMon09Screen {
+  left: 1860px,
+  top: 3650px
+}
+
+historyDetailFri06 = frame : HistoryDay.historyDayFri06Screen {
+  left: 2480px,
+  top: 3650px
+}
+
+historyDetailThu05 = frame : HistoryDay.historyDayThu05Screen {
+  left: 3100px,
+  top: 3650px
 }

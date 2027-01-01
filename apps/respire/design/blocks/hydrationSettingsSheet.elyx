@@ -1,0 +1,167 @@
+import "tokens/spacing.elyx" as spacing
+import "components/feedback/sheet.elyx" as Sheet
+import "components/cards/stepperRow.elyx" as StepperRow
+import "components/actions/stepper.elyx" as Stepper
+import "components/actions/button.elyx" as Button
+
+// Hydration settings in a bottom sheet over Now, reached from the quiet
+// adjust control in the glass shelf header. Daily goal and the three quick-add
+// amounts are editable here; Custom stays a logging action on the shelf. Rows
+// are named by their order on the shelf (First / Second / Third quick add), so
+// the labels describe what the pebbles do instead of numbering settings. No
+// support line, group label or footnote sits above Done: the body keeps
+// generous air between the goal and the quick-add group, scrolls when type
+// grows, and Done stays pinned. Changes apply on tap and persist at once.
+@variants(hydrationSettingsSheetMax)
+export hydrationSettingsSheet = frame : Sheet.sheet {
+  doc: "Hydration settings sheet: daily goal 2.0 L and First / Second / Third quick add pebbles 250 / 500 / 750 ml, each with a 50 ml stepper, roomy groups and a pinned Done.",
+  left: 0px,
+  top: 0px,
+  layout.stack.item-gap: spacing.gap.lg,
+  overrides: [
+    insert(body, after = Sheet.sheet.title),
+    insert(done, after = body)
+  ],
+
+  title {
+    contents: "Hydration"
+  }
+
+  body = frame {
+    width: 100%,
+    height: .auto,
+    max-height: 478px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.gap.xl
+      }
+    },
+    fill: .transparent,
+    overflow: .scroll,
+    children: [goalRow, quickGroup],
+
+    goalRow = frame : StepperRow.stepperRow {
+      width: 100%,
+
+      contentRow {
+        label {
+          contents: "Daily goal"
+        }
+
+        stepper {
+          value {
+            contents: "2.0 L"
+          }
+        }
+      }
+    }
+
+    quickGroup = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.gap.sm
+        }
+      },
+      fill: .transparent,
+      children: [quickOne, quickTwo, quickThree],
+
+      quickOne = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "First quick add"
+          }
+
+          stepper {
+            value {
+              contents: "250 ml"
+            }
+          }
+        }
+      }
+
+      quickTwo = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        contentRow {
+          label {
+            contents: "Second quick add"
+          }
+
+          stepper {
+            value {
+              contents: "500 ml"
+            }
+          }
+        }
+      }
+
+      quickThree = frame : StepperRow.stepperRow {
+        width: 100%,
+
+        rule {
+          display: .none
+        }
+
+        contentRow {
+          label {
+            contents: "Third quick add"
+          }
+
+          stepper {
+            value {
+              contents: "750 ml"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  done = frame : Button.quietButton {
+    width: 100%,
+
+    label {
+      contents: "Done"
+    }
+  }
+}
+
+export hydrationSettingsSheetMax = frame : hydrationSettingsSheet {
+  doc: "Hydration settings at both upper bounds: goal 5.0 L with its + target faded and Third quick add at 2,000 ml with + faded. Values hold at 1.0× and 1.3×, and the faded targets keep their 48px footprint.",
+  left: 0px,
+  top: 660px,
+
+  body {
+    quickGroup {
+      quickThree {
+        contentRow {
+          @with-variant(Stepper.stepperMax)
+          stepper {
+            value {
+              contents: "2,000 ml"
+            }
+          }
+        }
+      }
+    }
+
+    goalRow {
+      contentRow {
+        @with-variant(Stepper.stepperMax)
+        stepper {
+          value {
+            contents: "5.0 L"
+          }
+        }
+      }
+    }
+  }
+}
